@@ -894,12 +894,12 @@ describe("dictionary", () => {
     {
       id: "s",
       trigger: "my signature",
-      expansion: "wispr flow, btw, hadrys",
+      expansion: "wispr flow, btw, hadryś",
       expansionHtml: null,
       enabled: true,
     },
   ];
-  const RAW = "btw ask hadrys about wispr flow";
+  const RAW = "btw ask hadryś about wispr flow";
   const FIXED = "by the way ask Hadryś about Wispr Flow";
   const said = (text: string, cleanup: CleanupWork | null) =>
     transcript(text, cleanup, 2000, { dictionary, snippets });
@@ -927,7 +927,7 @@ describe("dictionary", () => {
       remembered(RAW, FIXED),
       { type: "cleanup", id: ID, raw: RAW, work: STYLE },
     ]);
-    const { effects } = run([...cleaning, cleaned("BTW, ask hadrys about wispr  flow.")]);
+    const { effects } = run([...cleaning, cleaned("BTW, ask hadryś about wispr  flow.")]);
     expect(effects).toEqual([
       remembered(RAW, "by the way, ask Hadryś about Wispr Flow."),
       {
@@ -952,10 +952,10 @@ describe("dictionary", () => {
       dictionaryFixes: 0,
     });
     expect(
-      run([...toTranscribing, said("hadrys wants my signature", STYLE), cleaned("Hadryś left.")])
+      run([...toTranscribing, said("hadryś wants my signature", STYLE), cleaned("Hadryś left.")])
         .state,
     ).toMatchObject({
-      output: { text: "Hadryś wants wispr flow, btw, hadrys" },
+      output: { text: "Hadryś wants wispr flow, btw, hadryś" },
       insertedCleanup: null,
       dictionaryFixes: 1,
     });
@@ -980,15 +980,15 @@ describe("dictionary", () => {
   test("a cleanup that dropped a trigger falls back to the fixed, expanded raw transcript", () => {
     const { effects } = run([
       ...toTranscribing,
-      said("hadrys wants my signature", STYLE),
-      cleaned("Hadrys wants it."),
+      said("hadryś wants my signature", STYLE),
+      cleaned("Hadryś wants it."),
     ]);
     expect(effects).toContainEqual({
       type: "send",
       command: {
         type: "insert",
         id: ID,
-        output: { text: "Hadryś wants wispr flow, btw, hadrys", html: null },
+        output: { text: "Hadryś wants wispr flow, btw, hadryś", html: null },
         keepOnClipboard: false,
       },
     });
@@ -997,13 +997,13 @@ describe("dictionary", () => {
   test("a dictation that is only a trigger types the expansion untouched", () => {
     const { effects } = run([...toTranscribing, said("My signature.", STYLE)]);
     expect(effects).toEqual([
-      remembered("My signature.", "wispr flow, btw, hadrys"),
+      remembered("My signature.", "wispr flow, btw, hadryś"),
       {
         type: "send",
         command: {
           type: "insert",
           id: ID,
-          output: { text: "wispr flow, btw, hadrys", html: null },
+          output: { text: "wispr flow, btw, hadryś", html: null },
           keepOnClipboard: false,
         },
       },
