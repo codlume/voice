@@ -121,6 +121,7 @@ const setUp: Snapshot = {
     transform: { state: "installed" },
   },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice: null,

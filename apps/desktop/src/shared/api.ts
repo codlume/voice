@@ -1,6 +1,7 @@
 import type { BundleId } from "./app-categories.ts";
 import type { Microphone } from "./microphone.ts";
 import type { DictationLanguage } from "./dictation-language.ts";
+import { uiLocale, type UiLanguageSetting } from "./i18n/locale.ts";
 import type { ModelId } from "./models.ts";
 import type { DictionaryEntry } from "./dictionary.ts";
 import type { HistoryChange, HistoryRetention, HistoryState } from "./history.ts";
@@ -241,6 +242,7 @@ export type Settings = {
   showInDock: boolean;
   alwaysShowPill: boolean;
   dictationLanguage: DictationLanguage;
+  uiLanguage: UiLanguageSetting;
   updateChannel: UpdateChannel;
   theme: Theme;
   pageAnimationMs: number;
@@ -269,6 +271,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showInDock: true,
   alwaysShowPill: true,
   dictationLanguage: "en",
+  uiLanguage: "system",
   updateChannel: "stable",
   theme: "system",
   pageAnimationMs: 200,
@@ -296,6 +299,8 @@ export type Snapshot = {
   models: Record<ModelId, ModelStatus>;
   speakerModel: SpeakerModelState;
   settings: Settings;
+  /** The system's preferred languages at launch, most preferred first. */
+  systemLanguages: readonly string[];
   account: AccountState;
   meetingNotices: readonly MeetingBanner[];
   restartNotice: MeetingBanner | null;
@@ -304,11 +309,18 @@ export type Snapshot = {
 export type PillSnapshot = Pick<Snapshot, "session"> &
   Pick<Settings, "alwaysShowPill"> & { meeting: PillMeeting | null };
 
+export type HtmlLang = { lang: string };
+
 export function toPillSnapshot(
-  { session, settings }: Snapshot,
+  { session, settings, systemLanguages }: Snapshot,
   meeting: PillMeeting | null,
-): PillSnapshot {
-  return { session, alwaysShowPill: settings.alwaysShowPill, meeting };
+): PillSnapshot & HtmlLang {
+  return {
+    session,
+    alwaysShowPill: settings.alwaysShowPill,
+    meeting,
+    lang: uiLocale(settings.uiLanguage, systemLanguages),
+  };
 }
 
 /** Dictation and transforms own the Flow Bar while they run; a meeting shows between them. */
@@ -340,8 +352,8 @@ type WindowApi = {
 };
 
 export type PillApi = WindowApi & {
-  getPillSnapshot(): Promise<PillSnapshot>;
-  onPillSnapshot(listener: (snapshot: PillSnapshot) => void): () => void;
+  getPillSnapshot(): Promise<PillSnapshot & HtmlLang>;
+  onPillSnapshot(listener: (snapshot: PillSnapshot & HtmlLang) => void): () => void;
   /**
    * The Flow Bar lets clicks through to the app under it. While it shows a meeting or a missing
    * permission, the pointer over the capsule makes it take clicks, and leaving gives them back.
@@ -478,8 +490,8 @@ export type MeetingControls = Pick<
 export type NotepadApi = Pick<WindowApi, "diagnosticsStartedAtLaunch"> &
   MeetingControls & {
     /** Null when the notepad's meeting is gone. */
-    getNotepad(): Promise<NotepadState | null>;
-    onNotepad(listener: (state: NotepadState | null) => void): () => void;
+    getNotepad(): Promise<(NotepadState & HtmlLang) | null>;
+    onNotepad(listener: (state: (NotepadState & HtmlLang) | null) => void): () => void;
     /** Answers a prompt that needs nothing else, such as "Keep recording". */
     dismissMeetingPrompt(): Promise<void>;
     /** Brings the Voice window forward on the meeting's summary. */

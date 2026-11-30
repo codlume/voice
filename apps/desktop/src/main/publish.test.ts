@@ -44,6 +44,7 @@ function harness() {
       transform: { state: "missing" },
     },
     settings: DEFAULT_SETTINGS,
+    systemLanguages: [],
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
     optionCharacters: {},
@@ -70,11 +71,13 @@ describe("publish", () => {
         session: { kind: "listening" },
         alwaysShowPill: DEFAULT_SETTINGS.alwaysShowPill,
         meeting: null,
+        lang: "en",
       },
       {
         session: { kind: "done", outcome: { kind: "inserted", method: "paste" } },
         alwaysShowPill: DEFAULT_SETTINGS.alwaysShowPill,
         meeting: null,
+        lang: "en",
       },
     ]);
     const sentToPill = JSON.stringify(pill.sent);
@@ -82,6 +85,12 @@ describe("publish", () => {
       expect(sentToPill).not.toContain(secret);
     }
     expect(hub.sent.at(-1)?.value).toMatchObject({ account: identity });
+  });
+
+  test("the pill declares the UI locale", () => {
+    const { pill, update } = harness();
+    update({ systemLanguages: ["pl-PL", "en-GB"] });
+    expect(pill.sent.at(-1)?.value).toMatchObject({ lang: "en-GB" });
   });
 
   test("the pill hears only changes to what it renders", () => {
@@ -105,6 +114,7 @@ describe("publish", () => {
         session: { kind: "idle" },
         alwaysShowPill: !DEFAULT_SETTINGS.alwaysShowPill,
         meeting: null,
+        lang: "en",
       },
     ]);
   });
@@ -133,6 +143,7 @@ describe("publish", () => {
         session: { kind: "idle" },
         alwaysShowPill: DEFAULT_SETTINGS.alwaysShowPill,
         meeting: { status: { kind: "recording", since: 90_000 }, closedMs: 60_000, prompt: null },
+        lang: "en",
       },
     ]);
     expect(JSON.stringify(pill.sent)).not.toContain("Pricing review");

@@ -45,6 +45,7 @@ const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
     transform: { state: "installed" },
   },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice,

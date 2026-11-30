@@ -23,6 +23,7 @@ import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { excerpt, historyPage, timeLabel } from "./historyView.ts";
+import { useLocale } from "./locale.tsx";
 import { SearchField } from "./Input.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { shortcuts, useShortcuts, withShortcut } from "./shortcuts.ts";
@@ -172,7 +173,8 @@ const Row = memo(function Row({
   onCopy: (id: string, version: TranscriptVersion) => void;
   onDelete: (id: string) => void;
 }) {
-  const time = timeLabel(entry.at);
+  const locale = useLocale();
+  const time = timeLabel(entry.at, locale);
   const named = `from ${time}: ${excerpt(entry.text)}`;
   const copyRow = (event: MouseEvent<HTMLLIElement>) => {
     const clickedButton =
@@ -298,10 +300,11 @@ export const History = memo(function History({
   const [rowLimit, setRowLimit] = useState(ROWS_PER_PAGE);
   const copyAction = useAction();
   const deleteAction = useAction();
+  const locale = useLocale();
   if (entries.length === 0 && query !== "") setQuery("");
   const { days, hidden } = useMemo(
-    () => historyPage(entries, { query, limit: rowLimit, today }),
-    [entries, query, today, rowLimit],
+    () => historyPage(entries, { query, limit: rowLimit, today }, locale),
+    [entries, query, today, rowLimit, locale],
   );
 
   useEffect(() => {

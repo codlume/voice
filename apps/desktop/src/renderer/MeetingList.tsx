@@ -15,6 +15,7 @@ import { Badge } from "./Badge.tsx";
 import { Card } from "./Card.tsx";
 import { FolderDialog } from "./FolderDialog.tsx";
 import { timeLabel } from "./historyView.ts";
+import { useLocale } from "./locale.tsx";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "./Menu.tsx";
 import { durationLabel, meetingAt, type MeetingDay } from "./meetingsView.ts";
 import { statusLabel } from "./meetingStatus.ts";
@@ -274,6 +275,7 @@ const Row = memo(function Row({
   const status = statusLabel(meeting);
   const at = meetingAt(meeting);
   const recorded = closedMs(meeting);
+  const locale = useLocale();
   // Clicks in the folder menu and dialog bubble here through their portals, outside the row.
   const open = (event: MouseEvent<HTMLLIElement>) => {
     const { target, currentTarget } = event;
@@ -292,7 +294,7 @@ const Row = memo(function Row({
           {titleText(meeting)}
         </button>
         <span {...stylex.props(styles.meta)}>
-          <time dateTime={new Date(at).toISOString()}>{timeLabel(at)}</time>
+          <time dateTime={new Date(at).toISOString()}>{timeLabel(at, locale)}</time>
           {recorded > 0 && (
             <>
               <span aria-hidden="true">·</span>

@@ -66,6 +66,7 @@ function harness(opts: Options = {}) {
       cleanup: { state: "ready" },
       transform: opts.model ?? { state: "ready" },
     },
+    systemLanguages: [],
     settings: {
       ...DEFAULT_SETTINGS,
       copyToClipboard: opts.copyToClipboard ?? false,

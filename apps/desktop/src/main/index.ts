@@ -275,11 +275,12 @@ async function main() {
     log: (message, entry) => log(message, entry),
   });
   handleCallbackUrl = account.handleCallbackUrl;
-  const settingsFile = openSettings(
-    NodePath.join(userData, "settings.json"),
-    installedChannel,
-    (message, entry) => log(message, entry),
-  );
+  const systemLanguages = app.getPreferredSystemLanguages();
+  const settingsFile = openSettings(NodePath.join(userData, "settings.json"), {
+    defaultChannel: installedChannel,
+    systemLanguages,
+    log: (message, entry) => log(message, entry),
+  });
   const { settings } = settingsFile;
   let lifecycle: "running" | "stopping" | "stopped" | "failed" = "running";
   let settingsQueue: SettingsQueue;
@@ -301,6 +302,7 @@ async function main() {
       transform: { state: "missing" },
     },
     settings,
+    systemLanguages,
     updates: {
       version: app.getVersion(),
       installedChannel,
@@ -740,6 +742,7 @@ async function main() {
     publish({ hub, pill }, state, previous);
     syncPillMouse();
     if (state.meeting !== previous.meeting) meetingsApp.focusChanged(state, previous);
+    if (state.settings !== previous.settings) meetingsApp.settingsChanged();
     if (state.session.phase === "starting" && previous.session.phase !== "starting") {
       positionPill(pill);
     }
@@ -799,6 +802,7 @@ async function main() {
       if (next.zoomLevel !== previous.zoomLevel && zoomHub) applyZoom(zoomHub, next.zoomLevel);
     },
   });
+  if (settingsFile.firstRun) void settingsQueue.persist().catch(() => {});
 
   async function updateSettings(change: (settings: Settings) => Settings) {
     assertNotRestarting();

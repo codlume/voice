@@ -1,4 +1,5 @@
 import { retentionMs, type HistoryEntry, type HistoryRetention } from "../shared/history.ts";
+import { dateFormat, relativeDay } from "../shared/i18n/format.ts";
 import { dayKey, type DayKey } from "../shared/insights.ts";
 
 type HistoryDay = { day: DayKey; label: string; entries: readonly HistoryEntry[] };
@@ -17,25 +18,17 @@ export const localDate = (day: DayKey, offset = 0) => {
   return new Date(year, month - 1, date + offset);
 };
 
-export function formatterCache(options: Intl.DateTimeFormatOptions) {
-  const byLocale = new Map<string | undefined, Intl.DateTimeFormat>();
-  return (locale: string | undefined) => {
-    let format = byLocale.get(locale);
-    if (!format) {
-      format = new Intl.DateTimeFormat(locale, options);
-      byLocale.set(locale, format);
-    }
-    return format;
-  };
+const longDate = dateFormat({ dateStyle: "long" });
+const shortTime = dateFormat({ timeStyle: "short" });
+
+export function recentDayLabel(day: DayKey, today: DayKey, locale?: string): string | null {
+  if (day === today) return relativeDay(0, locale);
+  if (day === dayKey(localDate(today, -1))) return relativeDay(-1, locale);
+  return null;
 }
 
-const longDate = formatterCache({ dateStyle: "long" });
-const shortTime = formatterCache({ timeStyle: "short" });
-
 export function dayLabel(day: DayKey, today: DayKey, locale?: string): string {
-  if (day === today) return "Today";
-  if (day === dayKey(localDate(today, -1))) return "Yesterday";
-  return longDate(locale).format(localDate(day));
+  return recentDayLabel(day, today, locale) ?? longDate(locale).format(localDate(day));
 }
 
 export function timeLabel(at: number, locale?: string): string {

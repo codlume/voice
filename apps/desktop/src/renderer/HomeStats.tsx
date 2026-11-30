@@ -9,6 +9,7 @@ import { Card } from "./Card.tsx";
 import { insightsView, usage, type InsightsView, type UsageView } from "./insightsView.ts";
 import { appNames } from "./styleView.ts";
 import { color, layout, leading, motion, space, text } from "./tokens.stylex.ts";
+import { useLocale } from "./locale.tsx";
 import { useInsights } from "./useInsights.ts";
 import { useInstalledApps } from "./useInstalledApps.ts";
 
@@ -133,6 +134,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void }) {
+  const locale = useLocale();
   return (
     <InsightsLink
       onOpen={onOpen}
@@ -142,7 +144,7 @@ function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void
       }
     >
       <span {...stylex.props(styles.statList)}>
-        <Stat value={view ? view.totalWords.toLocaleString() : "–"} label="words" />
+        <Stat value={view ? view.totalWords.toLocaleString(locale) : "–"} label="words" />
         <Stat value={view?.pace ? String(view.pace.wpm) : "–"} label="WPM" />
         <Stat value={view ? String(view.streak.current) : "–"} label="day streak" />
       </span>
@@ -185,7 +187,11 @@ export function YourStats({
 }) {
   const insights = useInsights();
   const installed = useInstalledApps().apps;
-  const view = useMemo(() => insights && insightsView(insights, today, 1), [insights, today]);
+  const locale = useLocale();
+  const view = useMemo(
+    () => insights && insightsView(insights, today, 1, locale),
+    [insights, today, locale],
+  );
   const where = useMemo(
     () => insights && usage(insights, appNames(assignments, installed)),
     [insights, assignments, installed],

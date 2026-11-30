@@ -30,6 +30,7 @@ import type { MeetingPrompt, PillMeeting } from "../shared/meetings.ts";
 import type { ModelId } from "../shared/models.ts";
 import "./style.css";
 import { HubShell, type AppPage } from "./HubShell.tsx";
+import { LocaleProvider, useDocumentLang } from "./locale.tsx";
 import { Notepad } from "./MeetingNotepad.tsx";
 import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
 import { sampleMeetings, type MeetingFixtures } from "./testing/meetingsFixtures.ts";
@@ -67,6 +68,7 @@ const base: Snapshot = {
     transform: { state: "missing" },
   },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: navigator.languages,
   microphones: {
     kind: "ready",
     devices: [
@@ -644,6 +646,7 @@ function fakeVoice(
           toggleHotkey: toggleHotkey === hotkey ? null : toggleHotkey,
           updateChannel: patch.updateChannel ?? snapshot.settings.updateChannel,
           dictationLanguage: patch.dictationLanguage ?? snapshot.settings.dictationLanguage,
+          uiLanguage: patch.uiLanguage ?? snapshot.settings.uiLanguage,
           theme: patch.theme ?? snapshot.settings.theme,
           pageAnimationMs: patch.pageAnimationMs ?? snapshot.settings.pageAnimationMs,
           microphone:
@@ -827,6 +830,7 @@ function fakeVoice(
 
 function PillPreview() {
   const snapshot = usePillSnapshot();
+  useDocumentLang(snapshot?.lang);
   return snapshot ? <PillCapsule {...snapshot} /> : null;
 }
 
@@ -834,7 +838,9 @@ function HubPreview({ initialPage }: { initialPage: AppPage }) {
   const snapshot = useSnapshot();
   const history = useHistory();
   return snapshot && history ? (
-    <HubShell snapshot={snapshot} history={history} initialPage={initialPage} />
+    <LocaleProvider snapshot={snapshot}>
+      <HubShell snapshot={snapshot} history={history} initialPage={initialPage} />
+    </LocaleProvider>
   ) : null;
 }
 
@@ -904,7 +910,7 @@ function fakeNotepad(prompt: MeetingPrompt | null): NotepadApi {
   return {
     ...api,
     diagnosticsStartedAtLaunch: false,
-    getNotepad: async () => ({ meeting, prompt }),
+    getNotepad: async () => ({ meeting, prompt, lang: navigator.language }),
     onNotepad: () => () => {},
     dismissMeetingPrompt: async () => {},
     viewMeetingSummary: async () => {},
