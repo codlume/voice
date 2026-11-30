@@ -24,6 +24,7 @@ import {
   scratchPath,
   signalGroup,
 } from "../../../../scripts/voice-app.mjs";
+import { dictations } from "./scenarios.mjs";
 
 const scripts = fileURLToPath(new URL(".", import.meta.url));
 const runtime = new URL("../../../../scripts/voice-app.mjs", import.meta.url).href;
@@ -85,7 +86,7 @@ function checkout(t, mode) {
     "apps/desktop/dist-electron/main.cjs",
     "native/voice-helper/.build/debug/voice-helper",
     "native/voice-helper/.build/debug/fnpost",
-    "test-fixtures/audio/short.wav",
+    ...Object.values(dictations).map(({ fixture }) => `test-fixtures/audio/${fixture}`),
   ])
     put(path, "synthetic test placeholder");
   for (const name of readdirSync(scripts).filter((file) => /^(?!.*\.test\.).*\.mjs$/.test(file)))

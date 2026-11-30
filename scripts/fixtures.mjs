@@ -19,6 +19,24 @@ const fixtures = [
       "Hi Anna, can we move our meeting to Thursday at three thirty? Let me know if that works.",
   },
   {
+    name: "short-pl.wav",
+    voice: "Zosia",
+    speech:
+      "Cześć Zosia, czy możemy przenieść nasze spotkanie na czwartek o piętnastej trzydzieści? Daj znać, czy ci to pasuje.",
+  },
+  {
+    name: "short-de.wav",
+    voice: "Anna",
+    speech:
+      "Hallo Jürgen, können wir unser Treffen auf Donnerstag um halb vier verschieben? Sag mir Bescheid, ob das passt. Viele Grüße.",
+  },
+  {
+    name: "short-es.wav",
+    voice: "Mónica",
+    speech:
+      "Hola Begoña, ¿podemos mover nuestra reunión al jueves a las tres y media? Avísame si te viene bien.",
+  },
+  {
     name: "long.wav",
     speech:
       "So, um, I was thinking we should, uh, we should probably start the migration on March twelfth. " +

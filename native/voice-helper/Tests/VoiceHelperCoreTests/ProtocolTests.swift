@@ -60,6 +60,22 @@ private func json(_ line: String) throws -> [String: Any] {
     }
 }
 
+// Swift String == is canonical equivalence, so only scalars show a decomposed insert stays decomposed.
+@Test func decodesANonASCIIInsertWithItsExactCodePoints() throws {
+    let composed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".precomposedStringWithCanonicalMapping
+    let decomposed = composed.decomposedStringWithCanonicalMapping
+    #expect(Array(decomposed.unicodeScalars) != Array(composed.unicodeScalars))
+    for text in [composed, decomposed] {
+        let line = #"{"type":"insert","id":"s1","text":""# + text + #"","html":"<p>"# + text + #"</p>","keepOnClipboard":false}"#
+        guard case .insert(_, let decoded, let html, _) = try HelperCommand.decode(line: line).get() else {
+            Issue.record("not an insert: \(line)")
+            continue
+        }
+        #expect(Array(decoded.unicodeScalars) == Array(text.unicodeScalars))
+        #expect(html.map { Array($0.unicodeScalars) } == Array("<p>\(text)</p>".unicodeScalars))
+    }
+}
+
 @Test func rejectsUnknownTypeMissingFieldsAndBadJson() throws {
     let unknown = HelperCommand.decode(line: #"{"type":"bogus"}"#)
     #expect(throws: ProtocolError.self) { try unknown.get() }
