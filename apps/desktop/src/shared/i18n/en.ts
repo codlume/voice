@@ -1,4 +1,7 @@
+import { flowBar } from "./en/flowBar.ts";
+
 export const en = {
+  ...flowBar,
   wordCount: { one: "{count} word", other: "{count} words" },
   uiLanguageSection: "App language",
   uiLanguageTitle: "Display language",
