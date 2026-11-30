@@ -104,12 +104,7 @@ export function GeneralSettings({
 
   const uiLanguageAction = useAction();
   const uiLanguageOptions = [
-    {
-      value: "system",
-      label: t(locale, "uiLanguageSystem", {
-        language: endonym(uiLanguage("system", systemLanguages)),
-      }),
-    },
+    { value: "system", label: t(locale, "uiLanguageSystem") },
     ...UI_LANGUAGES.map((language) => ({ value: language, label: endonym(language) })),
   ] satisfies readonly { value: UiLanguageSetting; label: string }[];
 
@@ -193,7 +188,9 @@ export function GeneralSettings({
         <Card>
           <Row
             title={t(locale, "uiLanguageTitle")}
-            detail={t(locale, "uiLanguageDetail")}
+            detail={t(locale, "uiLanguageDetail", {
+              language: endonym(uiLanguage("system", systemLanguages)),
+            })}
             onReset={resetTo(settings.uiLanguage, DEFAULT_SETTINGS.uiLanguage, changeUiLanguage)}
           >
             <Select

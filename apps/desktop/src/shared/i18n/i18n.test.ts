@@ -13,8 +13,8 @@ const pl = {
   },
   uiLanguageSection: "Język aplikacji",
   uiLanguageTitle: "Język interfejsu",
-  uiLanguageDetail: "Tekst, daty i liczby w Voice.",
-  uiLanguageSystem: "Domyślny systemu ({language})",
+  uiLanguageDetail: "Tekst, daty i liczby w Voice. Domyślny systemu to {language}.",
+  uiLanguageSystem: "Domyślny systemu",
   uiLanguageSaveFailed: "Nie udało się zapisać języka aplikacji.",
 } satisfies Catalog;
 
@@ -54,7 +54,9 @@ describe("messages", () => {
     expect(t("en-US", "wordCount", { count: 12_345 })).toBe("12,345 words");
   });
   test("fill in named values", () => {
-    expect(t("en", "uiLanguageSystem", { language: "English" })).toBe("System default (English)");
+    expect(t("en", "uiLanguageDetail", { language: "English" })).toContain(
+      "System default is English,",
+    );
   });
   test("pick Polish plural forms by the locale's rules", () => {
     const translate = translator(pl, "pl-PL");
