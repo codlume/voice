@@ -134,6 +134,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void }) {
+  const locale = useLocale();
   return (
     <InsightsLink
       onOpen={onOpen}
@@ -143,7 +144,7 @@ function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void
       }
     >
       <span {...stylex.props(styles.statList)}>
-        <Stat value={view ? view.totalWords.toLocaleString() : "–"} label="words" />
+        <Stat value={view ? view.totalWords.toLocaleString(locale) : "–"} label="words" />
         <Stat value={view?.pace ? String(view.pace.wpm) : "–"} label="WPM" />
         <Stat value={view ? String(view.streak.current) : "–"} label="day streak" />
       </span>
