@@ -1,3 +1,4 @@
+import type { Language } from "@voice/cleanup/language";
 import type { CleanupStyle } from "@voice/cleanup/style";
 
 import type {
@@ -25,7 +26,7 @@ type DictationMode = "hold" | "toggle";
 export type Destination = { bundleId: BundleId; category: Category };
 
 export type CleanupWork =
-  | { kind: "style"; style: CleanupStyle }
+  | { kind: "style"; style: CleanupStyle; language: Language }
   | { kind: "transform"; transformId: TransformId };
 
 export type Session =

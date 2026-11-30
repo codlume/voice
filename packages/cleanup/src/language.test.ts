@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vite-plus/test";
 
 import { type Chunk, chunkTranscript, stitch } from "./chunk.ts";
-import { type Language, languageProfiles } from "./language.ts";
+import { LANGUAGES } from "./language.ts";
 import { assertPlausibleCleanup } from "./plausibility.ts";
 import { dropFinalPeriod } from "./style.ts";
 
@@ -27,7 +27,7 @@ function spans(raw: string, pieces: string[]): Chunk[] {
   });
 }
 
-describe.each(Object.keys(languageProfiles) as Language[])("%s profile", (language) => {
+describe.each(LANGUAGES)("%s profile", (language) => {
   const file = new URL(`../fixtures/${language}/profile.json`, import.meta.url);
 
   test("has fixtures covering every rule", () => {

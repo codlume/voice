@@ -1,16 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import type { CleanupStyle } from "@voice/cleanup/style";
+import { cleanupLanguage, type Language } from "@voice/cleanup/language";
 import { countWords } from "@voice/cleanup/words";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 
 import type { Outcome, Settings } from "../shared/api.ts";
-import {
-  supportsCleanup,
-  wantsCleanup,
-  type DictationLanguage,
-} from "../shared/dictation-language.ts";
+import { wantsCleanup, type DictationLanguage } from "../shared/dictation-language.ts";
 import type { SettledStatus } from "../shared/history.ts";
 import type { Output } from "../shared/rewrite.ts";
 import { classify, cleanupStyleFor } from "../shared/style.ts";
@@ -30,6 +26,7 @@ import {
   COPY_TIMEOUT_MS,
   INSERT_TIMEOUT_MS,
   step,
+  type CleanupWork,
   type Command,
   type Destination,
   type Effect as SessionEffect,
@@ -136,7 +133,10 @@ export type Dictated = {
   destination: Destination | null;
 };
 
-type Work = { kind: "transform"; transformId: TransformId } | { kind: "style" } | null;
+type Work =
+  | { kind: "transform"; transformId: TransformId }
+  | { kind: "style"; language: Language }
+  | null;
 
 const outputVolumeScale = (settings: Settings) =>
   settings.lowerAudioWhileDictating ? (100 - settings.lowerAudioByPercent) / 100 : null;
@@ -192,8 +192,9 @@ export function createDictation(options: DictationOptions): Dictation {
     if (transform && options.transform.model.onDisk()) {
       return { kind: "transform", transformId: transform.id };
     }
-    if (supportsCleanup(started.language) && settings.cleanup.enabled && cleanup.loaded()) {
-      return { kind: "style" };
+    const language = cleanupLanguage(started.language);
+    if (language && settings.cleanup.enabled && cleanup.loaded()) {
+      return { kind: "style", language };
     }
     return null;
   }
@@ -296,7 +297,7 @@ export function createDictation(options: DictationOptions): Dictation {
           Effect.tryPromise({
             try: (signal) =>
               work.kind === "style"
-                ? clean(id, raw, work.style, budgetMs, signal)
+                ? clean(id, raw, work, budgetMs, signal)
                 : applyTransform(raw, work.transformId, budgetMs, signal),
             catch: (error): CleanupFailure => ({
               message: `cleanup failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -383,11 +384,12 @@ export function createDictation(options: DictationOptions): Dictation {
   async function clean(
     id: string,
     raw: string,
-    style: CleanupStyle,
+    { style, language }: Extract<CleanupWork, { kind: "style" }>,
     budgetMs: number,
     signal: AbortSignal,
   ): Promise<string> {
     const { text, chunks, cleaned, queueMs, generateMs } = await cleanup.clean(raw, style, {
+      language,
       budgetMs,
       signal,
     });
@@ -535,7 +537,11 @@ export function createDictation(options: DictationOptions): Dictation {
           text: event.text,
           cleanup:
             decided?.kind === "style"
-              ? { kind: "style", style: cleanupStyleFor(category, settings.cleanup.styles) }
+              ? {
+                  kind: "style",
+                  style: cleanupStyleFor(category, settings.cleanup.styles),
+                  language: decided.language,
+                }
               : decided,
           destination: event.target && { bundleId: event.target.bundleId, category },
           rewrites: {

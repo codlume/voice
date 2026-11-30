@@ -1,4 +1,5 @@
 import { type Chunk, chunkTranscript, stitch } from "./chunk.ts";
+import type { Language } from "./language.ts";
 import { llamaHost, openLlama } from "./llama-host.ts";
 import { assertPlausibleCleanup, MAX_OUTPUT_RATIO } from "./plausibility.ts";
 import { buildS1MiniPrompt, s1Control, type S1Control } from "./prompt.ts";
@@ -15,7 +16,7 @@ const BUSY_CONTROL: S1Control = { styling: "semi-formal", context: "general" };
 export type Generation = { chunk: string; output: string; truncated: boolean };
 type Output = Omit<Generation, "chunk">;
 
-export type CleanRequest = { budgetMs?: number; signal?: AbortSignal };
+export type CleanRequest = { language?: Language; budgetMs?: number; signal?: AbortSignal };
 export type CleanResult = {
   text: string;
   chunks: number;
@@ -90,11 +91,11 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
     }
   }
 
-  async function prepare(raw: string, abort: AbortSignal) {
+  async function prepare(raw: string, abort: AbortSignal, language: Language = "en") {
     abort.throwIfAborted();
     const { model, completion } = await load();
     const countTokens = (text: string) => model.tokenize(text).length;
-    const chunks = chunkTranscript(raw, CHUNK_TOKENS, countTokens);
+    const chunks = chunkTranscript(raw, CHUNK_TOKENS, countTokens, language);
     const run = async (chunk: Chunk, control: S1Control, signal: AbortSignal): Promise<Output> => {
       // Special-token parsing makes <|im_start|> and friends the trained control tokens, not literal text.
       const prompt = model.tokenize(buildS1MiniPrompt(chunk.text, control), true);
@@ -121,7 +122,7 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
       busyUntil = Date.now() + ms;
       if (!busy) void busyLoop();
     },
-    clean: (raw, style, { budgetMs, signal } = {}) => {
+    clean: (raw, style, { language = "en", budgetMs, signal } = {}) => {
       const deadline = new AbortController();
       const calledAt = Date.now();
       const deadlineAt = budgetMs === undefined ? Infinity : calledAt + budgetMs;
@@ -130,7 +131,7 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
       return work(async () => {
         const workStartedAt = Date.now();
         const withdraw = withdrawal(signal);
-        const { chunks, countTokens, run } = await prepare(raw, withdraw);
+        const { chunks, countTokens, run } = await prepare(raw, withdraw, language);
         const control = s1Control(style, raw, chunks.length);
         const stop = AbortSignal.any([withdraw, deadline.signal]);
         const outputs: (string | undefined)[] = chunks.map(() => undefined);
@@ -152,10 +153,10 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
           }
           if (tokens >= MIN_TOKENS_FOR_RATE_ESTIMATE)
             msPerToken = (Date.now() - startedAt) / tokens;
-          outputs[index] = guarded(chunk.text, generation);
+          outputs[index] = guarded(chunk.text, generation, language);
         }
         return {
-          text: stitch(raw, chunks, finishOutputs(style.style, outputs)),
+          text: stitch(raw, chunks, finishOutputs(style.style, outputs, language), language),
           chunks: chunks.length,
           cleaned: outputs.filter((output) => output !== undefined).length,
           queueMs: workStartedAt - calledAt,
@@ -181,9 +182,9 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
   };
 }
 
-function guarded(input: string, { output, truncated }: Output): string | undefined {
+function guarded(input: string, { output, truncated }: Output, language: Language) {
   try {
-    assertPlausibleCleanup(input, output, truncated);
+    assertPlausibleCleanup(input, output, truncated, language);
     return output;
   } catch {
     return undefined;

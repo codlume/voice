@@ -18,7 +18,11 @@ import { createStore } from "./store.ts";
 import { noAutoApply } from "./testing/no-auto-apply.ts";
 
 const style: CleanupStyle = { style: "veryCasual", layout: "email" };
-const request: Required<CleanRequest> = { budgetMs: 1000, signal: new AbortController().signal };
+const request: Required<CleanRequest> = {
+  language: "en",
+  budgetMs: 1000,
+  signal: new AbortController().signal,
+};
 const whole = (text: string) => ({ text, chunks: 1, cleaned: 1, queueMs: 0, generateMs: 0 });
 
 type Behavior = {
@@ -145,15 +149,20 @@ describe("createCleanup", () => {
     expect(fake.calls.cleans.at(-1)).toEqual(["hello", style]);
   });
 
-  test("clean hands the budget and the caller's abort signal to the model", async () => {
+  test("clean hands the language, the budget and the caller's abort signal to the model", async () => {
     await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
     const fake = fakeModule();
     const cleanup = start(fake);
     await cleanup.loadIfDownloaded();
     const controller = new AbortController();
 
-    await cleanup.clean("hello", style, { budgetMs: 4200, signal: controller.signal });
+    await cleanup.clean("hello", style, {
+      language: "en",
+      budgetMs: 4200,
+      signal: controller.signal,
+    });
 
+    expect(fake.calls.requests.at(-1)?.language).toBe("en");
     expect(fake.calls.requests.at(-1)?.budgetMs).toBe(4200);
     expect(fake.calls.requests.at(-1)?.signal).toBe(controller.signal);
   });

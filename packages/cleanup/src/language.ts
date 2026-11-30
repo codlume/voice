@@ -162,6 +162,12 @@ export const languageProfiles = { en: english } satisfies Record<string, Languag
 
 export type Language = keyof typeof languageProfiles;
 
+export const LANGUAGES = Object.keys(languageProfiles) as Language[];
+
+export function cleanupLanguage(language: string): Language | undefined {
+  return LANGUAGES.find((candidate) => candidate === language);
+}
+
 export function perLanguage<T>(build: (profile: LanguageProfile) => T): Record<Language, T> {
   return Object.fromEntries(
     Object.entries(languageProfiles).map(([language, profile]) => [language, build(profile)]),
