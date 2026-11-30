@@ -19,6 +19,7 @@ import {
 } from "./api.ts";
 import type { Category } from "./app-categories.ts";
 import { dictationLanguages } from "./dictation-language.ts";
+import { UI_LANGUAGE_SETTINGS } from "./i18n/locale.ts";
 import { parseDictionary } from "./dictionary.ts";
 import { MicrophoneSchema } from "./microphone.ts";
 import { parseSnippets } from "./snippets.ts";
@@ -69,6 +70,7 @@ export const SettingsPatchSchema = Schema.Struct({
   dictationLanguage: Schema.optionalKey(
     Schema.Literals(dictationLanguages.map((language) => language.value)),
   ),
+  uiLanguage: Schema.optionalKey(Schema.Literals(UI_LANGUAGE_SETTINGS)),
   updateChannel: Schema.optionalKey(Schema.Literals(UPDATE_CHANNELS)),
   theme: Schema.optionalKey(Schema.Literals(THEMES)),
   pageAnimationMs: Schema.optionalKey(

@@ -71,6 +71,7 @@ const ready: Snapshot = {
   speakerModel: "ready",
   loginItem: "off",
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "missing" } },
+  systemLanguages: [],
   settings: {
     hotkey: "fn",
     toggleHotkey: null,
@@ -84,6 +85,7 @@ const ready: Snapshot = {
     showInDock: true,
     alwaysShowPill: true,
     dictationLanguage: "en",
+    uiLanguage: "system",
     cleanup: { enabled: true, styles: DEFAULT_STYLES, assignments: [] },
     diagnostics: "off",
     snippets: [],

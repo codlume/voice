@@ -31,6 +31,7 @@ function harness() {
       transform: { state: "missing" },
     },
     settings: { ...DEFAULT_SETTINGS, microphone: usb },
+    systemLanguages: [],
     microphones: { kind: "ready", devices: [usb], defaultUid: "usb" },
     microphoneTest: { kind: "off" },
     account: { kind: "signedOut" },

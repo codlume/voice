@@ -154,6 +154,7 @@ const settingsPageViews: Record<SettingsPage, (view: PageView) => ReactNode> = {
       microphoneTest={snapshot.microphoneTest}
       microphonePermission={snapshot.permissions.microphone}
       updates={snapshot.updates}
+      systemLanguages={snapshot.systemLanguages}
     />
   ),
   account: ({ snapshot }) => <AccountSettings account={snapshot.account} />,

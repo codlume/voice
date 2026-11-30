@@ -9,8 +9,16 @@ import type {
   UpdatesSnapshot,
 } from "../shared/api.ts";
 import { DEFAULT_SETTINGS } from "../shared/api.ts";
-import { dictationLanguages, type DictationLanguage } from "../shared/dictation-language.ts";
+import {
+  dictationLanguages,
+  systemDictationLanguage,
+  type DictationLanguage,
+} from "../shared/dictation-language.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { languageName } from "../shared/i18n/format.ts";
+import { UI_LANGUAGES, uiLanguage, type UiLanguageSetting } from "../shared/i18n/locale.ts";
 import { Card } from "./Card.tsx";
+import { useLocale } from "./locale.tsx";
 import { MicrophoneRow } from "./MicrophoneRow.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
@@ -31,13 +39,16 @@ export function GeneralSettings({
   microphoneTest,
   microphonePermission,
   updates,
+  systemLanguages,
 }: {
   settings: Settings;
   microphones: MicrophoneCatalog;
   microphoneTest: MicrophoneTest;
   microphonePermission: PermissionState;
   updates: UpdatesSnapshot;
+  systemLanguages: readonly string[];
 }) {
+  const locale = useLocale();
   const microphoneAction = useAction();
   const devices = microphones.kind === "ready" ? microphones.devices : [];
   const selected = settings.microphone;
@@ -91,6 +102,24 @@ export function GeneralSettings({
     );
   }
 
+  const uiLanguageAction = useAction();
+  const uiLanguageOptions = [
+    {
+      value: "system",
+      label: t(locale, "uiLanguageSystem", {
+        language: languageName(uiLanguage("system", systemLanguages)),
+      }),
+    },
+    ...UI_LANGUAGES.map((language) => ({ value: language, label: languageName(language) })),
+  ] satisfies readonly { value: UiLanguageSetting; label: string }[];
+
+  function changeUiLanguage(setting: UiLanguageSetting) {
+    void uiLanguageAction.run(
+      () => hubApi().updateSettings({ uiLanguage: setting }),
+      t(locale, "uiLanguageSaveFailed"),
+    );
+  }
+
   const clipboardAction = useAction();
   const changeClipboard = (copyToClipboard: boolean) =>
     update(clipboardAction, { copyToClipboard });
@@ -140,7 +169,7 @@ export function GeneralSettings({
             detail="Your choice guides speech recognition for your next dictation. Choose Auto-detect for multiple languages. Text cleanup is available for English only."
             onReset={resetTo(
               settings.dictationLanguage,
-              DEFAULT_SETTINGS.dictationLanguage,
+              systemDictationLanguage(systemLanguages),
               changeLanguage,
             )}
           >
@@ -156,6 +185,29 @@ export function GeneralSettings({
         {languageAction.error && (
           <p role="alert" {...stylex.props(pageStyles.error, styles.note)}>
             {languageAction.error}
+          </p>
+        )}
+      </Section>
+
+      <Section label={t(locale, "uiLanguageSection")}>
+        <Card>
+          <Row
+            title={t(locale, "uiLanguageTitle")}
+            detail={t(locale, "uiLanguageDetail")}
+            onReset={resetTo(settings.uiLanguage, DEFAULT_SETTINGS.uiLanguage, changeUiLanguage)}
+          >
+            <Select
+              id="setting-ui-language"
+              style={styles.select}
+              value={settings.uiLanguage}
+              options={uiLanguageOptions}
+              onChange={changeUiLanguage}
+            />
+          </Row>
+        </Card>
+        {uiLanguageAction.error && (
+          <p role="alert" {...stylex.props(pageStyles.error, styles.note)}>
+            {uiLanguageAction.error}
           </p>
         )}
       </Section>

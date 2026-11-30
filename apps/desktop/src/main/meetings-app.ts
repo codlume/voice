@@ -11,7 +11,8 @@ import {
   type WebPreferences,
 } from "electron";
 
-import { Channel, type NotepadApi } from "../shared/api.ts";
+import { Channel, type Lang, type NotepadApi } from "../shared/api.ts";
+import { uiLocale } from "../shared/i18n/locale.ts";
 import {
   meetingToggle,
   parseMeetingId,
@@ -54,6 +55,7 @@ export type MeetingsApp = {
   trayItem(): MenuItemConstructorOptions;
   openNotepad(): void;
   focusChanged(state: AppState, previous: AppState): void;
+  settingsChanged(): void;
   raiseRestartBlocked(id: MeetingId): void;
   dispose(): void;
   settled(): Promise<void>;
@@ -140,12 +142,18 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     },
   });
 
-  function notepadState(): NotepadState | null {
+  function notepadState(): (NotepadState & Lang) | null {
     const id = notepad.meetingId();
     const meeting = id && meetings.get(id);
-    return meeting ? { meeting, prompt: promptFor(meeting, store.state.meeting) } : null;
+    if (!meeting) return null;
+    const { settings, systemLanguages } = store.state;
+    const lang =
+      settings.dictationLanguage === "auto"
+        ? uiLocale(settings.uiLanguage, systemLanguages)
+        : settings.dictationLanguage;
+    return { meeting, prompt: promptFor(meeting, store.state.meeting), lang };
   }
-  let sentNotepad: NotepadState | null = null;
+  let sentNotepad: (NotepadState & Lang) | null = null;
   function syncNotepad() {
     if (notepad.meetingId() === null) return;
     const next = notepadState();
@@ -223,6 +231,7 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
         syncNotepad();
       }
     },
+    settingsChanged: syncNotepad,
     raiseRestartBlocked(id) {
       const notice = { kind: "restartBlocked" } as const;
       store.update((s) => ({ ...s, meeting: raise(s.meeting, id, notice, Date.now()) }));

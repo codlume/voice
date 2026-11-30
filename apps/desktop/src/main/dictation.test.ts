@@ -122,6 +122,7 @@ function harness(opts: Options = {}) {
       cleanup: { state: "ready" },
       transform: { state: "missing" },
     },
+    systemLanguages: [],
     settings: {
       ...DEFAULT_SETTINGS,
       dictationLanguage: opts.dictationLanguage ?? DEFAULT_SETTINGS.dictationLanguage,

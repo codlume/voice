@@ -2,6 +2,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import type { Lang } from "../shared/api.ts";
 import type {
   MeetingCommandResult,
   MeetingId,
@@ -20,6 +21,7 @@ import { ThoughtsEditor } from "./MeetingThoughts.tsx";
 import type { Read } from "./useMeetings.ts";
 import { CONSENT_REMINDER, type TranscriptRow } from "./meetingsView.ts";
 import { commandRefusal, promptView, statusView, type PromptCommand } from "./meetingStatus.ts";
+import { useDocumentLang } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { color, font, leading, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
@@ -134,8 +136,8 @@ const tabs = [
   { value: "thoughts", label: "My thoughts" },
 ] as const satisfies readonly { value: NotepadTab; label: string }[];
 
-function useNotepadState(): NotepadState | null | undefined {
-  const [state, setState] = useState<NotepadState | null | undefined>(undefined);
+function useNotepadState(): (NotepadState & Lang) | null | undefined {
+  const [state, setState] = useState<(NotepadState & Lang) | null | undefined>(undefined);
   useEffect(() => {
     const unsubscribe = notepadApi().onNotepad(setState);
     void notepadApi()
@@ -298,6 +300,7 @@ function MeetingNotepad({ meeting, prompt }: NotepadState) {
 
 export function Notepad() {
   const state = useNotepadState();
+  useDocumentLang(state?.lang);
   if (!state) return null;
   return <MeetingNotepad key={state.meeting.id} {...state} />;
 }

@@ -9,6 +9,7 @@ import { Card } from "./Card.tsx";
 import { insightsView, usage, type InsightsView, type UsageView } from "./insightsView.ts";
 import { appNames } from "./styleView.ts";
 import { color, layout, leading, motion, space, text } from "./tokens.stylex.ts";
+import { useLocale } from "./locale.tsx";
 import { useInsights } from "./useInsights.ts";
 import { useInstalledApps } from "./useInstalledApps.ts";
 
@@ -185,7 +186,11 @@ export function YourStats({
 }) {
   const insights = useInsights();
   const installed = useInstalledApps().apps;
-  const view = useMemo(() => insights && insightsView(insights, today, 1), [insights, today]);
+  const locale = useLocale();
+  const view = useMemo(
+    () => insights && insightsView(insights, today, 1, locale),
+    [insights, today, locale],
+  );
   const where = useMemo(
     () => insights && usage(insights, appNames(assignments, installed)),
     [insights, assignments, installed],

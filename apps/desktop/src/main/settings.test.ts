@@ -134,6 +134,15 @@ describe("parseSettings", () => {
       expect(parseSettings({ dictationLanguage }).dictationLanguage).toBe("en");
     },
   );
+  test.each([undefined, null, "", "pl", "System", 42, {}])(
+    "defaults missing or invalid UI language %j to the system's",
+    (uiLanguage) => {
+      expect(parseSettings({ uiLanguage }).uiLanguage).toBe("system");
+    },
+  );
+  test("keeps a chosen UI language", () => {
+    expect(parseSettings({ uiLanguage: "en" }).uiLanguage).toBe("en");
+  });
   test("uses the installed channel for old settings and preserves an explicit selection", () => {
     expect(parseSettings({}, "nightly").updateChannel).toBe("nightly");
     expect(parseSettings({ updateChannel: "beta" }, "nightly").updateChannel).toBe("nightly");
@@ -158,6 +167,7 @@ describe("parseSettings", () => {
       showInDock: true,
       alwaysShowPill: true,
       dictationLanguage: "en",
+      uiLanguage: "system",
       cleanup: { enabled: false, styles: PERSONAL_CASUAL_REST_FORMAL, assignments: [] },
       diagnostics: "off",
       snippets: [],
@@ -382,6 +392,7 @@ describe("applyPatch", () => {
       showInDock: false,
       alwaysShowPill: false,
       dictationLanguage: "pl",
+      uiLanguage: "en",
       updateChannel: "nightly",
       theme: "dark",
       pageAnimationMs: 0,
@@ -559,6 +570,7 @@ describe("applyPatch", () => {
       showInDock: true,
       alwaysShowPill: true,
       dictationLanguage: "en",
+      uiLanguage: "system",
       cleanup: {
         enabled: false,
         styles: { personal: "casual", work: "veryCasual", email: "formal", other: "formal" },

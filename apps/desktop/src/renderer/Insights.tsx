@@ -24,6 +24,7 @@ import { HelpTitle } from "./HelpPopover.tsx";
 import { appNames, CATEGORY_LABELS } from "./styleView.ts";
 import { color, icon, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
+import { useLocale } from "./locale.tsx";
 import { useInsights } from "./useInsights.ts";
 import { useInstalledApps } from "./useInstalledApps.ts";
 import { useToday } from "./useToday.ts";
@@ -282,6 +283,7 @@ const weekdayLabels = Array.from({ length: 7 }, (_, row) => ({
 
 const HeatmapGrid = memo(function HeatmapGrid({ heatmap }: { heatmap: Heatmap }) {
   const [focused, setFocused] = useState<DayKey | null>(null);
+  const locale = useLocale();
   const cells = heatmap.weeks.flat().filter((cell) => cell !== null);
   const tabStop = cells.some((cell) => cell.day === focused) ? focused : cells.at(-1)?.day;
   return (
@@ -293,8 +295,8 @@ const HeatmapGrid = memo(function HeatmapGrid({ heatmap }: { heatmap: Heatmap })
               {cells.map((cell) => (
                 <Tooltip.Trigger
                   key={cell.day}
-                  payload={cellLabel(cell)}
-                  render={<span role="img" aria-label={cellLabel(cell)} />}
+                  payload={cellLabel(cell, locale)}
+                  render={<span role="img" aria-label={cellLabel(cell, locale)} />}
                   tabIndex={cell.day === tabStop ? 0 : -1}
                   data-day={cell.day}
                   onFocus={() => setFocused(cell.day)}
@@ -417,9 +419,10 @@ export const Insights = memo(function Insights({
   const today = useToday();
   const installed = useInstalledApps().apps;
   const [fit, weeks] = useWeeksThatFit();
+  const locale = useLocale();
   const view = useMemo(
-    () => insights && insightsView(insights, today, weeks ?? 1),
-    [insights, today, weeks],
+    () => insights && insightsView(insights, today, weeks ?? 1, locale),
+    [insights, today, weeks, locale],
   );
   const where = useMemo(
     () => insights && usage(insights, appNames(assignments, installed)),

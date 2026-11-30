@@ -1,4 +1,10 @@
-import { toPillSnapshot, type PillSnapshot, type PillState, type Snapshot } from "../shared/api.ts";
+import {
+  toPillSnapshot,
+  type Lang,
+  type PillSnapshot,
+  type PillState,
+  type Snapshot,
+} from "../shared/api.ts";
 import {
   meetingBanners,
   restartNotice,
@@ -38,13 +44,14 @@ export function toSnapshot(state: AppState): Snapshot {
     speakerModel: state.speakerModel,
     models: state.models,
     settings: state.settings,
+    systemLanguages: state.systemLanguages,
     account: state.account,
     meetingNotices: meetingBanners(state.meeting),
     restartNotice: restartNotice(state.meeting),
   };
 }
 
-export const pillSnapshot = (state: AppState): PillSnapshot =>
+export const pillSnapshot = (state: AppState): PillSnapshot & Lang =>
   toPillSnapshot(toSnapshot(state), toPillMeeting(state.meeting));
 
 export function createStore(initial: AppState): Store {

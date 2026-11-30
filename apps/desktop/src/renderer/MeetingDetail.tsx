@@ -45,6 +45,7 @@ import {
 } from "./MeetingParts.tsx";
 import { ThoughtsEditor } from "./MeetingThoughts.tsx";
 import { SummaryMarkdown } from "./MeetingSummary.tsx";
+import { useLocale } from "./locale.tsx";
 import { durationLabel, meetingWhen, speakerToneAt, summaryNotice } from "./meetingsView.ts";
 import {
   commandRefusal,
@@ -598,7 +599,8 @@ export function MeetingDetail({
   const [feedback, setFeedback] = useState<keyof typeof feedbackText | null>(null);
   const action = useAction();
   const status = statusLabel(meeting);
-  const when = [meetingWhen(meeting), status ?? durationLabel(closedMs(meeting))];
+  const locale = useLocale();
+  const when = [meetingWhen(meeting, locale), status ?? durationLabel(closedMs(meeting))];
   const recording = useAction();
   const command = (name: PageCommand) =>
     void recording.run(async () => {

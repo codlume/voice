@@ -26,6 +26,7 @@ import {
 } from "../shared/api.ts";
 import { parseDictionary } from "../shared/dictionary.ts";
 import { parseDictationLanguage, systemDictationLanguage } from "../shared/dictation-language.ts";
+import { UI_LANGUAGE_SETTINGS } from "../shared/i18n/locale.ts";
 import { parseSnippets } from "../shared/snippets.ts";
 import { DEFAULT_MEETING_SHORTCUT } from "../shared/meetings.ts";
 import {
@@ -119,6 +120,7 @@ export function parseSettings(raw: unknown, defaultChannel: UpdateChannel = "sta
     toggleHotkey: toggleHotkey === hotkey ? null : toggleHotkey,
     updateChannel: pick(UPDATE_CHANNELS, r.updateChannel, defaultChannel),
     dictationLanguage: parseDictationLanguage(r.dictationLanguage),
+    uiLanguage: pick(UI_LANGUAGE_SETTINGS, r.uiLanguage, DEFAULT_SETTINGS.uiLanguage),
     theme: pick(THEMES, r.theme, DEFAULT_SETTINGS.theme),
     pageAnimationMs: pageAnimationMs(r.pageAnimationMs),
     lowerAudioWhileDictating: flag(

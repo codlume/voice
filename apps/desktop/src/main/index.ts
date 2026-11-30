@@ -302,6 +302,7 @@ async function main() {
       transform: { state: "missing" },
     },
     settings,
+    systemLanguages,
     updates: {
       version: app.getVersion(),
       installedChannel,
@@ -740,6 +741,7 @@ async function main() {
     publish({ hub, pill }, state, previous);
     syncPillMouse();
     if (state.meeting !== previous.meeting) meetingsApp.focusChanged(state, previous);
+    if (state.settings !== previous.settings) meetingsApp.settingsChanged();
     if (state.session.phase === "starting" && previous.session.phase !== "starting") {
       positionPill(pill);
     }
