@@ -96,6 +96,7 @@ const ready: Snapshot = {
   },
   microphones: { kind: "ready", devices: [], defaultUid: null },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice: null,

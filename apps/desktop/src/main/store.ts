@@ -37,6 +37,7 @@ export function toSnapshot(state: AppState): Snapshot {
   return {
     microphones: state.microphones,
     microphoneTest: state.microphoneTest,
+    optionCharacters: state.optionCharacters,
     updates: state.updates,
     session: pill(state),
     permissions: state.permissions,

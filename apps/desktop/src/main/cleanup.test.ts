@@ -625,6 +625,7 @@ describe("followSettings", () => {
       systemLanguages: [],
       microphones: { kind: "loading" },
       microphoneTest: { kind: "off" },
+      optionCharacters: {},
       account: { kind: "signedOut" },
     });
     const cleanup = createCleanup({

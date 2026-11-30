@@ -63,11 +63,6 @@ describe("dictionaryProblem", () => {
       word("WISPR   flow"),
       "This phrase is already in your dictionary.",
     ],
-    [
-      "a duplicate that differs only in accents",
-      replace("btẁ", "bye"),
-      "This phrase is already in your dictionary.",
-    ],
     ["a snippet trigger", word("My Email"), "This phrase is already a snippet trigger."],
   ])("rejects %s", (_, entry, message) => {
     expect(problem(entry)).toEqual({ field: "phrase", message });
@@ -85,6 +80,15 @@ describe("dictionaryProblem", () => {
     expect(problem(replace("idk", "I don't know"))).toBeNull();
     expect(problem(word("a".repeat(PHRASE_MAX_LENGTH)))).toBeNull();
     expect(problem(replace("x", "a".repeat(REPLACEMENT_MAX_LENGTH)))).toBeNull();
+  });
+
+  test("phrases that differ only in accents are separate entries, as they match separately", () => {
+    expect(problem(replace("btẁ", "bye"))).toBeNull();
+    expect(dictionaryProblem(word("sąd"), [word("sad")], [])).toBeNull();
+    expect(dictionaryProblem(word("sad"), [word("sąd")], [])).toBeNull();
+    expect(dictionaryProblem(word("SA\u0328D"), [word("sąd")], [])?.message).toBe(
+      "This phrase is already in your dictionary.",
+    );
   });
 
   test("phrases that differ only in punctuation are separate entries, as they match separately", () => {

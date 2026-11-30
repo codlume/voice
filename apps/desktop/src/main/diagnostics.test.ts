@@ -208,6 +208,7 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
     systemLanguages: [],
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   let clock = Date.now();

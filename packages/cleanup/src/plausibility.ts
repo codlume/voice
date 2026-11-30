@@ -1,130 +1,55 @@
+import { type Language, perLanguage } from "./language.ts";
+
 export const MAX_OUTPUT_RATIO = 3;
-const MIN_WORD_RECALL = 0.8;
-const EDGE_RECALL_WORDS = 8;
 
-const CHAT_OPENERS = [
-  "sorry",
-  "i am sorry",
-  "i can not",
-  "as an ai",
-  "sure",
-  "certainly",
-  "of course",
-  "here is",
-];
+const RULES = perLanguage((profile) => {
+  const { numbers } = profile;
+  const numberWords = new Map([...numbers.cardinals, ...numbers.ordinals]);
+  const multiWord = [...profile.fillers, ...profile.spokenSymbols].filter((entry) =>
+    entry.includes(" "),
+  );
+  const phrases: Record<string, string> = {
+    ...Object.fromEntries(multiWord.map((phrase) => [phrase, ""])),
+    ...profile.phrases,
+  };
+  return {
+    chatOpeners: profile.chatOpeners,
+    fillers: new Set(profile.fillers),
+    spokenSymbols: new Set(profile.spokenSymbols),
+    numberFormatWords: new Set(profile.numberFormatWords),
+    numberWords,
+    ordinals: numbers.ordinals,
+    betweenDigits: numbers.betweenDigits,
+    joiners: new Set(numbers.joiners),
+    pronounsAfterOrdinal: new Set(numbers.pronounsAfterOrdinal),
+    negations: new Set(profile.negations),
+    contractions: profile.contractions.flatMap(({ stems, suffixes }) => {
+      const stemSet = new Set(stems);
+      return Object.entries(suffixes).map(([suffix, written]) => ({
+        stems: stemSet,
+        suffix,
+        written,
+      }));
+    }),
+    contractionStemSpellings: profile.contractionStemSpellings,
+    spellings: new Map(Object.entries(profile.spellings)),
+    phrases,
+    phrase: new RegExp(` (?:${Object.keys(phrases).join("|")})(?= )`, "g"),
+    ordinalSuffix: new RegExp(
+      String.raw`(?<=\p{N})(?:${numbers.ordinalSuffixes.join("|")})(?!\p{L})`,
+      "gu",
+    ),
+    decimalWord: ` ${numbers.decimalWord} `,
+    singleLetterWords: new Set(profile.singleLetterWords),
+    ...profile.thresholds,
+  };
+});
+type Rules = (typeof RULES)[Language];
 
-const DROPPABLE_FILLERS = new Set([
-  "um",
-  "umm",
-  "uh",
-  "uhm",
-  "er",
-  "erm",
-  "ah",
-  "eh",
-  "oh",
-  "hmm",
-  "hm",
-  "mm",
-  "mhm",
-  "like",
-  "so",
-  "actually",
-  "basically",
-  "literally",
-  "just",
-  "you know",
-  "i mean",
-  "kind of",
-  "sort of",
-]);
+const isNumber = (rules: Rules, word: string) =>
+  rules.numberWords.has(word) || /^\p{N}+$/u.test(word);
 
-const SPOKEN_SYMBOLS = new Set([
-  "dot",
-  "comma",
-  "period",
-  "colon",
-  "semicolon",
-  "slash",
-  "dash",
-  "hyphen",
-  "at",
-  "percent",
-  "dollar",
-  "dollars",
-  "euro",
-  "euros",
-  "pound",
-  "pounds",
-  "cent",
-  "cents",
-  "degree",
-  "degrees",
-  "hashtag",
-  "oclock",
-  "o clock",
-  "am",
-  "pm",
-  "new line",
-  "new paragraph",
-  "question mark",
-  "exclamation mark",
-  "exclamation point",
-  "quote",
-  "unquote",
-  "end quote",
-]);
-
-// Dropped everywhere rather than only next to a number, because an adjacency rule changed no
-// verdict on the fixtures and costs more code.
-const NUMBER_FORMAT_ABSORBED_WORDS = new Set([
-  "a",
-  "an",
-  "the",
-  "and",
-  "of",
-  "to",
-  "point",
-  "half",
-  "quarter",
-  "past",
-]);
-
-const UNITS =
-  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen";
-const TENS = "twenty thirty forty fifty sixty seventy eighty ninety";
-const SCALES = { hundred: 100, thousand: 1_000, million: 1_000_000, billion: 1_000_000_000 };
-const CARDINALS = new Map<string, number>([
-  ...UNITS.split(" ").map((word, value) => [word, value] as const),
-  ...TENS.split(" ").map((word, i) => [word, 20 + 10 * i] as const),
-  ...Object.entries(SCALES),
-]);
-const IRREGULAR_ORDINALS: Record<string, string> = {
-  one: "first",
-  two: "second",
-  three: "third",
-  five: "fifth",
-  eight: "eighth",
-  nine: "ninth",
-  twelve: "twelfth",
-};
-const ORDINALS = new Map(
-  [...CARDINALS].map(([word, value]) => [
-    IRREGULAR_ORDINALS[word] ?? `${word.replace(/y$/, "ie")}th`,
-    value,
-  ]),
-);
-const NUMBER_WORDS = new Map([...CARDINALS, ...ORDINALS]);
-const isNumber = (word: string) => NUMBER_WORDS.has(word) || /^\p{N}+$/u.test(word);
-
-const BETWEEN_NUMBERS = new Map([
-  ["point", "."],
-  ["oh", "0"],
-]);
-
-// A spoken ordinal is left out: cleanup may turn "the first one is ... the second one is ..." into
-// a list, and the "one" after an ordinal is a pronoun.
-function spokenNumbersAsDigits(words: string[]): string[] {
+function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
   const found: string[] = [];
   let total = 0;
   let group = 0;
@@ -140,21 +65,21 @@ function spokenNumbersAsDigits(words: string[]): string[] {
     const next = words[i + 1] ?? "";
     if (/^\p{N}+$/u.test(word)) {
       flush();
-      if ((NUMBER_WORDS.get(next) ?? 0) >= 100) {
+      if ((rules.numberWords.get(next) ?? 0) >= 100) {
         group = Number(word);
         open = true;
       } else found.push(word);
       return;
     }
-    const between = BETWEEN_NUMBERS.get(word);
-    if (between && isNumber(words[i - 1] ?? "") && isNumber(next)) {
+    const between = rules.betweenDigits.get(word);
+    if (between && isNumber(rules, words[i - 1] ?? "") && isNumber(rules, next)) {
       flush();
       found.push(between);
       return;
     }
-    if (word === "and" && accepts === "any" && NUMBER_WORDS.has(next)) return;
-    if (word === "one" && ORDINALS.has(words[i - 1] ?? "")) return;
-    const value = NUMBER_WORDS.get(word);
+    if (rules.joiners.has(word) && accepts === "any" && rules.numberWords.has(next)) return;
+    if (rules.pronounsAfterOrdinal.has(word) && rules.ordinals.has(words[i - 1] ?? "")) return;
+    const value = rules.numberWords.get(word);
     if (value === undefined) {
       flush();
       return;
@@ -173,7 +98,7 @@ function spokenNumbersAsDigits(words: string[]): string[] {
       accepts = value < 20 ? "none" : "unit";
     }
     open = true;
-    if (ORDINALS.has(word)) flush(false);
+    if (rules.ordinals.has(word)) flush(false);
   });
   flush();
   return found;
@@ -192,105 +117,44 @@ function outputNumbersSpellInputDigits(input: string[], output: string[]): boole
 
 // A dropped or added negation flips the meaning while keeping almost every word. A false start
 // such as "i don't i don't think" says it once.
-const NEGATIONS = new Set(["not", "no", "never"]);
-const negations = (words: string[]) =>
-  withoutFalseStarts(words).filter((word) => NEGATIONS.has(word)).length;
+const negations = (rules: Rules, words: string[]) =>
+  withoutFalseStarts(words).filter((word) => rules.negations.has(word)).length;
 
-const PRONOUNS = "i you he she it we they that there here what who where how when";
-const MODALS = "would should could must might";
-const AUXILIARIES = "is are was were has have had do does did need ca wo sha ai";
-const STEM_SPELLINGS: Record<string, string> = { ca: "can", wo: "will", sha: "shall", ai: "is" };
-const CONTRACTIONS = (
-  [
-    [new Set(PRONOUNS.split(" ")), { ll: "will", ve: "have", d: "would" }],
-    [new Set("you we they that there here what who where how when".split(" ")), { re: "are" }],
-    [new Set("he she it that there here what who where how when".split(" ")), { s: "is" }],
-    [new Set(MODALS.split(" ")), { nt: "not", ve: "have" }],
-    [new Set(AUXILIARIES.split(" ")), { nt: "not" }],
-  ] satisfies [stems: Set<string>, suffixes: Record<string, string>][]
-).flatMap(([stems, suffixes]) =>
-  Object.entries(suffixes).map(([suffix, written]) => ({ stems, suffix, written })),
-);
-
-function expandContraction(word: string): string | undefined {
-  if (word === "im") return "i am";
-  for (const { stems, suffix, written } of CONTRACTIONS) {
+function expandContraction(rules: Rules, word: string): string | undefined {
+  for (const { stems, suffix, written } of rules.contractions) {
     if (!word.endsWith(suffix)) continue;
     const stem = word.slice(0, -suffix.length);
-    if (stems.has(stem)) return `${STEM_SPELLINGS[stem] ?? stem} ${written}`;
+    if (stems.has(stem)) return `${rules.contractionStemSpellings[stem] ?? stem} ${written}`;
   }
   return undefined;
 }
 
-const SPELLINGS = new Map(
-  Object.entries({
-    lets: "let us",
-    cannot: "can not",
-    dunno: "do not know",
-    lemme: "let me",
-    gimme: "give me",
-    yall: "you all",
-    gonna: "going to",
-    wanna: "want to",
-    gotta: "got to",
-    kinda: "kind of",
-    sorta: "sort of",
-    cause: "because",
-    til: "until",
-    till: "until",
-    ok: "okay",
-    k: "okay",
-    yeah: "yes",
-    thanks: "thank you",
-    alright: "all right",
-    versus: "vs",
-    mister: "mr",
-    missus: "mrs",
-    doctor: "dr",
-    professor: "prof",
-  }),
-);
-
-const PHRASES: Record<string, string> = {
-  ...Object.fromEntries(
-    [...DROPPABLE_FILLERS, ...SPOKEN_SYMBOLS]
-      .filter((entry) => entry.includes(" "))
-      .map((p) => [p, ""]),
-  ),
-  "e mail": "email",
-  "et cetera": "etc",
-};
-const PHRASE = new RegExp(` (?:${Object.keys(PHRASES).join("|")})(?= )`, "g");
-
 const INITIALISM_DOT = /(?<!\p{L})(\p{L})\.(?=\p{L}(?!\p{L}))/gu;
-const ORDINAL_SUFFIX = /(?<=\p{N})(?:st|nd|rd|th)(?!\p{L})/gu;
 const THOUSANDS_COMMA = /(?<=\p{N}),(?=\p{N}{3}(?!\p{N}))/gu;
 const DECIMAL_POINT = /(?<=\p{N})\.(?=\p{N})/gu;
 const LETTER_DIGIT_BOUNDARY = /(?<=\p{N})(?=\p{L})|(?<=\p{L})(?=\p{N})/gu;
 
-function normalize(text: string): string {
+function normalize(rules: Rules, text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")
     .replaceAll(/\p{M}/gu, "")
     .replaceAll(/['’]/g, "")
     .replaceAll(INITIALISM_DOT, "$1")
-    .replaceAll(ORDINAL_SUFFIX, "")
+    .replaceAll(rules.ordinalSuffix, "")
     .replaceAll(THOUSANDS_COMMA, "")
-    .replaceAll(DECIMAL_POINT, " point ")
+    .replaceAll(DECIMAL_POINT, rules.decimalWord)
     .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .replaceAll(LETTER_DIGIT_BOUNDARY, " ")
     .trim();
 }
 
-// Letters spelled one by one ("a p i", "w w w", "a i") become the word they spell, on both
-// sides. A repeated "i" or "a" is a stutter, not spelling. Digits break a run so "q three"
-// and "Q3" both count as "q".
-function joinSpelledLetters(tokens: string[]): string[] {
+function joinSpelledLetters(rules: Rules, tokens: string[]): string[] {
   const joined: string[] = [];
   let run: string[] = [];
   const flush = () => {
-    const stutter = (run[0] === "i" || run[0] === "a") && run.every((letter) => letter === run[0]);
+    const stutter =
+      rules.singleLetterWords.has(run[0]!) && run.every((letter) => letter === run[0]);
     if (run.length > 1 && !stutter) joined.push(run.join(""));
     else joined.push(...run);
     run = [];
@@ -306,23 +170,23 @@ function joinSpelledLetters(tokens: string[]): string[] {
   return joined;
 }
 
-function spokenWords(text: string): string[] {
-  const tokens = ` ${normalize(text)} `
-    .replaceAll(PHRASE, (match) => ` ${PHRASES[match.slice(1)]}`)
+function spokenWords(rules: Rules, text: string): string[] {
+  const tokens = ` ${normalize(rules, text)} `
+    .replaceAll(rules.phrase, (match) => ` ${rules.phrases[match.slice(1)]}`)
     .split(" ")
     .filter(Boolean);
-  return joinSpelledLetters(tokens).flatMap((word) =>
-    (SPELLINGS.get(word) ?? expandContraction(word) ?? word).split(" "),
+  return joinSpelledLetters(rules, tokens).flatMap((word) =>
+    (rules.spellings.get(word) ?? expandContraction(rules, word) ?? word).split(" "),
   );
 }
 
-function contentWords(text: string): string[] {
-  return spokenWords(text).filter(
+function contentWords(rules: Rules, text: string): string[] {
+  return spokenWords(rules, text).filter(
     (word) =>
-      !DROPPABLE_FILLERS.has(word) &&
-      !SPOKEN_SYMBOLS.has(word) &&
-      !NUMBER_FORMAT_ABSORBED_WORDS.has(word) &&
-      !isNumber(word),
+      !rules.fillers.has(word) &&
+      !rules.spokenSymbols.has(word) &&
+      !rules.numberFormatWords.has(word) &&
+      !isNumber(rules, word),
   );
 }
 
@@ -353,11 +217,17 @@ type WordSurvival = {
 
 const share = (flags: boolean[]) => flags.filter(Boolean).length / flags.length;
 
-export function wordSurvival(input: string, output: string): WordSurvival {
-  const said = withoutFalseStarts(contentWords(input));
+export function wordSurvival(
+  input: string,
+  output: string,
+  language: Language = "en",
+): WordSurvival {
+  const rules = RULES[language];
+  const said = withoutFalseStarts(contentWords(rules, input));
   if (said.length === 0) return { multisetRecall: 1, headRecall: 1, tailRecall: 1 };
   const remaining = new Map<string, number>();
-  for (const word of contentWords(output)) remaining.set(word, (remaining.get(word) ?? 0) + 1);
+  for (const word of contentWords(rules, output))
+    remaining.set(word, (remaining.get(word) ?? 0) + 1);
   const kept = said.map((word) => {
     const count = remaining.get(word) ?? 0;
     if (count === 0) return false;
@@ -366,42 +236,55 @@ export function wordSurvival(input: string, output: string): WordSurvival {
   });
   return {
     multisetRecall: share(kept),
-    headRecall: share(kept.slice(0, EDGE_RECALL_WORDS)),
-    tailRecall: share(kept.slice(-EDGE_RECALL_WORDS)),
+    headRecall: share(kept.slice(0, rules.edgeRecallWords)),
+    tailRecall: share(kept.slice(-rules.edgeRecallWords)),
   };
 }
 
-export function assertPlausibleCleanup(input: string, output: string, truncated: boolean): void {
+export function assertPlausibleCleanup(
+  input: string,
+  output: string,
+  truncated: boolean,
+  language: Language = "en",
+): void {
+  const rules = RULES[language];
   if (truncated) throw new Error("Cleanup output was cut off at the token limit");
   if (output.length > MAX_OUTPUT_RATIO * input.length)
     throw new Error(`Cleanup output is over ${MAX_OUTPUT_RATIO}x the input length`);
   if (/<\/?think>|<\|im_(start|end)\|>/.test(output))
     throw new Error("Cleanup output contains chat template markup");
-  const said = spokenWords(input);
+  const said = spokenWords(rules, input);
   if (!output && /\p{Extended_Pictographic}/u.test(input) && !/[\p{L}\p{N}]/u.test(input))
     throw new Error("Cleanup output is empty for emoji-only input");
-  const cleaned = spokenWords(output);
-  const opener = CHAT_OPENERS.find((phrase) => ` ${cleaned.join(" ")} `.startsWith(` ${phrase} `));
+  const cleaned = spokenWords(rules, output);
+  const opener = rules.chatOpeners.find((phrase) =>
+    ` ${cleaned.join(" ")} `.startsWith(` ${phrase} `),
+  );
   if (opener && !` ${said.join(" ")} `.includes(` ${opener} `))
     throw new Error("Cleanup output reads like a chat reply");
-  const { multisetRecall, headRecall, tailRecall } = wordSurvival(input, output);
-  if (multisetRecall < MIN_WORD_RECALL) {
+  const { multisetRecall, headRecall, tailRecall } = wordSurvival(input, output, language);
+  if (multisetRecall < rules.minWordRecall) {
     throw new Error(
       output.trim()
         ? `Cleanup kept only ${Math.round(multisetRecall * 100)}% of the words said`
         : "Cleanup output is empty for speech that is not filler",
     );
   }
-  if (headRecall < MIN_WORD_RECALL)
+  if (headRecall < rules.minWordRecall)
     throw new Error(`Cleanup kept only ${Math.round(headRecall * 100)}% of the opening words`);
-  if (tailRecall < MIN_WORD_RECALL)
+  if (tailRecall < rules.minWordRecall)
     throw new Error(`Cleanup kept only ${Math.round(tailRecall * 100)}% of the closing words`);
-  if (!outputNumbersSpellInputDigits(spokenNumbersAsDigits(said), spokenNumbersAsDigits(cleaned)))
+  if (
+    !outputNumbersSpellInputDigits(
+      spokenNumbersAsDigits(rules, said),
+      spokenNumbersAsDigits(rules, cleaned),
+    )
+  )
     throw new Error("Cleanup changed a number the user said");
-  if (negations(said) !== negations(cleaned))
+  if (negations(rules, said) !== negations(rules, cleaned))
     throw new Error("Cleanup changed a negation the user said");
-  const added = wordSurvival(output, input);
+  const added = wordSurvival(output, input, language);
   const kept = Math.min(added.multisetRecall, added.headRecall, added.tailRecall);
-  if (kept < MIN_WORD_RECALL)
+  if (kept < rules.minWordRecall)
     throw new Error(`Cleanup added words that were not said (${Math.round(kept * 100)}% said)`);
 }

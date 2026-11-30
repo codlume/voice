@@ -143,6 +143,7 @@ function harness(opts: Options = {}) {
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   const history = createHistory({
@@ -907,7 +908,7 @@ describe("createDictation", () => {
 
   test("hands each session with a usable transcript to Insights, inserted or not, with where it went when known", async () => {
     const h = harness({ dictionary: [{ id: "1", phrase: "Hadryś", replacement: null }] });
-    const first = await dictate(h, "ask hadrys");
+    const first = await dictate(h, "ask hadryś");
     h.dictation.onHelperEvent({
       type: "insert.result",
       id: first,
@@ -925,8 +926,8 @@ describe("createDictation", () => {
     });
     expect(h.dictated).toEqual([
       {
-        raw: "ask hadrys",
-        insertedCleanup: "ask hadrys.",
+        raw: "ask hadryś",
+        insertedCleanup: "ask hadryś.",
         dictionaryFixes: 1,
         language: "en",
         paceMs: 600,
@@ -1279,8 +1280,8 @@ describe("createDictation", () => {
 
   test("the saved dictionary fixes the cleaned text while cleanup and history get the raw words", async () => {
     const h = harness({ dictionary: [{ id: "1", phrase: "Hadryś", replacement: null }] });
-    const id = await dictate(h, "ask hadrys");
-    expect(h.cleans).toEqual(["ask hadrys"]);
+    const id = await dictate(h, "ask hadryś");
+    expect(h.cleans).toEqual(["ask hadryś"]);
     expect(h.commands.at(-1)).toEqual({
       type: "insert",
       id,
@@ -1288,7 +1289,7 @@ describe("createDictation", () => {
       html: null,
       keepOnClipboard: false,
     });
-    expect(h.latest()).toMatchObject({ raw: "ask hadrys", text: "ask Hadryś." });
+    expect(h.latest()).toMatchObject({ raw: "ask hadryś", text: "ask Hadryś." });
   });
 
   test.each([
@@ -1532,7 +1533,7 @@ describe("createDictation", () => {
       h.dictation.onHelperEvent({
         type: "transcript",
         id,
-        text: "keep hadrys",
+        text: "keep hadryś",
         audioMs: 800,
         asrMs: 100,
         speechMs: 600,
@@ -1547,7 +1548,7 @@ describe("createDictation", () => {
         html: null,
         keepOnClipboard: false,
       });
-      expect(h.latest()).toMatchObject({ raw: "keep hadrys", text: "keep Hadryś" });
+      expect(h.latest()).toMatchObject({ raw: "keep hadryś", text: "keep Hadryś" });
       expect(h.logs).toContain("cleanup failed: model crashed");
       expect(h.entries).toEqual([
         { message: "cleanup failed", level: "warn", attributes: { "error.type": "Error" } },
@@ -1560,7 +1561,7 @@ describe("createDictation", () => {
       cleanFails: "rejects",
       dictionary: [{ id: "1", phrase: "Hadryś", replacement: null }],
     });
-    const id = await dictate(h, "keep hadrys", mailApp);
+    const id = await dictate(h, "keep hadryś", mailApp);
     expect(h.styles).toEqual([{ style: "formal", layout: "email" }]);
     expect(h.commands.at(-1)).toEqual({
       type: "insert",
@@ -1569,7 +1570,7 @@ describe("createDictation", () => {
       html: null,
       keepOnClipboard: false,
     });
-    expect(h.latest()).toMatchObject({ raw: "keep hadrys", text: "keep Hadryś" });
+    expect(h.latest()).toMatchObject({ raw: "keep hadryś", text: "keep Hadryś" });
   });
 
   test("a cleanup that never settles is aborted after the budget and a grace, inserts the raw text, and ignores the late result", async () => {
@@ -2415,8 +2416,8 @@ describe("auto-apply after dictation", () => {
 
   test("applies the dictionary to the result, and Last transform keeps what was inserted", async () => {
     const h = harness({ autoApply: POLISH_ID, dictionary: [hadrys] });
-    const id = await dictate(h, "ask hadrys");
-    expect(h.transformRuns.map((r) => r.text)).toEqual(["ask hadrys"]);
+    const id = await dictate(h, "ask hadryś");
+    expect(h.transformRuns.map((r) => r.text)).toEqual(["ask hadryś"]);
     expect(h.commands.at(-1)).toEqual({
       type: "insert",
       id,
@@ -2425,7 +2426,7 @@ describe("auto-apply after dictation", () => {
       keepOnClipboard: false,
     });
     expect(h.lastTransforms).toEqual([
-      { name: "Polish", before: "ask hadrys", after: "Polished: ask Hadryś" },
+      { name: "Polish", before: "ask hadryś", after: "Polished: ask Hadryś" },
     ]);
   });
 
@@ -2442,7 +2443,7 @@ describe("auto-apply after dictation", () => {
     "inserts the transcript with the dictionary applied when the transform %s",
     async (_, transformResult, logged) => {
       const h = harness({ autoApply: POLISH_ID, transformResult, dictionary: [hadrys] });
-      const id = await dictate(h, "keep hadrys");
+      const id = await dictate(h, "keep hadryś");
       expect(h.commands.at(-1)).toEqual({
         type: "insert",
         id,
@@ -2450,7 +2451,7 @@ describe("auto-apply after dictation", () => {
         html: null,
         keepOnClipboard: false,
       });
-      expect(h.latest()).toMatchObject({ raw: "keep hadrys", text: "keep Hadryś" });
+      expect(h.latest()).toMatchObject({ raw: "keep hadryś", text: "keep Hadryś" });
       expect(h.lastTransforms).toEqual([]);
       expect(h.logs).toContain(`cleanup failed: ${logged}`);
       expect(h.logs.join("\n")).not.toContain("The transform model stopped");

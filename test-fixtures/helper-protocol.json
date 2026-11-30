@@ -1,5 +1,5 @@
 {
-  "protocolVersion": 22,
+  "protocolVersion": 23,
   "selectionReadMaxMs": 4400,
   "insertMaxMs": 6150,
   "languages": [
@@ -32,19 +32,19 @@
   ],
   "versions": [
     {
-      "version": 20,
-      "compatible": false
-    },
-    {
       "version": 21,
       "compatible": false
     },
     {
       "version": 22,
-      "compatible": true
+      "compatible": false
     },
     {
       "version": 23,
+      "compatible": true
+    },
+    {
+      "version": 24,
       "compatible": false
     }
   ],
@@ -658,14 +658,44 @@
       "required": ["type", "message"]
     },
     {
+      "name": "keyboard.changed",
+      "wire": {
+        "type": "keyboard.changed",
+        "optionCharacters": [
+          { "keycode": 0, "character": "ą" },
+          { "keycode": 14, "character": "ę" }
+        ]
+      },
+      "parsed": {
+        "type": "keyboard.changed",
+        "optionCharacters": [
+          { "keycode": 0, "character": "ą" },
+          { "keycode": 14, "character": "ę" }
+        ]
+      },
+      "required": ["type", "optionCharacters"]
+    },
+    {
+      "name": "keyboard.changed.empty",
+      "wire": {
+        "type": "keyboard.changed",
+        "optionCharacters": []
+      },
+      "parsed": {
+        "type": "keyboard.changed",
+        "optionCharacters": []
+      },
+      "required": ["type", "optionCharacters"]
+    },
+    {
       "name": "ready",
       "wire": {
         "type": "ready",
-        "version": 22
+        "version": 23
       },
       "parsed": {
         "type": "ready",
-        "version": 22
+        "version": 23
       },
       "required": ["type", "version"]
     },

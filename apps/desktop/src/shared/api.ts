@@ -286,9 +286,12 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export type { SettingsPatch } from "./settings-patch.ts";
 
+export type OptionCharacters = Readonly<Record<number, string>>;
+
 export type Snapshot = {
   microphones: MicrophoneCatalog;
   microphoneTest: MicrophoneTest;
+  optionCharacters: OptionCharacters;
   updates: UpdatesSnapshot;
   session: PillState;
   permissions: Permissions;

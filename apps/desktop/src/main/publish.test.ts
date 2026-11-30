@@ -47,6 +47,7 @@ function harness() {
     systemLanguages: [],
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedIn", ...identity },
   });
   const hub = fakeWindow();

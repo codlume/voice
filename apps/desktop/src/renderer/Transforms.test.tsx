@@ -100,7 +100,14 @@ async function renderTransforms(
   model: ModelStatus = { state: "installed" },
 ) {
   await act(async () =>
-    root.render(<Transforms settings={settings} model={model} onOpenModels={() => {}} />),
+    root.render(
+      <Transforms
+        settings={settings}
+        model={model}
+        optionCharacters={{}}
+        onOpenModels={() => {}}
+      />,
+    ),
   );
 }
 

@@ -78,6 +78,7 @@ const base: Snapshot = {
     defaultUid: "builtin",
   },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice: null,

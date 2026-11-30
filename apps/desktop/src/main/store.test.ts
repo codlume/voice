@@ -30,6 +30,7 @@ const state: AppState = {
   },
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: { kind: "signedOut" },
 };
 
@@ -47,6 +48,7 @@ describe("toSnapshot", () => {
       "microphoneTest",
       "microphones",
       "models",
+      "optionCharacters",
       "permissions",
       "restartNotice",
       "session",

@@ -74,6 +74,7 @@ function harness(opts: Options = {}) {
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   const commands: HelperCommand[] = [];

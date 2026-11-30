@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 public enum HotkeyKey: String, Codable, Sendable { case fn, rightOption, rightCommand }
@@ -203,11 +204,12 @@ public struct TranscriptTarget: Equatable, Sendable {
 
 /// Wire version the helper announces in `ready`. The desktop rejects any other value, and
 /// `test-fixtures/helper-protocol.json` pins it for both sides' contract tests.
-public let helperProtocolVersion = 22
+public let helperProtocolVersion = 23
 
 public enum HelperEvent: Equatable, Sendable {
     case microphonesChanged(devices: [Microphone], defaultUid: String?)
     case microphonesUnavailable(message: String)
+    case keyboardChanged(optionCharacters: [CGKeyCode: String])
     case ready(version: Int)
     /// `uptimeMs` is the tap's monotonic clock at the key event. Main echoes it on the command it
     /// answers with, so the helper measures the round trip without keeping the event around.
@@ -272,6 +274,7 @@ private enum Key: String, CodingKey {
     case uptimeMs, hotkeyUptimeMs, asrState
     case systemAudio, dir, baseMs, fromMs, mic, system, source, endMs, failure, meeting, segments
     case speaker, atMs, keepOnClipboard, ms
+    case optionCharacters, character
 }
 
 extension HelperCommand: Decodable {
@@ -383,6 +386,14 @@ extension HelperEvent: Encodable {
         case .microphonesUnavailable(let message):
             try c.encode("microphones.unavailable", forKey: .type)
             try c.encode(message, forKey: .message)
+        case .keyboardChanged(let optionCharacters):
+            try c.encode("keyboard.changed", forKey: .type)
+            var list = c.nestedUnkeyedContainer(forKey: .optionCharacters)
+            for (keycode, character) in optionCharacters.sorted(by: { $0.key < $1.key }) {
+                var entry = list.nestedContainer(keyedBy: Key.self)
+                try entry.encode(keycode, forKey: .keycode)
+                try entry.encode(character, forKey: .character)
+            }
         case .ready(let version):
             try c.encode("ready", forKey: .type)
             try c.encode(version, forKey: .version)

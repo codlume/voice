@@ -319,6 +319,7 @@ async function main() {
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: account.state,
   });
 

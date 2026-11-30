@@ -213,6 +213,7 @@ export function harness(
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: account.state,
   });
   const states: AccountState[] = [];

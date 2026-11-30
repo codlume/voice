@@ -34,6 +34,7 @@ function harness() {
     systemLanguages: [],
     microphones: { kind: "ready", devices: [usb], defaultUid: "usb" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   const commands: HelperCommand[] = [];
