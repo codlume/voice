@@ -21,7 +21,6 @@ export const localDate = (day: DayKey, offset = 0) => {
 const longDate = dateFormat({ dateStyle: "long" });
 const shortTime = dateFormat({ timeStyle: "short" });
 
-/** "Today" or "Yesterday", or null for an older day. */
 export function recentDayLabel(day: DayKey, today: DayKey, locale?: string): string | null {
   if (day === today) return relativeDay(0, locale);
   if (day === dayKey(localDate(today, -1))) return relativeDay(-1, locale);

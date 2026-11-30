@@ -15,7 +15,7 @@ import {
   type DictationLanguage,
 } from "../shared/dictation-language.ts";
 import { t } from "../shared/i18n/catalog.ts";
-import { languageName } from "../shared/i18n/format.ts";
+import { endonym } from "../shared/i18n/format.ts";
 import { UI_LANGUAGES, uiLanguage, type UiLanguageSetting } from "../shared/i18n/locale.ts";
 import { Card } from "./Card.tsx";
 import { useLocale } from "./locale.tsx";
@@ -107,10 +107,10 @@ export function GeneralSettings({
     {
       value: "system",
       label: t(locale, "uiLanguageSystem", {
-        language: languageName(uiLanguage("system", systemLanguages)),
+        language: endonym(uiLanguage("system", systemLanguages)),
       }),
     },
-    ...UI_LANGUAGES.map((language) => ({ value: language, label: languageName(language) })),
+    ...UI_LANGUAGES.map((language) => ({ value: language, label: endonym(language) })),
   ] satisfies readonly { value: UiLanguageSetting; label: string }[];
 
   function changeUiLanguage(setting: UiLanguageSetting) {

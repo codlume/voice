@@ -24,12 +24,10 @@ const relativeTime = perLocale(
 const capitalized = (text: string, locale?: string) =>
   text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
-/** A day relative to today as a label: 0 is "Today", -1 is "Yesterday". */
 export const relativeDay = (days: number, locale?: string) =>
   capitalized(relativeTime(locale).format(days, "day"), locale);
 
-/** A language's name in that language, as a menu lists it. */
-export const languageName = (language: string) =>
+export const endonym = (language: string) =>
   capitalized(
     new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language,
     language,

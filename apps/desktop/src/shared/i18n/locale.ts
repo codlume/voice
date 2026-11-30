@@ -11,7 +11,6 @@ function baseLanguage(tag: string): string | undefined {
   }
 }
 
-/** The first of the system's languages, in the user's order, that `supported` lists. */
 export function preferredLanguage<T extends string>(
   systemLanguages: readonly string[],
   supported: readonly T[],
@@ -32,7 +31,6 @@ export function uiLanguage(
   return preferredLanguage(systemLanguages, UI_LANGUAGES) ?? "en";
 }
 
-/** The system's own tag for the UI language, so en-GB keeps British dates; else the bare language. */
 export function uiLocale(setting: UiLanguageSetting, systemLanguages: readonly string[]): string {
   const language = uiLanguage(setting, systemLanguages);
   return systemLanguages.find((tag) => baseLanguage(tag) === language) ?? language;

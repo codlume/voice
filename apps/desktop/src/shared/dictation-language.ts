@@ -35,7 +35,6 @@ const spokenLanguages = dictationLanguages.flatMap(({ value }) =>
   value === "auto" ? [] : [value],
 );
 
-/** What a new user dictates in: their first system language Voice transcribes, else English. */
 export function systemDictationLanguage(systemLanguages: readonly string[]): DictationLanguage {
   return preferredLanguage(systemLanguages, spokenLanguages) ?? "en";
 }

@@ -1,6 +1,6 @@
 import {
   toPillSnapshot,
-  type Lang,
+  type HtmlLang,
   type PillSnapshot,
   type PillState,
   type Snapshot,
@@ -51,7 +51,7 @@ export function toSnapshot(state: AppState): Snapshot {
   };
 }
 
-export const pillSnapshot = (state: AppState): PillSnapshot & Lang =>
+export const pillSnapshot = (state: AppState): PillSnapshot & HtmlLang =>
   toPillSnapshot(toSnapshot(state), toPillMeeting(state.meeting));
 
 export function createStore(initial: AppState): Store {

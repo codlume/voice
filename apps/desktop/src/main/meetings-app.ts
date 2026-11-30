@@ -11,7 +11,7 @@ import {
   type WebPreferences,
 } from "electron";
 
-import { Channel, type Lang, type NotepadApi } from "../shared/api.ts";
+import { Channel, type HtmlLang, type NotepadApi } from "../shared/api.ts";
 import { uiLocale } from "../shared/i18n/locale.ts";
 import {
   meetingToggle,
@@ -142,7 +142,7 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     },
   });
 
-  function notepadState(): (NotepadState & Lang) | null {
+  function notepadState(): (NotepadState & HtmlLang) | null {
     const id = notepad.meetingId();
     const meeting = id && meetings.get(id);
     if (!meeting) return null;
@@ -153,7 +153,7 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
         : settings.dictationLanguage;
     return { meeting, prompt: promptFor(meeting, store.state.meeting), lang };
   }
-  let sentNotepad: (NotepadState & Lang) | null = null;
+  let sentNotepad: (NotepadState & HtmlLang) | null = null;
   function syncNotepad() {
     if (notepad.meetingId() === null) return;
     const next = notepadState();

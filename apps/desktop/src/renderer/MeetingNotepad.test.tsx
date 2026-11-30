@@ -3,7 +3,7 @@ import { act, useLayoutEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import type { Lang, NotepadApi } from "../shared/api.ts";
+import type { HtmlLang, NotepadApi } from "../shared/api.ts";
 import type {
   Meeting,
   MeetingId,
@@ -51,7 +51,7 @@ const said = (segmentId: string, text: string, source: "mic" | "system"): Transc
 const ok = async () => ({ kind: "ok", id }) as const;
 
 function fakeNotepad(first: NotepadState, transcript: TranscriptEntry[] = []) {
-  const notepadListeners = new Set<(state: (NotepadState & Lang) | null) => void>();
+  const notepadListeners = new Set<(state: (NotepadState & HtmlLang) | null) => void>();
   const transcriptListeners = new Set<(change: MeetingTranscriptChange) => void>();
   const partialListeners = new Set<(partial: MeetingPartial) => void>();
   const api = {

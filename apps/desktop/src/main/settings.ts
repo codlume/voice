@@ -175,7 +175,6 @@ export function applyPatch(
 
 type SettingsFile = {
   settings: Settings;
-  /** No settings file existed, so `settings` holds choices made for a new user, not yet saved. */
   firstRun: boolean;
   save(next: Settings): Promise<void>;
 };

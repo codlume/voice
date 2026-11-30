@@ -2,7 +2,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { Lang } from "../shared/api.ts";
+import type { HtmlLang } from "../shared/api.ts";
 import type {
   MeetingCommandResult,
   MeetingId,
@@ -136,8 +136,8 @@ const tabs = [
   { value: "thoughts", label: "My thoughts" },
 ] as const satisfies readonly { value: NotepadTab; label: string }[];
 
-function useNotepadState(): (NotepadState & Lang) | null | undefined {
-  const [state, setState] = useState<(NotepadState & Lang) | null | undefined>(undefined);
+function useNotepadState(): (NotepadState & HtmlLang) | null | undefined {
+  const [state, setState] = useState<(NotepadState & HtmlLang) | null | undefined>(undefined);
   useEffect(() => {
     const unsubscribe = notepadApi().onNotepad(setState);
     void notepadApi()

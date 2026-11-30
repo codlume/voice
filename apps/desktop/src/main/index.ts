@@ -801,9 +801,7 @@ async function main() {
       if (next.zoomLevel !== previous.zoomLevel && zoomHub) applyZoom(zoomHub, next.zoomLevel);
     },
   });
-  // Saving the first run's choices keeps a later change of system language from changing them.
-  // The copy gets past the queue, which skips a change that returns the same settings.
-  if (settingsFile.firstRun) void settingsQueue.run((current) => ({ ...current })).catch(() => {});
+  if (settingsFile.firstRun) void settingsQueue.persist().catch(() => {});
 
   async function updateSettings(change: (settings: Settings) => Settings) {
     assertNotRestarting();

@@ -306,13 +306,12 @@ export type Snapshot = {
 export type PillSnapshot = Pick<Snapshot, "session"> &
   Pick<Settings, "alwaysShowPill"> & { meeting: PillMeeting | null };
 
-/** The language a window's page declares in `<html lang>`, sent with the state it shows. */
-export type Lang = { lang: string };
+export type HtmlLang = { lang: string };
 
 export function toPillSnapshot(
   { session, settings, systemLanguages }: Snapshot,
   meeting: PillMeeting | null,
-): PillSnapshot & Lang {
+): PillSnapshot & HtmlLang {
   return {
     session,
     alwaysShowPill: settings.alwaysShowPill,
@@ -350,8 +349,8 @@ type WindowApi = {
 };
 
 export type PillApi = WindowApi & {
-  getPillSnapshot(): Promise<PillSnapshot & Lang>;
-  onPillSnapshot(listener: (snapshot: PillSnapshot & Lang) => void): () => void;
+  getPillSnapshot(): Promise<PillSnapshot & HtmlLang>;
+  onPillSnapshot(listener: (snapshot: PillSnapshot & HtmlLang) => void): () => void;
   /**
    * The Flow Bar lets clicks through to the app under it. While it shows a meeting or a missing
    * permission, the pointer over the capsule makes it take clicks, and leaving gives them back.
@@ -488,8 +487,8 @@ export type MeetingControls = Pick<
 export type NotepadApi = Pick<WindowApi, "diagnosticsStartedAtLaunch"> &
   MeetingControls & {
     /** Null when the notepad's meeting is gone. */
-    getNotepad(): Promise<(NotepadState & Lang) | null>;
-    onNotepad(listener: (state: (NotepadState & Lang) | null) => void): () => void;
+    getNotepad(): Promise<(NotepadState & HtmlLang) | null>;
+    onNotepad(listener: (state: (NotepadState & HtmlLang) | null) => void): () => void;
     /** Answers a prompt that needs nothing else, such as "Keep recording". */
     dismissMeetingPrompt(): Promise<void>;
     /** Brings the Voice window forward on the meeting's summary. */

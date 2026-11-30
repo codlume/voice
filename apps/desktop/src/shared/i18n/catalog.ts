@@ -45,7 +45,6 @@ const translators = perLocale((locale) =>
   translator(catalogs[preferredLanguage(locale ? [locale] : [], UI_LANGUAGES) ?? "en"], locale),
 );
 
-/** A message in the UI language that `locale` names, formatted for that locale. */
 export const t = <K extends MessageKey>(
   locale: string | undefined,
   key: K,

@@ -5,7 +5,6 @@ import { uiLocale } from "../shared/i18n/locale.ts";
 
 const LocaleContext = createContext<string | undefined>(undefined);
 
-/** The UI locale that dates, numbers, and messages use in the Voice window. */
 export const useLocale = () => useContext(LocaleContext);
 
 export function useDocumentLang(lang: string | undefined) {
