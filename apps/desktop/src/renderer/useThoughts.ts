@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import type { Meeting, MeetingId } from "../shared/meetings.ts";
 import { actionErrorMessage } from "./actionError.ts";
+import { useLocale } from "./locale.tsx";
 import { useAction } from "./useAction.ts";
 
 const SAVE_DELAY_MS = 600;
-const SAVE_FAILED = "Could not save your thoughts.";
 
 const unsaved = new Map<MeetingId, { text: string; error: string }>();
 
@@ -18,6 +19,7 @@ const unsaved = new Map<MeetingId, { text: string; error: string }>();
  */
 export function useThoughts(meeting: Meeting, save: (notes: string) => Promise<void>) {
   const { id } = meeting;
+  const saveFailed = t(useLocale(), "meetingsThoughtsSaveFailed");
   const [draft, setDraft] = useState(() => unsaved.get(id)?.text ?? null);
   const [restoredError, setRestoredError] = useState(() => unsaved.get(id)?.error ?? "");
   const [sent, setSent] = useState<string | null>(null);
@@ -40,14 +42,14 @@ export function useThoughts(meeting: Meeting, save: (notes: string) => Promise<v
       } catch (error) {
         setSent((current) => (current === notes ? null : current));
         if (unsaved.get(id)?.text === notes) {
-          unsaved.set(id, { text: notes, error: actionErrorMessage(error, SAVE_FAILED) });
+          unsaved.set(id, { text: notes, error: actionErrorMessage(error, saveFailed) });
         }
         throw error;
       } finally {
         inFlight.current -= 1;
       }
       if (unsaved.get(id)?.text === notes) unsaved.delete(id);
-    }, SAVE_FAILED);
+    }, saveFailed);
   });
   const held = useEffectEvent(() => meeting.notes);
   useEffect(() => {
