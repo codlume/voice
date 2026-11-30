@@ -50,6 +50,7 @@ const busy: AppState = {
   },
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: { kind: "signedOut" },
 };
 

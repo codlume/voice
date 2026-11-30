@@ -1,4 +1,4 @@
-import type { Hotkey } from "../shared/api.ts";
+import type { Hotkey, OptionCharacters } from "../shared/api.ts";
 import { codeForKeycode, keycodeForCode, typesCharacter, usLabel } from "../shared/keycodes.ts";
 import {
   MODIFIERS,
@@ -133,9 +133,12 @@ const SIDES: readonly { modifier: Modifier; hotkey: Hotkey; name: string }[] = [
 ];
 
 export function shortcutNotes(
-  { keycode, modifiers }: Shortcut,
+  shortcut: Shortcut,
   dictationKeys: readonly Hotkey[],
+  optionCharacters: OptionCharacters,
+  layout: KeyboardLayout | null,
 ): string[] {
+  const { keycode, modifiers } = shortcut;
   const notes = SIDES.filter(
     ({ modifier, hotkey }) => modifiers.includes(modifier) && dictationKeys.includes(hotkey),
   ).map(
@@ -147,7 +150,40 @@ export function shortcutNotes(
     !modifiers.includes("control") &&
     !modifiers.includes("command");
   if (takesCharacter) {
-    notes.push("Option shortcuts replace the character this combination types in other apps.");
+    const character = modifiers.includes("shift") ? undefined : optionCharacters[keycode];
+    notes.push(
+      character === undefined
+        ? "Option shortcuts replace the character this combination types in other apps."
+        : `${shortcutLabel(shortcut, layout)} types ${character} on your keyboard layout. This shortcut replaces it in other apps.`,
+    );
   }
   return notes;
+}
+
+const LETTER_KEYCODES = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].flatMap(
+  (letter) => keycodeForCode(`Key${letter}`) ?? [],
+);
+
+function accentedOwnLetters(optionCharacters: OptionCharacters, layout: KeyboardLayout | null) {
+  return LETTER_KEYCODES.flatMap((keycode) => {
+    const typed = optionCharacters[keycode];
+    const base = keyLabel(keycode, layout).toLowerCase();
+    if (typed === undefined) return [];
+    const lower = typed.toLowerCase();
+    return lower !== base && lower.normalize("NFD")[0] === base ? [{ base, typed }] : [];
+  })
+    .toSorted((a, b) => a.base.localeCompare(b.base))
+    .map(({ typed }) => typed);
+}
+
+const joinNaturally = (items: readonly string[]): string =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+export function rightOptionNote(
+  optionCharacters: OptionCharacters,
+  layout: KeyboardLayout | null,
+): string {
+  const examples = accentedOwnLetters(optionCharacters, layout).slice(0, 3);
+  const like = examples.length === 0 ? "" : ` like ${joinNaturally(examples)}`;
+  return `Right Option with a letter types characters${like} on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.`;
 }

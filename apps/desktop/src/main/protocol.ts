@@ -192,7 +192,6 @@ const HelperEventSchema = Schema.Union([
     defaultUid: Schema.NullOr(MicrophoneSchema.fields.uid),
   }),
   Schema.Struct({ type: Schema.Literal("microphones.unavailable"), message: Schema.String }),
-  // What each typing key types with Option held, at startup and on every layout switch.
   Schema.Struct({
     type: Schema.Literal("keyboard.changed"),
     optionCharacters: Schema.Array(
