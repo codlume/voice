@@ -15,7 +15,7 @@ import type { Target } from "../shared/style.ts";
 import type { HelperShortcut, Shortcut } from "../shared/transforms.ts";
 
 // Bump together with the helper's `ready` version whenever a line's shape changes.
-export const HELPER_PROTOCOL_VERSION = 22;
+export const HELPER_PROTOCOL_VERSION = 23;
 
 export type HelperCommand =
   | {
@@ -192,6 +192,12 @@ const HelperEventSchema = Schema.Union([
     defaultUid: Schema.NullOr(MicrophoneSchema.fields.uid),
   }),
   Schema.Struct({ type: Schema.Literal("microphones.unavailable"), message: Schema.String }),
+  Schema.Struct({
+    type: Schema.Literal("keyboard.changed"),
+    optionCharacters: Schema.Array(
+      Schema.Struct({ keycode: Schema.Int, character: Schema.String }),
+    ),
+  }),
   Schema.Struct({ type: Schema.Literal("ready"), version: Schema.Finite }),
   // down/up/chord come from the hold key, toggle from a clean tap of the toggle key, cancel from Escape.
   // uptimeMs is the helper's monotonic clock at the key event, echoed back on capture.start/stop.

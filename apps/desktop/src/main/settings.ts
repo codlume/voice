@@ -25,7 +25,8 @@ import {
   UPDATE_CHANNELS,
 } from "../shared/api.ts";
 import { parseDictionary } from "../shared/dictionary.ts";
-import { parseDictationLanguage } from "../shared/dictation-language.ts";
+import { parseDictationLanguage, systemDictationLanguage } from "../shared/dictation-language.ts";
+import { UI_LANGUAGE_SETTINGS } from "../shared/i18n/locale.ts";
 import { parseSnippets } from "../shared/snippets.ts";
 import { DEFAULT_MEETING_SHORTCUT } from "../shared/meetings.ts";
 import {
@@ -119,6 +120,7 @@ export function parseSettings(raw: unknown, defaultChannel: UpdateChannel = "sta
     toggleHotkey: toggleHotkey === hotkey ? null : toggleHotkey,
     updateChannel: pick(UPDATE_CHANNELS, r.updateChannel, defaultChannel),
     dictationLanguage: parseDictationLanguage(r.dictationLanguage),
+    uiLanguage: pick(UI_LANGUAGE_SETTINGS, r.uiLanguage, DEFAULT_SETTINGS.uiLanguage),
     theme: pick(THEMES, r.theme, DEFAULT_SETTINGS.theme),
     pageAnimationMs: pageAnimationMs(r.pageAnimationMs),
     lowerAudioWhileDictating: flag(
@@ -173,26 +175,36 @@ export function applyPatch(
 
 type SettingsFile = {
   settings: Settings;
+  firstRun: boolean;
   save(next: Settings): Promise<void>;
 };
 
 // Synchronous because launch reads the diagnostics choice before Electron's ready event.
 export function openSettings(
   file: string,
-  defaultChannel: UpdateChannel = "stable",
-  log?: Log,
+  {
+    defaultChannel = "stable",
+    systemLanguages = [],
+    log,
+  }: { defaultChannel?: UpdateChannel; systemLanguages?: readonly string[]; log?: Log } = {},
 ): SettingsFile {
   let raw: unknown = null;
+  let firstRun = false;
   let launchIgnoredFile = false;
   try {
     raw = JSON.parse(readFileSync(file, "utf8"));
   } catch (error) {
-    launchIgnoredFile = (error as NodeJS.ErrnoException).code !== "ENOENT";
+    firstRun = (error as NodeJS.ErrnoException).code === "ENOENT";
+    launchIgnoredFile = !firstRun;
   }
-  const settings = parseSettings(raw, defaultChannel);
+  const parsed = parseSettings(raw, defaultChannel);
+  const settings = firstRun
+    ? { ...parsed, dictationLanguage: systemDictationLanguage(systemLanguages) }
+    : parsed;
   let saved: Record<string, unknown> = settings;
   return {
     settings,
+    firstRun,
     async save(next) {
       const { muteWhileDictating: _migrated, ...onDisk } = await recordOnDisk(
         file,

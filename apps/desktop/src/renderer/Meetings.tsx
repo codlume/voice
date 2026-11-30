@@ -65,6 +65,7 @@ import {
   text as size,
 } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
+import { useLocale } from "./locale.tsx";
 import { useAction } from "./useAction.ts";
 import { useKeyboardLayout } from "./useKeyboardLayout.ts";
 import { useMeetingsRead } from "./useMeetings.ts";
@@ -407,6 +408,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
 function OverviewPanel({ meeting }: { meeting: Meeting }) {
   const shown = shownSummary(meeting);
   const text = shown && overview(shown.markdown);
+  const locale = useLocale();
   return (
     <aside
       aria-label="Meeting overview"
@@ -414,7 +416,7 @@ function OverviewPanel({ meeting }: { meeting: Meeting }) {
       {...stylex.props(styles.aside)}
     >
       <h2 {...stylex.props(styles.asideTitle)}>{titleText(meeting)}</h2>
-      <p {...stylex.props(styles.asideWhen)}>{meetingWhen(meeting)}</p>
+      <p {...stylex.props(styles.asideWhen)}>{meetingWhen(meeting, locale)}</p>
       <hr {...stylex.props(styles.asideRule)} />
       <h3 {...stylex.props(styles.overviewLabel)}>Overview</h3>
       {text ? (
@@ -537,9 +539,10 @@ function MeetingsPage({
   const search = useSearch(query);
   const hits = search === "failed" ? null : search;
   const results = useMemo(() => hits && searchResults(meetings, hits), [meetings, hits]);
+  const locale = useLocale();
   const days = useMemo(
-    () => meetingDays(results ? results.map(({ meeting }) => meeting) : meetings, today),
-    [meetings, results, today],
+    () => meetingDays(results ? results.map(({ meeting }) => meeting) : meetings, today, locale),
+    [meetings, results, today, locale],
   );
   const snippets = useMemo(
     () =>

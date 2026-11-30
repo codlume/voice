@@ -135,6 +135,7 @@ const appPageViews: Record<AppPage, (view: PageView) => ReactNode> = {
     <Transforms
       settings={snapshot.settings}
       model={snapshot.models.transform}
+      optionCharacters={snapshot.optionCharacters}
       onOpenModels={() => openSettingsPage("models")}
     />
   ),
@@ -154,6 +155,7 @@ const settingsPageViews: Record<SettingsPage, (view: PageView) => ReactNode> = {
       microphoneTest={snapshot.microphoneTest}
       microphonePermission={snapshot.permissions.microphone}
       updates={snapshot.updates}
+      systemLanguages={snapshot.systemLanguages}
     />
   ),
   account: ({ snapshot }) => <AccountSettings account={snapshot.account} />,
@@ -181,6 +183,7 @@ const settingsPageViews: Record<SettingsPage, (view: PageView) => ReactNode> = {
     <ShortcutsSettings
       settings={snapshot.settings}
       transformModel={snapshot.models.transform}
+      optionCharacters={snapshot.optionCharacters}
       onOpenTransforms={() => openPage("transforms")}
     />
   ),

@@ -3,7 +3,7 @@ import { act, useLayoutEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import type { NotepadApi } from "../shared/api.ts";
+import type { HtmlLang, NotepadApi } from "../shared/api.ts";
 import type {
   Meeting,
   MeetingId,
@@ -51,12 +51,12 @@ const said = (segmentId: string, text: string, source: "mic" | "system"): Transc
 const ok = async () => ({ kind: "ok", id }) as const;
 
 function fakeNotepad(first: NotepadState, transcript: TranscriptEntry[] = []) {
-  const notepadListeners = new Set<(state: NotepadState | null) => void>();
+  const notepadListeners = new Set<(state: (NotepadState & HtmlLang) | null) => void>();
   const transcriptListeners = new Set<(change: MeetingTranscriptChange) => void>();
   const partialListeners = new Set<(partial: MeetingPartial) => void>();
   const api = {
     diagnosticsStartedAtLaunch: false,
-    getNotepad: async () => first,
+    getNotepad: async () => ({ ...first, lang: "en" }),
     onNotepad: (listener) => {
       notepadListeners.add(listener);
       return () => notepadListeners.delete(listener);
@@ -83,7 +83,9 @@ function fakeNotepad(first: NotepadState, transcript: TranscriptEntry[] = []) {
   return {
     api,
     push: (state: NotepadState | null) =>
-      act(() => notepadListeners.forEach((listener) => listener(state))),
+      act(() =>
+        notepadListeners.forEach((listener) => listener(state && { ...state, lang: "en" })),
+      ),
     hear: (entries: TranscriptEntry[]) =>
       act(() => transcriptListeners.forEach((listener) => listener({ id, entries, revision: 1 }))),
     murmur: (source: MeetingSource, text: string) =>

@@ -1,5 +1,5 @@
 import type { DictionaryEntry } from "./dictionary.ts";
-import { matchKey, withoutAccents } from "./phrase.ts";
+import { matchKey, words } from "./phrase.ts";
 import { escapeHtml, paragraphsAsLines } from "./snippet-html.ts";
 import type { Snippet } from "./snippets.ts";
 
@@ -24,9 +24,11 @@ const WORD = "[\\p{L}\\p{M}\\p{N}_]";
 const BEFORE = `(?<!${WORD})`;
 const AFTER = `(?!${WORD})(?!['‘’´\`′]t(?!${WORD}))`;
 
-const pattern = (key: string) =>
-  key
-    .split(" ")
+const ruleText = (rule: Rule) => (rule.kind === "entry" ? rule.entry.phrase : rule.snippet.trigger);
+
+// Built from the phrase, not its key: lowercasing turns İ into i plus a dot, which İ never matches.
+const pattern = (rule: Rule) =>
+  words(ruleText(rule))
     .map((word) => RegExp.escape(word))
     .join("\\s+");
 
@@ -38,9 +40,9 @@ function compile({ dictionary, snippets }: Rewrites): Matcher {
   }
   if (rules.size === 0) return { rules, regex: null };
   // Longest first, so the regex takes the longest phrase at any position.
-  const alternation = [...rules.keys()]
-    .toSorted((a, b) => b.length - a.length)
-    .map(pattern)
+  const alternation = [...rules]
+    .toSorted(([a], [b]) => b.length - a.length)
+    .map(([, rule]) => pattern(rule))
     .join("|");
   const regex = new RegExp(`${BEFORE}(?:${alternation})${AFTER}`, "giu");
   // V8 compiles a regex on its first use and refuses a pattern past a few hundred kilobytes,
@@ -66,43 +68,46 @@ function matcher(rewrites: Rewrites): Matcher {
   return cached.matcher;
 }
 
-function foldAccents(text: string) {
-  let folded = "";
-  const source: number[] = [];
-  let at = 0;
-  for (const char of text) {
-    const base = withoutAccents(char);
-    for (let unit = 0; unit < base.length; unit += 1) source.push(at);
-    folded += base;
-    at += char.length;
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function composed(text: string) {
+  let nfc = "";
+  const originalOffsets: number[] = [];
+  for (const { segment, index } of graphemes.segment(text)) {
+    const form = segment.normalize("NFC");
+    for (let unit = 0; unit < form.length; unit += 1) {
+      originalOffsets.push(form === segment ? index + unit : index);
+    }
+    nfc += form;
   }
-  source.push(at);
-  return { folded, source };
+  originalOffsets.push(text.length);
+  return { nfc, originalOffsets };
 }
 
 /**
  * One pass over the text with every dictionary entry and enabled snippet, longest phrase first.
- * Matching ignores case and accents. Output is never scanned again, so a replacement's text never
- * sets off a snippet, and text outside a match is kept as is.
+ * Matching ignores case but not accents, and compares the composed (NFC) form of both sides.
+ * Output is never scanned again, so a replacement's text never sets off a snippet, and text
+ * outside a match is kept as is.
  */
 export function rewrite(text: string, rewrites: Rewrites): Rewritten {
   const { rules, regex } = matcher(rewrites);
   if (regex === null) {
     return { text, html: null, snippets: 0, dictionaryFixes: 0, entireDictation: false };
   }
-  const { folded, source } = foldAccents(text);
+  const { nfc, originalOffsets } = composed(text);
   const found: Found[] = [];
   regex.lastIndex = 0;
-  for (let match = regex.exec(folded); match !== null; match = regex.exec(folded)) {
+  for (let match = regex.exec(nfc); match !== null; match = regex.exec(nfc)) {
     const rule = rules.get(matchKey(match[0]));
     if (!rule) {
       // The regex folds case more widely than toLowerCase (ſ matches s). Leave such a match alone
       // and look again from its next character, so a shorter phrase inside it is not lost.
-      regex.lastIndex = match.index + (folded.codePointAt(match.index)! > 0xffff ? 2 : 1);
+      regex.lastIndex = match.index + (nfc.codePointAt(match.index)! > 0xffff ? 2 : 1);
       continue;
     }
-    const start = source[match.index]!;
-    const end = source[match.index + match[0].length]!;
+    const start = originalOffsets[match.index]!;
+    const end = originalOffsets[match.index + match[0].length]!;
     found.push({ rule, start, end });
   }
   const whole = alone(text, found);

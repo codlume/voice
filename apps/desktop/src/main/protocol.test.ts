@@ -638,6 +638,7 @@ const commandCases = {
 const eventTypes = {
   "microphones.changed": true,
   "microphones.unavailable": true,
+  "keyboard.changed": true,
   ready: true,
   hotkey: true,
   transform: true,

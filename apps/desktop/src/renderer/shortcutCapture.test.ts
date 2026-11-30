@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import type { OptionCharacters } from "../shared/api.ts";
 import { BUILT_IN_TRANSFORMS, type Shortcut } from "../shared/transforms.ts";
 import {
   capture,
   keyLabel,
+  rightOptionNote,
   shortcutLabel,
   shortcutNotes,
   type KeyboardLayout,
@@ -32,6 +34,24 @@ const AZERTY: KeyboardLayout = new Map([
   ["KeyQ", "a"],
   ["KeyA", "q"],
 ]);
+
+const POLISH_PRO_OPTION: OptionCharacters = {
+  0: "ą",
+  1: "ś",
+  4: "ķ",
+  6: "ż",
+  7: "ź",
+  8: "ć",
+  11: "ļ",
+  12: "Ō",
+  14: "ę",
+  16: "ī",
+  31: "ó",
+  37: "ł",
+  40: "Ż",
+  45: "ń",
+};
+const US_OPTION: OptionCharacters = { 0: "å", 1: "ß", 8: "ç", 14: "´", 31: "ø" };
 
 const context = { others: BUILT_IN_TRANSFORMS, layout: null };
 
@@ -147,30 +167,96 @@ describe("labels", () => {
 describe("shortcutNotes", () => {
   test("an Option or Command shortcut on the dictation key's side says which side fires", () => {
     const optionOne: Shortcut = { keycode: 18, modifiers: ["option", "command"] };
-    expect(shortcutNotes(optionOne, ["rightOption"])).toEqual([
+    expect(shortcutNotes(optionOne, ["rightOption"], {}, null)).toEqual([
       "Right Option starts dictation. This shortcut fires from the left Option key.",
     ]);
-    expect(shortcutNotes(optionOne, ["fn", "rightCommand"])).toEqual([
+    expect(shortcutNotes(optionOne, ["fn", "rightCommand"], {}, null)).toEqual([
       "Right Command starts dictation. This shortcut fires from the left Command key.",
     ]);
-    expect(shortcutNotes(optionOne, ["fn"])).toEqual([]);
-    expect(shortcutNotes({ keycode: 18, modifiers: ["control"] }, ["rightOption"])).toEqual([]);
+    expect(shortcutNotes(optionOne, ["fn"], {}, null)).toEqual([]);
+    expect(
+      shortcutNotes({ keycode: 18, modifiers: ["control"] }, ["rightOption"], {}, null),
+    ).toEqual([]);
   });
 
   test("an Option combination that types a character says it takes that character", () => {
     const note = "Option shortcuts replace the character this combination types in other apps.";
-    expect(shortcutNotes({ keycode: 18, modifiers: ["option"] }, ["fn"])).toEqual([note]);
-    expect(shortcutNotes({ keycode: 0, modifiers: ["option", "shift"] }, ["fn"])).toEqual([note]);
-    expect(shortcutNotes({ keycode: 18, modifiers: ["control", "option"] }, ["fn"])).toEqual([]);
-    expect(shortcutNotes({ keycode: 18, modifiers: ["option", "command"] }, ["fn"])).toEqual([]);
-    expect(shortcutNotes({ keycode: 123, modifiers: ["option"] }, ["fn"])).toEqual([]);
-    expect(shortcutNotes({ keycode: 122, modifiers: ["option"] }, ["fn"])).toEqual([]);
-    expect(shortcutNotes({ keycode: 36, modifiers: ["option"] }, ["fn"])).toEqual([]);
+    expect(shortcutNotes({ keycode: 18, modifiers: ["option"] }, ["fn"], {}, null)).toEqual([note]);
+    expect(shortcutNotes({ keycode: 0, modifiers: ["option", "shift"] }, ["fn"], {}, null)).toEqual(
+      [note],
+    );
+    expect(
+      shortcutNotes({ keycode: 18, modifiers: ["control", "option"] }, ["fn"], {}, null),
+    ).toEqual([]);
+    expect(
+      shortcutNotes({ keycode: 18, modifiers: ["option", "command"] }, ["fn"], {}, null),
+    ).toEqual([]);
+    expect(shortcutNotes({ keycode: 123, modifiers: ["option"] }, ["fn"], {}, null)).toEqual([]);
+    expect(shortcutNotes({ keycode: 122, modifiers: ["option"] }, ["fn"], {}, null)).toEqual([]);
+    expect(shortcutNotes({ keycode: 36, modifiers: ["option"] }, ["fn"], {}, null)).toEqual([]);
   });
 
   test("Option+Space says it takes the non-breaking space", () => {
-    expect(shortcutNotes({ keycode: 49, modifiers: ["option"] }, ["fn"])).toEqual([
+    expect(shortcutNotes({ keycode: 49, modifiers: ["option"] }, ["fn"], {}, null)).toEqual([
       "Option shortcuts replace the character this combination types in other apps.",
     ]);
+  });
+
+  test("an Option letter names the character it types on the user's layout", () => {
+    expect(
+      shortcutNotes({ keycode: 0, modifiers: ["option"] }, ["fn"], POLISH_PRO_OPTION, null),
+    ).toEqual(["⌥A types ą on your keyboard layout. This shortcut replaces it in other apps."]);
+    expect(shortcutNotes({ keycode: 0, modifiers: ["option"] }, ["fn"], US_OPTION, null)).toEqual([
+      "⌥A types å on your keyboard layout. This shortcut replaces it in other apps.",
+    ]);
+  });
+
+  test("falls back to the general note when the character is unknown or Shift changes it", () => {
+    const note = "Option shortcuts replace the character this combination types in other apps.";
+    const optionA: Shortcut = { keycode: 0, modifiers: ["option"] };
+    expect(shortcutNotes(optionA, ["fn"], {}, null)).toEqual([note]);
+    expect(
+      shortcutNotes(
+        { keycode: 0, modifiers: ["option", "shift"] },
+        ["fn"],
+        POLISH_PRO_OPTION,
+        null,
+      ),
+    ).toEqual([note]);
+    expect(
+      shortcutNotes(
+        { keycode: 0, modifiers: ["option", "command"] },
+        ["fn"],
+        POLISH_PRO_OPTION,
+        null,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("rightOptionNote", () => {
+  test("names accented letters the Option layer types", () => {
+    expect(rightOptionNote(POLISH_PRO_OPTION, null)).toBe(
+      "Right Option with a letter types characters like ą, ć and ę on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.",
+    );
+    expect(rightOptionNote(US_OPTION, null)).toContain("characters like å and ç on your");
+  });
+
+  test("reads the key's letter from the layout", () => {
+    expect(
+      rightOptionNote(
+        { 0: "ą", 12: "à" },
+        new Map([
+          ["KeyQ", "a"],
+          ["KeyA", "q"],
+        ]),
+      ),
+    ).toContain("like à on");
+  });
+
+  test("leaves out examples when the Option layer is unknown", () => {
+    expect(rightOptionNote({}, null)).toBe(
+      "Right Option with a letter types characters on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.",
+    );
   });
 });

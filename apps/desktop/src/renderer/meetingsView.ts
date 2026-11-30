@@ -24,7 +24,8 @@ import {
   type TranscriptEntry,
   type Voice,
 } from "../shared/meetings.ts";
-import { dayLabel, formatterCache, localDate, timeLabel } from "./historyView.ts";
+import { dateFormat } from "../shared/i18n/format.ts";
+import { localDate, recentDayLabel, timeLabel } from "./historyView.ts";
 
 export const CONSENT_REMINDER = "Always get consent before recording others.";
 
@@ -46,8 +47,8 @@ export function meetingDays(
   }));
 }
 
-const shortDate = formatterCache({ weekday: "short", month: "short", day: "numeric" });
-const shortDateWithYear = formatterCache({
+const shortDate = dateFormat({ weekday: "short", month: "short", day: "numeric" });
+const shortDateWithYear = dateFormat({
   weekday: "short",
   month: "short",
   day: "numeric",
@@ -55,8 +56,8 @@ const shortDateWithYear = formatterCache({
 });
 
 function meetingDayLabel(day: DayKey, today: DayKey, locale?: string): string {
-  const named = dayLabel(day, today, locale);
-  if (named === "Today" || named === "Yesterday") return named;
+  const recent = recentDayLabel(day, today, locale);
+  if (recent !== null) return recent;
   const format = day.slice(0, 4) === today.slice(0, 4) ? shortDate : shortDateWithYear;
   return format(locale).format(localDate(day));
 }

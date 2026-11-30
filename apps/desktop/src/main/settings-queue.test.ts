@@ -121,3 +121,18 @@ describe("settings queue", () => {
     await vi.waitFor(() => expect(settled).toBe(true));
   });
 });
+
+describe("persist", () => {
+  test("saves the current settings after the changes queued before it", async () => {
+    const { queue, saves } = withHeldSaves();
+    const changed = queue.run((current) => ({ ...current, showInDock: false }));
+    const persisted = queue.persist();
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    saves[0]!.release();
+    await changed;
+    await vi.waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1]!.next.showInDock).toBe(false);
+    saves[1]!.release();
+    await persisted;
+  });
+});

@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useId, useState, type KeyboardEvent } from "react";
 
-import type { Hotkey } from "../shared/api.ts";
+import type { Hotkey, OptionCharacters } from "../shared/api.ts";
 import type { Modifier, Shortcut, ShortcutHolder } from "../shared/transforms.ts";
 import { Button } from "./Button.tsx";
 import { Keys } from "./Keycap.tsx";
@@ -50,6 +50,7 @@ export function ShortcutPicker({
   value,
   others,
   layout,
+  optionCharacters,
   dictationKeys,
   invalid,
   onChange,
@@ -58,6 +59,7 @@ export function ShortcutPicker({
   value: Shortcut | null;
   others: readonly ShortcutHolder[];
   layout: KeyboardLayout | null;
+  optionCharacters: OptionCharacters;
   dictationKeys: readonly Hotkey[];
   invalid: boolean;
   onChange: (shortcut: Shortcut | null) => void;
@@ -99,7 +101,7 @@ export function ShortcutPicker({
     }
   }
 
-  const notes = value === null ? [] : shortcutNotes(value, dictationKeys);
+  const notes = value === null ? [] : shortcutNotes(value, dictationKeys, optionCharacters, layout);
   return (
     <div {...stylex.props(form.field)}>
       <span id={labelId} {...stylex.props(settings.rowTitle)}>

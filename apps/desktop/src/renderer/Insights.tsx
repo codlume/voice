@@ -5,6 +5,7 @@ import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import type { DayKey } from "../shared/insights.ts";
 import type { Assignment } from "../shared/style.ts";
+import { dateFormat } from "../shared/i18n/format.ts";
 import { Card } from "./Card.tsx";
 import { Popover, PopoverPopup, PopoverTrigger } from "./Popover.tsx";
 import { ProgressBar } from "./Skeleton.tsx";
@@ -24,6 +25,7 @@ import { HelpTitle } from "./HelpPopover.tsx";
 import { appNames, CATEGORY_LABELS } from "./styleView.ts";
 import { color, icon, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
+import { useLocale } from "./locale.tsx";
 import { useInsights } from "./useInsights.ts";
 import { useInstalledApps } from "./useInstalledApps.ts";
 import { useToday } from "./useToday.ts";
@@ -270,18 +272,20 @@ function Stat({
   );
 }
 
-const count = (n: number, one: string, many: string) =>
-  `${n.toLocaleString()} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many: string, locale: string | undefined) =>
+  `${n.toLocaleString(locale)} ${n === 1 ? one : many}`;
 
-const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
+const weekday = dateFormat({ weekday: "short", timeZone: "UTC" });
 const A_SUNDAY = Date.UTC(2026, 0, 4);
-const weekdayLabels = Array.from({ length: 7 }, (_, row) => ({
-  row,
-  label: row % 2 === 1 ? weekday.format(A_SUNDAY + row * DAY_MS) : "",
-}));
+const weekdayLabels = (locale: string | undefined) =>
+  Array.from({ length: 7 }, (_, row) => ({
+    row,
+    label: row % 2 === 1 ? weekday(locale).format(A_SUNDAY + row * DAY_MS) : "",
+  }));
 
 const HeatmapGrid = memo(function HeatmapGrid({ heatmap }: { heatmap: Heatmap }) {
   const [focused, setFocused] = useState<DayKey | null>(null);
+  const locale = useLocale();
   const cells = heatmap.weeks.flat().filter((cell) => cell !== null);
   const tabStop = cells.some((cell) => cell.day === focused) ? focused : cells.at(-1)?.day;
   return (
@@ -293,8 +297,8 @@ const HeatmapGrid = memo(function HeatmapGrid({ heatmap }: { heatmap: Heatmap })
               {cells.map((cell) => (
                 <Tooltip.Trigger
                   key={cell.day}
-                  payload={cellLabel(cell)}
-                  render={<span role="img" aria-label={cellLabel(cell)} />}
+                  payload={cellLabel(cell, locale)}
+                  render={<span role="img" aria-label={cellLabel(cell, locale)} />}
                   tabIndex={cell.day === tabStop ? 0 : -1}
                   data-day={cell.day}
                   onFocus={() => setFocused(cell.day)}
@@ -329,6 +333,7 @@ function Activity({
   heatmap: Heatmap | null;
   fit: (element: HTMLElement | null) => void;
 }) {
+  const locale = useLocale();
   return (
     <div {...stylex.props(styles.heatmap)}>
       <span />
@@ -340,7 +345,7 @@ function Activity({
         ))}
       </div>
       <div aria-hidden="true" {...stylex.props(styles.weekdays)}>
-        {weekdayLabels.map(({ row, label }) => (
+        {weekdayLabels(locale).map(({ row, label }) => (
           <span key={row}>{label}</span>
         ))}
       </div>
@@ -357,6 +362,7 @@ function Activity({
 }
 
 function WhereYouDictate({ where }: { where: UsageView }) {
+  const locale = useLocale();
   return (
     <Stat
       label="Where you dictate"
@@ -368,7 +374,7 @@ function WhereYouDictate({ where }: { where: UsageView }) {
       ) : (
         <>
           <p {...stylex.props(styles.value)}>
-            {where.appsUsed.toLocaleString()}{" "}
+            {where.appsUsed.toLocaleString(locale)}{" "}
             <span {...stylex.props(styles.unit)}>
               {where.appsUsed === 1 ? "app used" : "apps used"}
             </span>
@@ -383,7 +389,7 @@ function WhereYouDictate({ where }: { where: UsageView }) {
                   </span>
                   <span {...stylex.props(styles.share)}>{share}%</span>
                   <span {...stylex.props(styles.sessions)}>
-                    {count(sessions, "dictation", "dictations")}
+                    {count(sessions, "dictation", "dictations", locale)}
                   </span>
                 </li>
               ))}
@@ -417,9 +423,10 @@ export const Insights = memo(function Insights({
   const today = useToday();
   const installed = useInstalledApps().apps;
   const [fit, weeks] = useWeeksThatFit();
+  const locale = useLocale();
   const view = useMemo(
-    () => insights && insightsView(insights, today, weeks ?? 1),
-    [insights, today, weeks],
+    () => insights && insightsView(insights, today, weeks ?? 1, locale),
+    [insights, today, weeks, locale],
   );
   const where = useMemo(
     () => insights && usage(insights, appNames(assignments, installed)),
@@ -448,7 +455,7 @@ export const Insights = memo(function Insights({
               help="insights.pace"
               info={
                 view.pace
-                  ? `Your pace over your last ${count(view.pace.sessions, "dictation", "dictations")}, not counting the quiet before and after you speak. The average typist does ${Math.round(TYPING_WPM)} WPM.`
+                  ? `Your pace over your last ${count(view.pace.sessions, "dictation", "dictations", locale)}, not counting the quiet before and after you speak. The average typist does ${Math.round(TYPING_WPM)} WPM.`
                   : undefined
               }
             >
@@ -468,11 +475,11 @@ export const Insights = memo(function Insights({
               )}
             </Stat>
             <Stat label="Words" help="insights.words">
-              <p {...stylex.props(styles.value)}>{view.totalWords.toLocaleString()}</p>
+              <p {...stylex.props(styles.value)}>{view.totalWords.toLocaleString(locale)}</p>
               <p {...stylex.props(styles.detail)}>words dictated</p>
             </Stat>
             <Stat label="Fixes made by Voice" help="insights.fixes">
-              <p {...stylex.props(styles.value)}>{view.fixes.total.toLocaleString()}</p>
+              <p {...stylex.props(styles.value)}>{view.fixes.total.toLocaleString(locale)}</p>
               {view.fixes.total === 0 ? (
                 <p {...stylex.props(styles.detail)}>None yet</p>
               ) : (
@@ -485,7 +492,7 @@ export const Insights = memo(function Insights({
                       </Info>
                       {view.fixes.corrected < view.fixes.total && (
                         <span {...stylex.props(styles.count)}>
-                          {view.fixes.corrected.toLocaleString()}
+                          {view.fixes.corrected.toLocaleString(locale)}
                         </span>
                       )}
                     </li>
@@ -496,7 +503,7 @@ export const Insights = memo(function Insights({
                       <Info label="dictionary fixes">Corrections from your dictionary</Info>
                       {view.fixes.dictionaryFixes < view.fixes.total && (
                         <span {...stylex.props(styles.count)}>
-                          {view.fixes.dictionaryFixes.toLocaleString()}
+                          {view.fixes.dictionaryFixes.toLocaleString(locale)}
                         </span>
                       )}
                     </li>

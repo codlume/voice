@@ -43,12 +43,17 @@ describe("snippetProblem", () => {
     },
   );
 
-  test("a trigger another snippet already uses, up to case, accents, and spacing, is rejected", () => {
+  test("a trigger another snippet already uses, up to case, spacing, and Unicode form, is rejected", () => {
     const taken = { field: "trigger", message: "This trigger is already used by another snippet." };
     expect(snippetProblem(snippet("2", "MY   Email", "other"), [email], [])).toEqual(taken);
     const cafe = snippet("3", "café", "Café Nero");
-    expect(snippetProblem(snippet("4", "cafe", "other"), [cafe], [])).toEqual(taken);
     expect(snippetProblem(snippet("4", "CAFÉ", "other"), [cafe], [])).toEqual(taken);
+    expect(snippetProblem(snippet("4", "cafe\u0301", "other"), [cafe], [])).toEqual(taken);
+  });
+
+  test("a trigger that differs from another only in accents is accepted, as the pass tells them apart", () => {
+    const cafe = snippet("3", "café", "Café Nero");
+    expect(snippetProblem(snippet("4", "cafe", "other"), [cafe], [])).toBeNull();
   });
 
   test("a trigger that differs from another only in punctuation is accepted, as the pass tells them apart", () => {
@@ -63,12 +68,13 @@ describe("snippetProblem", () => {
     );
   });
 
-  test("a trigger that is a dictionary phrase is rejected, whatever its case, accents, or spacing", () => {
+  test("a trigger that is a dictionary phrase is rejected, whatever its case or spacing", () => {
     const dictionary = [{ phrase: "Hadryś  signature" }];
-    expect(snippetProblem(snippet("2", "hadrys SIGNATURE", ""), [], dictionary)).toEqual({
+    expect(snippetProblem(snippet("2", "hadryś SIGNATURE", ""), [], dictionary)).toEqual({
       field: "trigger",
       message: "This trigger is already in your dictionary.",
     });
+    expect(snippetProblem(snippet("2", "hadrys signature", "x"), [], dictionary)).toBeNull();
   });
 
   test("a trigger that differs from a dictionary phrase only in punctuation is accepted", () => {
