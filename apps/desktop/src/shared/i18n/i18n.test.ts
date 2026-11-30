@@ -54,9 +54,7 @@ describe("messages", () => {
     expect(t("en-US", "wordCount", { count: 12_345 })).toBe("12,345 words");
   });
   test("fill in named values", () => {
-    expect(t("en", "uiLanguageDetail", { language: "English" })).toContain(
-      "System default is English,",
-    );
+    expect(t("en", "uiLanguageDetail", { language: "English" })).toContain("shows English now.");
   });
   test("pick Polish plural forms by the locale's rules", () => {
     const translate = translator(pl, "pl-PL");

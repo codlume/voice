@@ -3,7 +3,7 @@ export const en = {
   uiLanguageSection: "App language",
   uiLanguageTitle: "Display language",
   uiLanguageDetail:
-    "Used for Voice's own text, dates, and numbers. System default is {language}, the first of your preferred languages that Voice offers.",
+    "Used for Voice's own text, dates, and numbers. System default follows your preferred languages and shows {language} now.",
   uiLanguageSystem: "System default",
   uiLanguageSaveFailed: "Could not save app language.",
 } as const;
