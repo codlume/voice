@@ -818,7 +818,7 @@ describe("load and save", () => {
   test("migrates a saved settings file without a language to English", async () => {
     const file = NodePath.join(dir, "settings.json");
     await writeFile(file, JSON.stringify({ cleanup: { enabled: false, styling: "casual" } }));
-    expect(openSettings(file).settings).toMatchObject({
+    expect(openSettings(file, { systemLanguages: ["pl-PL"] }).settings).toMatchObject({
       dictationLanguage: "en",
       cleanup: { enabled: false, styles: everywhere("veryCasual"), assignments: [] },
     });
@@ -841,6 +841,43 @@ describe("load and save", () => {
 
   test("a missing file yields defaults", () => {
     expect(openSettings(NodePath.join(dir, "settings.json")).settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  test.each([
+    [["pl-PL", "en-US"], "pl"],
+    [["en-GB", "pl-PL"], "en"],
+    [["ja-JP"], "en"],
+    [["not a tag", "de-AT"], "de"],
+    [[], "en"],
+  ] as const)(
+    "a first run with system languages %j dictates in %j",
+    (systemLanguages, language) => {
+      const store = openSettings(NodePath.join(dir, "settings.json"), { systemLanguages });
+      expect(store.firstRun).toBe(true);
+      expect(store.settings).toEqual({ ...DEFAULT_SETTINGS, dictationLanguage: language });
+    },
+  );
+
+  test("the first run's language stays once saved, whatever the system says later", async () => {
+    const file = NodePath.join(dir, "settings.json");
+    const first = openSettings(file, { systemLanguages: ["pl-PL"] });
+    await first.save(first.settings);
+    const later = openSettings(file, { systemLanguages: ["de-DE"] });
+    expect(later.firstRun).toBe(false);
+    expect(later.settings.dictationLanguage).toBe("pl");
+  });
+
+  test.each([
+    ["a saved language", JSON.stringify({ dictationLanguage: "de" }), "de"],
+    ["an invalid language", JSON.stringify({ dictationLanguage: "xx" }), "en"],
+    ["no language", "{}", "en"],
+    ["a file that is not JSON", "{", "en"],
+  ])("an existing file with %s ignores the system languages", async (_, text, language) => {
+    const file = NodePath.join(dir, "settings.json");
+    await writeFile(file, text);
+    const store = openSettings(file, { systemLanguages: ["pl-PL"] });
+    expect(store.firstRun).toBe(false);
+    expect(store.settings.dictationLanguage).toBe(language);
   });
 
   test("a settings file from before diagnostics loads as off", async () => {

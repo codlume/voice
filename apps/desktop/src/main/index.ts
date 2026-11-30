@@ -275,11 +275,12 @@ async function main() {
     log: (message, entry) => log(message, entry),
   });
   handleCallbackUrl = account.handleCallbackUrl;
-  const settingsFile = openSettings(
-    NodePath.join(userData, "settings.json"),
-    installedChannel,
-    (message, entry) => log(message, entry),
-  );
+  const systemLanguages = app.getPreferredSystemLanguages();
+  const settingsFile = openSettings(NodePath.join(userData, "settings.json"), {
+    defaultChannel: installedChannel,
+    systemLanguages,
+    log: (message, entry) => log(message, entry),
+  });
   const { settings } = settingsFile;
   let lifecycle: "running" | "stopping" | "stopped" | "failed" = "running";
   let settingsQueue: SettingsQueue;
@@ -798,6 +799,9 @@ async function main() {
       if (next.zoomLevel !== previous.zoomLevel && zoomHub) applyZoom(zoomHub, next.zoomLevel);
     },
   });
+  // Saving the first run's choices keeps a later change of system language from changing them.
+  // The copy gets past the queue, which skips a change that returns the same settings.
+  if (settingsFile.firstRun) void settingsQueue.run((current) => ({ ...current })).catch(() => {});
 
   async function updateSettings(change: (settings: Settings) => Settings) {
     assertNotRestarting();
