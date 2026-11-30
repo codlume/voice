@@ -1,6 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
+import { useLocale } from "./locale.tsx";
 import { pageMotion } from "./pageMotion.ts";
 import { color, motion, radius, space } from "./tokens.stylex.ts";
 
@@ -48,11 +50,12 @@ const styles = stylex.create({
 });
 
 export function PageAnimationPreview() {
+  const locale = useLocale();
   const [plays, setPlays] = useState(0);
   return (
     <button
       type="button"
-      aria-label="Replay page animation preview"
+      aria-label={t(locale, "system.replayPageAnimationPreview")}
       onClick={() => setPlays(plays + 1)}
       {...stylex.props(styles.window)}
     >

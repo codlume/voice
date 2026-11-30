@@ -10,8 +10,10 @@ import {
   MIN_PAGE_ANIMATION_MS,
   PAGE_ANIMATION_STEP_MS,
 } from "../shared/api.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { Card } from "./Card.tsx";
 import { CommitSlider } from "./CommitSlider.tsx";
+import { useLocale } from "./locale.tsx";
 import { PageAnimationPreview } from "./PageAnimationPreview.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { resetTo, Row, Section, Segmented, styles, update } from "./settingsParts.tsx";
@@ -37,19 +39,12 @@ const motionStyles = stylex.create({
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-const themes = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-] as const satisfies readonly { value: Theme; label: string }[];
-
-const loginItemDetails: Record<LoginItem, string> = {
-  on: "Start Voice when you log in to your Mac, so dictation is ready right away.",
-  off: "Start Voice when you log in to your Mac, so dictation is ready right away.",
-  needsApproval:
-    "macOS needs your approval. Turn this on to open Login Items in System Settings, then allow Voice.",
-  unavailable: "Development builds can't open at login.",
-};
+const loginItemDetails = {
+  on: "system.openAtLoginDetail",
+  off: "system.openAtLoginDetail",
+  needsApproval: "system.openAtLoginNeedsApproval",
+  unavailable: "system.openAtLoginUnavailable",
+} as const satisfies Record<LoginItem, MessageKey>;
 
 export function SystemSettings({
   settings,
@@ -58,37 +53,44 @@ export function SystemSettings({
   settings: Settings;
   loginItem: LoginItem;
 }) {
+  const locale = useLocale();
+  const themes = [
+    { value: "system", label: t(locale, "system.themeSystem") },
+    { value: "light", label: t(locale, "system.themeLight") },
+    { value: "dark", label: t(locale, "system.themeDark") },
+  ] as const satisfies readonly { value: Theme; label: string }[];
   const loginAction = useAction();
   const audioAction = useAction();
   const appearanceAction = useAction();
   const motionAction = useAction();
   const changeLowerAudio = (lowerAudioWhileDictating: boolean) =>
-    update(audioAction, { lowerAudioWhileDictating });
+    update(audioAction, { lowerAudioWhileDictating }, locale);
   const changeLowerAudioBy = (lowerAudioByPercent: number) =>
-    update(audioAction, { lowerAudioByPercent });
+    update(audioAction, { lowerAudioByPercent }, locale);
   // A theme change flips every color at once, and controls with color transitions would tween for
   // a few frames while the rest of the window snaps. Transitions stay off until the new scheme has
   // painted. Adapted from T3 Code's useTheme (MIT, see THIRD_PARTY_NOTICES.md).
   const changeTheme = async (theme: Theme) => {
     const root = document.documentElement;
     root.classList.add("theme-switching");
-    await update(appearanceAction, { theme });
+    await update(appearanceAction, { theme }, locale);
     await nextFrame();
     await nextFrame();
     root.classList.remove("theme-switching");
   };
   const changePageAnimation = (pageAnimationMs: number) =>
-    update(motionAction, { pageAnimationMs });
-  const changeDock = (showInDock: boolean) => update(appearanceAction, { showInDock });
-  const changePill = (alwaysShowPill: boolean) => update(appearanceAction, { alwaysShowPill });
+    update(motionAction, { pageAnimationMs }, locale);
+  const changeDock = (showInDock: boolean) => update(appearanceAction, { showInDock }, locale);
+  const changePill = (alwaysShowPill: boolean) =>
+    update(appearanceAction, { alwaysShowPill }, locale);
   return (
     <div {...stylex.props(styles.page)}>
-      <Section label="Startup">
+      <Section label={t(locale, "system.startup")}>
         <Card>
           <Row
             nativeLabel
-            title="Open at login"
-            detail={loginItemDetails[loginItem]}
+            title={t(locale, "system.openAtLogin")}
+            detail={t(locale, loginItemDetails[loginItem])}
             disabled={loginItem === "unavailable"}
             onReset={undefined}
           >
@@ -99,7 +101,7 @@ export function SystemSettings({
               onChange={(on) =>
                 void loginAction.run(
                   () => hubApi().setOpenAtLogin(on),
-                  "Could not change open at login.",
+                  t(locale, "system.openAtLoginFailed"),
                 )
               }
             />
@@ -112,12 +114,12 @@ export function SystemSettings({
         )}
       </Section>
 
-      <Section label="Audio">
+      <Section label={t(locale, "system.audio")}>
         <Card>
           <Row
             nativeLabel
-            title="Lower audio while dictating"
-            detail="Turns down supported output devices while recording, then restores their volume."
+            title={t(locale, "system.lowerAudio")}
+            detail={t(locale, "system.lowerAudioDetail")}
             onReset={resetTo(
               settings.lowerAudioWhileDictating,
               DEFAULT_SETTINGS.lowerAudioWhileDictating,
@@ -131,8 +133,8 @@ export function SystemSettings({
             />
           </Row>
           <Row
-            title="Reduce volume by"
-            detail="100% mutes. Outputs without a volume control are muted."
+            title={t(locale, "system.reduceVolumeBy")}
+            detail={t(locale, "system.reduceVolumeByDetail")}
             disabled={!settings.lowerAudioWhileDictating}
             onReset={resetTo(
               settings.lowerAudioByPercent,
@@ -147,9 +149,9 @@ export function SystemSettings({
                 min={MIN_LOWER_AUDIO_PERCENT}
                 max={MAX_LOWER_AUDIO_PERCENT}
                 step={LOWER_AUDIO_STEP_PERCENT}
-                readout={(percent) => `${percent}%`}
-                label="Reduce volume by"
-                valueText={(percent) => `${percent} percent`}
+                readout={(percent) => t(locale, "system.percentReadout", { percent })}
+                label={t(locale, "system.reduceVolumeBy")}
+                valueText={(percent) => t(locale, "system.percentValueText", { percent })}
                 disabled={!settings.lowerAudioWhileDictating}
               />
             </div>
@@ -162,27 +164,27 @@ export function SystemSettings({
         )}
       </Section>
 
-      <Section label="Appearance">
+      <Section label={t(locale, "system.appearance")}>
         <Card>
           <Row
-            title="Theme"
-            detail="Match your Mac, or pick light or dark."
+            title={t(locale, "system.theme")}
+            detail={t(locale, "system.themeDetail")}
             onReset={resetTo(settings.theme, DEFAULT_SETTINGS.theme, changeTheme)}
           >
             <Segmented options={themes} value={settings.theme} onChange={changeTheme} />
           </Row>
           <Row
             nativeLabel
-            title="Show in Dock"
-            detail="When off, Voice stays out of the Dock and Cmd-Tab. Open it from the menu bar."
+            title={t(locale, "system.showInDock")}
+            detail={t(locale, "system.showInDockDetail")}
             onReset={resetTo(settings.showInDock, DEFAULT_SETTINGS.showInDock, changeDock)}
           >
             <Switch id="setting-show-in-dock" checked={settings.showInDock} onChange={changeDock} />
           </Row>
           <Row
             nativeLabel
-            title="Show Flow Bar at all times"
-            detail="When off, the Flow Bar appears only while you dictate."
+            title={t(locale, "system.alwaysShowPill")}
+            detail={t(locale, "system.alwaysShowPillDetail")}
             onReset={resetTo(settings.alwaysShowPill, DEFAULT_SETTINGS.alwaysShowPill, changePill)}
           >
             <Switch
@@ -199,11 +201,11 @@ export function SystemSettings({
         )}
       </Section>
 
-      <Section label="Motion">
+      <Section label={t(locale, "system.motion")}>
         <Card>
           <Row
-            title="Page animations"
-            detail="Set how fast pages and the sidebar move."
+            title={t(locale, "system.pageAnimations")}
+            detail={t(locale, "system.pageAnimationsDetail")}
             onReset={resetTo(
               settings.pageAnimationMs,
               DEFAULT_SETTINGS.pageAnimationMs,
@@ -218,15 +220,15 @@ export function SystemSettings({
                 min={MIN_PAGE_ANIMATION_MS}
                 max={MAX_PAGE_ANIMATION_MS}
                 step={PAGE_ANIMATION_STEP_MS}
-                readout={(ms) => `${ms} ms`}
-                label="Page animation duration"
-                valueText={(ms) => `${ms} milliseconds`}
+                readout={(ms) => t(locale, "system.millisecondsReadout", { ms })}
+                label={t(locale, "system.pageAnimationDuration")}
+                valueText={(ms) => t(locale, "system.millisecondsValueText", { ms })}
               />
             </div>
           </Row>
         </Card>
         <p {...stylex.props(styles.hint, styles.note, motionStyles.reducedMotionHint)}>
-          Reduce motion is on in your system settings, so pages change without animation.
+          {t(locale, "system.reducedMotionHint")}
         </p>
         {motionAction.error && (
           <p role="alert" {...stylex.props(pageStyles.error, styles.note)}>
