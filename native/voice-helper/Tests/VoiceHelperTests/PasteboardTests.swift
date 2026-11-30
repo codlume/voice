@@ -45,6 +45,8 @@ private final class ScratchClipboard {
     }
 }
 
+private func scalars(_ text: String?) -> [Unicode.Scalar]? { text.map { Array($0.unicodeScalars) } }
+
 @Suite @MainActor struct PasteboardTests {
     @Test func aHelperExitingRightAfterAPasteLeavesTheTranscriptUntilItsRestoreIsDue() async {
         let clipboard = ScratchClipboard()
@@ -183,6 +185,36 @@ private final class ScratchClipboard {
 
         #expect(clipboard.text == "kept transcript")
         #expect(clipboard.board.types?.contains(NSPasteboard.PasteboardType(concealedPasteboardType)) == true)
+    }
+
+    // Swift String == is canonical equivalence, so only scalars show decomposed text stays decomposed.
+    @Test func aPasteAndItsRestoreCarryNonASCIITextWithItsExactCodePoints() {
+        let composed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".precomposedStringWithCanonicalMapping
+        let decomposed = composed.decomposedStringWithCanonicalMapping
+        #expect(Array(decomposed.unicodeScalars) != Array(composed.unicodeScalars))
+        for (user, transcript) in [(composed, decomposed), (decomposed, composed)] {
+            let clipboard = ScratchClipboard()
+            defer { clipboard.close() }
+            clipboard.holds(user)
+
+            let write = clipboard.paste(transcript)
+            #expect(scalars(clipboard.text) == scalars(transcript))
+
+            clipboard.pasteboard.restore(write: write)
+            #expect(scalars(clipboard.text) == scalars(user))
+        }
+    }
+
+    @Test func aKeptNonASCIITranscriptComesBackWithItsExactCodePoints() {
+        let decomposed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".decomposedStringWithCanonicalMapping
+        let clipboard = ScratchClipboard()
+        defer { clipboard.close() }
+        clipboard.holds("user")
+        _ = clipboard.paste(decomposed, keepOnClipboard: true)
+
+        clipboard.pasteboard.restore(write: clipboard.paste("rewrite"))
+
+        #expect(scalars(clipboard.text) == scalars(decomposed))
     }
 
     @Test func theCopyKeystrokeIsPostedFromTheMainThread() async {
