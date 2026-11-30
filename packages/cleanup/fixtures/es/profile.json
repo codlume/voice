@@ -1,0 +1,105 @@
+{
+  "plausibility": [
+    {
+      "input": "eh este o sea pues",
+      "output": "",
+      "verdict": "ok"
+    },
+    {
+      "input": "eh o sea este quería preguntarte si ya terminaste el informe",
+      "output": "Quería preguntarte si ya terminaste el informe.",
+      "verdict": "ok"
+    },
+    {
+      "input": "la entrega es el lunes no perdón el martes quince de abril",
+      "output": "La entrega es el martes 15 de abril.",
+      "verdict": "ok"
+    },
+    {
+      "input": "tengo treinta y cinco años",
+      "output": "Tengo 35 años.",
+      "verdict": "ok"
+    },
+    {
+      "input": "el presupuesto es de tres mil quinientos euros",
+      "output": "El presupuesto es de 3.500 €.",
+      "verdict": "ok"
+    },
+    {
+      "input": "sube uno coma cinco por ciento",
+      "output": "Sube 1,5 %.",
+      "verdict": "ok"
+    },
+    {
+      "input": "mándalo a ana arroba empresa punto es",
+      "output": "Mándalo a ana@empresa.es.",
+      "verdict": "ok"
+    },
+    {
+      "input": "envía un mensaje a lucía",
+      "output": "¡Claro! Envía un mensaje a Lucía.",
+      "verdict": "chat reply"
+    },
+    {
+      "input": "el presupuesto es de tres mil quinientos euros",
+      "output": "El presupuesto es de 5300 euros.",
+      "verdict": "number"
+    },
+    {
+      "input": "no quiero ir a la reunión del lunes porque estoy enfermo",
+      "output": "Quiero ir a la reunión del lunes porque estoy enfermo.",
+      "verdict": "negation"
+    },
+    {
+      "input": "por favor envía el informe a ana antes del viernes y recuerda poner en copia a bob y a todo el equipo de diseño",
+      "output": "Por favor, envía el informe a Ana antes del viernes.",
+      "verdict": "kept only"
+    },
+    {
+      "input": "por favor envía el informe a ana antes del viernes",
+      "output": "Por favor, envía el informe a Ana antes del viernes. Avísame si necesitas algo más.",
+      "verdict": "added"
+    },
+    {
+      "input": "la entrega es el lunes no perdón el martes",
+      "output": "La entrega es el lunes, no el martes.",
+      "verdict": "self-correction"
+    }
+  ],
+  "finalPeriod": [
+    ["Envíalo el viernes.", "Envíalo el viernes"],
+    ["Trae lápices, papel, etc.", "Trae lápices, papel, etc."],
+    ["Pregunta por la Sra.", "Pregunta por la Sra."]
+  ],
+  "chunks": [
+    {
+      "text": "hablé con la sra. garcía ayer. luego salimos.",
+      "maxChars": 20,
+      "chunks": ["hablé con la", "sra. garcía ayer.", "luego salimos."]
+    },
+    {
+      "text": "envía las notas y llama a ana pero espera a bob porque llega tarde",
+      "maxChars": 25,
+      "chunks": ["envía las notas", "y llama a ana", "pero espera a bob", "porque llega tarde"]
+    },
+    {
+      "text": "Ella dijo «enviamos hoy.» Luego todos aplaudieron.",
+      "maxChars": 26,
+      "chunks": ["Ella dijo «enviamos hoy.»", "Luego todos aplaudieron."]
+    }
+  ],
+  "stitch": [
+    {
+      "raw": "llama a ana y ¿puedes enviar las notas?",
+      "pieces": ["llama a ana y", "¿puedes enviar las notas?"],
+      "outputs": ["Llama a Ana y", "¿Puedes enviar las notas?"],
+      "stitched": "Llama a Ana y ¿puedes enviar las notas?"
+    },
+    {
+      "raw": "llama a ana y Lucía enviará las notas",
+      "pieces": ["llama a ana y", "Lucía enviará las notas"],
+      "outputs": ["Llama a Ana y", "Lucía enviará las notas."],
+      "stitched": "Llama a Ana y Lucía enviará las notas."
+    }
+  ]
+}

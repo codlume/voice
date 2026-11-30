@@ -2,27 +2,48 @@ import { type Language, perLanguage } from "./language.ts";
 
 export const MAX_OUTPUT_RATIO = 3;
 
+const fold = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll(/['’]/g, "");
+
+const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const charClass = (chars: string) => `[${chars.replaceAll(/[\\\]^-]/g, "\\$&")}]`;
+
 const RULES = perLanguage((profile) => {
   const { numbers } = profile;
-  const numberWords = new Map([...numbers.cardinals, ...numbers.ordinals]);
-  const multiWord = [...profile.fillers, ...profile.spokenSymbols].filter((entry) =>
+  const folded = (list: readonly string[]) => list.map(fold);
+  const foldedKeys = <T>(entries: Iterable<readonly [string, T]>) =>
+    new Map([...entries].map(([word, value]) => [fold(word), value] as const));
+  const ordinals = foldedKeys(numbers.ordinals);
+  const numberWords = new Map([...foldedKeys(numbers.cardinals), ...ordinals]);
+  const multiWord = folded([...profile.fillers, ...profile.spokenSymbols]).filter((entry) =>
     entry.includes(" "),
   );
   const phrases: Record<string, string> = {
     ...Object.fromEntries(multiWord.map((phrase) => [phrase, ""])),
-    ...profile.phrases,
+    ...Object.fromEntries(
+      Object.entries(profile.phrases).map(([phrase, written]) => [fold(phrase), fold(written)]),
+    ),
   };
+  const { thousands, decimal } = numbers.separators;
   return {
-    chatOpeners: profile.chatOpeners,
-    fillers: new Set(profile.fillers),
-    spokenSymbols: new Set(profile.spokenSymbols),
-    numberFormatWords: new Set(profile.numberFormatWords),
+    chatOpeners: folded(profile.chatOpeners),
+    fillers: new Set(folded(profile.fillers)),
+    spokenSymbols: new Set(folded(profile.spokenSymbols)),
+    numberFormatWords: new Set(folded(profile.numberFormatWords)),
     numberWords,
-    ordinals: numbers.ordinals,
-    betweenDigits: numbers.betweenDigits,
-    joiners: new Set(numbers.joiners),
-    pronounsAfterOrdinal: new Set(numbers.pronounsAfterOrdinal),
-    negations: new Set(profile.negations),
+    ordinals,
+    countsOrdinals: numbers.countsOrdinals,
+    betweenDigits: foldedKeys(numbers.betweenDigits),
+    joiners: new Set(folded(numbers.joiners)),
+    joinAfter: numbers.joinersAfter === "tens" ? "unit" : "any",
+    pronounsAfterOrdinal: new Set(folded(numbers.pronounsAfterOrdinal)),
+    splitCompound: numbers.splitCompound,
+    negations: new Set(folded(profile.negations)),
+    corrections: new Set(folded(profile.corrections)),
     contractions: profile.contractions.flatMap(({ stems, suffixes }) => {
       const stemSet = new Set(stems);
       return Object.entries(suffixes).map(([suffix, written]) => ({
@@ -32,15 +53,23 @@ const RULES = perLanguage((profile) => {
       }));
     }),
     contractionStemSpellings: profile.contractionStemSpellings,
-    spellings: new Map(Object.entries(profile.spellings)),
+    spellings: foldedKeys(
+      Object.entries(profile.spellings).map(([word, written]) => [word, fold(written)] as const),
+    ),
     phrases,
     phrase: new RegExp(` (?:${Object.keys(phrases).join("|")})(?= )`, "g"),
-    ordinalSuffix: new RegExp(
-      String.raw`(?<=\p{N})(?:${numbers.ordinalSuffixes.join("|")})(?!\p{L})`,
-      "gu",
-    ),
-    decimalWord: ` ${numbers.decimalWord} `,
-    singleLetterWords: new Set(profile.singleLetterWords),
+    ordinalSuffix: numbers.ordinalSuffixes.length
+      ? new RegExp(
+          String.raw`(?<=\p{N})(?:${numbers.ordinalSuffixes.map(escape).join("|")})(?!\p{L})`,
+          "gu",
+        )
+      : undefined,
+    thousandsSeparator: thousands
+      ? new RegExp(String.raw`(?<=\p{N})${charClass(thousands)}(?=\p{N}{3}(?!\p{N}))`, "gu")
+      : undefined,
+    decimalSeparator: new RegExp(String.raw`(?<=\p{N})${charClass(decimal)}(?=\p{N})`, "gu"),
+    decimalWord: ` ${fold(numbers.decimalWord)} `,
+    singleLetterWords: new Set(folded(profile.singleLetterWords)),
     ...profile.thresholds,
   };
 });
@@ -77,7 +106,8 @@ function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
       found.push(between);
       return;
     }
-    if (rules.joiners.has(word) && accepts === "any" && rules.numberWords.has(next)) return;
+    if (rules.joiners.has(word) && accepts === rules.joinAfter && rules.numberWords.has(next))
+      return;
     if (rules.pronounsAfterOrdinal.has(word) && rules.ordinals.has(words[i - 1] ?? "")) return;
     const value = rules.numberWords.get(word);
     if (value === undefined) {
@@ -86,6 +116,7 @@ function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
     }
     if (value >= 100) {
       if (value === 100) group = (group || 1) * 100;
+      else if (value < 1_000) group += value;
       else {
         total += (group || 1) * value;
         group = 0;
@@ -98,7 +129,10 @@ function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
       accepts = value < 20 ? "none" : "unit";
     }
     open = true;
-    if (rules.ordinals.has(word)) flush(false);
+    const nextOrdinal = rules.ordinals.get(next);
+    const nextExtendsOrdinal =
+      nextOrdinal !== undefined && (accepts === "any" || (accepts === "unit" && nextOrdinal < 10));
+    if (rules.ordinals.has(word) && !nextExtendsOrdinal) flush(rules.countsOrdinals);
   });
   flush();
   return found;
@@ -130,20 +164,14 @@ function expandContraction(rules: Rules, word: string): string | undefined {
 }
 
 const INITIALISM_DOT = /(?<!\p{L})(\p{L})\.(?=\p{L}(?!\p{L}))/gu;
-const THOUSANDS_COMMA = /(?<=\p{N}),(?=\p{N}{3}(?!\p{N}))/gu;
-const DECIMAL_POINT = /(?<=\p{N})\.(?=\p{N})/gu;
 const LETTER_DIGIT_BOUNDARY = /(?<=\p{N})(?=\p{L})|(?<=\p{L})(?=\p{N})/gu;
 
 function normalize(rules: Rules, text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
-    .replaceAll(/['’]/g, "")
-    .replaceAll(INITIALISM_DOT, "$1")
-    .replaceAll(rules.ordinalSuffix, "")
-    .replaceAll(THOUSANDS_COMMA, "")
-    .replaceAll(DECIMAL_POINT, rules.decimalWord)
+  let normalized = fold(text).replaceAll(INITIALISM_DOT, "$1");
+  if (rules.ordinalSuffix) normalized = normalized.replaceAll(rules.ordinalSuffix, "");
+  if (rules.thousandsSeparator) normalized = normalized.replaceAll(rules.thousandsSeparator, "");
+  return normalized
+    .replaceAll(rules.decimalSeparator, rules.decimalWord)
     .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .replaceAll(LETTER_DIGIT_BOUNDARY, " ")
     .trim();
@@ -175,13 +203,52 @@ function spokenWords(rules: Rules, text: string): string[] {
     .replaceAll(rules.phrase, (match) => ` ${rules.phrases[match.slice(1)]}`)
     .split(" ")
     .filter(Boolean);
-  return joinSpelledLetters(rules, tokens).flatMap((word) =>
-    (rules.spellings.get(word) ?? expandContraction(rules, word) ?? word).split(" "),
-  );
+  return joinSpelledLetters(rules, tokens)
+    .flatMap((word) =>
+      (rules.spellings.get(word) ?? expandContraction(rules, word) ?? word).split(" "),
+    )
+    .flatMap((word) => splitNumberCompound(rules, word));
 }
 
-function contentWords(rules: Rules, text: string): string[] {
-  return spokenWords(rules, text).filter(
+function splitNumberCompound(rules: Rules, word: string): string[] {
+  if (!rules.splitCompound || rules.numberWords.has(word)) return [word];
+  const parts = word.split(rules.splitCompound);
+  return parts.length > 1 && parts.every((part) => rules.numberWords.has(part)) ? parts : [word];
+}
+
+const MAX_REPAIRED_WORDS = 3;
+
+// A spoken repair restarts the phrase it takes back: "am montag nein am dienstag". A cleanup may
+// drop the taken-back words with the markers, or keep the whole repair. Dropping only a marker
+// turns the repair into a contrast ("el lunes, no el martes"), so that is rejected.
+function withoutRepairs(rules: Rules, said: string[], cleaned: string[]): string[] {
+  if (rules.corrections.size === 0) return said;
+  const kept = new Set(cleaned);
+  const spoken = said.flatMap((word, i) => (rules.fillers.has(word) ? [] : [i]));
+  const taken = new Set<number>();
+  const isMarker = (k: number) => rules.corrections.has(said[spoken[k] ?? -1] ?? "");
+  spoken.forEach((_, at) => {
+    if (!isMarker(at) || isMarker(at - 1)) return;
+    let end = at;
+    while (isMarker(end)) end++;
+    const restart = said[spoken[end] ?? -1];
+    let frame = at - 2;
+    while (frame >= Math.max(0, at - 1 - MAX_REPAIRED_WORDS) && said[spoken[frame]!] !== restart)
+      frame--;
+    if (restart === undefined || frame < Math.max(0, at - 1 - MAX_REPAIRED_WORDS)) return;
+    const repaired = spoken.slice(frame + 1, at);
+    const markers = spoken.slice(at, end);
+    if (repaired.every((i) => !kept.has(said[i]!))) {
+      for (const i of [...repaired, ...markers]) taken.add(i);
+    } else if (!markers.every((i) => kept.has(said[i]!))) {
+      throw new Error("Cleanup changed a self-correction the user said");
+    }
+  });
+  return said.filter((_, i) => !taken.has(i));
+}
+
+function contentWords(rules: Rules, words: string[]): string[] {
+  return words.filter(
     (word) =>
       !rules.fillers.has(word) &&
       !rules.spokenSymbols.has(word) &&
@@ -223,6 +290,10 @@ export function wordSurvival(
   language: Language = "en",
 ): WordSurvival {
   const rules = RULES[language];
+  return survival(rules, spokenWords(rules, input), spokenWords(rules, output));
+}
+
+function survival(rules: Rules, input: string[], output: string[]): WordSurvival {
   const said = withoutFalseStarts(contentWords(rules, input));
   if (said.length === 0) return { multisetRecall: 1, headRecall: 1, tailRecall: 1 };
   const remaining = new Map<string, number>();
@@ -262,7 +333,8 @@ export function assertPlausibleCleanup(
   );
   if (opener && !` ${said.join(" ")} `.includes(` ${opener} `))
     throw new Error("Cleanup output reads like a chat reply");
-  const { multisetRecall, headRecall, tailRecall } = wordSurvival(input, output, language);
+  const meant = withoutRepairs(rules, said, cleaned);
+  const { multisetRecall, headRecall, tailRecall } = survival(rules, meant, cleaned);
   if (multisetRecall < rules.minWordRecall) {
     throw new Error(
       output.trim()
@@ -276,14 +348,14 @@ export function assertPlausibleCleanup(
     throw new Error(`Cleanup kept only ${Math.round(tailRecall * 100)}% of the closing words`);
   if (
     !outputNumbersSpellInputDigits(
-      spokenNumbersAsDigits(rules, said),
+      spokenNumbersAsDigits(rules, meant),
       spokenNumbersAsDigits(rules, cleaned),
     )
   )
     throw new Error("Cleanup changed a number the user said");
-  if (negations(rules, said) !== negations(rules, cleaned))
+  if (negations(rules, meant) !== negations(rules, cleaned))
     throw new Error("Cleanup changed a negation the user said");
-  const added = wordSurvival(output, input, language);
+  const added = survival(rules, cleaned, said);
   const kept = Math.min(added.multisetRecall, added.headRecall, added.tailRecall);
   if (kept < rules.minWordRecall)
     throw new Error(`Cleanup added words that were not said (${Math.round(kept * 100)}% said)`);
