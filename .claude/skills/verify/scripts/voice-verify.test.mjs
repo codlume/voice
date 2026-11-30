@@ -61,6 +61,8 @@ test("cold doctor and help run without dependencies and leave caches untouched",
   for (const path of ["apps/desktop/src", "native/voice-helper/Sources"])
     mkdirSync(join(checkout, path), { recursive: true });
   writeFileSync(join(checkout, "package.json"), '{"type":"module"}');
+  mkdirSync(join(checkout, "test-fixtures/audio"), { recursive: true });
+  writeFileSync(join(checkout, "test-fixtures/audio/short.wav"), "synthetic test placeholder");
   const cache = join(dir, "models-must-not-be-created");
   const temp = join(dir, "temp");
   mkdirSync(temp);
@@ -78,6 +80,7 @@ test("cold doctor and help run without dependencies and leave caches untouched",
     electron: "missing: run pnpm install",
   });
   assert.equal(report.instance, "none");
+  assert.equal(report.fixtures, "missing: run node scripts/fixtures.mjs");
   assert.deepEqual(report.testModels, {
     asr: "will download",
     voice: "will download",
@@ -92,16 +95,30 @@ test("cold doctor and help run without dependencies and leave caches untouched",
   const launch = run("launch");
   assert.notEqual(launch.status, 0);
   assert.match(launch.stderr, /Electron missing: run pnpm install/);
-  const scenario = spawnSync(process.execPath, [verify, "scenario", "short-dictation"], {
-    env: { ...process.env, TMPDIR: temp, VOICE_TEST_MODELS_DIR: cache },
-    encoding: "utf8",
-    timeout: 5000,
-  });
-  assert.equal(scenario.status, 1, scenario.stderr);
-  const blocked = JSON.parse(scenario.stdout);
-  assert.equal(blocked.status, "BLOCKED");
-  assert.ok(blocked.prerequisites.builds.length > 0);
-  assert.ok(blocked.prerequisites.models.length > 0);
+  const scenario = (...flags) =>
+    spawnSync(process.execPath, [verify, "scenario", ...flags], {
+      env: { ...process.env, TMPDIR: temp, VOICE_TEST_MODELS_DIR: cache },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+  for (const [flags, language] of [
+    [["short-dictation"], "en"],
+    [["short-dictation", "--language=pl"], "pl"],
+  ]) {
+    const result = scenario(...flags);
+    assert.equal(result.status, 1, result.stderr);
+    const blocked = JSON.parse(result.stdout);
+    assert.equal(blocked.status, "BLOCKED");
+    assert.equal(blocked.language, language);
+    assert.ok(blocked.prerequisites.builds.some(([id]) => id === "fixtures"));
+    assert.ok(blocked.prerequisites.models.length > 0);
+  }
+  const english = scenario("dictionary-word", "--language=de");
+  assert.equal(english.status, 1);
+  assert.match(english.stderr, /dictionary-word supports --language=en/);
+  const typo = scenario("short-dictation", "--lang=pl");
+  assert.equal(typo.status, 1);
+  assert.match(typo.stderr, /usage: scenario <name> \[--language=<language>\]/);
   assert.deepEqual(readdirSync(temp), []);
 });
 

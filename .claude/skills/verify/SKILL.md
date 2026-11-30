@@ -26,20 +26,25 @@ node .claude/skills/verify/scripts/voice-verify.mjs scenario short-dictation
 node .claude/skills/verify/scripts/voice-verify.mjs scenario cleanup-failure
 node .claude/skills/verify/scripts/voice-verify.mjs scenario dictionary-word
 node .claude/skills/verify/scripts/voice-verify.mjs scenario snippet-expansion
+node .claude/skills/verify/scripts/voice-verify.mjs scenario short-dictation --language=pl
 ```
 
 Each command owns a fresh disposable launch and teardown. Run it with no worktree verifier already recorded. Stop an interactive verifier yourself first. A scenario refuses existing instances and other Voice processes, and stops only the instance it launched, including failed attempts.
 
 Scenarios report unmet builds, model readiness, or Accessibility as `BLOCKED` and exit nonzero. Missing cached models require a normal `launch` to prepare them, followed by `stop`. A blocked run is not a pass.
 
-The scratch settings use hold `fn`, toggle `rightOption`, English, and cleanup on. The driver runs `dictate short.wav --key=toggle` through a real synthetic shortcut, file capture, ASR, cleanup, and insertion into the scratch textarea. It checks a new history ID, inserted status and outcome, exact target/history equality, and the fixture's Anna, meeting, time, and Thursday anchors. Model punctuation can vary.
+`--language` sets the dictation language and picks its fixture. It defaults to `en` (`short.wav`). `short-dictation` also takes `pl`, `de`, and `es` (`short-pl.wav`, `short-de.wav`, `short-es.wav`). The other scenarios take only `en`, because their rewrites and cleanup probe depend on the English fixture. Unsupported languages fail before launch.
+
+The scratch settings use hold `fn`, toggle `rightOption`, the chosen language, and cleanup on. The driver runs `dictate <fixture> --key=toggle` through a real synthetic shortcut, file capture, ASR, cleanup, and insertion into the scratch textarea. It checks a new history ID, inserted status and outcome, exact target/history equality, and the language's anchor words in both raw and inserted text. English anchors are Anna, meeting, the time, and Thursday. Polish, German, and Spanish anchors are the words for meeting and Thursday. Model punctuation can vary.
+
+Cleanup runs only for English today. A non-English run proves transcription and insertion, not cleanup. The `dictations` table in `scripts/scenarios.mjs` owns each fixture and its anchors.
 
 - `short-dictation` checks the complete insertion path.
 - `cleanup-failure` rejects the next cleanup call through the existing unpackaged adapter. It checks exact raw/history/target equality and the consumed rejection, then dictates again and checks normal cleanup succeeds with a new history ID. The probe dies with the disposable instance.
 - `dictionary-word` saves `THURSDAY` through the settings API and checks the saved spelling reaches the target while raw retains `Thursday`.
 - `snippet-expansion` clears dictionary entries and saves `Thursday` expanding to `Friday at noon`. It checks that exact expansion reaches the target while raw retains `Thursday`.
 
-Settings API calls establish preconditions. These scenarios prove dictation effects, not the Dictionary or Snippets creation dialogs. The command reports `PASS` only after its assertions and teardown succeed. Per-session `dictate` JSON and the scenario report stay in the existing temporary evidence directory. Run history in the feature map remains a separate record of completed checks.
+Settings API calls establish preconditions. These scenarios prove dictation effects, not the Dictionary or Snippets creation dialogs. The command reports `PASS` only after its assertions and teardown succeed. Per-session `dictate` JSON and the scenario report, `scenario-<name>-<language>.json`, stay in the existing temporary evidence directory. Run history in the feature map remains a separate record of completed checks.
 
 ## Launch
 
@@ -139,7 +144,7 @@ Proof standards:
 - Check side effects alongside the UI. Settings persist in `<userData>/settings.json`, so `cat` it before `stop` deletes it. Model installs are files in `<userData>/models`. Insertion is the target textarea's value (`inserted`) and the first of `(await window.voice.getHistory()).entries`. Main-process logs are in `<userData>/main.log`.
 - The scratch target is an Electron textarea, which exposes no focused accessibility element, so `dictate` inserts with `paste`. That writes the real clipboard for about a second, then restores it.
 - Test mode replaces only the microphone with a fixture WAV. The hotkey tap, ASR, cleanup, and insertion are the production code paths. Don't describe a fixture-driven run as proof of capture-device behavior.
-- Use only the synthetic fixtures (`test-fixtures/audio/*.wav`: `short`, `long`, `silence`, `url`, `language-trigger`). Never use real recordings.
+- Use only the synthetic fixtures (`test-fixtures/audio/*.wav`: `short`, `short-pl`, `short-de`, `short-es`, `long`, `silence`, `url`, `language-trigger`). Never use real recordings.
 
 ## Cleanup
 
