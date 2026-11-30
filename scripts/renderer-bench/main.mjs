@@ -54,6 +54,7 @@ let snapshot = {
   loginItem: "on",
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "ready" } },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   microphones: {
     kind: "ready",
     devices: [
@@ -63,6 +64,7 @@ let snapshot = {
     defaultUid: "builtin",
   },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: {
     kind: "signedIn",
     name: "Ada Lovelace",

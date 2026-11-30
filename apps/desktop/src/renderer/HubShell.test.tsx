@@ -28,6 +28,7 @@ const history: HistoryState = { entries: [], retention: "memory", saveFailed: fa
 const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   updates: {
     version: "0.0.1",
     installedChannel: "stable",
@@ -44,6 +45,7 @@ const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
     transform: { state: "installed" },
   },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice,

@@ -104,6 +104,7 @@ const transcript: TranscriptEntry[] = [
 const setUp: Snapshot = {
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   updates: {
     version: "0.0.1",
     installedChannel: "stable",
@@ -120,6 +121,7 @@ const setUp: Snapshot = {
     transform: { state: "installed" },
   },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice: null,

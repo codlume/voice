@@ -1,5 +1,7 @@
 import { cleanupLanguage } from "@voice/cleanup/language";
 
+import { preferredLanguage } from "./i18n/locale.ts";
+
 export const dictationLanguages = [
   { value: "en", label: "English" },
   { value: "auto", label: "Auto-detect" },
@@ -30,6 +32,14 @@ export const dictationLanguages = [
 ] as const;
 
 export type DictationLanguage = (typeof dictationLanguages)[number]["value"];
+
+const spokenLanguages = dictationLanguages.flatMap(({ value }) =>
+  value === "auto" ? [] : [value],
+);
+
+export function systemDictationLanguage(systemLanguages: readonly string[]): DictationLanguage {
+  return preferredLanguage(systemLanguages, spokenLanguages) ?? "en";
+}
 
 export function parseDictationLanguage(value: unknown): DictationLanguage {
   return dictationLanguages.find((language) => language.value === value)?.value ?? "en";

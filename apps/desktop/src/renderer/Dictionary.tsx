@@ -32,8 +32,9 @@ const copy: Copy = {
   title: "Dictionary",
   subtitle: "Teach Voice how to write names and terms, or swap a phrase for other text.",
   hint:
-    "Voice writes a word the way you saved it, whatever its case or accents in speech. Turn on " +
-    "“Replace with other text” to type something else instead.",
+    "Voice writes a word the way you saved it, whatever its case in speech. Accents count, so " +
+    "“cafe” and “café” are different words. Turn on “Replace with other text” to type " +
+    "something else instead.",
   deleteTitle: "Delete from dictionary?",
   editor: {
     add: { title: "Add to dictionary", save: "Add to dictionary" },

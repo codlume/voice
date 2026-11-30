@@ -13,6 +13,7 @@ import {
 } from "../shared/api.ts";
 import { parseBundleIds } from "../shared/app-categories.ts";
 import { copyText, parseHistoryRetention } from "../shared/history.ts";
+import { uiLocale } from "../shared/i18n/locale.ts";
 import { meetingMarkdown } from "../shared/meeting-markdown.ts";
 import {
   parseFolderDraft,
@@ -265,7 +266,12 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   async function markdownOf(id: MeetingId) {
     const meeting = meetings.get(id);
     if (!meeting) throw new Error("This meeting is no longer on this Mac.");
-    return { meeting, markdown: meetingMarkdown(meeting, await meetings.transcript(id)) };
+    const { settings, systemLanguages } = deps.store.state;
+    const locale = uiLocale(settings.uiLanguage, systemLanguages);
+    return {
+      meeting,
+      markdown: meetingMarkdown(meeting, await meetings.transcript(id), { locale }),
+    };
   }
 
   hubCommands.handle(Channel.getMeetings, () => meetings.loaded().then(meetings.state));

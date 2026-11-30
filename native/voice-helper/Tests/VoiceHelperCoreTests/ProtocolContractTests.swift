@@ -153,6 +153,8 @@ private func eventCases() -> [String: HelperEvent] {
         "microphones.changed": .microphonesChanged(devices: [microphone], defaultUid: "usb"),
         "microphones.changed.empty": .microphonesChanged(devices: [], defaultUid: nil),
         "microphones.unavailable": .microphonesUnavailable(message: "Synthetic device unavailable"),
+        "keyboard.changed": .keyboardChanged(optionCharacters: [14: "ę", 0: "ą"]),
+        "keyboard.changed.empty": .keyboardChanged(optionCharacters: [:]),
         "ready": .ready(version: helperProtocolVersion),
         "hotkey": .hotkey(action: .down, uptimeMs: 1234.5),
         "hotkey.up": .hotkey(action: .up, uptimeMs: 2345.5),
@@ -263,6 +265,7 @@ private func eventType(_ event: HelperEvent) -> String {
     switch event {
     case .microphonesChanged: "microphones.changed"
     case .microphonesUnavailable: "microphones.unavailable"
+    case .keyboardChanged: "keyboard.changed"
     case .ready: "ready"
     case .hotkey: "hotkey"
     case .transform: "transform"

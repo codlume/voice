@@ -631,8 +631,10 @@ describe("followSettings", () => {
         transform: { state: "missing" },
       },
       settings: { ...DEFAULT_SETTINGS, dictationLanguage: "en" },
+      systemLanguages: [],
       microphones: { kind: "loading" },
       microphoneTest: { kind: "off" },
+      optionCharacters: {},
       account: { kind: "signedOut" },
     });
     const cleanup = createCleanup({

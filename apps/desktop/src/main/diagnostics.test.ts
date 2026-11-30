@@ -205,8 +205,10 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
       transform: { state: "missing" },
     },
     settings: { ...DEFAULT_SETTINGS, diagnostics: initial },
+    systemLanguages: [],
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   let clock = Date.now();

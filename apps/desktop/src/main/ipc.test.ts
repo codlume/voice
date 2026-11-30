@@ -27,6 +27,7 @@ describe("Commands", () => {
       session: { kind: "idle" },
       alwaysShowPill: true,
       meeting: null,
+      lang: "en",
     }));
     // @ts-expect-error the Flow Bar owns getPillSnapshot
     hub.handle(Channel.getPillSnapshot, listener);

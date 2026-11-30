@@ -2,7 +2,7 @@ import { Field } from "@base-ui/react/field";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
-import type { Hotkey } from "../shared/api.ts";
+import type { Hotkey, OptionCharacters } from "../shared/api.ts";
 import {
   INSTRUCTION_MAX_LENGTH,
   TRANSFORM_NAME_MAX_LENGTH,
@@ -56,11 +56,13 @@ export function TransformFields({
   editor: { draft, edit, shown, message, saveOnEnter },
   others,
   layout,
+  optionCharacters,
   dictationKeys,
 }: {
   editor: Editor<Transform, TransformProblem["field"]>;
   others: readonly ShortcutHolder[];
   layout: KeyboardLayout | null;
+  optionCharacters: OptionCharacters;
   dictationKeys: readonly Hotkey[];
 }) {
   return (
@@ -109,6 +111,7 @@ export function TransformFields({
         value={draft.shortcut}
         others={others}
         layout={layout}
+        optionCharacters={optionCharacters}
         dictationKeys={dictationKeys}
         invalid={shown?.field === "shortcut"}
         onChange={(shortcut) => edit({ shortcut })}

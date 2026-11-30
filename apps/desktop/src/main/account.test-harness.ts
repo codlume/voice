@@ -204,6 +204,7 @@ export function harness(
       transform: { state: "missing" },
     },
     settings: DEFAULT_SETTINGS,
+    systemLanguages: [],
     updates: {
       version: "0.0.1",
       installedChannel: "nightly",
@@ -212,6 +213,7 @@ export function harness(
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: account.state,
   });
   const states: AccountState[] = [];
