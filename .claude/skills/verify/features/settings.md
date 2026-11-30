@@ -5,7 +5,8 @@ Settings holds the controls that aren't about style. General has the microphone 
 ## Sub-features
 
 - `settings-microphone`: choose an input device or System default, and run a level test.
-- `settings-language`: the spoken language, or Auto-detect. Cleanup is available only for English.
+- `settings-language`: the spoken language, or Auto-detect. Cleanup is available only for English. A fresh install starts on the Mac's first preferred language that Voice supports, else English. An existing settings file keeps its language.
+- `settings-ui-language`: `Display language` under App language: System default, which names the language it resolves to, or English. It sets Voice's own dates, numbers, and `<html lang>`. Voice ships only an English UI so far.
 - `settings-copy-to-clipboard`: `Copy transcript to clipboard`.
 - `settings-update-channel`: Stable or Nightly.
 - `settings-open-at-login`: unavailable in development builds by design.
