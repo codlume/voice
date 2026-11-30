@@ -1,4 +1,7 @@
+import { home } from "./en/home.ts";
+
 export const en = {
+  ...home,
   wordCount: { one: "{count} word", other: "{count} words" },
   uiLanguageSection: "App language",
   uiLanguageTitle: "Display language",
