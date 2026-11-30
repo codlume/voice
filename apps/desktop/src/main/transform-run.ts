@@ -6,7 +6,6 @@ import type {
   ModelStatus,
   PillState,
   SelectionFailure,
-  TransformFailureMessage,
   TransformOutcome,
 } from "../shared/api.ts";
 import type { TransformId } from "../shared/transforms.ts";
@@ -17,6 +16,7 @@ import {
   IDLE_AFTER_OTHER_MS,
 } from "./session.ts";
 import { budget, type Budget } from "./timing.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 export type SelectionVia = "accessibility" | "copy";
 
@@ -65,11 +65,6 @@ export const GENERATE_GRACE_MS = 2000;
 const GENERATE_BUDGET: Budget = { base: 15_000, perWord: 40, max: 60_000 };
 export const generateBudgetMs = (words: number) => budget(GENERATE_BUDGET, words);
 
-export const SELECTION_FAILED_MESSAGE = "Could not read the selection";
-export const TIMED_OUT_MESSAGE = "The transform took too long. Text unchanged";
-export const REJECTED_MESSAGE = "The transform gave no usable result. Text unchanged";
-export const ENGINE_STOPPED_MESSAGE = "The transform model stopped. Text unchanged";
-
 function finish(id: string, outcome: TransformOutcome): Step {
   const quick = outcome.kind === "inserted" || outcome.kind === "cancelled";
   const ms = quick ? IDLE_AFTER_INSERTED_MS : IDLE_AFTER_OTHER_MS;
@@ -82,21 +77,23 @@ function finish(id: string, outcome: TransformOutcome): Step {
   };
 }
 
-const failed = (message: TransformFailureMessage): TransformOutcome => ({
+const failed = (message: string): TransformOutcome => ({
   kind: "failed",
   message,
 });
+
+const failedWith = (key: PlainMessageKey) => failed(uiText(key));
 
 function generateFailure(failure: GenerateFailure): TransformOutcome {
   switch (failure.kind) {
     case "tooLong":
       return { kind: "tooLong", maxWords: failure.maxWords };
     case "timedOut":
-      return failed(TIMED_OUT_MESSAGE);
+      return failedWith("transformTimedOut");
     case "rejected":
-      return failed(REJECTED_MESSAGE);
+      return failedWith("transformRejected");
     case "error":
-      return failed(ENGINE_STOPPED_MESSAGE);
+      return failedWith("transformModelStopped");
   }
 }
 
@@ -149,7 +146,8 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     }
     case "selectionFailed": {
       if (state.phase !== "reading") return same;
-      if (event.failure === "failed") return finish(state.id, failed(SELECTION_FAILED_MESSAGE));
+      if (event.failure === "failed")
+        return finish(state.id, failedWith("transformSelectionFailed"));
       return finish(state.id, { kind: event.failure });
     }
     case "generated": {
@@ -189,7 +187,7 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     case "timedOut": {
       if (state.phase !== event.phase) return same;
       if (state.phase === "reading") return finish(state.id, failed(HELPER_TIMEOUT_MESSAGE));
-      if (state.phase === "generating") return finish(state.id, failed(TIMED_OUT_MESSAGE));
+      if (state.phase === "generating") return finish(state.id, failedWith("transformTimedOut"));
       return finish(state.id, { kind: "notInserted", reason: "failed" });
     }
     case "idleTimeout":

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 
+import { t } from "./i18n/catalog.ts";
 import {
   applyMeetingsChange,
   DEFAULT_MEETINGS_SETTINGS,
@@ -160,7 +161,7 @@ describe("meetings", () => {
 describe("meetingToggle", () => {
   const toggleWith = (status: MeetingStatus) => {
     const next = meetingToggle([meeting(A, 2), meeting(B, 1, { status })]);
-    return { ...next, label: meetingToggleLabels[next.kind] };
+    return { ...next, label: t("en", meetingToggleLabels[next.kind]) };
   };
 
   test.each<[MeetingStatus, object]>([

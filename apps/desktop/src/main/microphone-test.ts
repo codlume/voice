@@ -4,18 +4,17 @@ import type { MicrophoneTest as MicrophoneTestState } from "../shared/api.ts";
 import { START_TIMEOUT_MS } from "./dictation.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import type { Store } from "./store.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 export const MICROPHONE_TEST_MAX_MS = 30_000;
 
 type FailureReason = Extract<HelperEvent, { type: "microphone.test.failed" }>["reason"];
 
-const FAILURE_MESSAGES: Record<FailureReason, string> = {
-  permission:
-    "Voice does not have microphone access. Turn it on in System Settings > Privacy & Security > Microphone, then test again.",
-  device:
-    "Voice could not open this microphone. Choose another microphone, or check that it is connected.",
-  busy: "Finish dictating, then test again.",
-  unknown: "The microphone test failed. Test again, or choose another microphone.",
+const FAILURE_MESSAGES: Record<FailureReason, PlainMessageKey> = {
+  permission: "microphonePermissionDenied",
+  device: "microphoneDeviceFailed",
+  busy: "microphoneBusy",
+  unknown: "microphoneTestFailed",
 };
 
 export type MicrophoneTest = {
@@ -67,7 +66,7 @@ export function createMicrophoneTest(options: {
   function startTimedOut() {
     if (id) send({ type: "microphone.test.stop", id });
     clear();
-    show({ kind: "failed", message: "Voice could not start the microphone. Test again." });
+    show({ kind: "failed", message: uiText("microphoneStartFailed") });
   }
 
   function onHelperEvent(event: HelperEvent) {
@@ -88,7 +87,7 @@ export function createMicrophoneTest(options: {
       case "microphone.test.failed":
         if (event.id !== id) return;
         clear();
-        show({ kind: "failed", message: FAILURE_MESSAGES[event.reason] });
+        show({ kind: "failed", message: uiText(FAILURE_MESSAGES[event.reason]) });
         return;
     }
   }
@@ -96,10 +95,7 @@ export function createMicrophoneTest(options: {
   function helperExited() {
     if (!id) return;
     clear();
-    show({
-      kind: "failed",
-      message: "The microphone test stopped while Voice reconnected. Test again.",
-    });
+    show({ kind: "failed", message: uiText("microphoneTestReconnected") });
   }
 
   return { start, stop, onHelperEvent, helperExited };

@@ -1,4 +1,5 @@
 import { SPEAKER_TOKEN } from "@voice/cleanup/summary";
+import type { MessageKey } from "./i18n/catalog.ts";
 import type { Shortcut } from "./transforms.ts";
 
 export type MeetingId = string & { readonly __brand: "MeetingId" };
@@ -252,11 +253,11 @@ export function meetingToggle(meetings: readonly Meeting[]): MeetingToggle {
   return { kind: live.status.kind === "starting" ? "wait" : "stop", id: live.id };
 }
 
-export const meetingToggleLabels: Record<MeetingToggle["kind"], string> = {
-  start: "Start meeting",
-  stop: "Stop meeting",
-  wait: "Starting meeting…",
-};
+export const meetingToggleLabels = {
+  start: "meetingToggleStart",
+  stop: "meetingToggleStop",
+  wait: "meetingToggleWait",
+} as const satisfies Record<MeetingToggle["kind"], MessageKey>;
 
 /** `refused` carries a message for the user: the command did nothing. */
 export type MeetingCommandResult =

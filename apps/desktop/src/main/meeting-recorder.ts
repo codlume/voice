@@ -37,6 +37,7 @@ import {
 import type { MeetingSummarizer } from "./meeting-summary.ts";
 import type { MeetingsStore } from "./meetings-store.ts";
 import type { HelperCommand, HelperEvent, MeetingCursor } from "./protocol.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 export type MeetingRecorder = {
   start(): Promise<MeetingCommandResult>;
@@ -86,23 +87,21 @@ const PCM_FILES = ["mic.pcm", "system.pcm"] as const;
 const AUDIO_FILES = [...PCM_FILES, "output.ndjson", "audio.json"] as const;
 const PCM_BYTES_PER_MS = 32;
 
-const REFUSALS: Partial<Record<MeetingEvent["type"], string>> = {
-  pause: "The meeting is not recording.",
-  resume: "This meeting cannot be resumed now.",
-  stop: "The meeting is not recording.",
-  keep: "This meeting no longer asks to be kept.",
-  discard: "This meeting can no longer be discarded.",
-  generateSummary: "A summary cannot be written now.",
-  retryFinalPass: "There is no kept audio to transcribe again.",
-  deleteAudio: "There is no kept audio to delete.",
+const REFUSALS: Partial<Record<MeetingEvent["type"], PlainMessageKey>> = {
+  pause: "meetingNotRecording",
+  resume: "meetingCannotResume",
+  stop: "meetingNotRecording",
+  keep: "meetingNoLongerKeepable",
+  discard: "meetingNoLongerDiscardable",
+  generateSummary: "meetingSummaryNotNow",
+  retryFinalPass: "meetingNoAudioToRetranscribe",
+  deleteAudio: "meetingNoAudioToDelete",
 };
 
 /** What a command tells the user when one of its effects fails. Commands not listed report ok. */
-const FAILURES: Partial<Record<MeetingEvent["type"], string>> = {
-  deleteAudio: "The audio could not be deleted. Try again.",
+const FAILURES: Partial<Record<MeetingEvent["type"], PlainMessageKey>> = {
+  deleteAudio: "meetingAudioDeleteFailed",
 };
-
-const FAILED_START = "Recording could not start. Check your microphone, then try again.";
 
 const takesLiveLines = (meeting: Meeting) =>
   meeting.status.kind !== "summarizing" && meeting.status.kind !== "ready";
@@ -111,7 +110,7 @@ const takesLiveLines = (meeting: Meeting) =>
 function failureOf(effect: MeetingEffect): MeetingEvent | null {
   switch (effect.type) {
     case "startCapture":
-      return { type: "captureFailed", leg: effect.leg, message: FAILED_START };
+      return { type: "captureFailed", leg: effect.leg, message: uiText("meetingStartFailed") };
     case "drain":
       return { type: "stalled", watch: "drain" };
     case "finalize":
@@ -255,7 +254,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         if (sent) {
           starts.add(id);
         } else {
-          const message = "Voice is reconnecting. Try again.";
+          const message = uiText("meetingReconnecting");
           background("start", dispatch(id, { type: "captureFailed", leg: effect.leg, message }));
         }
         return;
@@ -575,28 +574,27 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   }
 
   async function command(id: MeetingId, event: MeetingEvent): Promise<MeetingCommandResult> {
-    if (!store.get(id))
-      return { kind: "refused", message: "This meeting is no longer on this Mac." };
+    if (!store.get(id)) return { kind: "refused", message: uiText("meetingGone") };
     if (event.type === "resume") {
       const other = store.state().meetings.find((meeting) => meeting.id !== id && isLive(meeting));
-      if (other) return { kind: "refused", message: "Stop the other meeting first." };
+      if (other) return { kind: "refused", message: uiText("meetingStopOtherFirst") };
     }
     if (event.type === "resume" && !(await finishDelete(id))) {
-      const message = "Voice could not clear this meeting's old audio. Try again.";
+      const message = uiText("meetingOldAudioClearFailed");
       return { kind: "refused", message };
     }
     const applied = await dispatch(id, event);
     const failure = applied === "failed" ? FAILURES[event.type] : undefined;
-    if (failure) return { kind: "refused", message: failure };
+    if (failure) return { kind: "refused", message: uiText(failure) };
     if (applied !== "unchanged") return { kind: "ok", id };
-    return { kind: "refused", message: REFUSALS[event.type] ?? "This cannot be done now." };
+    return { kind: "refused", message: uiText(REFUSALS[event.type] ?? "meetingCannotNow") };
   }
 
   async function start(): Promise<MeetingCommandResult> {
     await store.loaded();
     const { meetings } = store.state();
     if (meetings.some(isLive)) {
-      return { kind: "refused", message: "A meeting is already recording or paused." };
+      return { kind: "refused", message: uiText("meetingAlreadyLive") };
     }
     for (const meeting of meetings) {
       if (meeting.status.kind === "confirmingShort") await dispatch(meeting.id, { type: "keep" });
@@ -606,7 +604,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     await queue;
     return store.get(id)
       ? { kind: "ok", id }
-      : { kind: "refused", message: "Recording did not start." };
+      : { kind: "refused", message: uiText("meetingDidNotStart") };
   }
 
   return {
@@ -621,7 +619,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           case "stop":
             return command(next.id, { type: "stop" });
           case "wait":
-            return { kind: "refused", message: "The meeting is still starting." };
+            return { kind: "refused", message: uiText("meetingStillStarting") };
         }
       }),
     pause: (id) => command(id, { type: "pause" }),
@@ -690,7 +688,10 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           if (!meeting) return;
           log(`meetings: ${id} capture failed (${event.message})`);
           const failed = { type: "captureFailed", leg: meeting.spans.length } as const;
-          background(event.type, dispatch(id, { ...failed, message: FAILED_START }));
+          background(
+            event.type,
+            dispatch(id, { ...failed, message: uiText("meetingStartFailed") }),
+          );
           return;
         }
         case "meeting.segment": {
