@@ -36,7 +36,9 @@ describe("preferredLanguage", () => {
 describe("the UI language", () => {
   test.each([
     ["system", ["pl-PL", "en-GB"], "en", "en-GB"],
-    ["system", ["ja-JP"], "en", "en"],
+    ["system", ["pl-PL"], "en", "en-PL"],
+    ["system", ["ja-JP"], "en", "en-JP"],
+    ["system", ["ja"], "en", "en"],
     ["system", [], "en", "en"],
     ["en", ["pl-PL", "en-US"], "en", "en-US"],
   ] as const)(
@@ -74,6 +76,10 @@ describe("messages", () => {
 });
 
 describe("dates", () => {
+  test("keep the system's region when the UI language differs from the system's", () => {
+    const time = dateFormat({ timeStyle: "short" });
+    expect(time(uiLocale("system", ["pl-PL"])).format(new Date(2026, 10, 30, 22, 3))).toBe("22:03");
+  });
   test("name today and yesterday in the locale's words, capitalized", () => {
     expect([relativeDay(0, "en"), relativeDay(-1, "en")]).toEqual(["Today", "Yesterday"]);
     expect([relativeDay(0, "pl"), relativeDay(-1, "pl")]).toEqual(["Dzisiaj", "Wczoraj"]);

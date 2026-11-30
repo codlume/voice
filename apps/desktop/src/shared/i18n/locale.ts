@@ -3,13 +3,15 @@ export type UiLanguage = (typeof UI_LANGUAGES)[number];
 export const UI_LANGUAGE_SETTINGS = ["system", ...UI_LANGUAGES] as const;
 export type UiLanguageSetting = (typeof UI_LANGUAGE_SETTINGS)[number];
 
-function baseLanguage(tag: string): string | undefined {
+function parse(tag: string): Intl.Locale | undefined {
   try {
-    return new Intl.Locale(tag).language;
+    return new Intl.Locale(tag);
   } catch {
     return undefined;
   }
 }
+
+const baseLanguage = (tag: string) => parse(tag)?.language;
 
 export function preferredLanguage<T extends string>(
   systemLanguages: readonly string[],
@@ -33,5 +35,8 @@ export function uiLanguage(
 
 export function uiLocale(setting: UiLanguageSetting, systemLanguages: readonly string[]): string {
   const language = uiLanguage(setting, systemLanguages);
-  return systemLanguages.find((tag) => baseLanguage(tag) === language) ?? language;
+  const own = systemLanguages.find((tag) => baseLanguage(tag) === language);
+  if (own) return own;
+  const region = systemLanguages.map((tag) => parse(tag)?.region).find(Boolean);
+  return region ? `${language}-${region}` : language;
 }
