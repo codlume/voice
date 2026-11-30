@@ -11,6 +11,11 @@
       "verdict": "ok"
     },
     {
+      "input": "zadzwoń do anny znaczy do kasi",
+      "output": "Zadzwoń do Kasi.",
+      "verdict": "ok"
+    },
+    {
       "input": "no dobra to idziemy",
       "output": "No dobra, to idziemy.",
       "verdict": "ok"

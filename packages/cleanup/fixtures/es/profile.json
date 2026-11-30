@@ -11,6 +11,11 @@
       "verdict": "ok"
     },
     {
+      "input": "lo compro el lunes bueno el martes",
+      "output": "Lo compro el martes.",
+      "verdict": "ok"
+    },
+    {
       "input": "la entrega es el lunes no perdón el martes quince de abril",
       "output": "La entrega es el martes 15 de abril.",
       "verdict": "ok"

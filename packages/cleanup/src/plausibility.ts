@@ -224,7 +224,9 @@ const MAX_REPAIRED_WORDS = 3;
 function withoutRepairs(rules: Rules, said: string[], cleaned: string[]): string[] {
   if (rules.corrections.size === 0) return said;
   const kept = new Set(cleaned);
-  const spoken = said.flatMap((word, i) => (rules.fillers.has(word) ? [] : [i]));
+  const spoken = said.flatMap((word, i) =>
+    rules.fillers.has(word) && !rules.corrections.has(word) ? [] : [i],
+  );
   const taken = new Set<number>();
   const isMarker = (k: number) => rules.corrections.has(said[spoken[k] ?? -1] ?? "");
   spoken.forEach((_, at) => {
