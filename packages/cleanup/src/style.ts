@@ -1,9 +1,11 @@
+import { type Language, perLanguage } from "./language.ts";
+
 export const WRITING_STYLES = ["formal", "casual", "veryCasual"] as const;
 export type WritingStyle = (typeof WRITING_STYLES)[number];
 export const LAYOUTS = ["general", "email"] as const;
 export type CleanupStyle = { style: WritingStyle; layout: (typeof LAYOUTS)[number] };
 
-type Finish = { chunk(text: string): string; last(text: string): string };
+type Finish = { chunk(text: string): string; last(text: string, language: Language): string };
 
 const CASE_SENSITIVE = /:\/\/|[/@_=#]|\.[\p{L}\p{N}]{2,}|\p{Ll}\p{Lu}/u;
 
@@ -20,23 +22,29 @@ const FINISHES: Record<WritingStyle, Finish> = {
 export function finishOutputs(
   style: WritingStyle,
   outputs: readonly (string | undefined)[],
+  language: Language = "en",
 ): (string | undefined)[] {
   const { chunk, last } = FINISHES[style];
   const finished = outputs.map((output) => (output === undefined ? undefined : chunk(output)));
   const end = finished.findLastIndex((output) => output !== "");
   const ending = finished[end];
-  if (ending !== undefined) finished[end] = last(ending);
+  if (ending !== undefined) finished[end] = last(ending, language);
   return finished;
 }
 
-export function finishText(style: WritingStyle, text: string): string {
+export function finishText(style: WritingStyle, text: string, language: Language = "en"): string {
   const { chunk, last } = FINISHES[style];
-  return last(chunk(text));
+  return last(chunk(text), language);
 }
 
-const ABBREVIATION_END =
-  /(?:^|[^\p{L}\p{N}.])(?:(?:\p{L}\.){2,}|(?:etc|vs|dr|mr|mrs|ms|jr|sr|inc|ltd)\.)$/iu;
+const ABBREVIATION_END = perLanguage(
+  (profile) =>
+    new RegExp(
+      String.raw`(?:^|[^\p{L}\p{N}.])(?:(?:\p{L}\.){2,}|(?:${profile.abbreviations.final.join("|")})\.)$`,
+      "iu",
+    ),
+);
 
-export function dropFinalPeriod(text: string): string {
-  return /[^.]\.$/u.test(text) && !ABBREVIATION_END.test(text) ? text.slice(0, -1) : text;
+export function dropFinalPeriod(text: string, language: Language = "en"): string {
+  return /[^.]\.$/u.test(text) && !ABBREVIATION_END[language].test(text) ? text.slice(0, -1) : text;
 }

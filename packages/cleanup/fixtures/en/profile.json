@@ -1,0 +1,97 @@
+{
+  "plausibility": [
+    { "input": "um so like you know i mean", "output": "", "verdict": "ok" },
+    { "input": "um so we should uh ship it", "output": "We should ship it.", "verdict": "ok" },
+    {
+      "input": "i i think we should ship it",
+      "output": "I think we should ship it.",
+      "verdict": "ok"
+    },
+    {
+      "input": "i can't make it and they're late",
+      "output": "I cannot make it, and they are late.",
+      "verdict": "ok"
+    },
+    { "input": "im gonna call the doctor", "output": "I'm going to call the Dr.", "verdict": "ok" },
+    {
+      "input": "go to example dot com slash docs",
+      "output": "Go to example.com/docs.",
+      "verdict": "ok"
+    },
+    { "input": "the a p i is down", "output": "The API is down.", "verdict": "ok" },
+    { "input": "send an e mail et cetera", "output": "Send an email, etc.", "verdict": "ok" },
+    { "input": "meet on the twenty first", "output": "Meet on the 21st.", "verdict": "ok" },
+    {
+      "input": "the rate is one point five percent",
+      "output": "The rate is 1.5%.",
+      "verdict": "ok"
+    },
+    {
+      "input": "it costs two hundred and five dollars",
+      "output": "It costs $205.",
+      "verdict": "ok"
+    },
+    {
+      "input": "move the sync to thursday",
+      "output": "Sure! Move the sync to Thursday.",
+      "verdict": "chat reply"
+    },
+    {
+      "input": "the reservation is for room twelve",
+      "output": "The reservation is for room 21.",
+      "verdict": "number"
+    },
+    {
+      "input": "we can't ship this on friday because the release notes and the pricing page are still missing",
+      "output": "We can ship this on Friday because the release notes and the pricing page are still missing.",
+      "verdict": "negation"
+    },
+    {
+      "input": "please send the report to anna by friday and remember to copy bob and the whole design team on it",
+      "output": "Please send the report to Anna by Friday.",
+      "verdict": "kept only"
+    },
+    {
+      "input": "please send the report to anna by friday",
+      "output": "Please send the report to Anna by Friday. Let me know if you need anything else.",
+      "verdict": "added"
+    }
+  ],
+  "finalPeriod": [
+    ["Ship it on Friday.", "Ship it on Friday"],
+    ["Meet me at Acme Inc.", "Meet me at Acme Inc."],
+    ["Ask the team etc.", "Ask the team etc."],
+    ["We moved to the U.S.", "We moved to the U.S."]
+  ],
+  "chunks": [
+    {
+      "text": "I met Dr. Smith at the office. Then we left.",
+      "maxChars": 20,
+      "chunks": ["I met Dr.", "Smith at the office.", "Then we left."]
+    },
+    {
+      "text": "send the notes and call ada but wait for bob because he is late",
+      "maxChars": 25,
+      "chunks": ["send the notes", "and call ada", "but wait for bob", "because he is late"]
+    },
+    {
+      "text": "She said \"we ship today.\" Then everyone cheered.",
+      "maxChars": 30,
+      "chunks": ["She said \"we ship today.\"", "Then everyone cheered."]
+    }
+  ],
+  "stitch": [
+    {
+      "raw": "call ada and i'll send the notes",
+      "pieces": ["call ada and", "i'll send the notes"],
+      "outputs": ["Call Ada and", "I'll send the notes."],
+      "stitched": "Call Ada and I'll send the notes."
+    },
+    {
+      "raw": "call ada and (priya will send the notes)",
+      "pieces": ["call ada and", "(priya will send the notes)"],
+      "outputs": ["Call Ada and", "(Priya will send the notes)."],
+      "stitched": "Call Ada and (priya will send the notes)."
+    }
+  ]
+}
