@@ -67,7 +67,7 @@ describe("rewrite with snippets", () => {
     ]) {
       expect(expand(text, [email])).toEqual(only(EMAIL));
     }
-    expect(expand("Résumé.", [snippet("resume", "CV")])).toEqual(only("CV"));
+    expect(expand("Résumé.", [snippet("résumé", "CV")])).toEqual(only("CV"));
     expect(expand("E.g.", [snippet("e.g.", "for example")])).toEqual(only("for example"));
   });
 
@@ -129,12 +129,16 @@ describe("rewrite with snippets", () => {
     );
   });
 
-  test("a trigger matches without its accents, and an accented dictation matches a plain trigger", () => {
-    expect(expand("un cafe noir", [snippet("café", "Café Nero")])).toEqual(
-      inside("un Café Nero noir", 1),
-    );
+  test("accents tell triggers apart, in either direction", () => {
+    expect(expand("un cafe noir", [snippet("café", "Café Nero")])).toEqual(none("un cafe noir"));
     expect(expand("Hadryś signs", [snippet("hadrys", "Mateusz Hadryś")])).toEqual(
-      inside("Mateusz Hadryś signs", 1),
+      none("Hadryś signs"),
+    );
+  });
+
+  test("a decomposed dictation matches its composed trigger", () => {
+    expect(expand("mój adre\u0301s", [snippet("adrés", "ul. Prosta 1")])).toEqual(
+      inside("mój ul. Prosta 1", 1),
     );
   });
 
@@ -200,23 +204,44 @@ describe("rewrite with the dictionary", () => {
     );
   });
 
-  test("a word matches without its accents and gets them back", () => {
+  test("a word fixes case but never adds accents", () => {
     const entries = [word("Hadryś"), word("café")];
-    expect(fix("Mateusz hadrys met us at the cafe.", entries)).toBe(
-      "Mateusz Hadryś met us at the café.",
+    expect(fix("Mateusz hadryś met us at the cafe.", entries)).toBe(
+      "Mateusz Hadryś met us at the cafe.",
     );
   });
 
-  test("an accented transcript matches an entry saved without accents", () => {
-    expect(fix("Zoë said hi", [word("Zoe")])).toBe("Zoe said hi");
+  test("an entry without accents leaves the accented word alone", () => {
+    expect(fix("Zoë said hi", [word("Zoe")])).toBe("Zoë said hi");
+    expect(fix("Sąd orzekł", [replace("sad", "smutny")])).toBe("Sąd orzekł");
+    expect(fix("Feliz año nuevo", [replace("ano", "X")])).toBe("Feliz año nuevo");
+    expect(fix("мой дом", [replace("мои", "X")])).toBe("мой дом");
   });
 
-  test("a decomposed accent is replaced together with its letter", () => {
-    expect(fix("Hadryś wrote", [word("Hadryś")])).toBe("Hadryś wrote");
+  test("an entry and its accented twin each rewrite only their own word", () => {
+    const entries = [replace("sąd", "court"), replace("sad", "unhappy")];
+    expect(fix("sad sąd SĄD", entries)).toBe("unhappy court court");
+  });
+
+  test("a decomposed accent is matched and replaced together with its letter", () => {
+    expect(fix("Hadrys\u0301 wrote", [word("Hadryś")])).toBe("Hadryś wrote");
+    expect(fix("w sa\u0328dzie i sa\u0328d", [replace("sąd", "court")])).toBe(
+      "w sa\u0328dzie i court",
+    );
+  });
+
+  test("a composed transcript matches an entry saved decomposed", () => {
+    expect(rewrite("Hadryś wrote", { dictionary: [word("Hadrys\u0301")], snippets: [] })).toEqual(
+      none("Hadrys\u0301 wrote", 1),
+    );
+  });
+
+  test("a dotted capital I matches its own phrase", () => {
+    expect(fix("We flew to İzmir", [replace("İzmir", "Smyrna")])).toBe("We flew to Smyrna");
   });
 
   test("text outside a match keeps its accents and form", () => {
-    const text = "Zażółć gęślą jaźń, said hadrys, café au lait";
+    const text = "Zażółć gęślą jaźń, said hadryś, café au lait";
     expect(fix(text, [word("Hadryś")])).toBe("Zażółć gęślą jaźń, said Hadryś, café au lait");
   });
 
@@ -226,7 +251,7 @@ describe("rewrite with the dictionary", () => {
 
   test("a lowercase word keeps the capital the transcript gave its first letter", () => {
     expect(fix("Voice is great. voice memos", [word("voice")])).toBe("Voice is great. voice memos");
-    expect(fix("Cafe opens", [word("café")])).toBe("Café opens");
+    expect(fix("ŁÓDŹ is far", [word("łódź")])).toBe("Łódź is far");
   });
 
   test("a word saved with any capital is written exactly as saved", () => {
@@ -294,7 +319,7 @@ describe("rewrite with the dictionary", () => {
   });
 
   test("a dictation that is only a word keeps its punctuation and still goes through cleanup", () => {
-    expect(rewrite("Hadrys.", { dictionary: [word("Hadryś")], snippets: [] })).toEqual(
+    expect(rewrite("hadryś.", { dictionary: [word("Hadryś")], snippets: [] })).toEqual(
       none("Hadryś.", 1),
     );
   });
@@ -327,8 +352,8 @@ describe("rewrite with both lists", () => {
 
   test("a snippet whose trigger contains a dictionary phrase still fires", () => {
     expect(rewrite("btw thanks for coming", both)).toEqual(inside("ta! for coming", 1));
-    const menu: Rewrites = { dictionary, snippets: [snippet("cafe menu", "the menu")] };
-    expect(rewrite("the cafe menu please", menu)).toEqual(inside("the the menu please", 1));
+    const menu: Rewrites = { dictionary, snippets: [snippet("café menu", "the menu")] };
+    expect(rewrite("the café menu please", menu)).toEqual(inside("the the menu please", 1));
   });
 
   test("a snippet wins a trigger that is also a dictionary phrase", () => {
@@ -359,7 +384,7 @@ const count = (text: string, rewrites: Rewrites) => rewrite(text, rewrites).dict
 describe("dictionary fixes", () => {
   test("count each entry match that changed the words", () => {
     const dictionary = [word("Hadryś"), replace("btw", "by the way")];
-    expect(count("hadrys said btw, then btw again", { dictionary, snippets: [] })).toBe(3);
+    expect(count("hadryś said btw, then btw again", { dictionary, snippets: [] })).toBe(3);
   });
 
   test("a saved spelling the speech model already produced is not a fix", () => {
@@ -508,7 +533,7 @@ describe("finalRewrite", () => {
   });
 
   test("falls back to the raw transcript when cleanup lost a trigger", () => {
-    expect(finalRewrite("hadrys wants my email", "Hadrys wants it.", rewrites)).toEqual({
+    expect(finalRewrite("hadryś wants my email", "Hadryś wants it.", rewrites)).toEqual({
       ...inside(`Hadryś wants ${EMAIL}`, 1, 1),
       source: "raw",
     });
