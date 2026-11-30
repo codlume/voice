@@ -588,6 +588,14 @@ export function createDictation(options: DictationOptions): Dictation {
           microphones: { kind: "ready", devices: event.devices, defaultUid: event.defaultUid },
         }));
         return;
+      case "keyboard.changed":
+        store.update((s) => ({
+          ...s,
+          optionCharacters: Object.fromEntries(
+            event.optionCharacters.map(({ keycode, character }) => [keycode, character]),
+          ),
+        }));
+        return;
       case "microphones.unavailable":
         store.update((s) => ({
           ...s,

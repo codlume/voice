@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Trash2Icon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
-import type { ModelStatus, Settings, SettingsPatch } from "../shared/api.ts";
+import type { ModelStatus, OptionCharacters, Settings, SettingsPatch } from "../shared/api.ts";
 import {
   newTransformId,
   restoreDefaults,
@@ -148,10 +148,12 @@ const blank = (): Transform => ({
 export function Transforms({
   settings,
   model,
+  optionCharacters,
   onOpenModels,
 }: {
   settings: Settings;
   model: ModelStatus;
+  optionCharacters: OptionCharacters;
   onOpenModels: () => void;
 }) {
   const switchId = useId();
@@ -307,6 +309,7 @@ export function Transforms({
               editor={editor}
               others={[...items.filter(({ id }) => id !== editor.draft.id), meeting]}
               layout={layout}
+              optionCharacters={optionCharacters}
               dictationKeys={dictationKeys(settings)}
             />
           )}

@@ -104,6 +104,7 @@ const transcript: TranscriptEntry[] = [
 const setUp: Snapshot = {
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   updates: {
     version: "0.0.1",
     installedChannel: "stable",

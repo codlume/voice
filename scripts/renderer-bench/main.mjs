@@ -63,6 +63,7 @@ let snapshot = {
     defaultUid: "builtin",
   },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: {
     kind: "signedIn",
     name: "Ada Lovelace",
