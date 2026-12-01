@@ -32,7 +32,7 @@ const bullets: Transform = {
 
 describe("After dictation", () => {
   test("offers None first, then every transform in list order", () => {
-    expect(autoApplyOptions([...BUILT_IN_TRANSFORMS, bullets])).toEqual([
+    expect(autoApplyOptions([...BUILT_IN_TRANSFORMS, bullets], undefined)).toEqual([
       { value: NO_AUTO_APPLY, label: "None" },
       { value: "polish", label: "Polish" },
       { value: "prompt-engineer", label: "Prompt Engineer" },
@@ -62,14 +62,14 @@ describe("the switch", () => {
   });
 
   test("links to Models while the model is not usable", () => {
-    expect(modelLine(true, { state: "downloading", progress: 0.42 })).toEqual({
+    expect(modelLine(true, { state: "downloading", progress: 0.42 }, undefined)).toEqual({
       text: "Downloading the transform model, 42%.",
       linksToModels: true,
     });
-    expect(modelLine(true, { state: "missing" }).linksToModels).toBe(true);
-    expect(modelLine(true, { state: "failed", message: "x" }).linksToModels).toBe(true);
-    expect(modelLine(true, { state: "installed" }).linksToModels).toBe(false);
-    expect(modelLine(false, { state: "downloading" }).linksToModels).toBe(false);
+    expect(modelLine(true, { state: "missing" }, undefined).linksToModels).toBe(true);
+    expect(modelLine(true, { state: "failed", message: "x" }, undefined).linksToModels).toBe(true);
+    expect(modelLine(true, { state: "installed" }, undefined).linksToModels).toBe(false);
+    expect(modelLine(false, { state: "downloading" }, undefined).linksToModels).toBe(false);
   });
 });
 
@@ -82,17 +82,19 @@ describe("cards", () => {
 
 describe("Restore defaults", () => {
   test("says custom transforms stay", () => {
-    expect(restoreDescription(BUILT_IN_TRANSFORMS, null)).toBe(
+    expect(restoreDescription(BUILT_IN_TRANSFORMS, null, undefined)).toBe(
       "Polish and Prompt Engineer get their original name, instruction and shortcut back. Transforms you created stay as they are.",
     );
   });
 
   test("names a shortcut a built-in cannot take back, and who holds it", () => {
     const layout = new Map([["Digit1", "&"]]);
-    expect(restoreDescription([bullets], layout)).toContain(
+    expect(restoreDescription([bullets], layout, undefined)).toContain(
       "Polish comes back without ⌥&, which Bullets uses.",
     );
-    expect(restoreDescription([bullets], layout)).not.toContain("Prompt Engineer comes back");
+    expect(restoreDescription([bullets], layout, undefined)).not.toContain(
+      "Prompt Engineer comes back",
+    );
   });
 });
 
@@ -118,24 +120,24 @@ const ready: ModelStatus = { state: "ready" };
 
 describe("Settings > Shortcuts", () => {
   test("says the shortcuts do nothing while Transforms is off, even without the model", () => {
-    expect(shortcutsHint(transforms(false), ready)).toBe(
+    expect(shortcutsHint(transforms(false), ready, undefined)).toBe(
       "Transforms are off, so these shortcuts do nothing.",
     );
-    expect(shortcutsHint(transforms(false), { state: "missing" })).toBe(
+    expect(shortcutsHint(transforms(false), { state: "missing" }, undefined)).toBe(
       "Transforms are off, so these shortcuts do nothing.",
     );
-    expect(shortcutsHint(transforms(true), ready)).toBe(
+    expect(shortcutsHint(transforms(true), ready, undefined)).toBe(
       "Select text in any app and press a shortcut.",
     );
   });
 
   test("says when the shortcuts cannot run yet because of the model", () => {
-    expect(shortcutsHint(transforms(true), { state: "missing" })).toBe(
+    expect(shortcutsHint(transforms(true), { state: "missing" }, undefined)).toBe(
       "The transform model is not installed.",
     );
-    expect(shortcutsHint(transforms(true), { state: "downloading", progress: 0.42 })).toBe(
-      "Downloading the transform model, 42%.",
-    );
+    expect(
+      shortcutsHint(transforms(true), { state: "downloading", progress: 0.42 }, undefined),
+    ).toBe("Downloading the transform model, 42%.");
   });
 
   test("never says to press a shortcut when no transform has one", () => {
@@ -148,7 +150,7 @@ describe("Settings > Shortcuts", () => {
       },
     ];
     for (const enabled of [true, false]) {
-      expect(shortcutsHint(transforms(enabled, unbound), ready)).toBe(
+      expect(shortcutsHint(transforms(enabled, unbound), ready, undefined)).toBe(
         "None of your transforms has a shortcut.",
       );
     }
@@ -156,7 +158,9 @@ describe("Settings > Shortcuts", () => {
 
   test("an empty list says so whether Transforms is on or off", () => {
     for (const enabled of [true, false]) {
-      expect(shortcutsHint(transforms(enabled, []), ready)).toBe("You have no transforms.");
+      expect(shortcutsHint(transforms(enabled, []), ready, undefined)).toBe(
+        "You have no transforms.",
+      );
     }
   });
 });

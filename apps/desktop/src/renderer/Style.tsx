@@ -12,11 +12,13 @@ import { finishText, type WritingStyle } from "@voice/cleanup/style";
 import type { Settings as SettingsValue, SettingsPatch } from "../shared/api.ts";
 import { CATEGORIES, type Category } from "../shared/app-categories.ts";
 import type { DictationLanguage } from "../shared/dictation-language.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { AddToCategory, AssignmentChip } from "./StyleAssignments.tsx";
-import { bannerApps, CATEGORY_LABELS, chips } from "./styleView.ts";
+import { bannerApps, categoryLabel, chips } from "./styleView.ts";
 import { Switch } from "./Switch.tsx";
 import { segmentStyles } from "./ToggleGroup.tsx";
 import { color, elevation, leading, motion, radius, space, text } from "./tokens.stylex.ts";
@@ -25,25 +27,25 @@ import { useAction } from "./useAction.ts";
 import { useInstalledApps, type InstalledApps } from "./useInstalledApps.ts";
 import { hubApi } from "./voice.ts";
 
-const SEMI_FORMAL_EXAMPLES: Record<Category, string> = {
-  personal: "Hey, are you free for lunch tomorrow? Let's do 12 if that works for you.",
-  work: "Hey Anna, can we move the sync to Thursday at 3pm? I'll send the notes to the team.",
-  email: "Hi John,\n\nThanks for the update. I will review it tomorrow.",
-  other: "The quarterly numbers look good, and churn is down.",
-};
+const SEMI_FORMAL_EXAMPLES = {
+  personal: "styleExamplePersonal",
+  work: "styleExampleWork",
+  email: "styleExampleEmail",
+  other: "styleExampleOther",
+} as const satisfies Record<Category, MessageKey>;
 
-const APPLIES_IN: Record<Category, string> = {
-  personal: "personal messengers",
-  work: "workplace messengers",
-  email: "all major email apps",
-  other: "all other apps",
-};
+const APPLIES_IN = {
+  personal: "styleAppliesInPersonal",
+  work: "styleAppliesInWork",
+  email: "styleAppliesInEmail",
+  other: "styleAppliesInOther",
+} as const satisfies Record<Category, MessageKey>;
 
-const writingStyles: { value: WritingStyle; label: string; rule: string }[] = [
-  { value: "formal", label: "Formal", rule: "Caps + punctuation" },
-  { value: "casual", label: "Casual", rule: "Caps, no period at the end" },
-  { value: "veryCasual", label: "Very casual", rule: "No caps, no period at the end" },
-];
+const writingStyles = [
+  { value: "formal", label: "styleFormal", rule: "styleFormalRule" },
+  { value: "casual", label: "styleCasual", rule: "styleCasualRule" },
+  { value: "veryCasual", label: "styleVeryCasual", rule: "styleVeryCasualRule" },
+] as const satisfies readonly { value: WritingStyle; label: MessageKey; rule: MessageKey }[];
 
 const styles = stylex.create({
   page: { display: "flex", flexDirection: "column", gap: space.lg },
@@ -159,6 +161,7 @@ const styles = stylex.create({
 });
 
 export function Style({ settings }: { settings: SettingsValue }) {
+  const locale = useLocale();
   const name = useId();
   const cleanupId = useId();
   const action = useAction();
@@ -170,26 +173,28 @@ export function Style({ settings }: { settings: SettingsValue }) {
   const { assignments } = settings.cleanup;
 
   const changeCleanup = (cleanup: NonNullable<SettingsPatch["cleanup"]>) =>
-    run(() => hubApi().updateSettings({ cleanup }), "Could not save your style settings.");
+    run(() => hubApi().updateSettings({ cleanup }), t(locale, "styleSaveFailed"));
   const removeAssignment = (assignment: Assignment) =>
     run(
       () => hubApi().editAssignments({ op: "unassign", assignment }),
-      "Could not save your style settings.",
+      t(locale, "styleSaveFailed"),
     );
 
   return (
     <div {...stylex.props(styles.page)}>
       <header {...stylex.props(styles.header)}>
-        <h1 {...stylex.props(pageStyles.headline)}>Style</h1>
-        <p {...stylex.props(styles.subtitle)}>Choose how your dictation reads.</p>
+        <h1 {...stylex.props(pageStyles.headline)}>{t(locale, "styleTitle")}</h1>
+        <p {...stylex.props(styles.subtitle)}>{t(locale, "styleSubtitle")}</p>
       </header>
 
       <div {...stylex.props(styles.cleanup)}>
         <div {...stylex.props(styles.cleanupText)}>
           <label htmlFor={cleanupId} {...stylex.props(styles.title)}>
-            Clean up text
+            {t(locale, "styleCleanUpText")}
           </label>
-          <p {...stylex.props(styles.detail)}>{cleanupDetail(settings.dictationLanguage)}</p>
+          <p {...stylex.props(styles.detail)}>
+            {t(locale, cleanupDetail(settings.dictationLanguage))}
+          </p>
         </div>
         <Switch
           id={cleanupId}
@@ -217,7 +222,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
                 value === category && segmentStyles.on,
               )}
             >
-              {CATEGORY_LABELS[value]}
+              {categoryLabel(value, locale)}
             </Tabs.Tab>
           ))}
         </Tabs.List>
@@ -246,9 +251,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
       </Tabs.Root>
 
       <p {...stylex.props(styles.detail)}>
-        {cleanupEnabled
-          ? "Voice checks which app, and which website in a browser, you are dictating into, on this Mac only. Nothing is sent. Insights counts your words per app."
-          : "Turn on cleanup to apply a style. Your transcript is currently inserted as recognized."}
+        {t(locale, cleanupEnabled ? "styleCleanupOnNote" : "styleCleanupOffNote")}
       </p>
       {saveError && openPicker !== category && (
         <p role="alert" {...stylex.props(pageStyles.error)}>
@@ -259,13 +262,11 @@ export function Style({ settings }: { settings: SettingsValue }) {
   );
 }
 
-function cleanupDetail(language: DictationLanguage): string {
-  if (language === "auto") return "Cleans up text in the language Voice detects, on this Mac.";
-  if (s1MiniLanguage(language)) return "Removes filler words and fixes punctuation, on this Mac.";
-  if (profiledLanguage(language)) {
-    return "Removes hesitation sounds and applies your style, on this Mac.";
-  }
-  return "Applies your style, on this Mac.";
+function cleanupDetail(language: DictationLanguage) {
+  if (language === "auto") return "styleCleanupDetected";
+  if (s1MiniLanguage(language)) return "styleCleanupFillerWords";
+  if (profiledLanguage(language)) return "styleCleanupHesitation";
+  return "styleCleanupStyleOnly";
 }
 
 function AppliesIn({
@@ -285,12 +286,13 @@ function AppliesIn({
   onPickerOpenChange: (open: boolean) => void;
   onRemove: (assignment: Assignment) => void;
 }) {
+  const locale = useLocale();
   const addRef = useRef<HTMLButtonElement>(null);
   const { shown, overflow } = bannerApps(category, installed.apps, assignments);
   const hidden = overflow.join(", ");
   return (
     <div {...stylex.props(styles.banner)}>
-      <p {...stylex.props(styles.detail)}>This style applies in {APPLIES_IN[category]}</p>
+      <p {...stylex.props(styles.detail)}>{t(locale, APPLIES_IN[category])}</p>
       {shown.length > 0 && (
         <Tooltip.Provider delay={150} closeDelay={0}>
           <Tooltip.Root<string>>
@@ -310,7 +312,15 @@ function AppliesIn({
                   {overflow.length > 0 && (
                     <Tooltip.Trigger
                       payload={hidden}
-                      render={<span role="img" aria-label={`${overflow.length} more: ${hidden}`} />}
+                      render={
+                        <span
+                          role="img"
+                          aria-label={t(locale, "styleMoreApps", {
+                            count: overflow.length,
+                            apps: hidden,
+                          })}
+                        />
+                      }
                       {...stylex.props(styles.more)}
                     >
                       +{overflow.length}
@@ -368,10 +378,11 @@ function StyleCards({
   enabled: boolean;
   onChange: (style: WritingStyle) => void;
 }) {
+  const locale = useLocale();
   return (
     <fieldset disabled={!enabled} {...stylex.props(styles.fieldset)}>
       <legend id={`${id}-legend`} {...stylex.props(styles.legend)}>
-        Writing style
+        {t(locale, "styleWritingStyle")}
       </legend>
       <RadioGroup<WritingStyle>
         aria-labelledby={`${id}-legend`}
@@ -400,7 +411,7 @@ function StyleCards({
               <span>
                 <span {...stylex.props(styles.cardHeader)}>
                   <span id={labelId} {...stylex.props(styles.cardTitle)}>
-                    {label}
+                    {t(locale, label)}
                   </span>
                   {selected && (
                     <span aria-hidden="true" {...stylex.props(styles.mark)}>
@@ -409,11 +420,13 @@ function StyleCards({
                   )}
                 </span>
                 <span id={ruleId} {...stylex.props(styles.detail)}>
-                  {rule}
+                  {t(locale, rule)}
                 </span>
               </span>
               <span id={exampleId} {...stylex.props(styles.example)}>
-                &ldquo;{finishText(value, SEMI_FORMAL_EXAMPLES[category])}&rdquo;
+                {t(locale, "styleExampleQuoted", {
+                  example: finishText(value, t(locale, SEMI_FORMAL_EXAMPLES[category])),
+                })}
               </span>
             </Radio.Root>
           );

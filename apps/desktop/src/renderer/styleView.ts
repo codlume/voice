@@ -7,16 +7,20 @@ import {
   type Category,
   type Host,
 } from "../shared/app-categories.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { assignedCategory, assignmentKey, type Assignment } from "../shared/style.ts";
 
 const BANNER_ICONS = 4;
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  personal: "Personal messages",
-  work: "Work messages",
-  email: "Email",
-  other: "Other",
-};
+const CATEGORY_LABELS = {
+  personal: "styleCategoryPersonal",
+  work: "styleCategoryWork",
+  email: "styleCategoryEmail",
+  other: "styleCategoryOther",
+} as const satisfies Record<Category, MessageKey>;
+
+export const categoryLabel = (category: Category, locale: string | undefined) =>
+  t(locale, CATEGORY_LABELS[category]);
 
 export const VOICE_BUNDLE_ID = parseBundleId("com.voice.app");
 
@@ -36,12 +40,12 @@ const catalogNames = new Map<BundleId, string>(
 const BUILD_LABELS = new Set(["app", "client", "desktop", "mac", "macos", "osx"]);
 
 // Nothing on this Mac names the app, so it was usually uninstalled. Never show the raw id.
-function nameFromBundleId(bundleId: BundleId): string {
+function nameFromBundleId(bundleId: BundleId, locale: string | undefined): string {
   const labels = bundleId.split(".");
   const label = (labels.length > 1 ? labels.slice(1) : labels).findLast(
     (l) => /^[a-z]+(?:[-_][a-z]+)*$/.test(l) && !BUILD_LABELS.has(l),
   );
-  if (label === undefined) return "Unknown app";
+  if (label === undefined) return t(locale, "styleUnknownApp");
   return label
     .split(/[-_]/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -51,6 +55,7 @@ function nameFromBundleId(bundleId: BundleId): string {
 export function appNames(
   assignments: readonly Assignment[],
   installed: readonly InstalledApp[],
+  locale: string | undefined,
 ): (bundleId: BundleId) => string {
   const assigned = new Map(
     assignments.flatMap((a) => (a.kind === "app" ? [[a.bundleId, a.name] as const] : [])),
@@ -60,7 +65,7 @@ export function appNames(
     assigned.get(bundleId) ??
     catalogNames.get(bundleId) ??
     installedNames.get(bundleId) ??
-    nameFromBundleId(bundleId);
+    nameFromBundleId(bundleId, locale);
 }
 
 export function bannerApps(
@@ -118,9 +123,10 @@ export function pickerRows(
   installed: readonly InstalledApp[],
   assignments: readonly Assignment[],
   query: string,
+  locale: string | undefined,
 ): PickerRow[] {
   const q = query.trim().toLocaleLowerCase();
-  const nameOf = appNames([], installed);
+  const nameOf = appNames([], installed, locale);
   return installed
     .filter(assignable)
     .flatMap(({ bundleId }) => {
@@ -134,8 +140,14 @@ export function pickerRows(
     .map(({ row }) => row);
 }
 
-export const rowHint = ({ current }: PickerRow, category: Category): string | null =>
-  current !== null && current !== category ? `In ${CATEGORY_LABELS[current]}` : null;
+export const rowHint = (
+  { current }: PickerRow,
+  category: Category,
+  locale: string | undefined,
+): string | null =>
+  current !== null && current !== category
+    ? t(locale, "styleInCategory", { category: categoryLabel(current, locale) })
+    : null;
 
 export type SiteInput =
   | { kind: "empty" }
@@ -146,16 +158,17 @@ export function siteInput(
   input: string,
   category: Category,
   assignments: readonly Assignment[],
+  locale: string | undefined,
 ): SiteInput {
   if (input.trim() === "") return { kind: "empty" };
   const host = parseHost(input);
-  if (host === null) return { kind: "invalid", message: "Enter a website like slack.com" };
+  if (host === null) return { kind: "invalid", message: t(locale, "styleSiteInvalid") };
   const now = assignedCategory({ bundleId: null, host }, assignments);
   const message =
     now === category
-      ? `${host} is already in ${CATEGORY_LABELS[category]}`
+      ? t(locale, "styleSiteAlreadyIn", { host, category: categoryLabel(category, locale) })
       : now === null
-        ? `Adds ${host}`
-        : `Moves ${host} here from ${CATEGORY_LABELS[now]}`;
+        ? t(locale, "styleSiteAdds", { host })
+        : t(locale, "styleSiteMoves", { host, category: categoryLabel(now, locale) });
   return { kind: "add", host, message };
 }

@@ -3,6 +3,7 @@ import { Trash2Icon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { ModelStatus, OptionCharacters, Settings, SettingsPatch } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import {
   newTransformId,
   restoreDefaults,
@@ -15,6 +16,7 @@ import { Card } from "./Card.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { dictationKeys } from "./hotkeys.ts";
 import { Keys } from "./Keycap.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { RecordEditor, type Copy } from "./RecordList.tsx";
 import { Select } from "./Select.tsx";
@@ -121,13 +123,13 @@ const styles = stylex.create({
   empty: { padding: space.lg },
 });
 
-const EDITOR_COPY: Pick<Copy, "editor" | "saveFailed"> = {
+const editorCopy = (locale: string | undefined): Pick<Copy, "editor" | "saveFailed"> => ({
   editor: {
-    add: { title: "Create transform", save: "Create transform" },
-    edit: { title: "Edit transform", save: "Save changes" },
+    add: { title: t(locale, "transformsCreateTitle"), save: t(locale, "transformsCreateSave") },
+    edit: { title: t(locale, "transformsEditTitle"), save: t(locale, "transformsEditSave") },
   },
-  saveFailed: "Could not save this transform. Try again.",
-};
+  saveFailed: t(locale, "transformsSaveFailed"),
+});
 
 const normalize = (draft: Transform): Transform => ({
   ...draft,
@@ -156,6 +158,7 @@ export function Transforms({
   optionCharacters: OptionCharacters;
   onOpenModels: () => void;
 }) {
+  const locale = useLocale();
   const switchId = useId();
   const autoApplyId = useId();
   const { enabled, items, autoApply } = settings.transforms;
@@ -164,7 +167,7 @@ export function Transforms({
   const [modal, setModal] = useState<Modal | null>(null);
   const createRef = useRef<HTMLButtonElement>(null);
   const action = useAction();
-  const line = modelLine(enabled, model);
+  const line = modelLine(enabled, model, locale);
 
   const update = (transforms: NonNullable<SettingsPatch["transforms"]>, failed: string) =>
     action.run(() => hubApi().updateSettings({ transforms }), failed);
@@ -174,7 +177,7 @@ export function Transforms({
   };
   const turn = (on: boolean) => {
     if (asksBeforeTurningOn(on, model)) setModal({ kind: "download", open: true });
-    else void update({ enabled: on }, "Could not change Transforms. Try again.");
+    else void update({ enabled: on }, t(locale, "transformsTurnFailed"));
   };
   const edit = (kind: EditorModal["kind"], transform: Transform) =>
     setModal(openEditor(kind, transform, crypto.randomUUID()));
@@ -186,23 +189,23 @@ export function Transforms({
   return (
     <div {...stylex.props(styles.page)}>
       <header {...stylex.props(styles.header)}>
-        <h1 {...stylex.props(pageStyles.headline)}>Transforms</h1>
-        <p {...stylex.props(styles.subtitle)}>
-          Select text in any app, press a shortcut, and Voice rewrites it in place.
-        </p>
+        <h1 {...stylex.props(pageStyles.headline)}>{t(locale, "transformsTitle")}</h1>
+        <p {...stylex.props(styles.subtitle)}>{t(locale, "transformsSubtitle")}</p>
       </header>
 
       <Card>
         <div {...stylex.props(settingsStyles.row)}>
           <div {...stylex.props(settingsStyles.rowText)}>
             <label htmlFor={switchId} {...stylex.props(settingsStyles.rowTitle)}>
-              Transforms
+              {t(locale, "transformsSwitch")}
             </label>
             <p {...stylex.props(settingsStyles.rowDetail)}>
               {line.text}{" "}
               {line.linksToModels && (
                 <Button variant="text" onClick={onOpenModels}>
-                  <span {...stylex.props(settingsStyles.link)}>Open Models</span>
+                  <span {...stylex.props(settingsStyles.link)}>
+                    {t(locale, "transformsOpenModels")}
+                  </span>
                 </Button>
               )}
             </p>
@@ -212,23 +215,21 @@ export function Transforms({
         <div {...stylex.props(settingsStyles.row, !enabled && settingsStyles.disabled)}>
           <div {...stylex.props(settingsStyles.rowText)}>
             <label htmlFor={autoApplyId} {...stylex.props(settingsStyles.rowTitle)}>
-              After dictation
+              {t(locale, "transformsAfterDictation")}
             </label>
             <p {...stylex.props(settingsStyles.rowDetail)}>
-              Runs on every dictation in place of cleanup. It can shorten what you said. Your
-              original words stay in History when History is on, and in Last transform until Voice
-              quits.
+              {t(locale, "transformsAfterDictationDetail")}
             </p>
           </div>
           <Select
             id={autoApplyId}
             value={autoApply ?? NO_AUTO_APPLY}
-            options={autoApplyOptions(items)}
+            options={autoApplyOptions(items, locale)}
             disabled={!enabled}
             onChange={(value) =>
               void update(
                 { autoApply: autoApplyChoice(items, value) },
-                "Could not save your choice. Try again.",
+                t(locale, "transformsAutoApplyFailed"),
               )
             }
           />
@@ -240,23 +241,21 @@ export function Transforms({
         </p>
       )}
 
-      <section aria-label="Your transforms" {...stylex.props(settingsStyles.section)}>
+      <section aria-label={t(locale, "transformsList")} {...stylex.props(settingsStyles.section)}>
         <div {...stylex.props(styles.sectionHead)}>
           <h2 {...stylex.props(settingsStyles.sectionLabel, styles.sectionTitle)}>
-            Your transforms
+            {t(locale, "transformsList")}
           </h2>
           <Button variant="secondary" onClick={() => setModal({ kind: "restore", open: true })}>
-            Restore defaults
+            {t(locale, "transformsRestoreDefaults")}
           </Button>
           <Button ref={createRef} onClick={() => edit("add", blank())}>
-            Create
+            {t(locale, "transformsCreate")}
           </Button>
         </div>
         {items.length === 0 ? (
           <Card style={styles.empty}>
-            <p {...stylex.props(settingsStyles.hint)}>
-              No transforms. Create one, or restore Polish and Prompt Engineer.
-            </p>
+            <p {...stylex.props(settingsStyles.hint)}>{t(locale, "transformsEmpty")}</p>
           </Card>
         ) : (
           <Card>
@@ -265,7 +264,7 @@ export function Transforms({
                 <li key={transform.id} {...stylex.props(styles.item)}>
                   <button
                     type="button"
-                    aria-label={`Edit ${transform.name}`}
+                    aria-label={t(locale, "transformsEditNamed", { name: transform.name })}
                     onClick={() => edit("edit", transform)}
                     {...stylex.props(styles.row)}
                   >
@@ -286,12 +285,7 @@ export function Transforms({
 
       <LastTransformPanel />
 
-      <p {...stylex.props(settingsStyles.hint)}>
-        Transforms run on this Mac. Voice keeps nothing except the last run, in memory, until it
-        quits. When an app has no accessibility support, Voice copies the selection through the
-        clipboard for a moment, which clipboard managers may record. Formatting such as bold and
-        links is not kept.
-      </p>
+      <p {...stylex.props(settingsStyles.hint)}>{t(locale, "transformsPrivacy")}</p>
 
       {(modal?.kind === "add" || modal?.kind === "edit") && (
         <RecordEditor
@@ -299,10 +293,10 @@ export function Transforms({
           mode={modal.kind}
           initial={modal.transform}
           records={items}
-          copy={EDITOR_COPY}
+          copy={editorCopy(locale)}
           save={saveItems}
           normalize={normalize}
-          problem={(transform, others) => transformProblem(transform, [...others, meeting])}
+          problem={(transform, others) => transformProblem(transform, [...others, meeting], locale)}
           wide
           renderFields={(editor) => (
             <TransformFields
@@ -318,7 +312,7 @@ export function Transforms({
               <>
                 <Button variant="ghostDestructive" onClick={() => changeEditor(askToDelete)}>
                   <Trash2Icon size={16} aria-hidden />
-                  Delete transform
+                  {t(locale, "transformsDeleteTransform")}
                 </Button>
                 <ConfirmDialog
                   open={modal.deletion === "confirming"}
@@ -326,17 +320,19 @@ export function Transforms({
                     if (!open) changeEditor(cancelDelete);
                   }}
                   finalFocus={modal.deletion === "confirmed" ? createRef : undefined}
-                  title="Delete transform?"
-                  description={`‘${modal.transform.name}’ will be deleted permanently.`}
+                  title={t(locale, "transformsDeleteTitle")}
+                  description={t(locale, "transformsDeleteDescription", {
+                    name: modal.transform.name,
+                  })}
                   actions={[
                     {
-                      label: "Delete",
+                      label: t(locale, "transformsDelete"),
                       variant: "destructive",
                       onClick: () => {
                         changeEditor(confirmDelete);
                         void update(
                           { items: items.filter(({ id }) => id !== modal.transform.id) },
-                          "Could not delete this transform. Try again.",
+                          t(locale, "transformsDeleteFailed"),
                         );
                       },
                     },
@@ -356,16 +352,16 @@ export function Transforms({
           open={modal.open}
           onOpenChange={setOpen}
           onOpenChangeComplete={clearOnClose}
-          title="Restore default transforms?"
-          description={restoreDescription(items, layout)}
+          title={t(locale, "transformsRestoreTitle")}
+          description={restoreDescription(items, layout, locale)}
           actions={[
             {
-              label: "Restore",
+              label: t(locale, "transformsRestore"),
               variant: "primary",
               onClick: () =>
                 void update(
                   { items: restoreDefaults(items) },
-                  "Could not restore the defaults. Try again.",
+                  t(locale, "transformsRestoreFailed"),
                 ),
             },
           ]}
@@ -376,14 +372,13 @@ export function Transforms({
           open={modal.open}
           onOpenChange={setOpen}
           onOpenChangeComplete={clearOnClose}
-          title={`Download the ${TRANSFORM_MODEL_SIZE} transform model?`}
-          description={`Transforms run on a ${TRANSFORM_MODEL_SIZE} model on this Mac. Voice downloads it once when you turn Transforms on.`}
+          title={t(locale, "transformsDownloadTitle", { size: TRANSFORM_MODEL_SIZE })}
+          description={t(locale, "transformsDownloadDescription", { size: TRANSFORM_MODEL_SIZE })}
           actions={[
             {
-              label: "Download and turn on",
+              label: t(locale, "transformsDownloadAndTurnOn"),
               variant: "primary",
-              onClick: () =>
-                void update({ enabled: true }, "Could not change Transforms. Try again."),
+              onClick: () => void update({ enabled: true }, t(locale, "transformsTurnFailed")),
             },
           ]}
         />
@@ -414,38 +409,38 @@ function useLastTransform(): LastTransform | null {
 }
 
 function LastTransformPanel() {
+  const locale = useLocale();
   const last = useLastTransform();
   const copy = useAction();
   return (
-    <section aria-label="Last transform" {...stylex.props(settingsStyles.section)}>
-      <h2 {...stylex.props(settingsStyles.sectionLabel)}>Last transform</h2>
+    <section aria-label={t(locale, "transformsLast")} {...stylex.props(settingsStyles.section)}>
+      <h2 {...stylex.props(settingsStyles.sectionLabel)}>{t(locale, "transformsLast")}</h2>
       <Card>
         {last === null ? (
           <p {...stylex.props(settingsStyles.hint, styles.empty)}>
-            Your last transform shows here, so you can copy the original back. Voice forgets it when
-            it quits.
+            {t(locale, "transformsLastEmpty")}
           </p>
         ) : (
           <div {...stylex.props(styles.last)}>
             <LastColumn
-              title="Before"
+              title={t(locale, "transformsBefore")}
               body={last.before}
-              copyLabel="Copy original"
+              copyLabel={t(locale, "transformsCopyOriginal")}
               onCopy={() =>
                 void copy.run(
                   () => hubApi().copyLastTransform("before"),
-                  "Could not copy the original. Try again.",
+                  t(locale, "transformsCopyOriginalFailed"),
                 )
               }
             />
             <LastColumn
-              title={`After ${last.name}`}
+              title={t(locale, "transformsAfterNamed", { name: last.name })}
               body={last.after}
-              copyLabel="Copy result"
+              copyLabel={t(locale, "transformsCopyResult")}
               onCopy={() =>
                 void copy.run(
                   () => hubApi().copyLastTransform("after"),
-                  "Could not copy the result. Try again.",
+                  t(locale, "transformsCopyResultFailed"),
                 )
               }
             />

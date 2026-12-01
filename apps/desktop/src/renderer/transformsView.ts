@@ -1,4 +1,5 @@
 import type { ModelStatus } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { modelById } from "../shared/models.ts";
 import {
   BUILT_IN_TRANSFORMS,
@@ -13,8 +14,8 @@ export const TRANSFORM_MODEL_SIZE = modelById.transform.size;
 
 export const NO_AUTO_APPLY = "";
 
-export const autoApplyOptions = (items: readonly Transform[]) => [
-  { value: NO_AUTO_APPLY, label: "None" },
+export const autoApplyOptions = (items: readonly Transform[], locale: string | undefined) => [
+  { value: NO_AUTO_APPLY, label: t(locale, "transformsAutoApplyNone") },
   ...items.map(({ id, name }) => ({ value: id, label: name })),
 ];
 
@@ -26,36 +27,44 @@ export const asksBeforeTurningOn = (turningOn: boolean, model: ModelStatus) =>
 
 type ModelLine = { text: string; linksToModels: boolean };
 
-export function modelLine(enabled: boolean, model: ModelStatus): ModelLine {
-  if (!enabled) {
-    return { text: "Rewrite selected text in any app with a shortcut.", linksToModels: false };
-  }
+export function modelLine(
+  enabled: boolean,
+  model: ModelStatus,
+  locale: string | undefined,
+): ModelLine {
+  if (!enabled) return { text: t(locale, "transformsModelOff"), linksToModels: false };
   switch (model.state) {
     case "missing":
-      return { text: "The transform model is not installed.", linksToModels: true };
+      return { text: t(locale, "transformsModelMissing"), linksToModels: true };
     case "downloading":
       return {
         text:
           model.progress === undefined
-            ? "Downloading the transform model."
-            : `Downloading the transform model, ${Math.round(model.progress * 100)}%.`,
+            ? t(locale, "transformsModelDownloading")
+            : t(locale, "transformsModelDownloadingPercent", {
+                percent: Math.round(model.progress * 100),
+              }),
         linksToModels: true,
       };
     case "failed":
-      return { text: "The transform model could not be set up.", linksToModels: true };
+      return { text: t(locale, "transformsModelFailed"), linksToModels: true };
     case "installed":
     case "loading":
     case "ready":
-      return { text: "Select text in any app and press a shortcut.", linksToModels: false };
+      return { text: t(locale, "transformsModelReady"), linksToModels: false };
   }
 }
 
-export function shortcutsHint({ enabled, items }: TransformSettings, model: ModelStatus): string {
-  if (items.length === 0) return "You have no transforms.";
+export function shortcutsHint(
+  { enabled, items }: TransformSettings,
+  model: ModelStatus,
+  locale: string | undefined,
+): string {
+  if (items.length === 0) return t(locale, "transformsHintNone");
   if (items.every(({ shortcut }) => shortcut === null))
-    return "None of your transforms has a shortcut.";
-  if (!enabled) return "Transforms are off, so these shortcuts do nothing.";
-  return modelLine(enabled, model).text;
+    return t(locale, "transformsHintNoShortcut");
+  if (!enabled) return t(locale, "transformsHintOff");
+  return modelLine(enabled, model, locale).text;
 }
 
 export type EditorModal = {
@@ -90,16 +99,21 @@ export const confirmDelete = (editor: EditorModal): EditorModal => ({
 
 export const firstLine = (text: string) => text.trim().split("\n", 1)[0] ?? "";
 
-export function restoreDescription(items: readonly Transform[], layout: KeyboardLayout | null) {
+export function restoreDescription(
+  items: readonly Transform[],
+  layout: KeyboardLayout | null,
+  locale: string | undefined,
+) {
   const withheld = BUILT_IN_TRANSFORMS.flatMap((builtIn) => {
     const holder = customHolderOf(builtIn, items);
     if (builtIn.shortcut === null || holder === null) return [];
-    const label = shortcutLabel(builtIn.shortcut, layout);
-    return [`${builtIn.name} comes back without ${label}, which ${holder.name} uses.`];
+    const shortcut = shortcutLabel(builtIn.shortcut, layout);
+    return [
+      t(locale, "transformsRestoreWithheld", { name: builtIn.name, shortcut, holder: holder.name }),
+    ];
   });
-  const names = BUILT_IN_TRANSFORMS.map(({ name }) => name).join(" and ");
-  return [
-    `${names} get their original name, instruction and shortcut back. Transforms you created stay as they are.`,
-    ...withheld,
-  ].join(" ");
+  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(
+    BUILT_IN_TRANSFORMS.map(({ name }) => name),
+  );
+  return [t(locale, "transformsRestoreDescription", { names }), ...withheld].join(" ");
 }

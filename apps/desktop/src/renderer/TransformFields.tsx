@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
 import type { Hotkey, OptionCharacters } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import {
   INSTRUCTION_MAX_LENGTH,
   TRANSFORM_NAME_MAX_LENGTH,
@@ -11,6 +12,7 @@ import {
   type TransformProblem,
 } from "../shared/transforms.ts";
 import { Input } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import type { Editor } from "./RecordList.tsx";
 import { styles as settingsStyles } from "./settingsParts.tsx";
@@ -65,10 +67,11 @@ export function TransformFields({
   optionCharacters: OptionCharacters;
   dictationKeys: readonly Hotkey[];
 }) {
+  const locale = useLocale();
   return (
     <>
       <CountedField
-        label="Name"
+        label={t(locale, "transformsName")}
         length={draft.name.length}
         max={TRANSFORM_NAME_MAX_LENGTH}
         problem={message("name")}
@@ -77,14 +80,14 @@ export function TransformFields({
           value={draft.name}
           maxLength={TRANSFORM_NAME_MAX_LENGTH}
           autoComplete="off"
-          placeholder="Bulleted list"
+          placeholder={t(locale, "transformsNamePlaceholder")}
           invalid={shown?.field === "name"}
           onChange={(event) => edit({ name: event.currentTarget.value })}
           onKeyDown={saveOnEnter}
         />
       </CountedField>
       <CountedField
-        label="Instruction"
+        label={t(locale, "transformsInstruction")}
         length={draft.instruction.length}
         max={INSTRUCTION_MAX_LENGTH}
         problem={message("instruction")}
@@ -101,7 +104,7 @@ export function TransformFields({
             render={<textarea />}
             value={draft.instruction}
             maxLength={INSTRUCTION_MAX_LENGTH}
-            placeholder="Turn this text into a short bulleted list."
+            placeholder={t(locale, "transformsInstructionPlaceholder")}
             onValueChange={(instruction) => edit({ instruction })}
             {...stylex.props(styles.textarea)}
           />

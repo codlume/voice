@@ -6,12 +6,16 @@ import { mainHub } from "./en/main-hub.ts";
 import { mainMeetings } from "./en/main-meetings.ts";
 import { onboarding } from "./en/onboarding.ts";
 import { settings } from "./settings.ts";
+import { style } from "./en/style.ts";
+import { transforms } from "./en/transforms.ts";
 
 export const en = {
   ...settings,
   ...home,
   ...flowBar,
   ...onboarding,
+  ...transforms,
+  ...style,
   wordCount: { one: "{count} word", other: "{count} words" },
   uiLanguageSection: "App language",
   uiLanguageTitle: "Display language",
