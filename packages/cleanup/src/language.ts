@@ -116,7 +116,7 @@ const english: LanguageProfile = {
     separators: { thousands: ",", decimal: "." },
   },
   negations: words("not no never"),
-  corrections: [],
+  corrections: words("no wait"),
   contractions: [
     { stems: words(englishPronouns), suffixes: { ll: "will", ve: "have", d: "would" } },
     {

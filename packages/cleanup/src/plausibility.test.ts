@@ -2,6 +2,15 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { assertPlausibleCleanup } from "./plausibility.ts";
 
+const SHORT_RAW =
+  "Hi Anna, can we move our meeting to Thursday at 3.30? Let me know if that works.";
+const SHORT_CLEANED =
+  "Hi Anna, can we move our meeting to Thursday at 3:30? Let me know if that works.";
+const LONG_RAW =
+  "So, um, I was thinking we should, uh, we should probably start the migration on March 12th. Actually no, wait, let's do the 15th instead, there are about 42,000 records in the old table. and like most of them haven't been touched since 2019. Anyway, I'll uh I'll write up the plan tonight and send it over tomorrow morning. So, yeah. let me know what you think.";
+const LONG_CLEANED =
+  "So I was thinking we should probably start the migration on March 15th. There are about 42,000 records in the old table, and most of them haven't been touched since 2019. Anyway, I'll write up the plan tonight and send it over tomorrow morning. So, yeah, let me know what you think.";
+
 const meetingLine = (i: number) =>
   `person ${i % 6} will review the pricing page by monday and send a short update before ${(i % 5) + 1} pm`;
 
@@ -195,6 +204,52 @@ describe("assertPlausibleCleanup", () => {
     ["ten a m", ""],
   ])("rejects an output that changed the numbers in %j", (input, output) => {
     expect(() => assertPlausibleCleanup(input, output, false)).toThrow("number");
+  });
+
+  test.each([
+    ["short with the time written 3:30", SHORT_RAW, SHORT_CLEANED],
+    ["short left as dictated", SHORT_RAW, SHORT_RAW],
+    ["long with the taken-back date dropped", LONG_RAW, LONG_CLEANED],
+    [
+      "long with the whole self-correction kept",
+      LONG_RAW,
+      LONG_CLEANED.replace(
+        "March 15th. There",
+        "March 12th. Actually no, wait, let's do the 15th instead. There",
+      ),
+    ],
+  ])("accepts the recorded dictation %s", (_, input, output) => {
+    expect(() => assertPlausibleCleanup(input, output, false)).not.toThrow();
+  });
+
+  test.each([
+    ["3.30 became 3:45", SHORT_RAW, SHORT_CLEANED.replace("3:30", "3:45")],
+    ["3.30 became 4:30", SHORT_RAW, SHORT_CLEANED.replace("3:30", "4:30")],
+    ["3.30 became 330", SHORT_RAW, SHORT_CLEANED.replace("3:30", "330")],
+    ["$3.30 became $330", "The coffee costs $3.30.", "The coffee costs $330."],
+    ["1.5 became 1:5", "The rate is 1.5 percent.", "The rate is 1:5 percent."],
+    ["1.5 became 15", "The rate is 1.5 percent.", "The rate is 15 percent."],
+    ["the corrected date became the 16th", LONG_RAW, LONG_CLEANED.replace("15th", "16th")],
+    ["both dates went missing", LONG_RAW, LONG_CLEANED.replace("March 15th", "March")],
+    ["42,000 became 24,000", LONG_RAW, LONG_CLEANED.replace("42,000", "24,000")],
+    ["2019 became 2018", LONG_RAW, LONG_CLEANED.replace("2019", "2018")],
+  ])("rejects a recorded dictation where %s", (_, input, output) => {
+    expect(() => assertPlausibleCleanup(input, output, false)).toThrow("number");
+  });
+
+  test.each([
+    [
+      "give him 2. no, wait 6 hours before the next dose",
+      "Give him. Wait 6 hours before the next dose.",
+    ],
+    ["order 3. no, wait until monday then order 4", "Wait until Monday, then order 4."],
+  ])("rejects a dropped number before a wait that is not a correction in %j", (input, output) => {
+    expect(() => assertPlausibleCleanup(input, output, false)).toThrow();
+  });
+
+  test("rejects a recorded dictation that kept the date the user took back", () => {
+    const output = LONG_CLEANED.replace("15th", "12th");
+    expect(() => assertPlausibleCleanup(LONG_RAW, output, false)).toThrow("self-correction");
   });
 
   test.each([
