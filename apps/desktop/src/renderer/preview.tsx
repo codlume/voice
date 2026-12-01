@@ -920,7 +920,12 @@ function fakeNotepad(prompt: MeetingPrompt | null): NotepadApi {
   return {
     ...api,
     diagnosticsStartedAtLaunch: false,
-    getNotepad: async () => ({ meeting, prompt, lang: navigator.language }),
+    getNotepad: async () => ({
+      meeting,
+      prompt,
+      lang: navigator.language,
+      notesLang: navigator.language,
+    }),
     onNotepad: () => () => {},
     dismissMeetingPrompt: async () => {},
     viewMeetingSummary: async () => {},

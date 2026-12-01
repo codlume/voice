@@ -2,7 +2,7 @@ import type { Messages } from "../../catalog.ts";
 import type { privacy as source } from "../../settings/privacy.ts";
 
 export const privacy = {
-  "privacy.retentionMemory": "Do zamknięcia aplikacji Voice",
+  "privacy.retentionMemory": "Do zamknięcia",
   "privacy.retentionDay": "24 godziny",
   "privacy.retentionMonth": "30 dni",
   "privacy.retentionForever": "Zawsze",

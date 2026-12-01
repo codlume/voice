@@ -50,11 +50,11 @@ export const commandRefusal = (result: MeetingCommandResult) =>
   result.kind === "refused" ? result.message : null;
 
 export const promptTitles = {
-  startedByMistake: t(undefined, "meetingsStartedByMistakeTitle"),
-  silence: t(undefined, "meetingsSilenceTitle"),
-  maxLengthSoon: t(undefined, "meetingsMaxLengthSoonTitle"),
-  summaryReady: t(undefined, "meetingsSummaryReadyTitle"),
-};
+  startedByMistake: "meetingsStartedByMistakeTitle",
+  silence: "meetingsSilenceTitle",
+  maxLengthSoon: "meetingsMaxLengthSoonTitle",
+  summaryReady: "meetingsSummaryReadyTitle",
+} as const satisfies Record<Exclude<MeetingPrompt["kind"], "notice">, MessageKey>;
 
 type PromptAction = { label: string; command: PromptCommand; primary: boolean };
 type PromptView = { title: string | null; body: string; actions: readonly PromptAction[] };
@@ -63,7 +63,7 @@ export function promptView(prompt: MeetingPrompt, now: number, locale?: string):
   switch (prompt.kind) {
     case "startedByMistake":
       return {
-        title: t(locale, "meetingsStartedByMistakeTitle"),
+        title: t(locale, promptTitles.startedByMistake),
         body: t(locale, "meetingsStartedByMistakeBody"),
         actions: [
           { label: t(locale, "meetingsDiscard"), command: "discard", primary: false },
@@ -72,7 +72,7 @@ export function promptView(prompt: MeetingPrompt, now: number, locale?: string):
       };
     case "silence":
       return {
-        title: t(locale, "meetingsSilenceTitle"),
+        title: t(locale, promptTitles.silence),
         body: t(locale, "meetingsSilenceBody"),
         actions: [
           { label: t(locale, "meetingsStop"), command: "stop", primary: false },
@@ -81,7 +81,7 @@ export function promptView(prompt: MeetingPrompt, now: number, locale?: string):
       };
     case "maxLengthSoon":
       return {
-        title: t(locale, "meetingsMaxLengthSoonTitle"),
+        title: t(locale, promptTitles.maxLengthSoon),
         body: t(locale, "meetingsMaxLengthSoonBody", { minutes: minutesLeft(prompt.endsAt, now) }),
         actions: [
           { label: t(locale, "meetingsEndRecording"), command: "stop", primary: false },
@@ -90,7 +90,7 @@ export function promptView(prompt: MeetingPrompt, now: number, locale?: string):
       };
     case "summaryReady":
       return {
-        title: t(locale, "meetingsSummaryReadyTitle"),
+        title: t(locale, promptTitles.summaryReady),
         body: t(locale, "meetingsSummaryReadyBody"),
         actions: [
           { label: t(locale, "meetingsDismiss"), command: "dismiss", primary: false },

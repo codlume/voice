@@ -113,7 +113,7 @@ export const meetings = {
   meetingsStatusTranscribing: "Transkrybowanie…",
   meetingsStatusWritingSummary: "Tworzenie podsumowania…",
   meetingsStatusSaved: "Zapisano w Spotkaniach",
-  meetingsStartedByMistakeTitle: "Rozpoczęto przez pomyłkę?",
+  meetingsStartedByMistakeTitle: "Przez pomyłkę?",
   meetingsStartedByMistakeBody:
     "Zarejestrowano tylko kilka słów. Zachowaj to spotkanie lub je odrzuć.",
   meetingsSilenceTitle: "Spotkanie nadal trwa?",

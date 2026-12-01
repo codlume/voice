@@ -4,7 +4,7 @@ import type { general as source } from "../../settings/general.ts";
 export const general = {
   "general.inputSection": "Wejście",
   "general.microphoneTitle": "Mikrofon",
-  "general.microphoneSystemDefault": "Domyślny w systemie",
+  "general.microphoneSystemDefault": "Domyślny",
   "general.microphoneUnavailable": "{name} (niedostępny)",
   "general.microphoneSaved": "{name} (zapisany)",
   "general.microphoneDetail": "Zmiany obowiązują od następnego dyktowania.",
@@ -29,8 +29,8 @@ export const general = {
   "general.dictationLanguageSection": "Język dyktowania",
   "general.dictationLanguageTitle": "Język mowy",
   "general.dictationLanguageDetail":
-    "Wybrany język pomaga w rozpoznawaniu mowy od następnego dyktowania. Jeśli mówisz w kilku językach, wybierz „Wykryj automatycznie”. Korekta tekstu działa najdokładniej po angielsku.",
-  "general.dictationLanguageAuto": "Wykryj automatycznie",
+    "Wybrany język pomaga w rozpoznawaniu mowy od następnego dyktowania. Jeśli mówisz w kilku językach, wybierz „Automatycznie”. Korekta tekstu działa najdokładniej po angielsku.",
+  "general.dictationLanguageAuto": "Automatycznie",
   "general.dictationLanguageSaveFailed": "Nie udało się zapisać języka dyktowania.",
   "general.afterDictationSection": "Po dyktowaniu",
   "general.clipboardTitle": "Kopiuj transkrypcję do schowka",

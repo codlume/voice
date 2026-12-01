@@ -17,7 +17,7 @@ export const models = {
   "models.installedLoadsOnTransform":
     "Zainstalowany. Wczytuje się po uruchomieniu przekształcenia.",
   "models.installedLoadsOnEnglish":
-    "Zainstalowany. Wczytuje się, gdy język dyktowania to Angielski lub Wykryj automatycznie.",
+    "Zainstalowany. Wczytuje się, gdy język dyktowania to Angielski lub Automatycznie.",
   "models.installedLoadsWithCleanup":
     "Zainstalowany. Wczytuje się, gdy korekta tekstu jest włączona.",
   "models.install": "Zainstaluj",

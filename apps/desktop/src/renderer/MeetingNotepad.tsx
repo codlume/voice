@@ -2,14 +2,9 @@ import { Tabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { HtmlLang } from "../shared/api.ts";
+import type { NotepadSnapshot } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
-import type {
-  MeetingCommandResult,
-  MeetingId,
-  MeetingPrompt,
-  NotepadState,
-} from "../shared/meetings.ts";
+import type { MeetingCommandResult, MeetingId, MeetingPrompt } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
 import {
   MeetingTabs,
@@ -133,8 +128,8 @@ const styles = stylex.create({
 
 type NotepadTab = "transcript" | "thoughts";
 
-function useNotepadState(): (NotepadState & HtmlLang) | null | undefined {
-  const [state, setState] = useState<(NotepadState & HtmlLang) | null | undefined>(undefined);
+function useNotepadState(): NotepadSnapshot | null | undefined {
+  const [state, setState] = useState<NotepadSnapshot | null | undefined>(undefined);
   useEffect(() => {
     const unsubscribe = notepadApi().onNotepad(setState);
     void notepadApi()
@@ -247,7 +242,7 @@ async function send(command: PromptCommand, id: MeetingId): Promise<MeetingComma
   }
 }
 
-function MeetingNotepad({ meeting, prompt }: NotepadState) {
+function MeetingNotepad({ meeting, prompt, notesLang }: NotepadSnapshot) {
   const locale = useLocale();
   const transcript = useTranscriptRows(notepadApi(), meeting);
   const status = statusView(meeting.status, locale);
@@ -305,6 +300,7 @@ function MeetingNotepad({ meeting, prompt }: NotepadState) {
             meeting={meeting}
             save={(notes) => notepadApi().updateMeetingNotes(meeting.id, notes)}
             look="notepad"
+            lang={notesLang}
           />
         </Tabs.Panel>
       </MeetingTabs>

@@ -48,8 +48,8 @@ export const pl = {
   uiLanguageSection: "Język aplikacji",
   uiLanguageTitle: "Język interfejsu",
   uiLanguageDetail:
-    "Dotyczy tekstów, dat i liczb w Voice. Opcja „Zgodnie z systemem” korzysta z preferowanych języków i teraz wybiera: {language}.",
-  uiLanguageSystem: "Zgodnie z systemem",
+    "Dotyczy tekstów, dat i liczb w Voice. Opcja „Jak w systemie” korzysta z preferowanych języków i teraz wybiera: {language}.",
+  uiLanguageSystem: "Jak w systemie",
   uiLanguageSaveFailed: "Nie udało się zapisać języka aplikacji.",
   ...meetings,
   ...mainApp,

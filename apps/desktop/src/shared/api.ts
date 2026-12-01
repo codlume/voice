@@ -315,6 +315,17 @@ export function toPillSnapshot(
   };
 }
 
+export type NotepadSnapshot = NotepadState & HtmlLang & { notesLang: string };
+
+export function toNotepadSnapshot(
+  { settings, systemLanguages }: Pick<Snapshot, "settings" | "systemLanguages">,
+  state: NotepadState,
+): NotepadSnapshot {
+  const lang = uiLocale(settings.uiLanguage, systemLanguages);
+  const notesLang = settings.dictationLanguage === "auto" ? lang : settings.dictationLanguage;
+  return { ...state, lang, notesLang };
+}
+
 /** Dictation and transforms own the Flow Bar while they run; a meeting shows between them. */
 export const showsMeeting = (
   snapshot: PillSnapshot,
@@ -482,8 +493,8 @@ export type MeetingControls = Pick<
 export type NotepadApi = Pick<WindowApi, "diagnosticsStartedAtLaunch"> &
   MeetingControls & {
     /** Null when the notepad's meeting is gone. */
-    getNotepad(): Promise<(NotepadState & HtmlLang) | null>;
-    onNotepad(listener: (state: (NotepadState & HtmlLang) | null) => void): () => void;
+    getNotepad(): Promise<NotepadSnapshot | null>;
+    onNotepad(listener: (state: NotepadSnapshot | null) => void): () => void;
     /** Answers a prompt that needs nothing else, such as "Keep recording". */
     dismissMeetingPrompt(): Promise<void>;
     /** Brings the Voice window forward on the meeting's summary. */
