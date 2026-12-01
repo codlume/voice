@@ -9,6 +9,7 @@ import {
   type UpdateChannel,
 } from "../shared/api.ts";
 import { errorType, type Log } from "./diagnostics-scrub.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 import type { ReleaseConfig } from "./updates.ts";
 
 export const API_URLS: Record<UpdateChannel, string> = {
@@ -17,32 +18,16 @@ export const API_URLS: Record<UpdateChannel, string> = {
 };
 
 export const SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
-export const PASTE_CODE_MESSAGE = "Paste the whole code shown in the browser.";
-export const SIGN_IN_ERRORS = {
-  browser: "Could not open your browser to sign in.",
-  offline: "Could not reach the Voice server. Check your connection.",
-  rejected: "The Voice server did not accept this sign-in.",
-  interrupted: "Sign-in was interrupted.",
-} as const;
-export const STALE_CODE_MESSAGE =
-  "That code is from an earlier sign-in. Paste the code shown in the browser now.";
-export const AUTH_SESSION_ENDED_MESSAGE = "Your sign-in expired or was revoked.";
+export const SIGN_IN_ERRORS: Record<
+  "browser" | "offline" | "rejected" | "interrupted",
+  PlainMessageKey
+> = {
+  browser: "accountSignInBrowserFailed",
+  offline: "accountSignInOffline",
+  rejected: "accountSignInRejected",
+  interrupted: "accountSignInInterrupted",
+};
 export const AUTH_SESSION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
-export const DELETE_ACCOUNT_FAILED_MESSAGE = "Could not delete your account. Try again.";
-export const DELETE_ACCOUNT_OFFLINE_MESSAGE =
-  "Could not reach Voice. Check your connection and retry deleting your account.";
-const DELETE_ACCOUNT_REAUTH_MESSAGE = "Sign in again before deleting your account.";
-const REVOKE_AUTH_SESSION_FAILED_MESSAGE =
-  "Could not end your previous sign-in. Retry before deleting your account.";
-export const NAME_SHAPE_MESSAGE = "The name was not in the expected format.";
-export const FIRST_NAME_REQUIRED_MESSAGE = "Enter a first name.";
-export const NAME_TOO_LONG_MESSAGE = `A name can be at most ${ACCOUNT_NAME_MAX_LENGTH} characters.`;
-export const UPDATE_NAME_SIGNED_OUT_MESSAGE = "Sign in to change your name.";
-export const UPDATE_NAME_DELETING_MESSAGE = "Your name cannot be changed during account deletion.";
-export const UPDATE_NAME_SAVING_MESSAGE = "Your name is still being saved.";
-export const UPDATE_NAME_FAILED_MESSAGE = "Could not save your name. Try again.";
-export const UPDATE_NAME_OFFLINE_MESSAGE =
-  "Could not reach Voice. Check your connection and save your name again.";
 
 export type Identity = AccountIdentity & { id: string };
 
@@ -167,7 +152,7 @@ function initialAccountState(
     kind: "unavailable",
     reason: development
       ? "Set VOICE_API_URL to sign in from a development build."
-      : "Accounts are unavailable in this build.",
+      : uiText("accountUnavailable"),
   };
 }
 
@@ -191,15 +176,15 @@ export function parseAccountName(value: unknown): AccountName {
     !("firstName" in value && typeof value.firstName === "string") ||
     !("lastName" in value && typeof value.lastName === "string")
   ) {
-    throw new Error(NAME_SHAPE_MESSAGE);
+    throw new Error(uiText("accountNameShape"));
   }
   const name = { firstName: value.firstName.trim(), lastName: value.lastName.trim() };
-  if (!name.firstName) throw new Error(FIRST_NAME_REQUIRED_MESSAGE);
+  if (!name.firstName) throw new Error(uiText("accountFirstNameRequired"));
   if (
     name.firstName.length > ACCOUNT_NAME_MAX_LENGTH ||
     name.lastName.length > ACCOUNT_NAME_MAX_LENGTH
   ) {
-    throw new Error(NAME_TOO_LONG_MESSAGE);
+    throw new Error(uiText("accountNameTooLong", { max: String(ACCOUNT_NAME_MAX_LENGTH) }));
   }
   return name;
 }
@@ -311,7 +296,7 @@ export function createAccount({
       level: "warn",
       attributes: { "error.type": errorType(error), "account.failure": failure },
     });
-    const message = SIGN_IN_ERRORS[failure];
+    const message = uiText(SIGN_IN_ERRORS[failure]);
     const resumeAs = state.resumeAs;
     leave(
       attempt,
@@ -339,7 +324,7 @@ export function createAccount({
         level: "warn",
         attributes: { "error.type": errorType(error) },
       });
-      deletion = { kind: "revocationFailed", message: REVOKE_AUTH_SESSION_FAILED_MESSAGE };
+      deletion = { kind: "revocationFailed", message: uiText("accountRevokeFailed") };
     }
     if (state === current && current.deletion?.kind === "revoking")
       publish({ ...current, deletion });
@@ -391,7 +376,10 @@ export function createAccount({
           : {
               kind: "signedIn",
               ...user,
-              notice: `You signed in as ${user.email}, so Voice did not delete ${current.resumeAs.email}.`,
+              notice: uiText("accountSignedInAsOther", {
+                email: user.email,
+                otherEmail: current.resumeAs.email,
+              }),
             };
         leave(current.attempt, next);
         if (state === next) await revokeOlderAuthSession(next);
@@ -423,7 +411,7 @@ export function createAccount({
       attributes: { "http.response.status_code": status },
     });
     client.forget();
-    publish({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+    publish({ kind: "error", message: uiText("accountSessionEnded") });
   }
 
   async function checkAuthSession(client: AuthClient) {
@@ -553,9 +541,9 @@ export function createAccount({
         return;
       }
       const code = parseSignInCode(value);
-      if (code === null) throw new Error(PASTE_CODE_MESSAGE);
+      if (code === null) throw new Error(uiText("accountPasteCode"));
       const redeeming = complete(state, code);
-      if (redeeming === null) throw new Error(STALE_CODE_MESSAGE);
+      if (redeeming === null) throw new Error(uiText("accountStaleCode"));
       await redeeming;
     },
     handleCallbackUrl(url: string): "accepted" | "interrupted" | "ignored" {
@@ -568,7 +556,7 @@ export function createAccount({
         return complete(state, code) === null ? "ignored" : "accepted";
       if (attempts === 0 && state.kind === "signedOut" && !hasStoredAuthSession()) {
         log("account: sign-in was interrupted");
-        publish({ kind: "error", message: SIGN_IN_ERRORS.interrupted });
+        publish({ kind: "error", message: uiText(SIGN_IN_ERRORS.interrupted) });
         return "interrupted";
       }
       log(`account: callback ignored while ${state.kind}`);
@@ -584,10 +572,10 @@ export function createAccount({
     },
     async updateName(name: AccountName) {
       if (state.kind !== "signedIn" || loadedClient === null) {
-        throw new Error(UPDATE_NAME_SIGNED_OUT_MESSAGE);
+        throw new Error(uiText("accountNameSignedOut"));
       }
-      if (state.deletion) throw new Error(UPDATE_NAME_DELETING_MESSAGE);
-      if (saving) throw new Error(UPDATE_NAME_SAVING_MESSAGE);
+      if (state.deletion) throw new Error(uiText("accountNameDeleting"));
+      if (saving) throw new Error(uiText("accountNameSaving"));
       abortCheck();
       const client = loadedClient;
       const started = state;
@@ -605,7 +593,7 @@ export function createAccount({
       }
       if (result.kind === "ended") {
         if (state === started) forgetEndedAuthSession(client, result.status);
-        throw new Error(AUTH_SESSION_ENDED_MESSAGE);
+        throw new Error(uiText("accountSessionEnded"));
       }
       log("account name update failed", {
         message: "account name update failed",
@@ -613,7 +601,7 @@ export function createAccount({
         attributes: { "account.failure": result.kind },
       });
       throw new Error(
-        result.kind === "offline" ? UPDATE_NAME_OFFLINE_MESSAGE : UPDATE_NAME_FAILED_MESSAGE,
+        uiText(result.kind === "offline" ? "accountNameOffline" : "accountNameSaveFailed"),
       );
     },
     requestDeletion,
@@ -664,14 +652,17 @@ export function createAccount({
           publish({
             kind: "signedIn",
             ...outcome.user,
-            notice: `Voice is signed in as ${outcome.user.email}, so it did not delete ${user.email}.`,
+            notice: uiText("accountStillSignedInAs", {
+              email: outcome.user.email,
+              otherEmail: user.email,
+            }),
           });
           return;
         case "reauthRequired":
           publish({
             kind: "signedIn",
             ...user,
-            deletion: { kind: "reauthRequired", message: DELETE_ACCOUNT_REAUTH_MESSAGE },
+            deletion: { kind: "reauthRequired", message: uiText("accountDeleteReauth") },
           });
           return;
         case "failed":
@@ -681,10 +672,9 @@ export function createAccount({
             ...user,
             deletion: {
               kind: "failed",
-              message:
-                outcome.kind === "offline"
-                  ? DELETE_ACCOUNT_OFFLINE_MESSAGE
-                  : DELETE_ACCOUNT_FAILED_MESSAGE,
+              message: uiText(
+                outcome.kind === "offline" ? "accountDeleteOffline" : "accountDeleteFailed",
+              ),
             },
           });
           return;

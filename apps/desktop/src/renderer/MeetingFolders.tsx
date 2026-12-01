@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import type { DayKey } from "../shared/insights.ts";
 import type { Folder, FolderId, MeetingId, MeetingsState } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
@@ -92,10 +93,10 @@ const styles = stylex.create({
   folderTitle: { margin: 0, fontSize: text.lg, fontWeight: 600, lineHeight: leading.lg },
 });
 
-const ruleText = (folder: Folder) =>
-  folder.kind === "auto" ? `Automatic: title contains “${folder.rule.text}”` : "Manual";
-
-const countText = (count: number) => (count === 1 ? "1 meeting" : `${count} meetings`);
+const ruleText = (folder: Folder, locale: string | undefined) =>
+  folder.kind === "auto"
+    ? t(locale, "meetingsFolderRuleAuto", { text: folder.rule.text })
+    : t(locale, "meetingsFolderManual");
 
 type Editing = { open: boolean; folder: Folder | null; key: string };
 type Deleting = { open: boolean; folder: Folder };
@@ -142,17 +143,20 @@ export function MeetingFolders({
         <ConfirmDialog
           open={deleting.open}
           onOpenChange={(next) => setDeleting({ ...deleting, open: next })}
-          title={`Delete the folder “${deleting.folder.name}”?`}
-          description="Only the folder is deleted. Its meetings stay."
+          title={t(locale, "meetingsFolderDeleteConfirmTitle", { name: deleting.folder.name })}
+          description={t(locale, "meetingsFolderDeleteConfirmDescription")}
           actions={[
             {
-              label: "Delete folder",
+              label: t(locale, "meetingsFolderDelete"),
               variant: "destructive",
               onClick: () =>
-                void action.run(async () => {
-                  await hubApi().deleteFolder(deleting.folder.id);
-                  if (openId === deleting.folder.id) setOpenId(null);
-                }, "Could not delete this folder."),
+                void action.run(
+                  async () => {
+                    await hubApi().deleteFolder(deleting.folder.id);
+                    if (openId === deleting.folder.id) setOpenId(null);
+                  },
+                  t(locale, "meetingsFolderDeleteFailed"),
+                ),
             },
           ]}
         />
@@ -172,24 +176,24 @@ export function MeetingFolders({
         <div {...stylex.props(styles.back)}>
           <Button variant="text" onClick={() => setOpenId(null)}>
             <ChevronLeftIcon size={14} aria-hidden="true" />
-            All folders
+            {t(locale, "meetingsAllFolders")}
           </Button>
         </div>
         <div {...stylex.props(styles.bar)}>
           <div {...stylex.props(styles.folderHead, styles.auto)}>
             <h2 {...stylex.props(styles.folderTitle)}>{open.name}</h2>
-            <span {...stylex.props(styles.detail)}>{ruleText(open)}</span>
+            <span {...stylex.props(styles.detail)}>{ruleText(open, locale)}</span>
           </div>
           <Button variant="secondary" onClick={() => edit(open)}>
-            Edit
+            {t(locale, "meetingsEdit")}
           </Button>
         </div>
         {days.length === 0 ? (
           <Card>
             <p {...stylex.props(styles.emptyBody)}>
               {open.kind === "auto"
-                ? `Meetings with “${open.rule.text}” in the title show up here.`
-                : "Add a meeting from its row in Past notes."}
+                ? t(locale, "meetingsFolderEmptyAuto", { text: open.rule.text })
+                : t(locale, "meetingsFolderEmptyManual")}
             </p>
           </Card>
         ) : (
@@ -217,28 +221,30 @@ export function MeetingFolders({
             onChange={(autoFolders) =>
               void action.run(
                 () => hubApi().updateMeetingsSettings({ autoFolders }),
-                "Could not change automatic folders.",
+                t(locale, "meetingsAutoFoldersChangeFailed"),
               )
             }
           />
-          <Field.Label {...stylex.props(styles.autoLabel)}>Automatic folders</Field.Label>
+          <Field.Label {...stylex.props(styles.autoLabel)}>
+            {t(locale, "meetingsAutoFolders")}
+          </Field.Label>
         </Field.Root>
         <Button variant="secondary" onClick={() => edit(null)}>
           <FolderPlusIcon size={16} aria-hidden="true" />
-          New folder
+          {t(locale, "meetingsNewFolder")}
         </Button>
       </div>
       {folders.length === 0 ? (
         <Card>
           <EmptyState
             icon={<FolderIcon size={16} />}
-            title="No folders yet"
-            description="Folders keep related meetings together. An automatic folder collects every meeting with a word in its title."
+            title={t(locale, "meetingsNoFoldersYet")}
+            description={t(locale, "meetingsFoldersEmptyDescription")}
           />
         </Card>
       ) : (
         <Card style={styles.clip}>
-          <ul aria-label="Folders" {...stylex.props(styles.list)}>
+          <ul aria-label={t(locale, "meetingsFolders")} {...stylex.props(styles.list)}>
             {folders.map((folder) => (
               <li key={folder.id} {...stylex.props(styles.row)}>
                 <span aria-hidden="true" {...stylex.props(styles.icon)}>
@@ -253,22 +259,23 @@ export function MeetingFolders({
                     {folder.name}
                   </button>
                   <span {...stylex.props(styles.detail)}>
-                    {countText(inFolder(folder).length)} · {ruleText(folder)}
+                    {t(locale, "meetingsFolderCount", { count: inFolder(folder).length })} ·{" "}
+                    {ruleText(folder, locale)}
                   </span>
                 </div>
                 <div {...stylex.props(styles.actions)}>
                   <Button
                     variant="icon"
-                    aria-label={`Edit folder ${folder.name}`}
-                    title="Edit"
+                    aria-label={t(locale, "meetingsFolderEditLabel", { name: folder.name })}
+                    title={t(locale, "meetingsEdit")}
                     onClick={() => edit(folder)}
                   >
                     <PencilIcon size={16} />
                   </Button>
                   <Button
                     variant="icon"
-                    aria-label={`Delete folder ${folder.name}`}
-                    title="Delete"
+                    aria-label={t(locale, "meetingsFolderDeleteLabel", { name: folder.name })}
+                    title={t(locale, "meetingsDelete")}
                     onClick={() => setDeleting({ open: true, folder })}
                   >
                     <Trash2Icon size={16} />

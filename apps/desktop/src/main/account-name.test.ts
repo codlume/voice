@@ -1,18 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import {
-  AUTH_SESSION_CHECK_INTERVAL_MS,
-  AUTH_SESSION_ENDED_MESSAGE,
-  FIRST_NAME_REQUIRED_MESSAGE,
-  NAME_SHAPE_MESSAGE,
-  NAME_TOO_LONG_MESSAGE,
-  UPDATE_NAME_DELETING_MESSAGE,
-  UPDATE_NAME_FAILED_MESSAGE,
-  UPDATE_NAME_OFFLINE_MESSAGE,
-  UPDATE_NAME_SAVING_MESSAGE,
-  UPDATE_NAME_SIGNED_OUT_MESSAGE,
-  parseAccountName,
-} from "./account.ts";
+import { ACCOUNT_NAME_MAX_LENGTH } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { AUTH_SESSION_CHECK_INTERVAL_MS, parseAccountName } from "./account.ts";
 import {
   GRACE,
   SECOND_CODE,
@@ -39,16 +29,16 @@ describe("parseAccountName", () => {
 
   test("refuses anything but two strings with a first name, at most 100 characters each", () => {
     for (const value of [null, "Ada", { firstName: "Ada" }, { firstName: 1, lastName: "" }]) {
-      expect(() => parseAccountName(value)).toThrow(NAME_SHAPE_MESSAGE);
+      expect(() => parseAccountName(value)).toThrow(t("en", "accountNameShape"));
     }
     expect(() => parseAccountName({ firstName: " ", lastName: "Lovelace" })).toThrow(
-      FIRST_NAME_REQUIRED_MESSAGE,
+      t("en", "accountFirstNameRequired"),
     );
     expect(() => parseAccountName({ firstName: "A".repeat(101), lastName: "" })).toThrow(
-      NAME_TOO_LONG_MESSAGE,
+      t("en", "accountNameTooLong", { max: String(ACCOUNT_NAME_MAX_LENGTH) }),
     );
     expect(() => parseAccountName({ firstName: "Ada", lastName: "L".repeat(101) })).toThrow(
-      NAME_TOO_LONG_MESSAGE,
+      t("en", "accountNameTooLong", { max: String(ACCOUNT_NAME_MAX_LENGTH) }),
     );
   });
 });
@@ -113,8 +103,8 @@ describe("updateName", () => {
   });
 
   test.each([
-    ["failed", UPDATE_NAME_FAILED_MESSAGE],
-    ["offline", UPDATE_NAME_OFFLINE_MESSAGE],
+    ["failed", t("en", "accountNameSaveFailed")],
+    ["offline", t("en", "accountNameOffline")],
   ] as const)(
     "a %s update keeps the identity and rejects with a message for the user",
     async (kind, message) => {
@@ -143,8 +133,8 @@ describe("updateName", () => {
     const saving = h.account.updateName({ firstName: "Augusta", lastName: "King" });
     await flush();
     h.fake.nameUpdates[0]?.answer({ kind: "ended", status: 401 });
-    await expect(saving).rejects.toThrow(AUTH_SESSION_ENDED_MESSAGE);
-    expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+    await expect(saving).rejects.toThrow(t("en", "accountSessionEnded"));
+    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
     expect(h.fake.forgotten).toBe(forgotten + 1);
     expect(h.fake.client.cachedUser()).toBeNull();
     expect(h.entries.slice(entriesBefore)).toEqual([
@@ -159,14 +149,14 @@ describe("updateName", () => {
   test("is refused while signed out and while a deletion is in progress, without asking the API", async () => {
     const h = harness();
     await expect(h.account.updateName({ firstName: "Ada", lastName: "" })).rejects.toThrow(
-      UPDATE_NAME_SIGNED_OUT_MESSAGE,
+      t("en", "accountNameSignedOut"),
     );
 
     const deleting = await signedIn();
     deleting.account.requestDeletion();
     await expect(
       deleting.account.updateName({ firstName: "Augusta", lastName: "King" }),
-    ).rejects.toThrow(UPDATE_NAME_DELETING_MESSAGE);
+    ).rejects.toThrow(t("en", "accountNameDeleting"));
     expect(deleting.fake.nameUpdates).toEqual([]);
     expect(deleting.state).toEqual({ kind: "signedIn", ...USER, deletion: { kind: "confirming" } });
   });
@@ -177,7 +167,7 @@ describe("updateName", () => {
     await flush();
     const refused = expect(
       h.account.updateName({ firstName: "Grace", lastName: "Hopper" }),
-    ).rejects.toThrow(UPDATE_NAME_SAVING_MESSAGE);
+    ).rejects.toThrow(t("en", "accountNameSaving"));
     await flush();
     expect(h.fake.nameUpdates.map(({ user }) => user)).toEqual([renamed]);
     await refused;

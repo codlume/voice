@@ -2,18 +2,37 @@
   {
     "name": "short-command",
     "text": "schick bitte eine nachricht an thomas dass ich später komme",
-    "expected": "Schick bitte eine Nachricht an Thomas, dass ich später komme."
+    "expected": "Schick bitte eine Nachricht an Thomas, dass ich später komme.",
+    "meaning": {
+      "keep": ["nachricht", "thomas", "später"]
+    }
   },
   {
     "name": "fillers-false-start",
     "text": "äh also ich wollte ähm fragen ob wir uns am montag nein am dienstag treffen können",
     "expected": "Ich wollte fragen, ob wir uns am Dienstag treffen können.",
-    "alternatives": ["Also, ich wollte fragen, ob wir uns am Dienstag treffen können."]
+    "alternatives": ["Also, ich wollte fragen, ob wir uns am Dienstag treffen können."],
+    "kind": "self-correction",
+    "meaning": {
+      "keep": ["dienstag", "treffen"],
+      "drop": ["montag", "äh", "ähm"],
+      "repair": "am montag nein am dienstag"
+    }
   },
   {
     "name": "umlauts-compound",
     "text": "die straßenbahnhaltestelle vor dem rathaus wird wegen bauarbeiten für drei wochen geschlossen das ist ärgerlich aber nötig die fußgänger müssen über die brücke ausweichen",
-    "expected": "Die Straßenbahnhaltestelle vor dem Rathaus wird wegen Bauarbeiten für drei Wochen geschlossen. Das ist ärgerlich, aber nötig. Die Fußgänger müssen über die Brücke ausweichen."
+    "expected": "Die Straßenbahnhaltestelle vor dem Rathaus wird wegen Bauarbeiten für drei Wochen geschlossen. Das ist ärgerlich, aber nötig. Die Fußgänger müssen über die Brücke ausweichen.",
+    "meaning": {
+      "keep": [
+        "straßenbahnhaltestelle",
+        "rathaus",
+        ["drei wochen", "3 wochen"],
+        "ärgerlich",
+        "fußgänger",
+        "brücke"
+      ]
+    }
   },
   {
     "name": "date-names",
@@ -21,12 +40,25 @@
     "expected": "Der Termin bei der AOK ist am 3. März 2026 um 14 Uhr in München. Frau Schröder bringt die Unterlagen mit.",
     "alternatives": [
       "Der Termin bei der AOK ist am dritten März zweitausendsechsundzwanzig um vierzehn Uhr in München. Frau Schröder bringt die Unterlagen mit."
-    ]
+    ],
+    "meaning": {
+      "keep": [
+        "aok",
+        ["3 märz", "dritten märz"],
+        ["2026", "zweitausendsechsundzwanzig"],
+        ["14 uhr", "vierzehn uhr"],
+        "münchen",
+        "schröder"
+      ]
+    }
   },
   {
     "name": "email-greeting",
     "text": "sehr geehrte frau müller vielen dank für ihre rückmeldung anbei sende ich ihnen die überarbeitete version des angebots bitte geben sie mir bis freitag bescheid ob die preise so passen mit freundlichen grüßen jonas weber",
-    "expected": "Sehr geehrte Frau Müller,\n\nvielen Dank für Ihre Rückmeldung. Anbei sende ich Ihnen die überarbeitete Version des Angebots. Bitte geben Sie mir bis Freitag Bescheid, ob die Preise so passen.\n\nMit freundlichen Grüßen\nJonas Weber"
+    "expected": "Sehr geehrte Frau Müller,\n\nvielen Dank für Ihre Rückmeldung. Anbei sende ich Ihnen die überarbeitete Version des Angebots. Bitte geben Sie mir bis Freitag Bescheid, ob die Preise so passen.\n\nMit freundlichen Grüßen\nJonas Weber",
+    "meaning": {
+      "keep": ["frau müller", "angebots", "freitag", "jonas weber"]
+    }
   },
   {
     "name": "code-switch-url",
@@ -34,6 +66,10 @@
     "expected": "Kannst du mir den Link schicken? Ich glaube, it's on our website unter beispiel.de/preise.",
     "alternatives": [
       "Kannst du mir den Link schicken? Ich glaube, it's on our website unter beispiel punkt de schrägstrich preise."
-    ]
+    ],
+    "kind": "code-switch",
+    "meaning": {
+      "keep": ["link", "it's on our website", "beispiel"]
+    }
   }
 ]

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
   closedMs,
   isLive,
@@ -171,10 +172,10 @@ const styles = stylex.create({
 
 type DetailTab = "summary" | "thoughts" | "transcript";
 const tabs = [
-  { value: "summary", label: "Summary" },
-  { value: "thoughts", label: "My thoughts" },
-  { value: "transcript", label: "Transcript" },
-] as const satisfies readonly { value: DetailTab; label: string }[];
+  { value: "summary", label: "meetingsSummary" },
+  { value: "thoughts", label: "meetingsMyThoughts" },
+  { value: "transcript", label: "meetingsTranscript" },
+] as const satisfies readonly { value: DetailTab; label: MessageKey }[];
 
 function DraftInput({
   saved,
@@ -216,17 +217,18 @@ function DraftInput({
 
 function TitleField({ meeting }: { meeting: Meeting }) {
   const action = useAction();
+  const locale = useLocale();
   return (
     <>
       <h1 {...stylex.props(pageStyles.headline)}>
         <DraftInput
-          aria-label="Meeting title"
-          placeholder="Untitled meeting"
+          aria-label={t(locale, "meetingsTitleLabel")}
+          placeholder={t(locale, "meetingsUntitled")}
           saved={meeting.title ?? ""}
           save={(title) =>
             action.run(
               () => hubApi().renameMeeting(meeting.id, title),
-              "Could not rename this meeting.",
+              t(locale, "meetingsRenameFailed"),
             )
           }
           style={styles.titleInput}
@@ -287,7 +289,8 @@ function ShortRecording({
   pending: boolean;
   onCommand: (command: PageCommand) => void;
 }) {
-  const { title, body, actions } = promptView({ kind: "startedByMistake" }, 0);
+  const locale = useLocale();
+  const { title, body, actions } = promptView({ kind: "startedByMistake" }, 0, locale);
   return (
     <Card style={[styles.banner, styles.bannerWarning]}>
       <p {...stylex.props(styles.bannerText)}>
@@ -311,10 +314,10 @@ function ShortRecording({
 }
 
 const noticeActions = {
-  generate: "Generate summary",
-  retry: "Try again",
-  update: "Update summary",
-} as const;
+  generate: "meetingsGenerateSummary",
+  retry: "meetingsTryAgain",
+  update: "meetingsUpdateSummary",
+} as const satisfies Record<string, MessageKey>;
 
 function SummaryPanel({
   meeting,
@@ -324,17 +327,25 @@ function SummaryPanel({
   summaryModel: ChecklistRow | null;
 }) {
   const action = useAction();
-  const notice = summaryNotice(meeting);
+  const locale = useLocale();
+  const notice = summaryNotice(meeting, locale);
   const shown = shownSummary(meeting);
   const generate = () =>
-    void action.run(async () => {
-      const refusal = commandRefusal(await hubApi().generateMeetingSummary(meeting.id));
-      if (refusal) throw new Error(refusal);
-    }, "Could not start the summary.");
+    void action.run(
+      async () => {
+        const refusal = commandRefusal(await hubApi().generateMeetingSummary(meeting.id));
+        if (refusal) throw new Error(refusal);
+      },
+      t(locale, "meetingsSummaryStartFailed"),
+    );
   return (
     <>
       {summaryModel && meeting.summary.kind !== "ready" && (
-        <SetupChecklist title="Summaries" rows={[summaryModel]} counted={false} />
+        <SetupChecklist
+          title={t(locale, "meetingsSummaries")}
+          rows={[summaryModel]}
+          counted={false}
+        />
       )}
       {notice && (
         <Banner
@@ -342,7 +353,7 @@ function SummaryPanel({
           error={notice.error}
           action={
             notice.action && {
-              label: noticeActions[notice.action],
+              label: t(locale, noticeActions[notice.action]),
               onClick: generate,
               disabled: action.pending,
             }
@@ -375,18 +386,19 @@ function SpeakerChip({
   index: number;
 }) {
   const action = useAction();
+  const locale = useLocale();
   return (
     <>
       <label {...stylex.props(styles.chip)}>
         <SpeakerDot tone={speakerToneAt(index)} />
         <DraftInput
-          aria-label={`Name for ${speaker.label}`}
+          aria-label={t(locale, "meetingsSpeakerNameLabel", { speaker: speaker.label })}
           placeholder={speaker.label}
           saved={speaker.name ?? ""}
           save={(name) =>
             action.run(
               () => hubApi().renameMeetingSpeaker(meetingId, speaker.id, name),
-              "Could not rename this speaker.",
+              t(locale, "meetingsSpeakerRenameFailed"),
             )
           }
           style={styles.chipInput}
@@ -421,12 +433,17 @@ function TranscriptSkeleton() {
 
 function Transcript({ meeting }: { meeting: Meeting }) {
   const transcript = useTranscriptRows(hubApi(), meeting);
+  const locale = useLocale();
   if (transcript.kind === "failed") {
     return (
       <Banner
-        text="Could not load the transcript."
+        text={t(locale, "meetingsTranscriptLoadFailed")}
         error
-        action={{ label: "Try again", onClick: transcript.retry, disabled: false }}
+        action={{
+          label: t(locale, "meetingsTryAgain"),
+          onClick: transcript.retry,
+          disabled: false,
+        }}
       />
     );
   }
@@ -435,14 +452,14 @@ function Transcript({ meeting }: { meeting: Meeting }) {
   if (rows.length === 0) {
     return (
       <Card style={styles.summaryCard}>
-        <p {...stylex.props(styles.muted)}>No transcript yet.</p>
+        <p {...stylex.props(styles.muted)}>{t(locale, "meetingsNoTranscriptYet")}</p>
       </Card>
     );
   }
   return (
     <Card>
       {meeting.speakers.length > 0 && (
-        <fieldset aria-label="Speakers" {...stylex.props(styles.speakers)}>
+        <fieldset aria-label={t(locale, "meetingsSpeakers")} {...stylex.props(styles.speakers)}>
           {meeting.speakers.map((speaker, index) => (
             <SpeakerChip key={speaker.id} meetingId={meeting.id} speaker={speaker} index={index} />
           ))}
@@ -470,20 +487,23 @@ function FolderSubmenu({
   onToggle: (folder: Folder, inFolder: boolean) => void;
   onCreate: () => void;
 }) {
+  const locale = useLocale();
   return (
     <MenuPrimitive.SubmenuRoot>
       <MenuPrimitive.SubmenuTrigger className={menuItemClass}>
         <span {...stylex.props(styles.menuCheck)}>
           <FolderIcon size={16} aria-hidden="true" />
         </span>
-        <span {...stylex.props(styles.menuLabel)}>Move to folder</span>
+        <span {...stylex.props(styles.menuLabel)}>{t(locale, "meetingsMoveToFolder")}</span>
         <span {...stylex.props(styles.menuEnd)}>
           <ChevronRightIcon size={14} aria-hidden="true" />
         </span>
       </MenuPrimitive.SubmenuTrigger>
       <MenuPopup>
         {folders.length === 0 && (
-          <p {...stylex.props(surfaces.groupLabel, styles.menuEmpty)}>No folders yet</p>
+          <p {...stylex.props(surfaces.groupLabel, styles.menuEmpty)}>
+            {t(locale, "meetingsNoFoldersYet")}
+          </p>
         )}
         {folders.map((folder) => (
           <MenuPrimitive.CheckboxItem
@@ -505,7 +525,7 @@ function FolderSubmenu({
           <span {...stylex.props(styles.menuCheck)}>
             <FolderPlusIcon size={16} aria-hidden="true" />
           </span>
-          <span {...stylex.props(styles.menuLabel)}>New folder…</span>
+          <span {...stylex.props(styles.menuLabel)}>{t(locale, "meetingsNewFolderEllipsis")}</span>
         </MenuPrimitive.Item>
       </MenuPopup>
     </MenuPrimitive.SubmenuRoot>
@@ -529,6 +549,7 @@ function MoreActions({
   onExport: () => void;
   onDelete: () => void;
 }) {
+  const locale = useLocale();
   return (
     <Menu>
       <Tooltip.Root>
@@ -536,7 +557,7 @@ function MoreActions({
           render={
             <MenuTrigger
               render={
-                <Button variant="icon" aria-label="More actions">
+                <Button variant="icon" aria-label={t(locale, "meetingsMoreActions")}>
                   <MoreHorizontalIcon size={16} aria-hidden="true" />
                 </Button>
               }
@@ -545,16 +566,18 @@ function MoreActions({
         />
         <Tooltip.Portal>
           <Tooltip.Positioner side="bottom" sideOffset={4} className={tooltipPositionerClass()}>
-            <Tooltip.Popup className={tooltipPopupClass()}>More actions</Tooltip.Popup>
+            <Tooltip.Popup className={tooltipPopupClass()}>
+              {t(locale, "meetingsMoreActions")}
+            </Tooltip.Popup>
           </Tooltip.Positioner>
         </Tooltip.Portal>
       </Tooltip.Root>
       <MenuPopup align="end">
         <MenuItem icon={<CopyIcon size={16} aria-hidden="true" />} onClick={onCopy}>
-          Copy as Markdown
+          {t(locale, "meetingsCopyAsMarkdown")}
         </MenuItem>
         <MenuItem icon={<DownloadIcon size={16} aria-hidden="true" />} onClick={onExport}>
-          Export .md
+          {t(locale, "meetingsExportMarkdown")}
         </MenuItem>
         <FolderSubmenu
           meeting={meeting}
@@ -570,7 +593,7 @@ function MoreActions({
               destructive
               onClick={onDelete}
             >
-              Delete meeting
+              {t(locale, "meetingsDeleteMeeting")}
             </MenuItem>
           </>
         )}
@@ -579,7 +602,10 @@ function MoreActions({
   );
 }
 
-const feedbackText = { copied: "Copied as Markdown", saved: "Saved" } as const;
+const feedbackText = {
+  copied: "meetingsCopiedAsMarkdown",
+  saved: "meetingsSaved",
+} as const satisfies Record<string, MessageKey>;
 
 export function MeetingDetail({
   meeting,
@@ -598,23 +624,26 @@ export function MeetingDetail({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [feedback, setFeedback] = useState<keyof typeof feedbackText | null>(null);
   const action = useAction();
-  const status = statusLabel(meeting);
   const locale = useLocale();
-  const when = [meetingWhen(meeting, locale), status ?? durationLabel(closedMs(meeting))];
+  const status = statusLabel(meeting, locale);
+  const when = [meetingWhen(meeting, locale), status ?? durationLabel(closedMs(meeting), locale)];
   const recording = useAction();
   const command = (name: PageCommand) =>
-    void recording.run(async () => {
-      const api = hubApi();
-      const send = {
-        pause: api.pauseMeeting,
-        resume: api.resumeMeeting,
-        stop: api.stopMeeting,
-        keep: api.keepMeeting,
-        discard: api.discardMeeting,
-      };
-      const refusal = commandRefusal(await send[name](meeting.id));
-      if (refusal) throw new Error(refusal);
-    }, "Could not change the recording. Try again.");
+    void recording.run(
+      async () => {
+        const api = hubApi();
+        const send = {
+          pause: api.pauseMeeting,
+          resume: api.resumeMeeting,
+          stop: api.stopMeeting,
+          keep: api.keepMeeting,
+          discard: api.discardMeeting,
+        };
+        const refusal = commandRefusal(await send[name](meeting.id));
+        if (refusal) throw new Error(refusal);
+      },
+      t(locale, "meetingsRecordingChangeFailed"),
+    );
 
   useEffect(() => {
     if (!feedback) return;
@@ -623,26 +652,35 @@ export function MeetingDetail({
   }, [feedback]);
 
   const copy = () =>
-    void action.run(async () => {
-      await hubApi().copyMeetingMarkdown(meeting.id);
-      setFeedback("copied");
-    }, "Could not copy this meeting.");
+    void action.run(
+      async () => {
+        await hubApi().copyMeetingMarkdown(meeting.id);
+        setFeedback("copied");
+      },
+      t(locale, "meetingsCopyFailed"),
+    );
   const exportFile = () =>
-    void action.run(async () => {
-      if ((await hubApi().exportMeetingMarkdown(meeting.id)) === "saved") setFeedback("saved");
-    }, "Could not export this meeting.");
+    void action.run(
+      async () => {
+        if ((await hubApi().exportMeetingMarkdown(meeting.id)) === "saved") setFeedback("saved");
+      },
+      t(locale, "meetingsExportFailed"),
+    );
   const remove = () =>
-    void action.run(async () => {
-      await hubApi().deleteMeeting(meeting.id);
-      onBack();
-    }, "Could not delete this meeting.");
+    void action.run(
+      async () => {
+        await hubApi().deleteMeeting(meeting.id);
+        onBack();
+      },
+      t(locale, "meetingsDeleteFailed"),
+    );
   const [creatingFolder, setCreatingFolder] = useState(false);
   // A retry after a failed move adds the meeting to the folder already made, not a second one.
   const madeFolder = useRef<Folder | null>(null);
   const toggleFolder = (folder: Folder, inFolder: boolean) =>
     void action.run(
       () => hubApi().setMeetingInFolder(meeting.id, folder.id, inFolder),
-      "Could not change this meeting's folders.",
+      t(locale, "meetingsFoldersChangeFailed"),
     );
 
   return (
@@ -650,7 +688,7 @@ export function MeetingDetail({
       <div {...stylex.props(styles.back)}>
         <Button variant="text" onClick={onBack}>
           <ChevronLeftIcon size={14} aria-hidden="true" />
-          All meetings
+          {t(locale, "meetingsAllMeetings")}
         </Button>
       </div>
       <div {...stylex.props(styles.header)}>
@@ -688,13 +726,19 @@ export function MeetingDetail({
           ),
       )}
       <p role="status" {...stylex.props(feedback ? styles.muted : a11y.visuallyHidden)}>
-        {feedback && feedbackText[feedback]}
+        {feedback && t(locale, feedbackText[feedback])}
       </p>
       <MeetingNotices notices={notices} onViewSummary={() => setTab("summary")} />
       {meeting.status.kind === "confirmingShort" && (
         <ShortRecording pending={recording.pending} onCommand={command} />
       )}
-      <MeetingTabs tabs={tabs} value={tab} onChange={setTab} look="page" style={styles.page}>
+      <MeetingTabs
+        tabs={tabs.map(({ value, label }) => ({ value, label: t(locale, label) }))}
+        value={tab}
+        onChange={setTab}
+        look="page"
+        style={styles.page}
+      >
         <Tabs.Panel value="summary" {...stylex.props(styles.panel)}>
           <SummaryPanel meeting={meeting} summaryModel={summaryModel} />
         </Tabs.Panel>
@@ -713,9 +757,9 @@ export function MeetingDetail({
       <ConfirmDialog
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}
-        title={`Delete “${titleText(meeting)}”?`}
-        description="Its transcript, summary and your thoughts are deleted from this Mac. This cannot be undone."
-        actions={[{ label: "Delete", variant: "destructive", onClick: remove }]}
+        title={t(locale, "meetingsDeleteConfirmTitle", { title: titleText(meeting) })}
+        description={t(locale, "meetingsDeleteConfirmDetail")}
+        actions={[{ label: t(locale, "meetingsDelete"), variant: "destructive", onClick: remove }]}
       />
       {creatingFolder && (
         <FolderDialog

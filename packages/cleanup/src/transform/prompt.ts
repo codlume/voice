@@ -1,3 +1,5 @@
+import type { Language } from "../language.ts";
+
 // Layout C from the #311 spike, verbatim: the instruction and the text both go in the user turn,
 // under a fixed system prompt. The other layouts answered questions in the text.
 
@@ -32,3 +34,12 @@ export function userMessage({
     CLOSING_LINE,
   ].join("\n\n");
 }
+
+export const CLEANUP_INSTRUCTION =
+  'Add punctuation and capital letters to this dictation and remove hesitation sounds such as "um", "yyy", "eee", "äh" or "eh". Change nothing else: keep every other word exactly as said and in the same order, also when the speaker corrects themselves, and keep words in another language exactly as said, without translating them.';
+
+export const SMART_CLEANUP_VERDICTS: Record<Exclude<Language, "en">, "pass" | "fail"> = {
+  pl: "fail",
+  de: "fail",
+  es: "fail",
+};

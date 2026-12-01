@@ -42,6 +42,7 @@ import { editAssignments, type SettingsQueue } from "./settings-queue.ts";
 import { applyPatch, parseSettingsPatch } from "./settings.ts";
 import { toSnapshot, type Store } from "./store.ts";
 import type { Transforms } from "./transforms.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 import { parseRestartRequest, type createUpdates } from "./updates.ts";
 
 const LOGIN_ITEMS_PANE = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension";
@@ -76,10 +77,7 @@ export type HubCommandDeps = {
   log: Log;
 };
 
-const GONE: MeetingCommandResult = {
-  kind: "refused",
-  message: "This meeting is no longer on this Mac.",
-};
+const gone = (): MeetingCommandResult => ({ kind: "refused", message: uiText("meetingGone") });
 // Characters Finder or the save panel refuse in a file name.
 const UNSAFE_FILE_NAME = /[/\\:*?"<>|]/g;
 
@@ -137,7 +135,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
     const version = parseTranscriptVersion(value);
     if (typeof id !== "string" || version === null) return;
     const entry = history.entries().find((candidate) => candidate.id === id);
-    if (!entry) throw new Error("This transcript is no longer in your history.");
+    if (!entry) throw new Error(uiText("historyEntryGone"));
     return clipboard.writeText(version === "raw" ? entry.raw : copyText(entry));
   });
   hubCommands.handle(Channel.getLastTransform, () => transforms.lastTransform());
@@ -151,9 +149,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
       await history.remove(id);
     } catch (error) {
       log(`history: delete failed (${String(error)})`);
-      throw new Error("Could not delete this transcript from the saved history. Try again.", {
-        cause: error,
-      });
+      throw new Error(uiText("historySavedDeleteFailed"), { cause: error });
     }
   });
   hubCommands.handle(Channel.clearHistory, async () => {
@@ -161,7 +157,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
       await history.clear();
     } catch (error) {
       log(`history: clear failed (${String(error)})`);
-      throw new Error("Could not clear the saved history. Try again.", { cause: error });
+      throw new Error(uiText("historyClearFailed"), { cause: error });
     }
   });
   hubCommands.handle(Channel.setHistoryRetention, async (_event, value: unknown) => {
@@ -172,9 +168,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
       await history.setRetention(retention);
     } catch (error) {
       log(`history: retention change failed (${String(error)})`);
-      throw new Error("Could not change where your history is kept. Try again.", {
-        cause: error,
-      });
+      throw new Error(uiText("historyRetentionFailed"), { cause: error });
     }
   });
   hubCommands.handle(Channel.signIn, () => {
@@ -209,19 +203,19 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
       await insights.clear();
     } catch (error) {
       log(`insights: clear failed (${String(error)})`);
-      throw new Error("Could not clear insights. Try again.", { cause: error });
+      throw new Error(uiText("insightsClearFailed"), { cause: error });
     }
   });
 }
 
 const savingFor =
   (log: Log) =>
-  async <T>(what: string, failure: string, work: () => Promise<T>): Promise<T> => {
+  async <T>(what: string, failure: PlainMessageKey, work: () => Promise<T>): Promise<T> => {
     try {
       return await work();
     } catch (error) {
       log(`meetings: ${what} failed (${String(error)})`);
-      throw new Error(failure, { cause: error });
+      throw new Error(uiText(failure), { cause: error });
     }
   };
 
@@ -229,7 +223,7 @@ const withMeeting =
   (command: (id: MeetingId) => Promise<MeetingCommandResult>) =>
   (_event: unknown, raw: unknown) => {
     const id = parseMeetingId(raw);
-    return id ? command(id) : GONE;
+    return id ? command(id) : gone();
   };
 
 type MeetingControlDeps = Pick<HubCommandDeps, "meetings" | "meetingRecorder" | "log">;
@@ -248,7 +242,7 @@ export function registerMeetingControls(
   commands.handle(Channel.updateMeetingNotes, async (_event, raw: unknown, notes: unknown) => {
     const id = parseMeetingId(raw);
     if (!id || typeof notes !== "string") return;
-    await saving("notes", "Could not save your thoughts. Try again.", () =>
+    await saving("notes", "meetingNotesSaveFailed", () =>
       meetings.update(id, (meeting) => (meeting.notes === notes ? meeting : { ...meeting, notes })),
     );
   });
@@ -265,7 +259,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   registerMeetingControls(hubCommands, deps);
   async function markdownOf(id: MeetingId) {
     const meeting = meetings.get(id);
-    if (!meeting) throw new Error("This meeting is no longer on this Mac.");
+    if (!meeting) throw new Error(uiText("meetingGone"));
     const { settings, systemLanguages } = deps.store.state;
     const locale = uiLocale(settings.uiLanguage, systemLanguages);
     return {
@@ -278,7 +272,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   hubCommands.handle(Channel.renameMeeting, async (_event, raw: unknown, title: unknown) => {
     const id = parseMeetingId(raw);
     if (!id || typeof title !== "string") return;
-    await saving("rename", "Could not rename this meeting. Try again.", () =>
+    await saving("rename", "meetingRenameFailed", () =>
       meetings.update(id, (meeting) => {
         const { folders, settings } = meetings.state();
         return retitle(meeting, title, folders, settings);
@@ -290,7 +284,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
     async (_event, raw: unknown, speakerId: unknown, name: unknown) => {
       const id = parseMeetingId(raw);
       if (!id || typeof speakerId !== "string" || typeof name !== "string") return;
-      await saving("speaker rename", "Could not rename this speaker. Try again.", () =>
+      await saving("speaker rename", "meetingSpeakerRenameFailed", () =>
         meetings.update(id, (meeting) => renameSpeaker(meeting, speakerId as SpeakerId, name)),
       );
     },
@@ -298,29 +292,23 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   hubCommands.handle(Channel.deleteMeeting, async (_event, raw: unknown) => {
     const id = parseMeetingId(raw);
     if (!id) return;
-    await saving("delete", "Could not delete this meeting. Try again.", () => recorder.remove(id));
+    await saving("delete", "meetingDeleteFailed", () => recorder.remove(id));
   });
   hubCommands.handle(Channel.createFolder, async (_event, raw: unknown) => {
     const draft = parseFolderDraft(raw);
-    if (!draft) throw new Error("Name the folder first.");
-    return saving("folder create", "Could not create this folder. Try again.", () =>
-      meetings.createFolder(draft),
-    );
+    if (!draft) throw new Error(uiText("folderNameRequired"));
+    return saving("folder create", "folderCreateFailed", () => meetings.createFolder(draft));
   });
   hubCommands.handle(Channel.updateFolder, async (_event, raw: unknown, rawDraft: unknown) => {
     const id = parseFolderId(raw);
     const draft = parseFolderDraft(rawDraft);
     if (!id || !draft) return;
-    await saving("folder update", "Could not change this folder. Try again.", () =>
-      meetings.updateFolder(id, draft),
-    );
+    await saving("folder update", "folderChangeFailed", () => meetings.updateFolder(id, draft));
   });
   hubCommands.handle(Channel.deleteFolder, async (_event, raw: unknown) => {
     const id = parseFolderId(raw);
     if (!id) return;
-    await saving("folder delete", "Could not delete this folder. Try again.", () =>
-      meetings.removeFolder(id),
-    );
+    await saving("folder delete", "folderDeleteFailed", () => meetings.removeFolder(id));
   });
   hubCommands.handle(
     Channel.setMeetingInFolder,
@@ -328,7 +316,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       const meetingId = parseMeetingId(rawMeeting);
       const folderId = parseFolderId(rawFolder);
       if (!meetingId || !folderId || typeof inFolder !== "boolean") return;
-      await saving("folder assign", "Could not change this meeting's folders. Try again.", () =>
+      await saving("folder assign", "meetingFoldersChangeFailed", () =>
         meetings.setInFolder(meetingId, folderId, inFolder),
       );
     },
@@ -338,9 +326,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   );
   hubCommands.handle(Channel.updateMeetingsSettings, async (_event, raw: unknown) => {
     const patch = parseMeetingsSettingsPatch(raw);
-    await saving("settings", "Could not save the meeting settings. Try again.", () =>
-      meetings.updateSettings(patch),
-    );
+    await saving("settings", "meetingSettingsSaveFailed", () => meetings.updateSettings(patch));
   });
   hubCommands.handle(Channel.copyMeetingMarkdown, async (_event, raw: unknown) => {
     const id = parseMeetingId(raw);
@@ -360,9 +346,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       ? await dialog.showSaveDialog(window, options)
       : await dialog.showSaveDialog(options);
     if (canceled || !filePath) return "cancelled";
-    await saving("export", "Could not save the file. Try another place.", () =>
-      writeFile(filePath, markdown),
-    );
+    await saving("export", "meetingExportFailed", () => writeFile(filePath, markdown));
     return "saved";
   });
   hubCommands.handle(Channel.retryMeetingTranscript, withMeeting(recorder.retryFinalPass));

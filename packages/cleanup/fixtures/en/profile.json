@@ -32,6 +32,21 @@
       "verdict": "ok"
     },
     {
+      "input": "see you on thursday at 3.30",
+      "output": "See you on Thursday at 3:30.",
+      "verdict": "ok"
+    },
+    {
+      "input": "start the migration on march 12th no wait the 15th",
+      "output": "Start the migration on March 15th.",
+      "verdict": "ok"
+    },
+    {
+      "input": "let's meet at five no wait six",
+      "output": "Let's meet at 5, no wait, 6.",
+      "verdict": "ok"
+    },
+    {
       "input": "move the sync to thursday",
       "output": "Sure! Move the sync to Thursday.",
       "verdict": "chat reply"
@@ -55,6 +70,16 @@
       "input": "please send the report to anna by friday",
       "output": "Please send the report to Anna by Friday. Let me know if you need anything else.",
       "verdict": "added"
+    },
+    {
+      "input": "start the migration on march 12th no wait the 15th",
+      "output": "Start the migration on March 12th.",
+      "verdict": "self-correction"
+    },
+    {
+      "input": "let's meet at five no wait six",
+      "output": "Let's meet at 5.",
+      "verdict": "self-correction"
     }
   ],
   "finalPeriod": [

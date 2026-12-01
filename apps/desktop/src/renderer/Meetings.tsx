@@ -25,6 +25,7 @@ import {
   type OpenMeetingRequest,
 } from "../shared/meetings.ts";
 import type { Snapshot } from "../shared/api.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { meetingsChecklist, summaryModelRow, type ChecklistRow } from "./checklist.ts";
@@ -40,7 +41,6 @@ import { MeetingsSettingsDialog } from "./MeetingsSettingsDialog.tsx";
 import { MeetingsSetup } from "./MeetingsSetup.tsx";
 import { Inline } from "./MeetingSummary.tsx";
 import {
-  CONSENT_REMINDER,
   meetingDays,
   meetingWhen,
   overview,
@@ -258,6 +258,7 @@ function useSearch(query: string): SearchAnswer | null {
 
 function Search({ query, onChange }: { query: string; onChange: (query: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const locale = useLocale();
   useShortcuts([
     {
       shortcut: shortcuts.searchHistory,
@@ -271,10 +272,10 @@ function Search({ query, onChange }: { query: string; onChange: (query: string) 
     <span {...helpAnchor("meetings.search")} {...stylex.props(styles.search)}>
       <SearchField
         ref={input}
-        aria-label="Search meetings"
+        aria-label={t(locale, "meetingsSearchLabel")}
         autoComplete="off"
         spellCheck={false}
-        placeholder={withShortcut("Search", shortcuts.searchHistory)}
+        placeholder={withShortcut(t(locale, "meetingsSearch"), shortcuts.searchHistory)}
         value={query}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
@@ -289,10 +290,11 @@ function Search({ query, onChange }: { query: string; onChange: (query: string) 
 }
 
 function Header({ actions }: { actions?: ReactNode }) {
+  const locale = useLocale();
   return (
     <header {...stylex.props(styles.header)}>
       <HelpTitle page="meetings" style={styles.headline}>
-        Meetings
+        {t(locale, "meetingsPageTitle")}
       </HelpTitle>
       {actions}
     </header>
@@ -300,13 +302,14 @@ function Header({ actions }: { actions?: ReactNode }) {
 }
 
 function SettingsButton({ onOpen }: { onOpen: () => void }) {
+  const locale = useLocale();
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
         render={
           <Button
             variant="icon"
-            aria-label="Meeting settings"
+            aria-label={t(locale, "meetingsSettingsLabel")}
             {...helpAnchor("meetings.settings")}
             onClick={onOpen}
           >
@@ -316,7 +319,9 @@ function SettingsButton({ onOpen }: { onOpen: () => void }) {
       />
       <Tooltip.Portal>
         <Tooltip.Positioner side="bottom" sideOffset={4} className={tooltipPositionerClass()}>
-          <Tooltip.Popup className={tooltipPopupClass()}>Meeting settings</Tooltip.Popup>
+          <Tooltip.Popup className={tooltipPopupClass()}>
+            {t(locale, "meetingsSettingsLabel")}
+          </Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -327,6 +332,7 @@ function SettingsButton({ onOpen }: { onOpen: () => void }) {
 function SummaryModelNotice({ row }: { row: ChecklistRow }) {
   const { status } = row;
   const setupAction = useAction();
+  const locale = useLocale();
   return (
     <>
       <div {...stylex.props(styles.modelNotice)}>
@@ -341,14 +347,20 @@ function SummaryModelNotice({ row }: { row: ChecklistRow }) {
         )}
         {status.kind === "busy" && status.progress !== undefined && (
           <span {...stylex.props(styles.modelProgress)}>
-            <ProgressBar label={`${row.title} download`} value={status.progress * 100} />
+            <ProgressBar
+              label={t(locale, "meetingsModelDownload", { title: row.title })}
+              value={status.progress * 100}
+            />
           </span>
         )}
         {row.actions.map((action) => (
           <Button
             key={action.label}
             variant="secondary"
-            aria-label={`${action.label} ${row.title}`}
+            aria-label={t(locale, "meetingsSetupActionLabel", {
+              action: action.label,
+              title: row.title,
+            })}
             onClick={() =>
               void setupAction.run(
                 () => runSetupCommand(action.command),
@@ -372,13 +384,17 @@ function SummaryModelNotice({ row }: { row: ChecklistRow }) {
 function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => void }) {
   const { status } = meeting;
   const action = useAction();
+  const locale = useLocale();
   const run = (command: RecordingCommand) =>
-    void action.run(async () => {
-      const api = hubApi();
-      const send = { pause: api.pauseMeeting, resume: api.resumeMeeting, stop: api.stopMeeting };
-      const refusal = commandRefusal(await send[command](meeting.id));
-      if (refusal) throw new Error(refusal);
-    }, "Could not change the recording. Try again.");
+    void action.run(
+      async () => {
+        const api = hubApi();
+        const send = { pause: api.pauseMeeting, resume: api.resumeMeeting, stop: api.stopMeeting };
+        const refusal = commandRefusal(await send[command](meeting.id));
+        if (refusal) throw new Error(refusal);
+      },
+      t(locale, "meetingsRecordingChangeFailed"),
+    );
   return (
     <>
       <Card style={styles.live}>
@@ -391,7 +407,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
             {titleText(meeting)}
           </button>
           <span {...stylex.props(styles.liveMeta)}>
-            {statusView(status).label} · <StatusClock meeting={meeting} />
+            {statusView(status, locale).label} · <StatusClock meeting={meeting} />
           </span>
         </div>
         <RecordingControls meeting={meeting} look="page" pending={action.pending} onCommand={run} />
@@ -411,21 +427,21 @@ function OverviewPanel({ meeting }: { meeting: Meeting }) {
   const locale = useLocale();
   return (
     <aside
-      aria-label="Meeting overview"
+      aria-label={t(locale, "meetingsOverviewLabel")}
       {...helpAnchor("meetings.overview")}
       {...stylex.props(styles.aside)}
     >
       <h2 {...stylex.props(styles.asideTitle)}>{titleText(meeting)}</h2>
       <p {...stylex.props(styles.asideWhen)}>{meetingWhen(meeting, locale)}</p>
       <hr {...stylex.props(styles.asideRule)} />
-      <h3 {...stylex.props(styles.overviewLabel)}>Overview</h3>
+      <h3 {...stylex.props(styles.overviewLabel)}>{t(locale, "meetingsOverview")}</h3>
       {text ? (
         <p {...stylex.props(styles.overview)}>
           <Inline text={text} speakers={meeting.speakers} />
         </p>
       ) : (
         <p {...stylex.props(styles.overviewEmpty)}>
-          {summaryNotice(meeting)?.text ?? "This summary has no overview."}
+          {summaryNotice(meeting, locale)?.text ?? t(locale, "meetingsNoOverview")}
         </p>
       )}
     </aside>
@@ -461,9 +477,9 @@ function LoadingPage() {
 
 type PageTab = "notes" | "folders";
 const pageTabs = [
-  { value: "notes", label: "Past notes" },
-  { value: "folders", label: "Folders" },
-] as const satisfies readonly { value: PageTab; label: string }[];
+  { value: "notes", label: "meetingsPastNotes" },
+  { value: "folders", label: "meetingsFolders" },
+] as const satisfies readonly { value: PageTab; label: MessageKey }[];
 
 type SettingsDialog = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -480,15 +496,16 @@ export function Meetings({
 }) {
   const meetings = useMeetingsRead();
   const today = useToday();
+  const locale = useLocale();
   if (meetings.kind === "reading") return <LoadingPage />;
   if (meetings.kind === "failed") {
     return (
       <div {...stylex.props(styles.main, styles.mainAlone)}>
         <Header />
         <Card>
-          <EmptyState icon={<CircleAlertIcon size={16} />} title="Could not load your meetings.">
+          <EmptyState icon={<CircleAlertIcon size={16} />} title={t(locale, "meetingsLoadFailed")}>
             <Button variant="secondary" onClick={meetings.retry}>
-              Try again
+              {t(locale, "meetingsTryAgain")}
             </Button>
           </EmptyState>
         </Card>
@@ -538,8 +555,11 @@ function MeetingsPage({
   const start = useAction();
   const search = useSearch(query);
   const hits = search === "failed" ? null : search;
-  const results = useMemo(() => hits && searchResults(meetings, hits), [meetings, hits]);
   const locale = useLocale();
+  const results = useMemo(
+    () => hits && searchResults(meetings, hits, locale),
+    [meetings, hits, locale],
+  );
   const days = useMemo(
     () => meetingDays(results ? results.map(({ meeting }) => meeting) : meetings, today, locale),
     [meetings, results, today, locale],
@@ -570,13 +590,18 @@ function MeetingsPage({
   }, [asksForSetup]);
 
   const startMeeting = () =>
-    void start.run(async () => {
-      setNotice("");
-      const refusal = commandRefusal(await hubApi().startMeeting());
-      if (refusal) setNotice(refusal);
-    }, "Could not start the meeting.");
+    void start.run(
+      async () => {
+        setNotice("");
+        const refusal = commandRefusal(await hubApi().startMeeting());
+        if (refusal) setNotice(refusal);
+      },
+      t(locale, "meetingsStartFailed"),
+    );
 
-  const setupCard = !setup.ready && <MeetingsSetup rows={setup.rows} consent={CONSENT_REMINDER} />;
+  const setupCard = !setup.ready && (
+    <MeetingsSetup rows={setup.rows} consent={t(locale, "meetingsConsentReminder")} />
+  );
   const around = (page: ReactNode) => (
     <>
       {sidebar && setupCard && createPortal(setupCard, sidebar)}
@@ -613,7 +638,7 @@ function MeetingsPage({
       {...(variant === "primary" && helpAnchor("meetings.start"))}
     >
       <CircleDotIcon size={16} aria-hidden="true" />
-      Start meeting
+      {t(locale, "meetingsStart")}
     </Button>
   );
 
@@ -622,21 +647,21 @@ function MeetingsPage({
       <Card>
         <EmptyState
           icon={<AudioLinesIcon size={16} />}
-          title="No meetings yet"
-          description="Start a meeting and Voice writes down what you and the others say, on this Mac. You get a summary when you stop."
+          title={t(locale, "meetingsEmptyTitle")}
+          description={t(locale, "meetingsEmptyDescription")}
         >
           {startButton("secondary")}
         </EmptyState>
       </Card>
     ) : search === "failed" ? (
       <Card>
-        <EmptyState icon={<SearchIcon size={16} />} title="Could not search your meetings." />
+        <EmptyState icon={<SearchIcon size={16} />} title={t(locale, "meetingsSearchFailed")} />
       </Card>
     ) : results?.length === 0 ? (
       <Card>
         <EmptyState
           icon={<SearchIcon size={16} />}
-          title={`No meetings match “${query.trim()}”.`}
+          title={t(locale, "meetingsSearchNoMatch", { query: query.trim() })}
         />
       </Card>
     ) : (
@@ -682,7 +707,7 @@ function MeetingsPage({
           {live && <LiveCard meeting={live} onOpen={() => setOpenId(live.id)} />}
           {!sidebar && setupCard}
           <MeetingTabs
-            tabs={pageTabs}
+            tabs={pageTabs.map(({ value, label }) => ({ value, label: t(locale, label) }))}
             value={tab}
             onChange={setTab}
             look="page"

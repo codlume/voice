@@ -879,7 +879,12 @@ function Gallery() {
             <a href={`?pill=${name}`}>{name}</a>
           </figcaption>
           <div style={box}>
-            <PillCapsule session={session} alwaysShowPill meeting={null} />
+            <PillCapsule
+              session={session}
+              alwaysShowPill
+              meeting={null}
+              lang={navigator.language}
+            />
           </div>
         </figure>
       ))}
@@ -889,7 +894,12 @@ function Gallery() {
             <a href={`?pill=${name}`}>{name}</a>
           </figcaption>
           <div style={box}>
-            <PillCapsule session={{ kind: "idle" }} alwaysShowPill={false} meeting={meeting} />
+            <PillCapsule
+              session={{ kind: "idle" }}
+              alwaysShowPill={false}
+              meeting={meeting}
+              lang={navigator.language}
+            />
           </div>
         </figure>
       ))}
