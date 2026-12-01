@@ -1,11 +1,11 @@
-import { type Language, perLanguage } from "./language.ts";
+import { type Language, perLanguage, profiledLanguage } from "./language.ts";
 
 export const WRITING_STYLES = ["formal", "casual", "veryCasual"] as const;
 export type WritingStyle = (typeof WRITING_STYLES)[number];
 export const LAYOUTS = ["general", "email"] as const;
 export type CleanupStyle = { style: WritingStyle; layout: (typeof LAYOUTS)[number] };
 
-type Finish = { chunk(text: string): string; last(text: string, language: Language): string };
+type Finish = { chunk(text: string): string; last(text: string, language: string): string };
 
 const CASE_SENSITIVE = /:\/\/|[/@_=#]|\.[\p{L}\p{N}]{2,}|\p{Ll}\p{Lu}/u;
 
@@ -32,20 +32,26 @@ export function finishOutputs(
   return finished;
 }
 
-export function finishText(style: WritingStyle, text: string, language: Language = "en"): string {
+export function finishText(style: WritingStyle, text: string, language: string = "en"): string {
   const { chunk, last } = FINISHES[style];
   return last(chunk(text), language);
 }
 
-const ABBREVIATION_END = perLanguage(({ abbreviations }) => {
-  const endings = [
-    String.raw`(?:\p{L}\.){2,}`,
+const INITIALISM = String.raw`(?:\p{L}\.){2,}`;
+const endingWith = (endings: readonly string[]) =>
+  new RegExp(String.raw`(?:^|[^\p{L}\p{N}.])(?:${endings.join("|")})$`, "iu");
+
+const ABBREVIATION_END = perLanguage(({ abbreviations }) =>
+  endingWith([
+    INITIALISM,
     String.raw`(?:${abbreviations.final.join("|")})\.`,
     ...(abbreviations.ordinalDot ? [String.raw`\p{N}+\.`] : []),
-  ];
-  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}.])(?:${endings.join("|")})$`, "iu");
-});
+  ]),
+);
+const INITIALISM_END = endingWith([INITIALISM]);
 
-export function dropFinalPeriod(text: string, language: Language = "en"): string {
-  return /[^.]\.$/u.test(text) && !ABBREVIATION_END[language].test(text) ? text.slice(0, -1) : text;
+export function dropFinalPeriod(text: string, language: string = "en"): string {
+  const profiled = profiledLanguage(language);
+  const abbreviationEnd = profiled ? ABBREVIATION_END[profiled] : INITIALISM_END;
+  return /[^.]\.$/u.test(text) && !abbreviationEnd.test(text) ? text.slice(0, -1) : text;
 }

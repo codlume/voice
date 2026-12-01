@@ -2,7 +2,7 @@ import type { CleanRequest, CleanResult, CleanupStyle } from "@voice/cleanup";
 import type { ModelSource } from "@voice/cleanup/download";
 
 import type { ModelStatus } from "../shared/api.ts";
-import { wantsCleanup } from "../shared/dictation-language.ts";
+import { wantsS1Mini } from "../shared/dictation-language.ts";
 import { createS1MiniProcess, type CleanupEngine } from "./cleanup-engine.ts";
 import { forkUtility } from "./engine-process.ts";
 import { dictating } from "./session.ts";
@@ -75,13 +75,13 @@ export function followSettings(
   state: AppState,
   previous: AppState,
 ) {
-  const wanted = wantsCleanup(state.settings);
-  if (wanted && !wantsCleanup(previous.settings)) {
+  const wanted = wantsS1Mini(state.settings);
+  if (wanted && !wantsS1Mini(previous.settings)) {
     void cleanup.loadIfDownloaded();
   } else if (
     !wanted &&
     !dictating(state.session) &&
-    (wantsCleanup(previous.settings) || cleanup.loaded())
+    (wantsS1Mini(previous.settings) || cleanup.loaded())
   ) {
     void cleanup.unload();
   }

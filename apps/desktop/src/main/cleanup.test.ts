@@ -7,7 +7,7 @@ import { findModel, removeModel, S1_MINI, S1_MINI_FILE } from "@voice/cleanup/do
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { DEFAULT_SETTINGS, type ModelStatus, type Settings } from "../shared/api.ts";
-import { wantsCleanup, type DictationLanguage } from "../shared/dictation-language.ts";
+import { wantsS1Mini, type DictationLanguage } from "../shared/dictation-language.ts";
 import { createCleanup, followSettings, type CleanupModule } from "./cleanup.ts";
 import { createDictation } from "./dictation.ts";
 import type { HelperCommand } from "./protocol.ts";
@@ -315,7 +315,7 @@ describe("createCleanup", () => {
   test("Auto-detect loads the model at startup, since its sessions may be English", async () => {
     await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
     const settings: Settings = { ...DEFAULT_SETTINGS, dictationLanguage: "auto" };
-    const cleanup = start(fakeModule(), () => wantsCleanup(settings));
+    const cleanup = start(fakeModule(), () => wantsS1Mini(settings));
     await cleanup.loadIfDownloaded();
     expect(cleanup.loaded()).toBe(true);
     await cleanup.dispose();
@@ -327,7 +327,7 @@ describe("createCleanup", () => {
       await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
       let settings: Settings = { ...DEFAULT_SETTINGS, dictationLanguage };
       const fake = fakeModule();
-      const cleanup = start(fake, () => wantsCleanup(settings));
+      const cleanup = start(fake, () => wantsS1Mini(settings));
       await cleanup.loadIfDownloaded();
       expect(statuses).toEqual([{ state: "installed" }]);
       expect(fake.calls).toMatchObject({ downloads: 0, creates: 0 });
@@ -648,7 +648,7 @@ describe("followSettings", () => {
     });
     const cleanup = createCleanup({
       modelsDir: dir,
-      shouldLoad: () => wantsCleanup(store.state.settings),
+      shouldLoad: () => wantsS1Mini(store.state.settings),
       onStatus: (status) =>
         store.update((s) => ({ ...s, models: { ...s.models, cleanup: status } })),
       log: () => {},

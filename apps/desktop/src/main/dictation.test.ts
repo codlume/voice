@@ -3,6 +3,7 @@ import * as NodePath from "node:path";
 
 import { type CleanResult, type CleanupStyle } from "@voice/cleanup";
 import type { Language } from "@voice/cleanup/language";
+import { cleanWithRules } from "@voice/cleanup/rules";
 import * as Option from "effect/Option";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
@@ -67,6 +68,10 @@ import { createStore, toSnapshot } from "./store.ts";
 const detectLanguage = vi.hoisted(() => vi.fn<(text: string) => Language | undefined>());
 vi.mock("@voice/cleanup/detect", () => ({ detectLanguage }));
 beforeEach(() => detectLanguage.mockReset());
+vi.mock("@voice/cleanup/rules", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@voice/cleanup/rules")>();
+  return { ...real, cleanWithRules: vi.fn(real.cleanWithRules) };
+});
 
 type Options = {
   dictationLanguage?: DictationLanguage;
@@ -497,8 +502,7 @@ describe("createDictation", () => {
   test.each<[string, Options, boolean]>([
     ["cleanup runs", {}, true],
     ["cleanup is off", { cleanupEnabled: false }, false],
-    ["the language has no cleanup", { dictationLanguage: "pl" }, false],
-    ["the language is detected", { dictationLanguage: "auto" }, true],
+    ["a Polish session cleans with rules", { dictationLanguage: "pl" }, true],
   ])("asks the helper for the page host only when %s", (_, opts, detectHost) => {
     const h = harness(opts);
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
@@ -1215,7 +1219,6 @@ describe("createDictation", () => {
 
   test.each<[string, Options]>([
     ["cleanup is off", { cleanupEnabled: false }],
-    ["the language has no cleanup", { dictationLanguage: "de" }],
     ["the model is not loaded", { cleanupLoaded: false }],
   ])(
     "a release leaves the GPU idle when %s, and the transcript is inserted raw",
@@ -1254,7 +1257,6 @@ describe("createDictation", () => {
   });
 
   test.each<[string, Options, string, string]>([
-    ["the language has no cleanup", { dictationLanguage: "de" }, "hallo welt", "hallo welt"],
     [
       "the dictation is only a trigger",
       {
@@ -1362,7 +1364,7 @@ describe("createDictation", () => {
           language: value,
           outputVolumeScale: null,
           microphone: null,
-          detectHost: value === "auto",
+          detectHost: true,
         },
       ]);
       h.dictation.onHelperEvent({
@@ -1516,25 +1518,46 @@ describe("createDictation", () => {
       expect(h.dictated).toEqual([expect.objectContaining({ language: "en" })]);
     });
 
-    test("a Polish transcript is inserted as recognized, and history and Insights get Polish", async () => {
-      detectLanguage.mockReturnValue("pl");
-      const h = harness({ dictationLanguage: "auto" });
-      const id = release(h, 800);
-      h.helper.transcript(id, "wyślij raport do piątku");
-      await flush();
-      expect(h.cleans).toEqual([]);
-      expect(h.gpu).toEqual(["busy", "idle"]);
-      expect(h.commands.at(-1)).toMatchObject({ type: "insert", text: "wyślij raport do piątku" });
-      confirmInsert(h, id);
-      expect(h.latest()).toMatchObject({ id, status: "inserted", detectedLanguage: "pl" });
-      expect(h.dictated).toEqual([expect.objectContaining({ language: "pl" })]);
-    });
+    test.each([
+      ["pl", "yyy wyślij eee mamie wiadomość", "yyy"],
+      ["de", "äh schick ähm den Bericht morgen", "äh"],
+      ["es", "ehm manda em el informe mañana", "ehm"],
+    ] as const)(
+      "a transcript detected as %s is cleaned with its rules, and history and Insights get it",
+      async (language, raw, hesitation) => {
+        detectLanguage.mockReturnValue(language);
+        const h = harness({ dictationLanguage: "auto" });
+        const id = release(h, 800);
+        h.helper.transcript(id, raw);
+        await flush();
+        expect(h.cleans).toEqual([]);
+        expect(h.gpu).toEqual(["busy", "idle"]);
+        expect(vi.mocked(cleanWithRules)).toHaveBeenLastCalledWith(
+          raw,
+          expect.anything(),
+          language,
+        );
+        expect(h.commands.at(-1)).toMatchObject({ type: "insert" });
+        expect(h.commands.at(-1)).not.toMatchObject({ text: expect.stringContaining(hesitation) });
+        confirmInsert(h, id);
+        expect(h.latest()).toMatchObject({ id, status: "inserted", detectedLanguage: language });
+        expect(h.dictated).toEqual([expect.objectContaining({ language })]);
+      },
+    );
 
-    test("a transcript with no detected language is inserted as recognized and records none", async () => {
+    test("a transcript with no detected language gets only language-neutral rules and records none", async () => {
       const h = harness({ dictationLanguage: "auto" });
-      const id = await dictate(h, "ok then");
+      const id = await dictate(h, "yyy ok then");
       expect(h.cleans).toEqual([]);
-      expect(h.commands.at(-1)).toMatchObject({ type: "insert", text: "ok then" });
+      expect(vi.mocked(cleanWithRules)).toHaveBeenLastCalledWith(
+        "yyy ok then",
+        expect.anything(),
+        "auto",
+      );
+      expect(h.commands.at(-1)).toMatchObject({
+        type: "insert",
+        text: expect.stringContaining("yyy"),
+      });
       confirmInsert(h, id);
       expect(h.latest()).not.toHaveProperty("detectedLanguage");
       expect(h.latest()).toMatchObject({ id, status: "inserted" });
@@ -1632,6 +1655,49 @@ describe("createDictation", () => {
       ]);
     },
   );
+
+  test.each([
+    ["formal", "yyy wyślij eee mamie wiadomość", "wyślij mamie wiadomość"],
+    ["casual", "Yyy, wyślij eee mamie wiadomość.", "Wyślij mamie wiadomość"],
+    ["veryCasual", "Yyy, wyślij eee mamie wiadomość.", "wyślij mamie wiadomość"],
+  ] as const)(
+    "a %s Polish dictation of %j drops hesitations with rules while S1-mini stays unloaded",
+    async (style, raw, inserted) => {
+      const h = harness({
+        dictationLanguage: "pl",
+        cleanupLoaded: false,
+        styles: { personal: style },
+      });
+      const id = release(h, 800);
+      expect(h.gpu).toEqual([]);
+      h.dictation.onHelperEvent(transcriptEvent(id, raw, target("com.apple.MobileSMS")));
+      await flush();
+      expect(h.cleans).toEqual([]);
+      expect(h.commands.at(-1)).toEqual({
+        type: "insert",
+        id,
+        text: inserted,
+        html: null,
+        keepOnClipboard: false,
+      });
+    },
+  );
+
+  test("rules cleanup that throws inserts the raw transcript", async () => {
+    vi.mocked(cleanWithRules).mockImplementationOnce(() => {
+      throw new Error("rules crashed");
+    });
+    const h = harness({ dictationLanguage: "pl" });
+    const id = await dictate(h, "yyy wyślij eee mamie wiadomość");
+    expect(h.commands.at(-1)).toEqual({
+      type: "insert",
+      id,
+      text: "yyy wyślij eee mamie wiadomość",
+      html: null,
+      keepOnClipboard: false,
+    });
+    expect(h.logs).toContain("cleanup failed: rules crashed");
+  });
 
   test("a failed cleanup of a Mail dictation inserts the raw transcript with the dictionary applied", async () => {
     const h = harness({
@@ -2595,7 +2661,7 @@ describe("auto-apply after dictation", () => {
   });
 
   test.each<[string, Options]>([
-    ["the language has no cleanup", { dictationLanguage: "de" }],
+    ["the language cleans with rules", { dictationLanguage: "de" }],
     ["cleanup is off", { cleanupEnabled: false }],
     ["the cleanup model is not loaded", { cleanupLoaded: false }],
   ])("the transform runs when %s", async (_, opts) => {

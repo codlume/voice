@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 
 import { detectLanguage } from "@voice/cleanup/detect";
 import { s1MiniLanguage, type Language } from "@voice/cleanup/language";
+import { cleanWithRules } from "@voice/cleanup/rules";
 import { countWords } from "@voice/cleanup/words";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 
 import type { Outcome, Settings } from "../shared/api.ts";
-import { wantsCleanup, type DictationLanguage } from "../shared/dictation-language.ts";
+import type { DictationLanguage } from "../shared/dictation-language.ts";
 import type { SettledStatus } from "../shared/history.ts";
 import type { Output } from "../shared/rewrite.ts";
 import { classify, cleanupStyleFor } from "../shared/style.ts";
@@ -141,7 +142,8 @@ export type Dictated = {
 
 type Work =
   | { kind: "transform"; transformId: TransformId }
-  | { kind: "style"; language: Language }
+  | { kind: "style"; engine: "s1Mini"; language: Language }
+  | { kind: "style"; engine: "rules"; language: DictationLanguage }
   | null;
 
 const outputVolumeScale = (settings: Settings) =>
@@ -164,10 +166,13 @@ function sessionTimings(s: Started, outcome: Outcome["kind"], finishedAt: number
   };
 }
 
-function spokenLanguage({ language, detected }: Started): string | undefined {
+function spokenLanguage({ language, detected }: Started): DictationLanguage {
   if (language !== "auto") return language;
-  return detected ? detected.language : ASSUMED_UNTIL_DETECTED;
+  return detected ? (detected.language ?? "auto") : ASSUMED_UNTIL_DETECTED;
 }
+
+const cleansWithS1Mini = (state: Session) =>
+  state.phase === "cleaning" && state.work.kind === "style" && state.work.engine === "s1Mini";
 
 function insertDecision(outcome: Outcome) {
   if (outcome.kind === "inserted") return { method: outcome.method };
@@ -206,12 +211,11 @@ export function createDictation(options: DictationOptions): Dictation {
     if (transform && options.transform.model.onDisk()) {
       return { kind: "transform", transformId: transform.id };
     }
+    if (!settings.cleanup.enabled) return null;
     const spoken = spokenLanguage(started);
-    const language = spoken && s1MiniLanguage(spoken);
-    if (language && settings.cleanup.enabled && cleanup.loaded()) {
-      return { kind: "style", language };
-    }
-    return null;
+    const language = s1MiniLanguage(spoken);
+    if (!language) return { kind: "style", engine: "rules", language: spoken };
+    return cleanup.loaded() ? { kind: "style", engine: "s1Mini", language } : null;
   }
 
   function dispatch(event: SessionEvent) {
@@ -224,9 +228,10 @@ export function createDictation(options: DictationOptions): Dictation {
         state.phase === "transcribing" && before.phase === "transcribing" && state.overdue;
       if (state.phase !== before.phase || overdue) armWatchdog(state);
       if (state.phase !== before.phase) {
-        if (state.phase === "transcribing" && workFor(state.id)?.kind === "style") {
+        const work = state.phase === "transcribing" ? workFor(state.id) : null;
+        if (work?.kind === "style" && work.engine === "s1Mini") {
           cleanup.keepGpuBusy();
-        } else if (before.phase === "transcribing" && state.phase !== "cleaning") {
+        } else if (before.phase === "transcribing" && !cleansWithS1Mini(state)) {
           cleanup.letGpuIdle();
         }
       }
@@ -273,7 +278,7 @@ export function createDictation(options: DictationOptions): Dictation {
           language: started.language,
           outputVolumeScale: outputVolumeScale(store.state.settings),
           microphone: store.state.settings.microphone,
-          detectHost: wantsCleanup(store.state.settings),
+          detectHost: store.state.settings.cleanup.enabled,
           hotkeyUptimeMs: command.hotkeyUptimeMs,
         });
         if (workFor(command.id)?.kind === "transform") options.transform.model.warm();
@@ -407,10 +412,12 @@ export function createDictation(options: DictationOptions): Dictation {
   async function clean(
     id: string,
     raw: string,
-    { style, language }: Extract<CleanupWork, { kind: "style" }>,
+    work: Extract<CleanupWork, { kind: "style" }>,
     budgetMs: number,
     signal: AbortSignal,
   ): Promise<string> {
+    if (work.engine === "rules") return cleanWithRules(raw, work.style.style, work.language);
+    const { style, language } = work;
     const { text, chunks, cleaned, queueMs, generateMs } = await cleanup.clean(raw, style, {
       language,
       budgetMs,
@@ -563,11 +570,7 @@ export function createDictation(options: DictationOptions): Dictation {
           text: event.text,
           cleanup:
             decided?.kind === "style"
-              ? {
-                  kind: "style",
-                  style: cleanupStyleFor(category, settings.cleanup.styles),
-                  language: decided.language,
-                }
+              ? { ...decided, style: cleanupStyleFor(category, settings.cleanup.styles) }
               : decided,
           destination: event.target && { bundleId: event.target.bundleId, category },
           rewrites: {

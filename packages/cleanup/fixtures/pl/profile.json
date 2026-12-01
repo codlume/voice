@@ -56,6 +56,11 @@
       "verdict": "ok"
     },
     {
+      "input": "mam pięć nie dziesięć jabłek",
+      "output": "Mam 5, nie 10 jabłek.",
+      "verdict": "ok"
+    },
+    {
       "input": "wyślij raport do ani",
       "output": "Oczywiście! Wyślij raport do Ani.",
       "verdict": "chat reply"

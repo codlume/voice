@@ -126,7 +126,11 @@ describe("checklist", () => {
       permissions: { ...fresh.permissions, microphone: "denied" },
     };
     expect(row(denied, "microphone").actions).toEqual([
-      { label: "Open", command: { type: "requestPermission", kind: "microphone" } },
+      {
+        label: "Open",
+        failure: "Could not open Microphone.",
+        command: { type: "requestPermission", kind: "microphone" },
+      },
     ]);
   });
 
@@ -134,7 +138,11 @@ describe("checklist", () => {
     const r = row(withAsr({ state: "downloading", progress: 0.42 }), "asr");
     expect(r.status).toEqual({ kind: "busy", text: "Downloading 42%", progress: 0.42 });
     expect(r.actions).toEqual([
-      { label: "Cancel", command: { type: "uninstallModel", id: "asr" } },
+      {
+        label: "Cancel",
+        failure: "Could not cancel Speech model.",
+        command: { type: "uninstallModel", id: "asr" },
+      },
     ]);
     expect(row(withAsr({ state: "downloading" }), "asr").status).toEqual({
       kind: "busy",
@@ -149,7 +157,11 @@ describe("checklist", () => {
   });
 
   test("a cleanup model download offers Cancel, which uninstalls it", () => {
-    const cancel = { label: "Cancel", command: { type: "uninstallModel", id: "cleanup" } };
+    const cancel = {
+      label: "Cancel",
+      failure: "Could not cancel Cleanup model.",
+      command: { type: "uninstallModel", id: "cleanup" },
+    };
     const r = row(withCleanup({ state: "downloading", progress: 0.42 }), "cleanup");
     expect(r.status).toEqual({ kind: "busy", text: "Downloading 42%", progress: 0.42 });
     expect(r.actions).toEqual([cancel]);
@@ -212,7 +224,13 @@ describe("checklist", () => {
       title: "Transform model",
       subtitle: "Gemma 4 E2B by Google",
       status: { kind: "needed", text: "Not downloaded" },
-      actions: [{ label: "Download", command: { type: "installModel", id: "transform" } }],
+      actions: [
+        {
+          label: "Download",
+          failure: "Could not download Transform model.",
+          command: { type: "installModel", id: "transform" },
+        },
+      ],
     });
   });
 
@@ -232,7 +250,7 @@ const rows = (
   permissions: Snapshot["permissions"],
   options = { tried: false, shortcut: "⌥M" as string | null },
   speakerModel: Snapshot["speakerModel"] = "ready",
-) => meetingsChecklist({ permissions, speakerModel }, options);
+) => meetingsChecklist({ ...fresh, permissions, speakerModel }, options);
 const summary = (list: ReturnType<typeof meetingsChecklist>) =>
   list.rows.map((r) => [r.id, r.status.kind, r.status.text, r.actions.map((a) => a.label)]);
 
@@ -307,7 +325,7 @@ test("speaker detection downloads only when asked, can be retried, and is option
 });
 
 const withTransform = (transform: ModelStatus) =>
-  summaryModelRow({ models: { ...fresh.models, transform } });
+  summaryModelRow({ ...fresh, models: { ...fresh.models, transform } });
 
 describe("summaryModelRow", () => {
   test("offers the transform model while it is not on disk", () => {
@@ -315,10 +333,20 @@ describe("summaryModelRow", () => {
       title: "Summary model",
       subtitle: "Summaries use Gemma 4 E2B by Google (3.1 GB). Transcripts work without it.",
       status: { kind: "needed", text: "Not downloaded" },
-      actions: [{ label: "Download", command: { type: "installModel", id: "transform" } }],
+      actions: [
+        {
+          label: "Download",
+          failure: "Could not download Summary model.",
+          command: { type: "installModel", id: "transform" },
+        },
+      ],
     });
     expect(withTransform({ state: "downloading", progress: 0.5 })?.actions).toEqual([
-      { label: "Cancel", command: { type: "uninstallModel", id: "transform" } },
+      {
+        label: "Cancel",
+        failure: "Could not cancel Summary model.",
+        command: { type: "uninstallModel", id: "transform" },
+      },
     ]);
     expect(withTransform({ state: "failed", message: "Offline" })?.actions[0]?.label).toBe("Retry");
   });

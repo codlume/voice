@@ -41,6 +41,11 @@
       "verdict": "ok"
     },
     {
+      "input": "nos vemos el jueves a las 3.30",
+      "output": "Nos vemos el jueves a las 3:30.",
+      "verdict": "ok"
+    },
+    {
       "input": "envía un mensaje a lucía",
       "output": "¡Claro! Envía un mensaje a Lucía.",
       "verdict": "chat reply"

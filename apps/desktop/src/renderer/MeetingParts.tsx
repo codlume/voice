@@ -5,6 +5,7 @@ import { PauseIcon, PlayIcon } from "lucide-react";
 import { memo, useMemo, type ReactNode } from "react";
 
 import type { MeetingControls } from "../shared/api.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import type { Meeting, MeetingPrompt } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
 import { clockTicks, statusClock, statusView, type RecordingCommand } from "./meetingStatus.ts";
@@ -15,6 +16,7 @@ import {
   type TranscriptRow,
 } from "./meetingsView.ts";
 import type { HelpAnchor } from "./help.ts";
+import { useLocale } from "./locale.tsx";
 import { segmentStyles } from "./ToggleGroup.tsx";
 import { color, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
@@ -176,10 +178,13 @@ export function useTranscriptRows(
   const transcript = useMeetingTranscript(api, meeting);
   const partials = useMeetingPartials(api, meeting.id, meeting.status.kind === "recording");
   const { speakers } = meeting;
+  const locale = useLocale();
   const saved = useMemo(
     () =>
-      transcript.kind === "read" && transcript.value && transcriptRows(transcript.value, speakers),
-    [transcript, speakers],
+      transcript.kind === "read" &&
+      transcript.value &&
+      transcriptRows(transcript.value, speakers, locale),
+    [transcript, speakers, locale],
   );
   return useMemo((): Read<readonly TranscriptRow[]> => {
     if (transcript.kind === "failed") return transcript;
@@ -222,8 +227,9 @@ const Speech = memo(function Speech({
 
 export function TranscriptList({ rows, look }: { rows: readonly TranscriptRow[]; look: Look }) {
   const notepad = look === "notepad";
+  const locale = useLocale();
   return (
-    <ol aria-label="Transcript" {...stylex.props(styles.transcript)}>
+    <ol aria-label={t(locale, "meetingsTranscript")} {...stylex.props(styles.transcript)}>
       {rows.map(({ id, ...row }) =>
         row.kind === "marker" ? (
           <li key={id} {...stylex.props(styles.marker)}>
@@ -264,7 +270,11 @@ const pauseIcons: Record<Exclude<RecordingCommand, "stop">, ReactNode> = {
   resume: <PlayIcon size={16} aria-hidden="true" />,
 };
 
-const labels: Record<RecordingCommand, string> = { pause: "Pause", resume: "Resume", stop: "Stop" };
+const labels = {
+  pause: "meetingsPause",
+  resume: "meetingsResume",
+  stop: "meetingsStop",
+} as const satisfies Record<RecordingCommand, MessageKey>;
 
 function IconControl({
   label,
@@ -308,6 +318,7 @@ export function RecordingControls({
   onCommand: (command: RecordingCommand) => void;
 }) {
   const { controls } = statusView(meeting.status);
+  const locale = useLocale();
   if (controls.length === 0) return null;
   return (
     <div {...stylex.props(styles.controls)}>
@@ -315,7 +326,7 @@ export function RecordingControls({
         command !== "stop" && look === "notepad" ? (
           <IconControl
             key={command}
-            label={labels[command]}
+            label={t(locale, labels[command])}
             disabled={pending}
             onClick={() => onCommand(command)}
           >
@@ -325,12 +336,12 @@ export function RecordingControls({
           <Button
             key={command}
             variant="secondary"
-            aria-label={labels[command]}
+            aria-label={t(locale, labels[command])}
             disabled={pending}
             onClick={() => onCommand(command)}
           >
             {command === "stop" && <span aria-hidden="true" {...stylex.props(styles.stopGlyph)} />}
-            {labels[command]}
+            {t(locale, labels[command])}
           </Button>
         ),
       )}

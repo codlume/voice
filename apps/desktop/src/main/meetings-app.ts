@@ -33,6 +33,7 @@ import { createNotepad, parseBounds, type NotepadOpening } from "./notepad-windo
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import type { AppState, Store } from "./store.ts";
 import type { TransformModel } from "./transform-model.ts";
+import { uiText } from "./ui-text.ts";
 
 type MeetingsAppDeps = {
   userData: string;
@@ -213,7 +214,7 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     helperExited: recorder.helperExited,
     trayItem: () => ({
       id: "meeting",
-      label: meetingToggleLabels[trayMeeting],
+      label: uiText(meetingToggleLabels[trayMeeting]),
       enabled: trayMeeting !== "wait",
       click: () => toggle("tray"),
     }),

@@ -2,6 +2,7 @@ import type { BrowserWindowConstructorOptions, Rectangle, WebPreferences } from 
 
 import type { MeetingId } from "../shared/meetings.ts";
 import { windowBackground } from "../shared/window-background.ts";
+import { uiText } from "./ui-text.ts";
 
 const SIZE = { width: 360, height: 520 };
 const MINIMUM = { width: 300, height: 320 };
@@ -47,7 +48,7 @@ function notepadWindowOptions(
     type: "panel",
     // Shown with showInactive once painted; a shown window would take focus.
     show: false,
-    title: "Meeting notepad",
+    title: uiText("notepadWindowTitle"),
     titleBarStyle: "hidden",
     trafficLightPosition: { x: 14, y: 14 },
     minimizable: false,

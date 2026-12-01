@@ -10,6 +10,7 @@ import type { ModelSource } from "@voice/cleanup/download";
 import type { ModelStatus } from "../shared/api.ts";
 import { forkUtility } from "./engine-process.ts";
 import { createTransformProcess } from "./transform-engine.ts";
+import { uiText } from "./ui-text.ts";
 
 export type {
   GenerateRequest,
@@ -184,9 +185,9 @@ export function createTransformModel(options: TransformModelOptions): TransformM
 
   async function loadedEngine(): Promise<TransformEngine> {
     const { createProcess } = await loadModule();
-    if (state.phase === "disposed") throw new Error("Voice is closing.");
+    if (state.phase === "disposed") throw new Error(uiText("transformClosing"));
     if (state.phase === "installed") start(state.path, createProcess);
-    if (!resident(state)) throw new Error("The transform model is not installed.");
+    if (!resident(state)) throw new Error(uiText("transformModelNotInstalled"));
     const { engine, loaded } = state;
     await loaded;
     return engine;

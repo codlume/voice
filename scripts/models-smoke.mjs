@@ -39,6 +39,7 @@ stopChildrenOnSignal();
 const cache = modelsDir();
 const userData = await prepareUserData("voice-models-smoke");
 const models = join(userData, "models");
+writeFileSync(join(userData, "settings.json"), JSON.stringify({ dictationLanguage: "en" }));
 
 try {
   const { ports } = launchVoice(userData);

@@ -24,12 +24,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { storage } from "@better-auth/electron/storage";
 import type { UpdateChannel } from "../shared/api.ts";
 import { createVoiceAuthClient } from "./account-client.ts";
-import {
-  AUTH_SESSION_ENDED_MESSAGE,
-  DELETE_ACCOUNT_FAILED_MESSAGE,
-  DELETE_ACCOUNT_OFFLINE_MESSAGE,
-  SIGN_IN_ERRORS,
-} from "./account.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { SIGN_IN_ERRORS } from "./account.ts";
 import {
   authSessionStored,
   authStorageKeys,
@@ -227,7 +223,7 @@ describe("stored auth expiry through the account snapshot", () => {
 
       const h = await restoreExpiredSession();
 
-      expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+      expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
       expect(storage().getItem(keys.cookie)).toBeNull();
       expect(storage().getItem(keys.identity)).toBeNull();
       expect(http.sent.filter(({ cookie }) => cookie === null)).toEqual([
@@ -842,7 +838,7 @@ describe("deletion through the real auth client", () => {
           expect(h.state).toEqual({
             kind: "signedIn",
             ...USER,
-            deletion: { kind: "failed", message: DELETE_ACCOUNT_FAILED_MESSAGE },
+            deletion: { kind: "failed", message: t("en", "accountDeleteFailed") },
           });
           await h.account.retryDeletion();
           expect(h.state).toEqual({ kind: "signedIn", ...USER, deletion: { kind: "confirming" } });
@@ -852,9 +848,9 @@ describe("deletion through the real auth client", () => {
               ? {
                   kind: "signedIn",
                   ...USER,
-                  deletion: { kind: "reauthFailed", message: SIGN_IN_ERRORS.rejected },
+                  deletion: { kind: "reauthFailed", message: t("en", SIGN_IN_ERRORS.rejected) },
                 }
-              : { kind: "error", message: SIGN_IN_ERRORS.rejected },
+              : { kind: "error", message: t("en", SIGN_IN_ERRORS.rejected) },
           );
           await h.account.signIn();
           expect(h.state).toEqual({
@@ -901,7 +897,7 @@ describe("deletion through the real auth client", () => {
     h.account.requestDeletion();
     await h.account.confirmDeletion();
     expect(http.sent.filter(({ url }) => url.endsWith("/delete-user"))).toEqual([]);
-    expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
     expect(authSessionStored(electron.state.userData, "nightly")).toBe(false);
     expect(auth.cachedUser()).toBeNull();
     await h.account.signIn();
@@ -929,12 +925,12 @@ describe("deletion through the real auth client", () => {
     expect(h.state).toEqual({
       kind: "signedIn",
       ...USER,
-      deletion: { kind: "failed", message: DELETE_ACCOUNT_OFFLINE_MESSAGE },
+      deletion: { kind: "failed", message: t("en", "accountDeleteOffline") },
     });
     await h.account.retryDeletion();
     await h.account.confirmDeletion();
     expect(http.sent.filter(({ url }) => url.endsWith("/delete-user"))).toHaveLength(1);
-    expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
     expect(h.states.filter((state) => state.kind === "signedOut")).toEqual([]);
     expect(authSessionStored(electron.state.userData, "nightly")).toBe(false);
     await h.account.signIn();

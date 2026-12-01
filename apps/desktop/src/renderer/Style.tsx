@@ -6,11 +6,12 @@ import * as stylex from "@stylexjs/stylex";
 import { CheckIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
+import { profiledLanguage, s1MiniLanguage } from "@voice/cleanup/language";
 import { finishText, type WritingStyle } from "@voice/cleanup/style";
 
 import type { Settings as SettingsValue, SettingsPatch } from "../shared/api.ts";
 import { CATEGORIES, type Category } from "../shared/app-categories.ts";
-import { cleanupSupported, wantsCleanup } from "../shared/dictation-language.ts";
+import type { DictationLanguage } from "../shared/dictation-language.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { pageStyles } from "./pageStyles.ts";
@@ -162,8 +163,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
   const cleanupId = useId();
   const action = useAction();
   const { error: saveError, run } = action;
-  const supported = cleanupSupported(settings.dictationLanguage);
-  const cleanupEnabled = wantsCleanup(settings);
+  const cleanupEnabled = settings.cleanup.enabled;
   const [category, setCategory] = useState<Category>("personal");
   const [openPicker, setOpenPicker] = useState<Category | null>(null);
   const installed = useInstalledApps();
@@ -189,14 +189,11 @@ export function Style({ settings }: { settings: SettingsValue }) {
           <label htmlFor={cleanupId} {...stylex.props(styles.title)}>
             Clean up text
           </label>
-          <p {...stylex.props(styles.detail)}>
-            Removes filler words and fixes punctuation, on this Mac.
-          </p>
+          <p {...stylex.props(styles.detail)}>{cleanupDetail(settings.dictationLanguage)}</p>
         </div>
         <Switch
           id={cleanupId}
           checked={cleanupEnabled}
-          disabled={!supported}
           onChange={(enabled) => void changeCleanup({ enabled })}
         />
       </div>
@@ -249,11 +246,9 @@ export function Style({ settings }: { settings: SettingsValue }) {
       </Tabs.Root>
 
       <p {...stylex.props(styles.detail)}>
-        {!supported
-          ? "Text cleanup is available for English only. Choose English or Auto-detect in Settings to use your saved style."
-          : !cleanupEnabled
-            ? "Turn on cleanup to apply a style. Your transcript is currently inserted as recognized."
-            : "Style applies to English dictation. Voice checks which app, and which website in a browser, you are dictating into, on this Mac only. Nothing is sent. Insights counts your words per app."}
+        {cleanupEnabled
+          ? "Voice checks which app, and which website in a browser, you are dictating into, on this Mac only. Nothing is sent. Insights counts your words per app."
+          : "Turn on cleanup to apply a style. Your transcript is currently inserted as recognized."}
       </p>
       {saveError && openPicker !== category && (
         <p role="alert" {...stylex.props(pageStyles.error)}>
@@ -262,6 +257,15 @@ export function Style({ settings }: { settings: SettingsValue }) {
       )}
     </div>
   );
+}
+
+function cleanupDetail(language: DictationLanguage): string {
+  if (language === "auto") return "Cleans up text in the language Voice detects, on this Mac.";
+  if (s1MiniLanguage(language)) return "Removes filler words and fixes punctuation, on this Mac.";
+  if (profiledLanguage(language)) {
+    return "Removes hesitation sounds and applies your style, on this Mac.";
+  }
+  return "Applies your style, on this Mac.";
 }
 
 function AppliesIn({

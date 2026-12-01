@@ -167,17 +167,57 @@ test("the cleanup switch is named Clean up text and turns cleanup off", async ()
   expect(updateSettings).toHaveBeenLastCalledWith({ cleanup: { enabled: false } });
 });
 
+test("English cleanup says it removes filler words and fixes punctuation", async () => {
+  await renderStyle({ ...DEFAULT_SETTINGS, dictationLanguage: "en" });
+  expect(document.body.textContent).toContain(
+    "Removes filler words and fixes punctuation, on this Mac.",
+  );
+});
+
 test.each([
-  ["Auto-detect", "auto", false],
-  ["Polish", "pl", true],
+  {
+    dictationLanguage: "pl",
+    detail: "Removes hesitation sounds and applies your style, on this Mac.",
+  },
+  {
+    dictationLanguage: "de",
+    detail: "Removes hesitation sounds and applies your style, on this Mac.",
+  },
+  { dictationLanguage: "fr", detail: "Applies your style, on this Mac." },
+  {
+    dictationLanguage: "auto",
+    detail: "Cleans up text in the language Voice detects, on this Mac.",
+  },
 ] as const)(
-  "with %s, the cleanup switch is off-limits only when the language has no cleanup",
-  async (_, dictationLanguage, disabled) => {
+  "$dictationLanguage dictation can turn cleanup on and off and pick a style",
+  async ({ dictationLanguage, detail }) => {
     await renderStyle({ ...DEFAULT_SETTINGS, dictationLanguage });
-    expect(isDisabled(byRole("switch", "Clean up text"))).toBe(disabled);
-    expect(document.body.textContent?.includes("available for English only")).toBe(disabled);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain(detail);
+    expect(text).not.toContain("filler words");
+    expect(text).not.toContain("English");
+
+    const toggle = byRole("switch", "Clean up text");
+    expect(isDisabled(toggle)).toBe(false);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    await click(toggle);
+    expect(updateSettings).toHaveBeenLastCalledWith({ cleanup: { enabled: false } });
+
+    await click(byRole("radio", "Very casual"));
+    expect(updateSettings).toHaveBeenLastCalledWith({
+      cleanup: { styles: { personal: "veryCasual" } },
+    });
   },
 );
+
+test("a non-English language with cleanup off can turn it on", async () => {
+  await renderStyle({ ...cleanupOff, dictationLanguage: "pl" });
+  expectCardsDisabled();
+  const toggle = byRole("switch", "Clean up text");
+  expect(isDisabled(toggle)).toBe(false);
+  await click(toggle);
+  expect(updateSettings).toHaveBeenLastCalledWith({ cleanup: { enabled: true } });
+});
 
 test("the + picker lists installed apps and assigns the picked one to the category", async () => {
   await renderStyle();
