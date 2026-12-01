@@ -1,4 +1,5 @@
 import type { AccountIdentity, AccountName, AccountState } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 
 const UNNAMED_ACCOUNT = "Google account";
 
@@ -11,34 +12,36 @@ export function accountName(identity: AccountIdentity): string {
   return identity.name.trim() || UNNAMED_ACCOUNT;
 }
 
-export function accountRow(state: Exclude<AccountState, { kind: "signedIn" }>): {
+export function accountRow(
+  state: Exclude<AccountState, { kind: "signedIn" }>,
+  locale?: string,
+): {
   title: string;
   detail: string;
 } {
   switch (state.kind) {
     case "unavailable":
-      return { title: "Accounts are unavailable", detail: state.reason };
+      return { title: t(locale, "account.unavailable"), detail: state.reason };
     case "restoring":
       return {
-        title: "Checking your sign-in",
-        detail: "Voice is restoring the Google account you signed in with.",
+        title: t(locale, "account.restoringTitle"),
+        detail: t(locale, "account.restoringDetail"),
       };
     case "signedOut":
       return {
-        title: "Google account",
-        detail:
-          "Sign in to use your Voice account. Your browser opens so you can pick a Google account.",
+        title: t(locale, "account.signedOutTitle"),
+        detail: t(locale, "account.signedOutDetail"),
       };
     case "signingIn":
       return {
         title:
           state.purpose === "deleteAccount"
-            ? "Sign in again to delete your account"
-            : "Finish signing in in your browser",
-        detail: "Choose your Google account, then click Open Voice.",
+            ? t(locale, "account.signInToDelete")
+            : t(locale, "account.finishSigningIn"),
+        detail: t(locale, "account.signingInDetail"),
       };
     case "error":
-      return { title: state.message, detail: "Retry to sign in again." };
+      return { title: state.message, detail: t(locale, "account.errorDetail") };
     default: {
       const exhaustive: never = state;
       return exhaustive;

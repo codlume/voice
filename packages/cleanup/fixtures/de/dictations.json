@@ -1,0 +1,39 @@
+[
+  {
+    "name": "short-command",
+    "text": "schick bitte eine nachricht an thomas dass ich später komme",
+    "expected": "Schick bitte eine Nachricht an Thomas, dass ich später komme."
+  },
+  {
+    "name": "fillers-false-start",
+    "text": "äh also ich wollte ähm fragen ob wir uns am montag nein am dienstag treffen können",
+    "expected": "Ich wollte fragen, ob wir uns am Dienstag treffen können.",
+    "alternatives": ["Also, ich wollte fragen, ob wir uns am Dienstag treffen können."]
+  },
+  {
+    "name": "umlauts-compound",
+    "text": "die straßenbahnhaltestelle vor dem rathaus wird wegen bauarbeiten für drei wochen geschlossen das ist ärgerlich aber nötig die fußgänger müssen über die brücke ausweichen",
+    "expected": "Die Straßenbahnhaltestelle vor dem Rathaus wird wegen Bauarbeiten für drei Wochen geschlossen. Das ist ärgerlich, aber nötig. Die Fußgänger müssen über die Brücke ausweichen."
+  },
+  {
+    "name": "date-names",
+    "text": "der termin bei der aok ist am dritten märz zweitausendsechsundzwanzig um vierzehn uhr in münchen frau schröder bringt die unterlagen mit",
+    "expected": "Der Termin bei der AOK ist am 3. März 2026 um 14 Uhr in München. Frau Schröder bringt die Unterlagen mit.",
+    "alternatives": [
+      "Der Termin bei der AOK ist am dritten März zweitausendsechsundzwanzig um vierzehn Uhr in München. Frau Schröder bringt die Unterlagen mit."
+    ]
+  },
+  {
+    "name": "email-greeting",
+    "text": "sehr geehrte frau müller vielen dank für ihre rückmeldung anbei sende ich ihnen die überarbeitete version des angebots bitte geben sie mir bis freitag bescheid ob die preise so passen mit freundlichen grüßen jonas weber",
+    "expected": "Sehr geehrte Frau Müller,\n\nvielen Dank für Ihre Rückmeldung. Anbei sende ich Ihnen die überarbeitete Version des Angebots. Bitte geben Sie mir bis Freitag Bescheid, ob die Preise so passen.\n\nMit freundlichen Grüßen\nJonas Weber"
+  },
+  {
+    "name": "code-switch-url",
+    "text": "kannst du mir den link schicken ich glaube it's on our website unter beispiel punkt de schrägstrich preise",
+    "expected": "Kannst du mir den Link schicken? Ich glaube, it's on our website unter beispiel.de/preise.",
+    "alternatives": [
+      "Kannst du mir den Link schicken? Ich glaube, it's on our website unter beispiel punkt de schrägstrich preise."
+    ]
+  }
+]

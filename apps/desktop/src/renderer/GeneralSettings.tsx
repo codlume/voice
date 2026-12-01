@@ -8,7 +8,7 @@ import type {
   UpdateChannel,
   UpdatesSnapshot,
 } from "../shared/api.ts";
-import { DEFAULT_SETTINGS } from "../shared/api.ts";
+import { DEFAULT_SETTINGS, UPDATE_CHANNELS } from "../shared/api.ts";
 import {
   dictationLanguages,
   systemDictationLanguage,
@@ -27,11 +27,6 @@ import { useAction } from "./useAction.ts";
 import { Switch } from "./Switch.tsx";
 import { updateStatusText } from "./updateStatus.ts";
 import { hubApi } from "./voice.ts";
-
-const updateChannels = [
-  { value: "stable", label: "Stable" },
-  { value: "nightly", label: "Nightly" },
-] as const satisfies readonly { value: UpdateChannel; label: string }[];
 
 export function GeneralSettings({
   settings,
@@ -54,13 +49,19 @@ export function GeneralSettings({
   const selected = settings.microphone;
   const missing = selected !== null && !devices.some((device) => device.uid === selected.uid);
   const microphoneOptions = [
-    { value: "", label: "System default" },
+    { value: "", label: t(locale, "general.microphoneSystemDefault") },
     ...devices.map((device) => ({ value: device.uid, label: device.name })),
     ...(missing
       ? [
           {
             value: selected.uid,
-            label: `${selected.name} (${microphones.kind === "ready" ? "unavailable" : "saved"})`,
+            label: t(
+              locale,
+              microphones.kind === "ready"
+                ? "general.microphoneUnavailable"
+                : "general.microphoneSaved",
+              { name: selected.name },
+            ),
           },
         ]
       : []),
@@ -69,17 +70,17 @@ export function GeneralSettings({
     microphones.kind === "ready"
       ? devices.find((device) => device.uid === microphones.defaultUid)?.name
       : undefined;
-  let microphoneDetail = "Changes apply to your next dictation.";
+  let microphoneDetail = t(locale, "general.microphoneDetail");
   if (microphones.kind === "loading") {
-    microphoneDetail = "Looking for microphones…";
+    microphoneDetail = t(locale, "general.microphoneLoading");
   } else if (microphones.kind === "unavailable") {
     microphoneDetail = microphones.message;
   } else if (missing) {
-    microphoneDetail = "Reconnect this microphone or choose another before dictating.";
+    microphoneDetail = t(locale, "general.microphoneMissing");
   } else if (devices.length === 0) {
-    microphoneDetail = "No microphones found. Connect a microphone to dictate.";
+    microphoneDetail = t(locale, "general.microphoneNone");
   } else if (selected === null && defaultName) {
-    microphoneDetail = `Currently ${defaultName}. Changes apply to your next dictation.`;
+    microphoneDetail = t(locale, "general.microphoneCurrent", { name: defaultName });
   }
 
   const microphoneUid = selected?.uid ?? "";
@@ -89,7 +90,7 @@ export function GeneralSettings({
     if (microphone === undefined) return;
     void microphoneAction.run(
       () => hubApi().updateSettings({ microphone }),
-      "Could not save microphone.",
+      t(locale, "general.microphoneSaveFailed"),
     );
   }
 
@@ -98,7 +99,7 @@ export function GeneralSettings({
   function changeLanguage(dictationLanguage: DictationLanguage) {
     void languageAction.run(
       () => hubApi().updateSettings({ dictationLanguage }),
-      "Could not save dictation language.",
+      t(locale, "general.dictationLanguageSaveFailed"),
     );
   }
 
@@ -117,20 +118,25 @@ export function GeneralSettings({
 
   const clipboardAction = useAction();
   const changeClipboard = (copyToClipboard: boolean) =>
-    update(clipboardAction, { copyToClipboard });
+    update(clipboardAction, { copyToClipboard }, locale);
 
   const channelAction = useAction();
+  const channelLabels = {
+    stable: t(locale, "general.updateChannelStable"),
+    nightly: t(locale, "general.updateChannelNightly"),
+  } satisfies Record<UpdateChannel, string>;
+  const updateChannels = UPDATE_CHANNELS.map((value) => ({ value, label: channelLabels[value] }));
 
   function changeChannel(channel: UpdateChannel) {
     void channelAction.run(
       () => hubApi().updateSettings({ updateChannel: channel }),
-      "Could not change update channel.",
+      t(locale, "general.updateChannelSaveFailed"),
     );
   }
 
   return (
     <div {...stylex.props(styles.page)}>
-      <Section label="Input">
+      <Section label={t(locale, "general.inputSection")}>
         <Card>
           <MicrophoneRow
             detail={microphoneDetail}
@@ -157,11 +163,11 @@ export function GeneralSettings({
         )}
       </Section>
 
-      <Section label="Dictation language">
+      <Section label={t(locale, "general.dictationLanguageSection")}>
         <Card>
           <Row
-            title="Spoken language"
-            detail="Your choice guides speech recognition for your next dictation. Choose Auto-detect for multiple languages. Text cleanup is available for English only."
+            title={t(locale, "general.dictationLanguageTitle")}
+            detail={t(locale, "general.dictationLanguageDetail")}
             onReset={resetTo(
               settings.dictationLanguage,
               systemDictationLanguage(systemLanguages),
@@ -209,12 +215,12 @@ export function GeneralSettings({
         )}
       </Section>
 
-      <Section label="After dictation">
+      <Section label={t(locale, "general.afterDictationSection")}>
         <Card>
           <Row
             nativeLabel
-            title="Copy transcript to clipboard"
-            detail="Keeps each transcript on your clipboard too, replacing what you copied before."
+            title={t(locale, "general.clipboardTitle")}
+            detail={t(locale, "general.clipboardDetail")}
             onReset={resetTo(
               settings.copyToClipboard,
               DEFAULT_SETTINGS.copyToClipboard,
@@ -235,11 +241,11 @@ export function GeneralSettings({
         )}
       </Section>
 
-      <Section label="About">
+      <Section label={t(locale, "general.aboutSection")}>
         <Card>
           <Row
-            title="Update channel"
-            detail="Stable gets regular releases. Nightly gets early builds."
+            title={t(locale, "general.updateChannelTitle")}
+            detail={t(locale, "general.updateChannelDetail")}
             disabled={updates.status.kind === "installing"}
             onReset={resetTo(updates.channel, updates.installedChannel, changeChannel)}
           >
@@ -254,15 +260,19 @@ export function GeneralSettings({
           </Row>
           <div {...stylex.props(styles.row)}>
             <div {...stylex.props(styles.rowText)}>
-              <span {...stylex.props(styles.rowTitle)}>Installed version</span>
+              <span {...stylex.props(styles.rowTitle)}>
+                {t(locale, "general.installedVersionTitle")}
+              </span>
               <p {...stylex.props(styles.rowDetail)}>
-                {updates.version} · {updates.installedChannel === "nightly" ? "Nightly" : "Stable"}
+                {updates.version} · {channelLabels[updates.installedChannel]}
               </p>
             </div>
           </div>
           <div {...stylex.props(styles.row)}>
             <div {...stylex.props(styles.rowText)}>
-              <span {...stylex.props(styles.rowTitle)}>Update status</span>
+              <span {...stylex.props(styles.rowTitle)}>
+                {t(locale, "general.updateStatusTitle")}
+              </span>
               <p role="status" aria-live="polite" {...stylex.props(styles.rowDetail)}>
                 {updateStatusText(updates.status)}
               </p>

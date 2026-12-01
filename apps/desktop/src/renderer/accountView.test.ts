@@ -23,7 +23,7 @@ describe("account view", () => {
       { kind: "signingIn", purpose: "signIn", phase: "browser" },
       { kind: "error", message: "Sign-in was interrupted" },
     ];
-    expect(states.map(accountRow)).toEqual([
+    expect(states.map((state) => accountRow(state))).toEqual([
       {
         title: "Accounts are unavailable",
         detail: "Set VOICE_API_URL to sign in from a development build.",

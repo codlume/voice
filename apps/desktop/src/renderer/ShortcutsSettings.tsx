@@ -2,10 +2,12 @@ import * as stylex from "@stylexjs/stylex";
 
 import type { Hotkey, ModelStatus, OptionCharacters, Settings } from "../shared/api.ts";
 import { DEFAULT_SETTINGS, hotkeys } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { dictatesWithFn, dictationKeys, hotkeyLabel } from "./hotkeys.ts";
 import { Keys } from "./Keycap.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
 import { GlobeHint, resetTo, Row, Section, styles, update } from "./settingsParts.tsx";
@@ -51,25 +53,26 @@ export function ShortcutsSettings({
   optionCharacters: OptionCharacters;
   onOpenTransforms: () => void;
 }) {
+  const locale = useLocale();
   const hotkeyAction = useAction();
   const meetingAction = useAction();
   const layout = useKeyboardLayout();
   const transforms = settings.transforms;
-  const changeHotkey = (hotkey: Hotkey) => update(hotkeyAction, { hotkey });
+  const changeHotkey = (hotkey: Hotkey) => update(hotkeyAction, { hotkey }, locale);
   const toggleChoice: ToggleChoice = settings.toggleHotkey ?? TOGGLE_OFF;
   const changeToggle = (choice: ToggleChoice) =>
-    update(hotkeyAction, { toggleHotkey: choice === TOGGLE_OFF ? null : choice });
+    update(hotkeyAction, { toggleHotkey: choice === TOGGLE_OFF ? null : choice }, locale);
   const toggleOptions: readonly { value: ToggleChoice; label: string }[] = [
-    { value: TOGGLE_OFF, label: "Off" },
+    { value: TOGGLE_OFF, label: t(locale, "shortcuts.toggleOff") },
     ...hotkeyOptions.filter((option) => option.value !== settings.hotkey),
   ];
   return (
     <div {...stylex.props(styles.page)}>
-      <Section label="Dictation">
+      <Section label={t(locale, "shortcuts.dictationSection")}>
         <Card>
           <Row
-            title="Hold to talk"
-            detail="Hold the key while you speak."
+            title={t(locale, "shortcuts.holdToTalkTitle")}
+            detail={t(locale, "shortcuts.holdToTalkDetail")}
             onReset={resetTo(settings.hotkey, DEFAULT_SETTINGS.hotkey, changeHotkey)}
           >
             <Select
@@ -81,8 +84,8 @@ export function ShortcutsSettings({
             />
           </Row>
           <Row
-            title="Toggle dictation"
-            detail="Tap once to start, tap again to stop and insert."
+            title={t(locale, "shortcuts.toggleDictationTitle")}
+            detail={t(locale, "shortcuts.toggleDictationDetail")}
             onReset={resetTo(toggleChoice, TOGGLE_OFF, changeToggle)}
           >
             <Select
@@ -94,8 +97,8 @@ export function ShortcutsSettings({
             />
           </Row>
           <ShortcutRow
-            title="Cancel dictation"
-            detail="Press while dictating or transcribing to stop without inserting."
+            title={t(locale, "shortcuts.cancelDictationTitle")}
+            detail={t(locale, "shortcuts.cancelDictationDetail")}
             keys={["Esc"]}
           />
         </Card>
@@ -112,7 +115,7 @@ export function ShortcutsSettings({
         )}
       </Section>
 
-      <Section label="Meetings">
+      <Section label={t(locale, "shortcuts.meetingsSection")}>
         <Card>
           <div {...stylex.props(styles.row)}>
             <div {...stylex.props(styles.rowText)}>
@@ -124,14 +127,12 @@ export function ShortcutsSettings({
                 optionCharacters={optionCharacters}
                 dictationKeys={dictationKeys(settings)}
                 invalid={false}
-                onChange={(meetingShortcut) => update(meetingAction, { meetingShortcut })}
+                onChange={(meetingShortcut) => update(meetingAction, { meetingShortcut }, locale)}
               />
             </div>
           </div>
         </Card>
-        <p {...stylex.props(styles.hint, styles.note)}>
-          Press it in any app to start a meeting, and again to stop it.
-        </p>
+        <p {...stylex.props(styles.hint, styles.note)}>{t(locale, "shortcuts.meetingHint")}</p>
         {meetingAction.error && (
           <p role="alert" {...stylex.props(pageStyles.error, styles.note)}>
             {meetingAction.error}
@@ -139,7 +140,7 @@ export function ShortcutsSettings({
         )}
       </Section>
 
-      <Section label="Transforms">
+      <Section label={t(locale, "shortcuts.transformsSection")}>
         {transforms.items.length > 0 && (
           <Card style={!transforms.enabled && styles.disabled}>
             {transforms.items.map((transform) => (
@@ -154,29 +155,39 @@ export function ShortcutsSettings({
         <p {...stylex.props(styles.hint, styles.note)}>
           {shortcutsHint(transforms, transformModel)}{" "}
           <Button variant="text" onClick={onOpenTransforms}>
-            <span {...stylex.props(styles.link)}>Open Transforms</span>
+            <span {...stylex.props(styles.link)}>{t(locale, "shortcuts.openTransforms")}</span>
           </Button>
         </p>
       </Section>
 
-      <Section label="Voice window">
+      <Section label={t(locale, "shortcuts.voiceWindowSection")}>
         <Card>
-          <ShortcutRow title="Toggle sidebar" keys={shortcuts.toggleSidebar.keys} />
-          <ShortcutRow title="Open Settings" keys={shortcuts.openSettings.keys} />
-          <ShortcutRow title="Close Settings" detail="Or ⌘, again." keys={["Esc"]} />
           <ShortcutRow
-            title="Search history"
-            detail="On Home."
+            title={t(locale, "shortcuts.toggleSidebarTitle")}
+            keys={shortcuts.toggleSidebar.keys}
+          />
+          <ShortcutRow
+            title={t(locale, "shortcuts.openSettingsTitle")}
+            keys={shortcuts.openSettings.keys}
+          />
+          <ShortcutRow
+            title={t(locale, "shortcuts.closeSettingsTitle")}
+            detail={t(locale, "shortcuts.closeSettingsDetail")}
+            keys={["Esc"]}
+          />
+          <ShortcutRow
+            title={t(locale, "shortcuts.searchHistoryTitle")}
+            detail={t(locale, "shortcuts.searchHistoryDetail")}
             keys={shortcuts.searchHistory.keys}
           />
           <ShortcutRow
-            title="Go to sidebar item"
-            detail="Jump to an item in the sidebar, or in Settings while it is open, top to bottom."
+            title={t(locale, "shortcuts.goToSidebarItemTitle")}
+            detail={t(locale, "shortcuts.goToSidebarItemDetail")}
             keys={["⌘", `1–${jumpShortcuts.length}`]}
           />
-          <ShortcutRow title="Zoom in" keys={["⌘", "+"]} />
-          <ShortcutRow title="Zoom out" keys={["⌘", "-"]} />
-          <ShortcutRow title="Actual size" keys={["⌘", "0"]} />
+          <ShortcutRow title={t(locale, "shortcuts.zoomInTitle")} keys={["⌘", "+"]} />
+          <ShortcutRow title={t(locale, "shortcuts.zoomOutTitle")} keys={["⌘", "-"]} />
+          <ShortcutRow title={t(locale, "shortcuts.actualSizeTitle")} keys={["⌘", "0"]} />
         </Card>
       </Section>
     </div>

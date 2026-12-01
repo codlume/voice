@@ -1,3 +1,4 @@
+import { type Language, perLanguage } from "../language.ts";
 import { wordSurvival } from "../plausibility.ts";
 
 type Verdict =
@@ -27,16 +28,21 @@ export function guard(
   {
     truncated,
     dictation,
-  }: { truncated: boolean; dictation: false | { instructionKeepsWords: boolean } },
+    language = "en",
+  }: {
+    truncated: boolean;
+    dictation: false | { instructionKeepsWords: boolean };
+    language?: Language;
+  },
 ): Verdict {
   if (truncated) return { ok: false, reason: "truncated" };
   const text = unwrap(output.trim());
   if (!text) return { ok: false, reason: "empty" };
-  if (endsEarly(input, text)) return { ok: false, reason: "endsEarly" };
+  if (endsEarly(input, text, STOP_WORDS[language])) return { ok: false, reason: "endsEarly" };
   if (
     dictation &&
     dictation.instructionKeepsWords &&
-    wordSurvival(input, text).headRecall < MIN_DICTATION_HEAD
+    wordSurvival(input, text, language).headRecall < MIN_DICTATION_HEAD
   ) {
     return { ok: false, reason: "lostOpening" };
   }
@@ -49,7 +55,9 @@ function unwrap(output: string): string {
     : output;
 }
 
-function endsEarly(input: string, output: string): boolean {
+function endsEarly(input: string, output: string, stopWords: ReadonlySet<string>): boolean {
+  const contentWords = (text: string) =>
+    words(text).filter((word) => word.length >= 4 && !stopWords.has(word));
   const outputSentences = sentences(output);
   let probe = outputSentences.at(-1) ?? "";
   if (contentWords(probe).length < 3 && outputSentences.length > 1) {
@@ -84,19 +92,4 @@ const sentences = (text: string) =>
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
-const contentWords = (text: string) =>
-  words(text).filter((word) => word.length >= 4 && !STOP_WORDS.has(word));
-
-const STOP_WORDS = new Set(
-  `about above after again against also although always among another anyone anything around
-  because been before being below between both cannot could does doing down during each either
-  else enough even ever every first from further have having here hers herself himself however
-  into itself just know last least less like made make many maybe more most much must myself near
-  need never next once only other ought ours ourselves over own perhaps quite rather really same
-  shall should since some something still such than that their theirs them themselves then there
-  these they thing things think this those though through thus together under until upon very
-  want well were what whatever when where whether which while whom whose will with within without
-  would your yours yourself yourselves okay yeah basically actually honestly kind sort going mean`.split(
-    /\s+/,
-  ),
-);
+const STOP_WORDS = perLanguage((profile) => new Set(profile.stopWords));
