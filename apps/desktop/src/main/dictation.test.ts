@@ -1350,11 +1350,20 @@ describe("createDictation", () => {
     });
   });
 
-  test.each(dictationLanguages.filter(({ value }) => value !== "en"))(
-    "$label preserves the original Unicode transcript through insertion",
-    async ({ value }) => {
+  test.each(
+    dictationLanguages
+      .filter(({ value }) => value !== "en")
+      .flatMap(({ value, label }) =>
+        (["NFC", "NFD"] as const).map((form) => ({ value, label, form })),
+      ),
+  )(
+    "$label preserves the original $form Unicode transcript through insertion",
+    async ({ value, form }) => {
       const h = harness({ dictationLanguage: value });
-      const raw = "Zażółć gęślą jaźń.\nПривіт, світе! Café à 15:30.";
+      const raw =
+        "Zażółć gęślą jaźń.\nGrüße aus Köln! ¿Mañana? Привет, мир! Привіт, світе! Café à 15:30.".normalize(
+          form,
+        );
       h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
       const id = h.id();
       expect(h.commands).toEqual([

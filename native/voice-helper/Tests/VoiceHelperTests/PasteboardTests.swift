@@ -217,6 +217,23 @@ private func scalars(_ text: String?) -> [Unicode.Scalar]? { text.map { Array($0
         #expect(scalars(clipboard.text) == scalars(decomposed))
     }
 
+    @Test func aFormattedNonASCIIPasteReadsBackWithItsExactCodePointsAsPlainAndRichText() throws {
+        let composed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".precomposedStringWithCanonicalMapping
+        for transcript in [composed, composed.decomposedStringWithCanonicalMapping] {
+            let clipboard = ScratchClipboard()
+            defer { clipboard.close() }
+            clipboard.holds("user")
+
+            _ = clipboard.pasteboard.write(
+                text: transcript, html: "<b>\(transcript)</b>", saved: clipboard.pasteboard.save())
+
+            #expect(scalars(clipboard.text) == scalars(transcript))
+            let html = try #require(clipboard.board.data(forType: .html))
+            let rich = try #require(NSAttributedString(html: html, documentAttributes: nil))
+            #expect(scalars(rich.string) == scalars(transcript))
+        }
+    }
+
     @Test func theCopyKeystrokeIsPostedFromTheMainThread() async {
         let clipboard = ScratchClipboard()
         defer { clipboard.close() }
