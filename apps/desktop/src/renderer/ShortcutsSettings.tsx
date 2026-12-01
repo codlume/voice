@@ -153,7 +153,7 @@ export function ShortcutsSettings({
           </Card>
         )}
         <p {...stylex.props(styles.hint, styles.note)}>
-          {shortcutsHint(transforms, transformModel)}{" "}
+          {shortcutsHint(transforms, transformModel, locale)}{" "}
           <Button variant="text" onClick={onOpenTransforms}>
             <span {...stylex.props(styles.link)}>{t(locale, "shortcuts.openTransforms")}</span>
           </Button>

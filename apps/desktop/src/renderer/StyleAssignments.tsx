@@ -4,14 +4,16 @@ import { CheckIcon, PlusIcon, XIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 
 import type { Category } from "../shared/app-categories.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { Button } from "./Button.tsx";
 import { transitionHidden } from "./ConfirmDialog.tsx";
 import { Input, SearchField } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import {
-  CATEGORY_LABELS,
+  categoryLabel,
   pickerRows,
   rowHint,
   siteInput,
@@ -130,14 +132,18 @@ export function AssignmentChip({
   category: Category;
   onRemove: (assignment: Assignment) => void;
 }) {
+  const locale = useLocale();
   return (
     <span {...stylex.props(styles.chip)}>
       <AppIcon bundleId={chip.bundleId} name={chip.name} size={16} decorative />
       <span {...stylex.props(styles.chipName)}>{chip.name}</span>
       <button
         type="button"
-        aria-label={`Remove ${chip.name} from ${CATEGORY_LABELS[category]}`}
-        title="Remove"
+        aria-label={t(locale, "styleRemoveFrom", {
+          name: chip.name,
+          category: categoryLabel(category, locale),
+        })}
+        title={t(locale, "styleRemove")}
         onClick={() => onRemove(chip.assignment)}
         {...stylex.props(styles.remove)}
       >
@@ -166,13 +172,15 @@ export function AddToCategory({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const locale = useLocale();
   const searchRef = useRef<HTMLInputElement>(null);
+  const category = categoryLabel(picker.category, locale);
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger
         ref={triggerRef}
-        aria-label={`Add an app or website to ${CATEGORY_LABELS[picker.category]}`}
-        title="Add an app or website"
+        aria-label={t(locale, "styleAddToLabel", { category })}
+        title={t(locale, "styleAddAppOrWebsite")}
         {...stylex.props(surfaces.control, styles.add)}
       >
         <PlusIcon size={14} />
@@ -187,7 +195,7 @@ export function AddToCategory({
         >
           <Popover.Popup
             initialFocus={searchRef}
-            aria-label={`Add to ${CATEGORY_LABELS[picker.category]}`}
+            aria-label={t(locale, "styleAddTo", { category })}
             className={({ transitionStatus }) =>
               stylex.props(
                 surfaces.popup,
@@ -216,14 +224,15 @@ function Picker({
   searchRef: RefObject<HTMLInputElement | null>;
   onDone: () => void;
 }) {
+  const locale = useLocale();
   const id = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [site, setSite] = useState("");
-  const rows = pickerRows(installed.apps, assignments, query);
+  const rows = pickerRows(installed.apps, assignments, query, locale);
   const activeIndex = Math.min(active, rows.length - 1);
   const optionId = (index: number) => `${id}-option-${index}`;
-  const website = siteInput(site, category, assignments);
+  const website = siteInput(site, category, assignments, locale);
 
   useEffect(() => {
     document.getElementById(`${id}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
@@ -232,7 +241,7 @@ function Picker({
   async function save(assignment: Assignment) {
     const saved = await run(
       () => hubApi().editAssignments({ op: "place", assignment }),
-      "Could not save your style settings.",
+      t(locale, "styleSaveFailed"),
     );
     if (saved) onDone();
   }
@@ -263,13 +272,13 @@ function Picker({
     <>
       <div {...stylex.props(styles.section)}>
         <label htmlFor={`${id}-search`} {...stylex.props(surfaces.groupLabel)}>
-          Apps
+          {t(locale, "styleApps")}
         </label>
         <SearchField
           ref={searchRef}
           id={`${id}-search`}
           role="combobox"
-          placeholder="Search installed apps"
+          placeholder={t(locale, "styleSearchApps")}
           autoComplete="off"
           spellCheck={false}
           aria-expanded
@@ -284,9 +293,9 @@ function Picker({
           onKeyDown={onSearchKey}
         />
         <div {...stylex.props(styles.list)}>
-          <div id={`${id}-list`} role="listbox" aria-label="Installed apps">
+          <div id={`${id}-list`} role="listbox" aria-label={t(locale, "styleInstalledApps")}>
             {rows.map((row, index) => {
-              const hint = rowHint(row, category);
+              const hint = rowHint(row, category, locale);
               return (
                 <div
                   key={row.bundleId}
@@ -294,7 +303,9 @@ function Picker({
                   role="option"
                   aria-selected={index === activeIndex}
                   aria-description={
-                    row.current === category ? `Already in ${CATEGORY_LABELS[category]}` : undefined
+                    row.current === category
+                      ? t(locale, "styleAlreadyIn", { category: categoryLabel(category, locale) })
+                      : undefined
                   }
                   onMouseMove={() => setActive(index)}
                   onClick={() => !pending && pick(row)}
@@ -319,10 +330,10 @@ function Picker({
           {rows.length === 0 && (
             <p {...stylex.props(styles.empty)}>
               {installed.failed
-                ? "Could not list your apps"
+                ? t(locale, "styleAppsFailed")
                 : query.trim() === ""
-                  ? "No apps found"
-                  : `No apps match “${query.trim()}”`}
+                  ? t(locale, "styleNoApps")
+                  : t(locale, "styleNoAppsMatch", { query: query.trim() })}
             </p>
           )}
         </div>
@@ -332,12 +343,12 @@ function Picker({
 
       <div {...stylex.props(styles.section)}>
         <label htmlFor={`${id}-site`} {...stylex.props(surfaces.groupLabel)}>
-          Add website
+          {t(locale, "styleAddWebsite")}
         </label>
         <div {...stylex.props(styles.siteRow)}>
           <Input
             id={`${id}-site`}
-            placeholder="slack.com or a link"
+            placeholder={t(locale, "styleSitePlaceholder")}
             autoComplete="off"
             spellCheck={false}
             aria-describedby={`${id}-site-status`}
@@ -355,7 +366,7 @@ function Picker({
             disabled={website.kind !== "add" || pending}
             onClick={addSite}
           >
-            Add
+            {t(locale, "styleAdd")}
           </Button>
         </div>
         <p id={`${id}-site-status`} aria-live="polite" {...stylex.props(styles.status)}>

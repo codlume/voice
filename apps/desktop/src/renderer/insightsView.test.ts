@@ -334,7 +334,7 @@ describe("usage", () => {
     const apps = Object.fromEntries(Object.entries(words).map(([key, n]) => [id(key), n]));
     const view = usage(
       used({ categories: categories({ other: { words: 151, sessions: 9 } }), apps }),
-      appNames([], []),
+      appNames([], [], undefined),
     );
     expect(view.topApps.map(({ name }) => name)).toEqual([
       "Slack",

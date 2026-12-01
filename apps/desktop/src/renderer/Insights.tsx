@@ -25,7 +25,7 @@ import {
 } from "./insightsView.ts";
 import type { HelpAnchor } from "./help.ts";
 import { HelpTitle } from "./HelpPopover.tsx";
-import { appNames, CATEGORY_LABELS } from "./styleView.ts";
+import { appNames, categoryLabel } from "./styleView.ts";
 import { color, icon, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 import { useLocale } from "./locale.tsx";
@@ -388,9 +388,9 @@ function WhereYouDictate({ where }: { where: UsageView }) {
             <ul {...stylex.props(styles.rows, styles.categories)}>
               {where.categories.map(({ category, words, sessions, share }) => (
                 <li key={category} {...stylex.props(styles.row, words === 0 && styles.unused)}>
-                  <span>{CATEGORY_LABELS[category]}</span>
+                  <span>{categoryLabel(category, locale)}</span>
                   <span aria-hidden="true">
-                    <ProgressBar value={share} label={CATEGORY_LABELS[category]} />
+                    <ProgressBar value={share} label={categoryLabel(category, locale)} />
                   </span>
                   <span {...stylex.props(styles.share)}>{percent(share, locale)}</span>
                   <span {...stylex.props(styles.sessions)}>
@@ -434,8 +434,8 @@ export const Insights = memo(function Insights({
     [insights, today, weeks, locale],
   );
   const where = useMemo(
-    () => insights && usage(insights, appNames(assignments, installed)),
-    [insights, assignments, installed],
+    () => insights && usage(insights, appNames(assignments, installed, locale)),
+    [insights, assignments, installed, locale],
   );
 
   return (

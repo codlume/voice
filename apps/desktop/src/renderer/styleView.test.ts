@@ -134,7 +134,7 @@ describe("pickerRows", () => {
     app("us.zoom.xos", "zoom.us"),
   ];
   const names = (query: string, assignments = assigned()) =>
-    pickerRows(apps, assignments, query).map(({ name }) => name);
+    pickerRows(apps, assignments, query, undefined).map(({ name }) => name);
 
   test("offers every installed app but browsers and Voice, by name, with catalog names", () => {
     expect(names("")).toEqual([
@@ -186,8 +186,10 @@ describe("pickerRows", () => {
       false,
     ],
   ])("Slack as %s: hint %j, here %j", (_, category, assignments, hint, here) => {
-    const [slack] = pickerRows(apps, assignments, "slack");
-    expect(slack && { hint: rowHint(slack, category), here: slack.current === category }).toEqual({
+    const [slack] = pickerRows(apps, assignments, "slack", undefined);
+    expect(
+      slack && { hint: rowHint(slack, category, undefined), here: slack.current === category },
+    ).toEqual({
       hint,
       here,
     });
@@ -195,8 +197,10 @@ describe("pickerRows", () => {
 
   test("an app with no assignment and no built-in category has no hint on any tab", () => {
     for (const category of ["personal", "other"] as const) {
-      const [textEdit] = pickerRows(apps, assigned(), "textedit");
-      expect(textEdit && { hint: rowHint(textEdit, category), current: textEdit.current }).toEqual({
+      const [textEdit] = pickerRows(apps, assigned(), "textedit", undefined);
+      expect(
+        textEdit && { hint: rowHint(textEdit, category, undefined), current: textEdit.current },
+      ).toEqual({
         hint: null,
         current: null,
       });
@@ -219,6 +223,7 @@ describe("appNames", () => {
         category: "work",
       }),
       apps,
+      undefined,
     );
     const notInstalled = app("com.example.unknown", "Unknown");
     expect([...apps, notInstalled].map(({ bundleId }) => name(bundleId))).toEqual([
@@ -242,7 +247,7 @@ describe("appNames", () => {
     ["com.4", "Unknown app"],
     ["com.app", "Unknown app"],
   ])("names %s, which is not installed, as %s", (id, expected) => {
-    expect(appNames([], [])(app(id, "").bundleId)).toBe(expected);
+    expect(appNames([], [], undefined)(app(id, "").bundleId)).toBe(expected);
   });
 });
 
@@ -310,7 +315,7 @@ describe("siteInput", () => {
       },
     ],
   ])("%j on %s", (input, category, assignments, expected) => {
-    expect(siteInput(input, category, assignments)).toEqual(expected);
+    expect(siteInput(input, category, assignments, undefined)).toEqual(expected);
   });
 });
 

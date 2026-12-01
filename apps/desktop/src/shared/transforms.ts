@@ -1,3 +1,4 @@
+import { t } from "./i18n/catalog.ts";
 import { codeForKeycode } from "./keycodes.ts";
 
 export type TransformId = string & { readonly __brand: "TransformId" };
@@ -104,28 +105,37 @@ export function parseShortcut(raw: unknown): Shortcut | null {
 export function transformProblem(
   transform: Transform,
   others: readonly ShortcutHolder[],
+  locale?: string,
 ): TransformProblem | null {
   const { name, instruction, shortcut } = transform;
-  if (name.trim() === "") return { field: "name", message: "Enter a name." };
+  if (name.trim() === "") return { field: "name", message: t(locale, "transformsEnterName") };
   if (name.length > TRANSFORM_NAME_MAX_LENGTH) {
-    return { field: "name", message: `Use ${TRANSFORM_NAME_MAX_LENGTH} characters or fewer.` };
+    return {
+      field: "name",
+      message: t(locale, "transformsTooLong", { max: TRANSFORM_NAME_MAX_LENGTH }),
+    };
   }
   if (instruction.trim() === "") {
-    return { field: "instruction", message: "Enter what the transform should do." };
+    return { field: "instruction", message: t(locale, "transformsEnterInstruction") };
   }
   if (instruction.length > INSTRUCTION_MAX_LENGTH) {
     return {
       field: "instruction",
-      message: `Use ${INSTRUCTION_MAX_LENGTH.toLocaleString("en-US")} characters or fewer.`,
+      message: t(locale, "transformsTooLong", { max: INSTRUCTION_MAX_LENGTH }),
     };
   }
   if (shortcut === null) return null;
   const canonical = parseShortcut(shortcut);
   if (canonical === null || !sameShortcut(canonical, shortcut)) {
-    return { field: "shortcut", message: "Hold Control, Option or Command with one other key." };
+    return { field: "shortcut", message: t(locale, "transformsShortcutModifier") };
   }
   const holder = others.find((other) => other.shortcut && sameShortcut(other.shortcut, shortcut));
-  if (holder) return { field: "shortcut", message: `${holder.name} already uses this shortcut.` };
+  if (holder) {
+    return {
+      field: "shortcut",
+      message: t(locale, "transformsShortcutTaken", { name: holder.name }),
+    };
+  }
   return null;
 }
 
@@ -175,8 +185,8 @@ export function restoreDefaults(items: readonly Transform[]): Transform[] {
       customHolderOf(builtIn, items) ? { ...builtIn, shortcut: null } : builtIn,
     ]),
   );
-  const missing = [...restored.values()].filter(({ id }) => !items.some((t) => t.id === id));
-  return [...missing, ...items.map((t) => restored.get(t.id) ?? t)];
+  const missing = [...restored.values()].filter(({ id }) => !items.some((item) => item.id === id));
+  return [...missing, ...items.map((item) => restored.get(item.id) ?? item)];
 }
 
 export function customHolderOf(builtIn: Transform, items: readonly Transform[]): Transform | null {

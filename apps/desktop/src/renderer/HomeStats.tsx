@@ -209,8 +209,8 @@ export function YourStats({
     [insights, today, locale],
   );
   const where = useMemo(
-    () => insights && usage(insights, appNames(assignments, installed)),
-    [insights, assignments, installed],
+    () => insights && usage(insights, appNames(assignments, installed, locale)),
+    [insights, assignments, installed, locale],
   );
   return (
     <aside aria-label={t(locale, "homeStatsLabel")} {...stylex.props(styles.aside)}>
