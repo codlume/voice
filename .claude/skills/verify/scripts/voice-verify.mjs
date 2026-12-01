@@ -53,6 +53,7 @@ import {
   scenarioNamed,
   scenarioPrerequisites,
   scenarioSettings,
+  unreadyModels,
 } from "./scenarios.mjs";
 import {
   claimScratch,
@@ -567,7 +568,7 @@ const commands = {
           await snapshots.waitFor(
             (s) =>
               ["ready", "failed"].includes(s.models.asr.state) &&
-              ["ready", "failed"].includes(s.models.cleanup.state),
+              ["ready", "failed", "installed"].includes(s.models.cleanup.state),
             { timeoutMs: 180_000, label: "models settled" },
           )
         ).models;
@@ -721,12 +722,20 @@ const commands = {
       requireInstance(token);
 
       hub = await wait(Page.connect(state.port, "hub.html"));
-      const snapshot = await wait(hub.evaluate("window.voice.getSnapshot()"));
+      await wait(
+        hub.evaluate(`window.voice.updateSettings(${show(scenarioSettings(name, language))})`),
+      );
+      const snapshots = await wait(snapshotStream(hub));
+      const snapshot = await wait(
+        snapshots
+          .waitFor(
+            (s) => unreadyModels(s.models, language).every(([, model]) => model.state === "failed"),
+            { timeoutMs: 180_000, label: "scenario models" },
+          )
+          .catch(() => snapshots.items.at(-1)),
+      );
       readiness = { models: snapshot.models, permissions: snapshot.permissions };
-      prerequisites.models = [
-        ["asr", snapshot.models.asr],
-        ["cleanup", snapshot.models.cleanup],
-      ].filter(([, model]) => model.state !== "ready");
+      prerequisites.models = unreadyModels(snapshot.models, language);
       prerequisites.permissions =
         snapshot.permissions.accessibility === "granted"
           ? []
@@ -737,10 +746,6 @@ const commands = {
           "models, Accessibility, or exclusive desktop access unavailable",
           prerequisites,
         );
-      requireInstance(token);
-      await wait(
-        hub.evaluate(`window.voice.updateSettings(${show(scenarioSettings(name, language))})`),
-      );
 
       if (name === "cleanup-failure") {
         requireInstance(token);

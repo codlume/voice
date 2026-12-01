@@ -82,6 +82,10 @@ function checkout(t, mode) {
     "native/voice-helper/Sources",
   ])
     mkdirSync(join(repo, path), { recursive: true });
+  put(
+    "packages/cleanup/src/language.ts",
+    readFileSync(new URL("../../../../packages/cleanup/src/language.ts", import.meta.url), "utf8"),
+  );
   for (const path of [
     "apps/desktop/dist-electron/main.cjs",
     "native/voice-helper/.build/debug/voice-helper",
@@ -187,7 +191,7 @@ function checkout(t, mode) {
             if (expression.startsWith("window.voice.updateSettings")) {
               writeFileSync(${JSON.stringify(join(dir, "setup"))}, "ready");
               if (${JSON.stringify(mode)} === "signal") return new Promise(() => {});
-              if (["cleanup", "dictate-signal", "replace-history", "replace-snapshot",
+              if (["permission", "model", "cleanup", "dictate-signal", "replace-history", "replace-snapshot",
                    "replace-key", "crash"].includes(${JSON.stringify(mode)})) return;
               throw new Error("synthetic settings failure");
             }
