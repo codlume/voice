@@ -1,0 +1,126 @@
+{
+  "plausibility": [
+    {
+      "input": "yyy no eee jakby wiesz",
+      "output": "",
+      "verdict": "ok"
+    },
+    {
+      "input": "no więc chciałem zapytać czy raport jest gotowy",
+      "output": "Więc chciałem zapytać, czy raport jest gotowy?",
+      "verdict": "ok"
+    },
+    {
+      "input": "zadzwoń do anny znaczy do kasi",
+      "output": "Zadzwoń do Kasi.",
+      "verdict": "ok"
+    },
+    {
+      "input": "no dobra to idziemy",
+      "output": "No dobra, to idziemy.",
+      "verdict": "ok"
+    },
+    {
+      "input": "spotkajmy się w poniedziałek nie we wtorek o dziesiątej",
+      "output": "Spotkajmy się we wtorek o dziesiątej.",
+      "verdict": "ok"
+    },
+    {
+      "input": "przyjdę o szóstej nie o siódmej",
+      "output": "Przyjdę o siódmej.",
+      "verdict": "ok"
+    },
+    {
+      "input": "spotkanie jest piętnastego marca",
+      "output": "Spotkanie jest 15 marca.",
+      "verdict": "ok"
+    },
+    {
+      "input": "termin to trzeciego maja dwa tysiące dwudziestego szóstego",
+      "output": "Termin to 3 maja 2026.",
+      "verdict": "ok"
+    },
+    {
+      "input": "budżet wynosi dwanaście tysięcy pięćset złotych",
+      "output": "Budżet wynosi 12 500 zł.",
+      "verdict": "ok"
+    },
+    {
+      "input": "wzrost wyniósł jeden przecinek pięć procent",
+      "output": "Wzrost wyniósł 1,5%.",
+      "verdict": "ok"
+    },
+    {
+      "input": "wejdź na voice kropka app ukośnik cennik",
+      "output": "Wejdź na voice.app/cennik.",
+      "verdict": "ok"
+    },
+    {
+      "input": "wyślij raport do ani",
+      "output": "Oczywiście! Wyślij raport do Ani.",
+      "verdict": "chat reply"
+    },
+    {
+      "input": "spotkanie jest piętnastego marca o dziesiątej w biurze",
+      "output": "Spotkanie jest 25 marca o dziesiątej w biurze.",
+      "verdict": "number"
+    },
+    {
+      "input": "ja nie chcę iść jutro do pracy rano",
+      "output": "Ja chcę iść jutro do pracy rano.",
+      "verdict": "negation"
+    },
+    {
+      "input": "wyślij raport do ani do piątku i pamiętaj żeby dodać do kopii marka i cały zespół projektowy",
+      "output": "Wyślij raport do Ani do piątku.",
+      "verdict": "kept only"
+    },
+    {
+      "input": "wyślij raport do ani do piątku",
+      "output": "Wyślij raport do Ani do piątku. Daj znać, jeśli potrzebujesz czegoś jeszcze.",
+      "verdict": "added"
+    },
+    {
+      "input": "przyjdę o szóstej nie o siódmej",
+      "output": "Przyjdę o szóstej.",
+      "verdict": "self-correction"
+    }
+  ],
+  "finalPeriod": [
+    ["Wyślij to w piątek.", "Wyślij to w piątek"],
+    ["Kup chleb, mleko, masło itd.", "Kup chleb, mleko, masło itd."],
+    ["Urodził się w 1990 r.", "Urodził się w 1990 r."],
+    ["To był kościół św.", "To był kościół św."]
+  ],
+  "chunks": [
+    {
+      "text": "byłem u św. anny i pawła. potem wróciłem.",
+      "maxChars": 14,
+      "chunks": ["byłem u", "św. anny", "i pawła. potem", "wróciłem."]
+    },
+    {
+      "text": "wyślij notatki i zadzwoń do ani ale poczekaj na marka bo się spóźni",
+      "maxChars": 25,
+      "chunks": ["wyślij notatki", "i zadzwoń do ani", "ale poczekaj na marka", "bo się spóźni"]
+    },
+    {
+      "text": "Powiedziała „wysyłamy dzisiaj.” Potem wszyscy klaskali.",
+      "maxChars": 33,
+      "chunks": ["Powiedziała „wysyłamy dzisiaj.”", "Potem wszyscy klaskali."]
+    }
+  ],
+  "stitch": [
+    {
+      "raw": "zadzwoń do ani i wyślę notatki",
+      "pieces": ["zadzwoń do ani i", "wyślę notatki"],
+      "outputs": ["Zadzwoń do Ani i", "Wyślę notatki."],
+      "stitched": "Zadzwoń do Ani i wyślę notatki."
+    },
+    {
+      "raw": "zadzwoń do ani a „marek wyśle notatki”",
+      "pieces": ["zadzwoń do ani a", "„marek wyśle notatki”"],
+      "outputs": ["Zadzwoń do Ani a", "„Marek wyśle notatki”."],
+      "stitched": "Zadzwoń do Ani a „marek wyśle notatki”."
+    }
+  ]
+}
