@@ -15,7 +15,7 @@ export type Catalog = {
 
 export const catalogs = { en } satisfies Record<UiLanguage, Catalog>;
 
-type Placeholders<S> = S extends `${string}{${infer Name}}${infer Rest}`
+export type Placeholders<S> = S extends `${string}{${infer Name}}${infer Rest}`
   ? Name | Placeholders<Rest>
   : never;
 type Values<Names extends string> = Record<Names, string | number>;

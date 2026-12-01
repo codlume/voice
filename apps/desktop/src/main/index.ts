@@ -35,6 +35,7 @@ import {
 } from "../shared/api.ts";
 import { wantsCleanup } from "../shared/dictation-language.ts";
 import { copyText } from "../shared/history.ts";
+import { uiLocale } from "../shared/i18n/locale.ts";
 import type { MeetingId } from "../shared/meetings.ts";
 import type { BusyDuring, Model, ModelId } from "../shared/models.ts";
 import { trafficLightPosition } from "../shared/titlebar.ts";
@@ -77,7 +78,8 @@ import { createSettingsQueue, type SettingsQueue } from "./settings-queue.ts";
 import { applyPatch, openSettings } from "./settings.ts";
 import { createStore, pillSnapshot, type AppState } from "./store.ts";
 import { createTrayIcon } from "./tray-icon.ts";
-import { trayStatus, trayStatusItems, type TrayStatus } from "./tray.ts";
+import { trayMenuTemplate, trayStatus, type TrayStatus } from "./tray.ts";
+import { setUiLocale, uiText, type PlainMessageKey } from "./ui-text.ts";
 import { createTransformModel } from "./transform-model.ts";
 import { createTransforms, followTransformSettings, type Transforms } from "./transforms.ts";
 import { idleRun } from "./transform-run.ts";
@@ -91,9 +93,14 @@ const PERMISSION_POLL_MS = 2000;
 const SHUTDOWN_TIMEOUT_MS = 3000;
 const DIAGNOSTICS_FLUSH_MS = 1000;
 
-const FINISH_FIRST: Record<BusyDuring, string> = {
-  dictation: "Finish dictating",
-  transform: "Finish the transform",
+const UNINSTALL_WHILE_LOADING: Record<ModelId, PlainMessageKey> = {
+  asr: "modelUninstallLoadingAsr",
+  cleanup: "modelUninstallLoadingCleanup",
+  transform: "modelUninstallLoadingTransform",
+};
+const UNINSTALL_WHILE_BUSY: Record<BusyDuring, PlainMessageKey> = {
+  dictation: "modelUninstallWhileDictating",
+  transform: "modelUninstallWhileTransforming",
 };
 const PERMISSION_PANES: Record<PermissionKind, string> = {
   microphone: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
@@ -282,6 +289,7 @@ async function main() {
     log: (message, entry) => log(message, entry),
   });
   const { settings } = settingsFile;
+  setUiLocale(uiLocale(settings.uiLanguage, systemLanguages));
   let lifecycle: "running" | "stopping" | "stopped" | "failed" = "running";
   let settingsQueue: SettingsQueue;
 
@@ -427,7 +435,7 @@ async function main() {
           ...s,
           microphones: {
             kind: "unavailable",
-            message: "Microphones are unavailable while Voice reconnects.",
+            message: uiText("microphonesReconnecting"),
           },
         }));
         dictation.dispatch({ type: "helperExited" });
@@ -555,10 +563,7 @@ async function main() {
     },
     onRestartFailure: () => {
       if (lifecycle === "running") return;
-      dialog.showErrorBox(
-        "Voice update",
-        "The update could not be installed. Voice will reopen its current version so you can keep dictating and try again.",
-      );
+      dialog.showErrorBox(uiText("updateFailedTitle"), uiText("updateFailedReopening"));
       app.relaunch();
       app.quit();
     },
@@ -684,42 +689,37 @@ async function main() {
       trayIcon = createTrayIcon({ alert });
       tray.setImage(trayIcon);
     }
-    trayMenu = Menu.buildFromTemplate([
-      ...trayStatusItems(status, requestPermission),
-      { label: "Open Voice", click: showHub },
-      meetingsApp.trayItem(),
-      {
-        label: "Copy last transcript",
-        enabled: trayHasEntry,
-        click: () => {
-          const [latest] = history.entries();
-          if (!latest) return;
-          clipboard
-            .writeText(copyText(latest))
-            .catch((error) => log(`tray: copy last transcript failed (${String(error)})`));
+    trayMenu = Menu.buildFromTemplate(
+      trayMenuTemplate(
+        {
+          status,
+          update: state.updates.status.kind,
+          hasTranscript: trayHasEntry,
+          meeting: meetingsApp.trayItem(),
         },
-      },
-      { type: "separator" },
-      {
-        label:
-          state.updates.status.kind === "available"
-            ? "Download update…"
-            : state.updates.status.kind === "ready"
-              ? "Restart to update…"
-              : "Check for updates…",
-        enabled:
-          state.updates.status.kind !== "disabled" && state.updates.status.kind !== "installing",
-        click: () => {
-          if (state.updates.status.kind === "ready") {
-            requestRestart();
-          } else {
-            showHub();
-            void (state.updates.status.kind === "available" ? updates.download() : updates.check());
-          }
+        {
+          allow: requestPermission,
+          open: showHub,
+          copyLastTranscript: () => {
+            const [latest] = history.entries();
+            if (!latest) return;
+            clipboard
+              .writeText(copyText(latest))
+              .catch((error) => log(`tray: copy last transcript failed (${String(error)})`));
+          },
+          update: () => {
+            if (state.updates.status.kind === "ready") {
+              requestRestart();
+            } else {
+              showHub();
+              void (state.updates.status.kind === "available"
+                ? updates.download()
+                : updates.check());
+            }
+          },
         },
-      },
-      { label: "Quit", role: "quit" },
-    ]);
+      ),
+    );
     tray.setContextMenu(trayMenu);
   }
   refreshTray(store.state);
@@ -739,6 +739,11 @@ async function main() {
   }
 
   store.subscribe((state, previous) => {
+    if (state.settings.uiLanguage !== previous.settings.uiLanguage) {
+      setUiLocale(uiLocale(state.settings.uiLanguage, state.systemLanguages));
+      setApplicationMenu();
+      refreshTray(state);
+    }
     publish({ hub, pill }, state, previous);
     syncPillMouse();
     if (state.meeting !== previous.meeting) meetingsApp.focusChanged(state, previous);
@@ -760,7 +765,7 @@ async function main() {
       restartRequested ||
       store.state.updates.status.kind === "installing"
     )
-      throw new Error("Voice is restarting.");
+      throw new Error(uiText("appRestarting"));
   }
   async function restartForUpdate(request: RestartRequest) {
     assertNotRestarting();
@@ -788,7 +793,7 @@ async function main() {
         await settingsFile.save(next);
       } catch (error) {
         log(`settings: save failed (${String(error)})`);
-        throw new Error("Could not save this setting. Try again.", { cause: error });
+        throw new Error(uiText("settingSaveFailed"), { cause: error });
       }
     },
     applied: (next, previous) => {
@@ -839,15 +844,13 @@ async function main() {
   };
 
   function assertCanUninstall(model: Model) {
-    if (lifecycle !== "running") throw new Error("Voice is closing.");
+    if (lifecycle !== "running") throw new Error(uiText("appClosing"));
     const { state } = store.state.models[model.id];
     if (state === "loading") {
-      throw new Error(`Wait for the ${model.kind.toLowerCase()} to finish loading.`);
+      throw new Error(uiText(UNINSTALL_WHILE_LOADING[model.id]));
     }
     if (model.busyDuring && activity(store.state) === model.busyDuring) {
-      throw new Error(
-        `${FINISH_FIRST[model.busyDuring]}, then uninstall the ${model.kind.toLowerCase()}.`,
-      );
+      throw new Error(uiText(UNINSTALL_WHILE_BUSY[model.busyDuring]));
     }
   }
 
@@ -906,16 +909,19 @@ async function main() {
     else showHub();
   });
   app.on("activate", showHub);
-  Menu.setApplicationMenu(
-    createApplicationMenu(
-      (step) => {
-        updateSettings((current) =>
-          applyPatch(current, { zoomLevel: nextZoomLevel(current.zoomLevel, step) }),
-        ).catch(() => {});
-      },
-      { development },
-    ),
-  );
+  function setApplicationMenu() {
+    Menu.setApplicationMenu(
+      createApplicationMenu(
+        (step) => {
+          updateSettings((current) =>
+            applyPatch(current, { zoomLevel: nextZoomLevel(current.zoomLevel, step) }),
+          ).catch(() => {});
+        },
+        { development },
+      ),
+    );
+  }
+  setApplicationMenu();
   app.on("window-all-closed", () => {});
 
   // Electron quits without waiting on promises, so the first quit only starts the shutdown and
@@ -950,10 +956,10 @@ async function main() {
     await diagnostics.flush(DIAGNOSTICS_FLUSH_MS);
     if (!forUpdate) return;
     if (result === "timeout") {
-      throw new Error("Voice is still stopping. Quit and reopen Voice before updating.");
+      throw new Error(uiText("updateStillStopping"));
     }
     if (result.some((item) => item.status === "rejected")) {
-      throw new Error("Voice could not stop safely. Quit and reopen Voice before updating.");
+      throw new Error(uiText("updateStopFailed"));
     }
   }
   app.on("before-quit", (event) => {

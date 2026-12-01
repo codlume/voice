@@ -4,12 +4,15 @@ import { useId } from "react";
 
 import type { Settings, Snapshot } from "../shared/api.ts";
 import type { HistoryState } from "../shared/history.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { Card } from "./Card.tsx";
 import { checklist, type ChecklistRow } from "./checklist.ts";
 import { History } from "./History.tsx";
 import { YourStats } from "./HomeStats.tsx";
 import { dictatesWithFn, hotkeyKeycap, hotkeyLabel } from "./hotkeys.ts";
 import { Keycap } from "./Keycap.tsx";
+import { useLocale } from "./locale.tsx";
+import { messageNodes } from "./messageNodes.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { GlobeHint } from "./settingsParts.tsx";
 import { CrashReportsRow, SetupChecklist } from "./SetupChecklist.tsx";
@@ -89,18 +92,19 @@ const styles = stylex.create({
   },
 });
 
-function greetingAt(now: Date): string {
+function greetingAt(now: Date) {
   const hour = now.getHours();
-  if (hour < 5) return "Working late";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 5) return "homeGreetingLate";
+  if (hour < 12) return "homeGreetingMorning";
+  if (hour < 18) return "homeGreetingAfternoon";
+  return "homeGreetingEvening";
 }
 
 function Setup({ snapshot, rows }: { snapshot: Snapshot; rows: readonly ChecklistRow[] }) {
+  const locale = useLocale();
   return (
     <SetupChecklist
-      title="Set up Voice"
+      title={t(locale, "homeSetUpTitle")}
       rows={rows}
       after={dictatesWithFn(snapshot.settings) && <GlobeHint />}
     >
@@ -110,30 +114,31 @@ function Setup({ snapshot, rows }: { snapshot: Snapshot; rows: readonly Checklis
 }
 
 function Lede({ settings }: { settings: Settings }) {
+  const locale = useLocale();
+  const hold = <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap>;
   return (
     <p {...stylex.props(styles.lede)}>
-      Hold <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap>, speak, and let go
-      {settings.toggleHotkey && (
-        <>
-          , or tap <Keycap>{hotkeyKeycap(settings.toggleHotkey)}</Keycap> to start and again to stop
-        </>
-      )}
-      . Voice types it wherever your cursor is.
+      {settings.toggleHotkey
+        ? messageNodes(locale, "homeLedeWithToggle", {
+            hold,
+            toggle: <Keycap>{hotkeyKeycap(settings.toggleHotkey)}</Keycap>,
+          })
+        : messageNodes(locale, "homeLede", { hold })}
     </p>
   );
 }
 
-/** The first-run practice box: a labelled field with room for a few sentences. */
 function TryIt({ settings }: { settings: Settings }) {
   const id = useId();
+  const locale = useLocale();
   return (
     <Card style={styles.tryIt}>
       <label htmlFor={id} {...stylex.props(styles.label)}>
-        Try it
+        {t(locale, "homeTryIt")}
       </label>
       <textarea
         id={id}
-        placeholder={`Click here, hold ${hotkeyLabel(settings.hotkey)}, and say something.`}
+        placeholder={t(locale, "homeTryItPlaceholder", { hotkey: hotkeyLabel(settings.hotkey) })}
         {...stylex.props(surfaces.control, surfaces.field, styles.textarea)}
       />
       {dictatesWithFn(settings) && <GlobeHint />}
@@ -141,19 +146,21 @@ function TryIt({ settings }: { settings: Settings }) {
   );
 }
 
-/** Once history has entries, the practice box is one line that grows with what lands in it. */
 function TryItLine({ settings }: { settings: Settings }) {
+  const locale = useLocale();
   return (
     <label {...stylex.props(surfaces.control, surfaces.field, styles.line)}>
       <MicIcon size={16} aria-hidden {...stylex.props(styles.lineIcon)} />
       <textarea
-        aria-label="Try it"
+        aria-label={t(locale, "homeTryIt")}
         rows={1}
-        placeholder="Click here to try it"
+        placeholder={t(locale, "homeTryItLinePlaceholder")}
         {...stylex.props(styles.lineField)}
       />
       <span aria-hidden {...stylex.props(styles.lineHint)}>
-        Hold <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap> and speak
+        {messageNodes(locale, "homeTryItLineHint", {
+          hold: <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap>,
+        })}
       </span>
     </label>
   );
@@ -171,11 +178,12 @@ export function Home({
   const { ready, rows } = checklist(snapshot);
   const today = useToday();
   const greeting = useClock(greetingAt);
+  const locale = useLocale();
   const returning = ready && history.entries.length > 0;
   return (
     <div {...stylex.props(styles.page)}>
       <header {...stylex.props(styles.header)}>
-        <h1 {...stylex.props(pageStyles.headline)}>{greeting}</h1>
+        <h1 {...stylex.props(pageStyles.headline)}>{t(locale, greeting)}</h1>
         {returning ? (
           <TryItLine settings={snapshot.settings} />
         ) : (

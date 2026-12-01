@@ -1,3 +1,4 @@
+import { t, type MessageKey } from "./i18n/catalog.ts";
 import {
   sortTranscript,
   resolveSpeakerTokens,
@@ -11,12 +12,12 @@ import {
   type TranscriptEntry,
 } from "./meetings.ts";
 
-export const markerText: Record<MarkerKind, string> = {
-  paused: "Paused",
-  resumed: "Resumed",
-  dictated: "Dictated",
-  gap: "Audio lost",
-};
+const markerText = {
+  paused: "meetingsMarkerPaused",
+  resumed: "meetingsMarkerResumed",
+  dictated: "meetingsMarkerDictated",
+  gap: "meetingsMarkerAudioLost",
+} as const satisfies Record<MarkerKind, MessageKey>;
 
 /** The summary a meeting shows: the ready one, or the one a failed update left in place. */
 export function shownSummary({ summary }: Meeting): Summary | null {
@@ -33,7 +34,8 @@ export function clock(ms: number): string {
   return hours > 0 ? `${hours}:${minutesSeconds}` : minutesSeconds;
 }
 
-const markerLine = ({ marker, atMs }: Marker) => `*${markerText[marker]} at ${clock(atMs)}*`;
+export const markerLine = ({ marker, atMs }: Marker, locale?: string) =>
+  t(locale, "meetingsMarkerAt", { marker: t(locale, markerText[marker]), time: clock(atMs) });
 
 /**
  * The whole meeting as Markdown, for "Copy as Markdown" and "Export .md": title, date, summary,
@@ -57,17 +59,23 @@ export function meetingMarkdown(
   if (summary) {
     const markdown = resolveSpeakerTokens(summary.markdown, meeting.speakers).trim();
     const note =
-      meeting.summary.kind === "failed" ? "*Previous summary. Updating it failed.*\n\n" : "";
-    sections.push(`## Summary\n\n${note}${markdown}`);
+      meeting.summary.kind === "failed"
+        ? `*${t(format.locale, "meetingsPreviousSummaryFailed")}*\n\n`
+        : "";
+    sections.push(`## ${t(format.locale, "meetingsSummary")}\n\n${note}${markdown}`);
   }
-  if (meeting.notes.trim() !== "") sections.push(`## My thoughts\n\n${meeting.notes.trim()}`);
+  if (meeting.notes.trim() !== "") {
+    sections.push(`## ${t(format.locale, "meetingsMyThoughts")}\n\n${meeting.notes.trim()}`);
+  }
   const lines = sortTranscript(transcript).flatMap((entry) => {
-    if (entry.kind === "marker") return [markerLine(entry)];
+    if (entry.kind === "marker") return [`*${markerLine(entry, format.locale)}*`];
     const text = entry.text.trim();
     return text === ""
       ? []
       : [`**${speakerName(entry, meeting.speakers)}** (${clock(entry.startMs)}): ${text}`];
   });
-  if (lines.length > 0) sections.push(`## Transcript\n\n${lines.join("\n\n")}`);
+  if (lines.length > 0) {
+    sections.push(`## ${t(format.locale, "meetingsTranscript")}\n\n${lines.join("\n\n")}`);
+  }
   return `${sections.join("\n\n")}\n`;
 }

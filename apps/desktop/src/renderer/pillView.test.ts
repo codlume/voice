@@ -12,8 +12,9 @@ import {
   ticks,
 } from "./pillView.ts";
 
-const done = (outcome: Outcome) => pillView({ kind: "done", outcome });
-const transformDone = (outcome: TransformOutcome) => pillView({ kind: "transformDone", outcome });
+const done = (outcome: Outcome) => pillView({ kind: "done", outcome }, "en");
+const transformDone = (outcome: TransformOutcome) =>
+  pillView({ kind: "transformDone", outcome }, "en");
 const kept = (reason: InsertFailure, copied: boolean): Outcome => ({
   kind: "notInserted",
   reason,
@@ -23,16 +24,16 @@ const kept = (reason: InsertFailure, copied: boolean): Outcome => ({
 
 describe("pillView", () => {
   test("shows listening only for the listening phase", () => {
-    expect(pillView({ kind: "listening" })).toEqual({ kind: "listening" });
-    expect(pillView({ kind: "processing", overdue: false })).toEqual({
+    expect(pillView({ kind: "listening" }, "en")).toEqual({ kind: "listening" });
+    expect(pillView({ kind: "processing", overdue: false }, "en")).toEqual({
       kind: "processing",
       text: "Transcribing",
     });
-    expect(pillView({ kind: "processing", overdue: true })).toEqual({
+    expect(pillView({ kind: "processing", overdue: true }, "en")).toEqual({
       kind: "message",
       text: "Still transcribing",
     });
-    expect(pillView({ kind: "idle" })).toEqual({ kind: "idle" });
+    expect(pillView({ kind: "idle" }, "en")).toEqual({ kind: "idle" });
   });
 
   test("shows the check only when text was inserted, and says so when it went through paste", () => {
@@ -88,11 +89,11 @@ describe("pillView", () => {
 
 describe("pillView for transforms", () => {
   test("shows dots while working and names the load when the model is not ready", () => {
-    expect(pillView({ kind: "transforming", loading: false })).toEqual({
+    expect(pillView({ kind: "transforming", loading: false }, "en")).toEqual({
       kind: "processing",
       text: "Transforming",
     });
-    expect(pillView({ kind: "transforming", loading: true })).toEqual({
+    expect(pillView({ kind: "transforming", loading: true }, "en")).toEqual({
       kind: "message",
       text: "Loading model",
     });
@@ -122,6 +123,7 @@ describe("pillView for transforms", () => {
     [{ kind: "noFocusedField" }, "Click into the text first"],
     [{ kind: "keysHeld" }, "Release the keys, then try again"],
     [{ kind: "tooLong", maxWords: 640 }, "Too long. Select up to 640 words"],
+    [{ kind: "tooLong", maxWords: 1000 }, "Too long. Select up to 1000 words"],
     [{ kind: "modelUnavailable", state: "missing" }, "Set up the transform model in Voice"],
     [{ kind: "modelUnavailable", state: "downloading" }, "Transform model downloading"],
     [
@@ -187,7 +189,7 @@ const recording: PillMeeting = {
   prompt: null,
 };
 const at = (meeting: PillMeeting | null, session: PillState = { kind: "idle" }, now = 165_000) =>
-  flowBarView({ session, alwaysShowPill: true, meeting }, now);
+  flowBarView({ session, alwaysShowPill: true, meeting }, now, "en");
 
 const snapshot = (meeting: PillMeeting | null, session: PillState = { kind: "idle" }) => ({
   session,

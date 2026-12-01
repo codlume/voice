@@ -19,13 +19,9 @@ import {
   type Summary,
   type TranscriptEntry,
 } from "../shared/meetings.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { meetingMarkdown } from "../shared/meeting-markdown.ts";
-import {
-  createMeetingSummarizer,
-  STEP_BUDGET_MS,
-  summaryFailureMessage,
-  summaryInput,
-} from "./meeting-summary.ts";
+import { createMeetingSummarizer, STEP_BUDGET_MS, summaryInput } from "./meeting-summary.ts";
 import { createMeetingsStore } from "./meetings-store.ts";
 import type { GenerateRequest, GenerateResult } from "./transform-model.ts";
 
@@ -276,7 +272,7 @@ describe("summarizeMeeting", () => {
 
     expect((await saved()).summary).toEqual({
       kind: "failed",
-      message: summaryFailureMessage.rejected,
+      message: t("en", "summaryRejected"),
       previous,
     });
     expect(await store.transcript(ID)).toHaveLength(transcript.length);
@@ -303,7 +299,7 @@ describe("summarizeMeeting", () => {
     expect(calls).toEqual(["refresh"]);
     expect((await saved()).summary).toMatchObject({
       kind: "failed",
-      message: summaryFailureMessage.modelUnavailable,
+      message: t("en", "summaryModelUnavailable"),
     });
   });
 

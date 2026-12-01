@@ -7,6 +7,8 @@ import type {
   SystemAudioPermission,
 } from "../shared/api.ts";
 
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
+import { uiLocale } from "../shared/i18n/locale.ts";
 import { modelById, models, type Model, type ModelId } from "../shared/models.ts";
 import { PREPARING_TEXT } from "./modelView.ts";
 
@@ -16,10 +18,33 @@ export type SetupCommand =
   | { type: "uninstallModel"; id: ModelId }
   | { type: "downloadSpeakerModel" };
 
-type Action = {
-  label: "Grant" | "Open" | "Download" | "Retry" | "Cancel";
-  command: SetupCommand;
-};
+type Action = { label: string; failure: string; command: SetupCommand };
+
+const verbs = {
+  grant: { label: "setupGrant", failure: "setupGrantFailed" },
+  open: { label: "setupOpen", failure: "setupOpenFailed" },
+  download: { label: "setupDownload", failure: "setupDownloadFailed" },
+  retry: { label: "setupRetry", failure: "setupRetryFailed" },
+  cancel: { label: "setupCancel", failure: "setupCancelFailed" },
+} as const satisfies Record<string, { label: MessageKey; failure: MessageKey }>;
+
+type Row = { locale: string; title: string };
+
+const action = (
+  { locale, title }: Row,
+  verb: keyof typeof verbs,
+  command: SetupCommand,
+): Action => ({
+  label: t(locale, verbs[verb].label),
+  failure: t(locale, verbs[verb].failure, { title }),
+  command,
+});
+
+const snapshotLocale = ({
+  settings,
+  systemLanguages,
+}: Pick<Snapshot, "settings" | "systemLanguages">) =>
+  uiLocale(settings.uiLanguage, systemLanguages);
 
 export type ChecklistRow = {
   id: PermissionKind | ModelId | "speakerModel" | "tryMeetings";
@@ -41,57 +66,59 @@ export const settled = (row: ChecklistRow) =>
 
 type RowState = Pick<ChecklistRow, "status" | "actions">;
 
-function permissionState(kind: PermissionKind, state: PermissionState): RowState {
+function permissionState(row: Row, kind: PermissionKind, state: PermissionState): RowState {
+  const { locale } = row;
   const command: SetupCommand = { type: "requestPermission", kind };
   switch (state) {
     case "granted":
-      return { status: { kind: "ready", text: "Granted" }, actions: [] };
+      return { status: { kind: "ready", text: t(locale, "setupGranted") }, actions: [] };
     case "notDetermined":
       return {
-        status: { kind: "needed", text: "Needs access" },
-        actions: [{ label: "Grant", command }],
+        status: { kind: "needed", text: t(locale, "setupNeedsAccess") },
+        actions: [action(row, "grant", command)],
       };
     case "denied":
       return {
-        status: { kind: "needed", text: "Allow Voice in System Settings" },
-        actions: [{ label: "Open", command }],
+        status: { kind: "needed", text: t(locale, "setupAllowInSystemSettings") },
+        actions: [action(row, "open", command)],
       };
   }
 }
 
-function modelState(model: Model, status: ModelStatus): RowState {
+function modelState(row: Row, model: Model, status: ModelStatus): RowState {
+  const { locale } = row;
   const command: SetupCommand = { type: "installModel", id: model.id };
   switch (status.state) {
     case "ready":
-      return { status: { kind: "ready", text: "Ready" }, actions: [] };
+      return { status: { kind: "ready", text: t(locale, "setupReady") }, actions: [] };
     case "installed":
-      return { status: { kind: "ready", text: "Downloaded" }, actions: [] };
+      return { status: { kind: "ready", text: t(locale, "setupDownloaded") }, actions: [] };
     case "missing":
       return {
-        status: { kind: "needed", text: "Not downloaded" },
-        actions: [{ label: "Download", command }],
+        status: { kind: "needed", text: t(locale, "setupNotDownloaded") },
+        actions: [action(row, "download", command)],
       };
     case "downloading": {
-      const actions: Action[] = [
-        { label: "Cancel", command: { type: "uninstallModel", id: model.id } },
-      ];
+      const actions = [action(row, "cancel", { type: "uninstallModel", id: model.id })];
       return status.progress === undefined
-        ? { status: { kind: "busy", text: "Downloading" }, actions }
+        ? { status: { kind: "busy", text: t(locale, "setupDownloading") }, actions }
         : {
             status: {
               kind: "busy",
-              text: `Downloading ${Math.round(status.progress * 100)}%`,
+              text: t(locale, "setupDownloadingPercent", {
+                percent: Math.round(status.progress * 100),
+              }),
               progress: status.progress,
             },
             actions,
           };
     }
     case "loading":
-      return { status: { kind: "busy", text: "Loading" }, actions: [] };
+      return { status: { kind: "busy", text: t(locale, "setupLoading") }, actions: [] };
     case "failed":
       return {
         status: { kind: "failed", text: status.message },
-        actions: [{ label: "Retry", command }],
+        actions: [action(row, "retry", command)],
       };
   }
 }
@@ -99,19 +126,27 @@ function modelState(model: Model, status: ModelStatus): RowState {
 const preparing = (status: ModelStatus) =>
   status.state === "loading" && status.preparing ? PREPARING_TEXT : undefined;
 
-export function checklist({ permissions, models: statuses, settings }: Snapshot): Checklist {
+export function checklist(snapshot: Snapshot): Checklist {
+  const { permissions, models: statuses, settings } = snapshot;
+  const locale = snapshotLocale(snapshot);
+  const microphone = t(locale, "setupMicrophoneTitle");
+  const accessibility = t(locale, "setupAccessibilityTitle");
   const rows: ChecklistRow[] = [
     {
       id: "microphone",
-      title: "Microphone",
-      subtitle: "Hears you only while you dictate or record a meeting",
-      ...permissionState("microphone", permissions.microphone),
+      title: microphone,
+      subtitle: t(locale, "setupMicrophoneSubtitle"),
+      ...permissionState({ locale, title: microphone }, "microphone", permissions.microphone),
     },
     {
       id: "accessibility",
-      title: "Accessibility",
-      subtitle: "Types the text into the app you are using",
-      ...permissionState("accessibility", permissions.accessibility),
+      title: accessibility,
+      subtitle: t(locale, "setupAccessibilitySubtitle"),
+      ...permissionState(
+        { locale, title: accessibility },
+        "accessibility",
+        permissions.accessibility,
+      ),
     },
   ];
   for (const model of models) {
@@ -119,34 +154,46 @@ export function checklist({ permissions, models: statuses, settings }: Snapshot)
     rows.push({
       id: model.id,
       title: model.kind,
-      subtitle: preparing(statuses[model.id]) ?? `${model.name} by ${model.vendor}`,
-      ...modelState(model, statuses[model.id]),
+      subtitle:
+        preparing(statuses[model.id]) ??
+        t(locale, "setupModelSubtitle", { name: model.name, vendor: model.vendor }),
+      ...modelState({ locale, title: model.kind }, model, statuses[model.id]),
     });
   }
   return { ready: rows.every((row) => row.status.kind === "ready"), rows };
 }
 
-function systemAudioState(state: SystemAudioPermission): RowState {
-  if (state !== "unavailable") return permissionState("systemAudio", state);
-  return { status: { kind: "unavailable", text: "Needs macOS 14.4 or later" }, actions: [] };
+function systemAudioState(row: Row, state: SystemAudioPermission): RowState {
+  if (state !== "unavailable") return permissionState(row, "systemAudio", state);
+  return {
+    status: { kind: "unavailable", text: t(row.locale, "setupNeedsMacos144") },
+    actions: [],
+  };
 }
 
-function speakerModelState(state: SpeakerModelState): RowState {
-  const download: Action = { label: "Download", command: { type: "downloadSpeakerModel" } };
+function speakerModelState(row: Row, state: SpeakerModelState): RowState {
+  const { locale } = row;
+  const command: SetupCommand = { type: "downloadSpeakerModel" };
   switch (state) {
     case "ready":
-      return { status: { kind: "ready", text: "Downloaded" }, actions: [] };
+      return { status: { kind: "ready", text: t(locale, "setupDownloaded") }, actions: [] };
     case "missing":
-      return { status: { kind: "needed", text: "Not downloaded" }, actions: [download] };
+      return {
+        status: { kind: "needed", text: t(locale, "setupNotDownloaded") },
+        actions: [action(row, "download", command)],
+      };
     case "downloading":
-      return { status: { kind: "busy", text: "Downloading" }, actions: [] };
+      return { status: { kind: "busy", text: t(locale, "setupDownloading") }, actions: [] };
     case "failed":
       return {
-        status: { kind: "failed", text: "Download failed" },
-        actions: [{ ...download, label: "Retry" }],
+        status: { kind: "failed", text: t(locale, "setupDownloadError") },
+        actions: [action(row, "retry", command)],
       };
     case "unavailable":
-      return { status: { kind: "unavailable", text: "Needs macOS 15 or later" }, actions: [] };
+      return {
+        status: { kind: "unavailable", text: t(locale, "setupNeedsMacos15") },
+        actions: [],
+      };
   }
 }
 
@@ -155,39 +202,52 @@ function speakerModelState(state: SpeakerModelState): RowState {
  * is the meeting shortcut as the keyboard shows it, or null when it is off.
  */
 export function meetingsChecklist(
-  { permissions, speakerModel }: Pick<Snapshot, "permissions" | "speakerModel">,
+  snapshot: Pick<Snapshot, "permissions" | "speakerModel" | "settings" | "systemLanguages">,
   { tried, shortcut }: { tried: boolean; shortcut: string | null },
 ): Checklist {
+  const { permissions, speakerModel } = snapshot;
+  const locale = snapshotLocale(snapshot);
+  const microphone = t(locale, "setupMicrophoneTitle");
+  const systemAudio = t(locale, "setupSystemAudioTitle");
+  const speaker = t(locale, "setupSpeakerModelTitle");
   const rows: ChecklistRow[] = [
     {
       id: "microphone",
-      title: "Microphone",
-      subtitle: "Hears you during a meeting",
-      ...permissionState("microphone", permissions.microphone),
+      title: microphone,
+      subtitle: t(locale, "setupMeetingMicrophoneSubtitle"),
+      ...permissionState({ locale, title: microphone }, "microphone", permissions.microphone),
     },
     {
       id: "systemAudio",
-      title: "System Audio Recording",
-      subtitle:
+      title: systemAudio,
+      subtitle: t(
+        locale,
         permissions.systemAudio === "unavailable"
-          ? "Meetings record only your microphone on this Mac"
-          : "Hears the other participants through your Mac's sound",
-      ...systemAudioState(permissions.systemAudio),
+          ? "setupSystemAudioUnavailableSubtitle"
+          : "setupSystemAudioSubtitle",
+      ),
+      ...systemAudioState({ locale, title: systemAudio }, permissions.systemAudio),
     },
     {
       id: "speakerModel",
-      title: "Speaker detection",
-      subtitle:
+      title: speaker,
+      subtitle: t(
+        locale,
         speakerModel === "unavailable"
-          ? "Others stay one voice on this Mac"
-          : "Tells the other participants apart after a meeting (21 MB, on this Mac)",
-      ...speakerModelState(speakerModel),
+          ? "setupSpeakerModelUnavailableSubtitle"
+          : "setupSpeakerModelSubtitle",
+      ),
+      ...speakerModelState({ locale, title: speaker }, speakerModel),
     },
     {
       id: "tryMeetings",
-      title: "Try Meetings",
-      subtitle: `Click Start meeting${shortcut ? ` or press ${shortcut}` : ""}, talk a little, then stop`,
-      status: tried ? { kind: "ready", text: "Done" } : { kind: "needed", text: "Not yet" },
+      title: t(locale, "setupTryMeetingsTitle"),
+      subtitle: shortcut
+        ? t(locale, "setupTryMeetingsShortcutSubtitle", { shortcut })
+        : t(locale, "setupTryMeetingsSubtitle"),
+      status: tried
+        ? { kind: "ready", text: t(locale, "setupDone") }
+        : { kind: "needed", text: t(locale, "setupNotYet") },
       actions: [],
     },
   ];
@@ -195,18 +255,24 @@ export function meetingsChecklist(
 }
 
 /** Summaries need the transform model. Null once it is on disk, since transcripts never need it. */
-export function summaryModelRow({
-  models: statuses,
-}: Pick<Snapshot, "models">): ChecklistRow | null {
-  const status = statuses.transform;
+export function summaryModelRow(
+  snapshot: Pick<Snapshot, "models" | "settings" | "systemLanguages">,
+): ChecklistRow | null {
+  const status = snapshot.models.transform;
   if (status.state === "installed" || status.state === "loading" || status.state === "ready") {
     return null;
   }
   const model = modelById.transform;
+  const locale = snapshotLocale(snapshot);
+  const title = t(locale, "setupSummaryModelTitle");
   return {
     id: model.id,
-    title: "Summary model",
-    subtitle: `Summaries use ${model.name} by ${model.vendor} (${model.size}). Transcripts work without it.`,
-    ...modelState(model, status),
+    title,
+    subtitle: t(locale, "setupSummaryModelSubtitle", {
+      name: model.name,
+      vendor: model.vendor,
+      size: model.size,
+    }),
+    ...modelState({ locale, title }, model, status),
   };
 }

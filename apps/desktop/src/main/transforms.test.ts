@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { DEFAULT_SETTINGS, type ModelStatus } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import {
   DEFAULT_TRANSFORMS,
   POLISH_ID,
@@ -13,18 +14,8 @@ import { HELPER_TIMEOUT_MESSAGE, INSERT_TIMEOUT_MS, idle, type Session } from ".
 import { createStore, toSnapshot } from "./store.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
-import {
-  GENERATE_GRACE_MS,
-  READ_TIMEOUT_MS,
-  TIMED_OUT_MESSAGE,
-  generateBudgetMs,
-  idleRun,
-} from "./transform-run.ts";
-import {
-  NO_LAST_TRANSFORM_MESSAGE,
-  createTransforms,
-  followTransformSettings,
-} from "./transforms.ts";
+import { GENERATE_GRACE_MS, READ_TIMEOUT_MS, generateBudgetMs, idleRun } from "./transform-run.ts";
+import { createTransforms, followTransformSettings } from "./transforms.ts";
 
 type Selection =
   | { outcome: "selected"; text: string; via?: "accessibility" | "copy" }
@@ -376,7 +367,7 @@ describe("createTransforms", () => {
     const run = await startGenerating(h);
     expect(h.transforms.lastTransform()).toBeNull();
     await expect(h.transforms.copyLastTransform("before")).rejects.toThrow(
-      NO_LAST_TRANSFORM_MESSAGE,
+      t("en", "transformNoLast"),
     );
 
     run.resolve({ ok: true, text: RESULT });
@@ -463,7 +454,7 @@ describe("createTransforms", () => {
 
     expect(h.store.state.transform).toMatchObject({
       phase: "done",
-      outcome: { kind: "failed", message: TIMED_OUT_MESSAGE },
+      outcome: { kind: "failed", message: t("en", "transformTimedOut") },
     });
     expect(h.runs[0]!.request.signal.aborted).toBe(true);
     expect(h.of("insert")).toEqual([]);
@@ -480,7 +471,7 @@ describe("createTransforms", () => {
 
     expect(h.store.state.transform).toMatchObject({
       phase: "done",
-      outcome: { kind: "failed", message: TIMED_OUT_MESSAGE },
+      outcome: { kind: "failed", message: t("en", "transformTimedOut") },
     });
     expect(run.request.signal.aborted).toBe(true);
   });
@@ -622,7 +613,9 @@ describe("followTransformSettings", () => {
   test("deleting the chosen transform from the list releases the model", () => {
     const h = followed({ transforms: { autoApply: POLISH_ID } });
     h.setTransforms({
-      items: h.store.state.settings.transforms.items.filter((t) => t.id !== POLISH_ID),
+      items: h.store.state.settings.transforms.items.filter(
+        (transform) => transform.id !== POLISH_ID,
+      ),
     });
     expect(h.calls).toEqual(["follow"]);
   });

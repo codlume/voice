@@ -5,14 +5,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { parse } from "yaml";
 
 import { VOICE_URL_SCHEME } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import {
   API_URLS,
   AUTH_SESSION_CHECK_INTERVAL_MS,
-  AUTH_SESSION_ENDED_MESSAGE,
-  PASTE_CODE_MESSAGE,
   SIGN_IN_ERRORS,
   SIGN_IN_TIMEOUT_MS,
-  STALE_CODE_MESSAGE,
   callbackUrlFromArgv,
   parseCallbackUrl,
   parseSignInCode,
@@ -257,7 +255,7 @@ describe("createAccount", () => {
     const h = harness();
     h.account.handleCallbackUrl(callbackUrl(CODE));
     await flush();
-    expect(h.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS.interrupted });
+    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
     expect(h.createClient).not.toHaveBeenCalled();
     expect(h.exchanges).toEqual([]);
 
@@ -281,9 +279,9 @@ describe("createAccount", () => {
     h.account.dismissError();
     h.account.handleCallbackUrl(callbackUrl(CODE));
     expect(h.states).toEqual([
-      { kind: "error", message: SIGN_IN_ERRORS.interrupted },
+      { kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) },
       { kind: "signedOut" },
-      { kind: "error", message: SIGN_IN_ERRORS.interrupted },
+      { kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) },
     ]);
   });
 
@@ -312,7 +310,7 @@ describe("createAccount", () => {
       h.account.handleCallbackUrl(url);
     }
     await expect(h.account.submitSignInCode("electron_authorization_code_1")).rejects.toThrow(
-      PASTE_CODE_MESSAGE,
+      t("en", "accountPasteCode"),
     );
     await flush();
     expect(h.exchanges).toEqual([]);
@@ -333,7 +331,7 @@ describe("createAccount", () => {
       await flush();
       h.exchanges[0]?.fail(kind, error);
       await flush();
-      expect(h.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS[kind] });
+      expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS[kind]) });
       expect(h.entries).toContainEqual({
         message: "account sign-in failed",
         level: "warn",
@@ -357,7 +355,7 @@ describe("createAccount", () => {
   );
 
   test("offline and rejected read differently, and an error dismisses to signed out", async () => {
-    expect(SIGN_IN_ERRORS.offline).not.toBe(SIGN_IN_ERRORS.rejected);
+    expect(t("en", SIGN_IN_ERRORS.offline)).not.toBe(t("en", SIGN_IN_ERRORS.rejected));
     const h = harness();
     await startSignIn(h);
     h.account.handleCallbackUrl(callbackUrl(CODE));
@@ -374,7 +372,7 @@ describe("createAccount", () => {
     await flush();
     h.requests[0]?.reject(new Error("no handler"));
     await signIn;
-    expect(h.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS.browser });
+    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
     expectNoSecrets(h);
   });
 
@@ -384,7 +382,7 @@ describe("createAccount", () => {
     h.account.cancelSignIn();
     await startSignIn(h, "state2");
     h.account.handleCallbackUrl(callbackUrl(CODE));
-    await expect(h.account.submitSignInCode(CODE)).rejects.toThrow(STALE_CODE_MESSAGE);
+    await expect(h.account.submitSignInCode(CODE)).rejects.toThrow(t("en", "accountStaleCode"));
     await flush();
     expect(h.exchanges).toEqual([]);
     expect(h.state).toEqual({ kind: "signingIn", purpose: "signIn", phase: "browser" });
@@ -536,7 +534,7 @@ describe("createAccount", () => {
     const h = harness();
     h.createClient.mockRejectedValueOnce(new Error("import failed"));
     await h.account.signIn();
-    expect(h.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS.browser });
+    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
     await startSignIn(h);
     expect(h.createClient).toHaveBeenCalledTimes(2);
   });
@@ -677,7 +675,7 @@ describe("createAccount", () => {
     const runWhenIdle = whenIdle(h.store);
     if (h.account.handleCallbackUrl(callbackUrl(CODE)) !== "ignored") runWhenIdle(shown);
     expect(shown).toHaveBeenCalledOnce();
-    expect(h.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS.interrupted });
+    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
   });
 
   test("sign-in never starts or resumes capture", async () => {
@@ -759,7 +757,7 @@ describe("restore", () => {
 
     const after = harness({ hasStoredAuthSession: () => before.fake.forgotten === 0 });
     expect(after.account.handleCallbackUrl(callbackUrl(CODE))).toBe("interrupted");
-    expect(after.state).toEqual({ kind: "error", message: SIGN_IN_ERRORS.interrupted });
+    expect(after.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
   });
 
   test("a callback before restore leaves a stored auth session to restore", async () => {
@@ -822,7 +820,7 @@ describe("restore", () => {
       const restored = await restore(h);
       h.checks[0]?.answer({ kind: "ended", status });
       await restored.done;
-      expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+      expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
       expect(h.fake.forgotten).toBe(1);
       expect(h.entries).toContainEqual({
         message: "account auth session ended",
@@ -849,7 +847,7 @@ describe("restore", () => {
     expect(h.checks).toHaveLength(2);
     h.checks[1]?.answer({ kind: "ended", status: 401 });
     await refreshed.done;
-    expect(h.state).toEqual({ kind: "error", message: AUTH_SESSION_ENDED_MESSAGE });
+    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
   });
 
   test("without a cached identity, the API's answer alone decides", async () => {

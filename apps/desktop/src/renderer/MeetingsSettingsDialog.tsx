@@ -12,10 +12,12 @@ import {
   type MeetingsSettings,
   type MeetingsSettingsPatch,
 } from "../shared/meetings.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { ConfirmDialog, DialogBackdrop, dialogStyles, transitionHidden } from "./ConfirmDialog.tsx";
 import { expiredBy, maxLengthLabels, retentionLabels, retentionSentence } from "./meetingsView.ts";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
 import { resetTo, Row } from "./settingsParts.tsx";
@@ -56,9 +58,6 @@ const retentionOptions = meetingRetentions.map((value) => ({
 const expiringNow = (meetings: readonly Meeting[], to: MeetingRetention) =>
   expiredBy(meetings, to, Date.now());
 
-const shorteningDescription = (drops: number) =>
-  `${drops === 1 ? "1 older meeting is deleted with its transcript" : `${drops} older meetings are deleted with their transcripts`}, summaries and your thoughts. This cannot be undone.`;
-
 type Shortening = { open: boolean; to: MeetingRetention; drops: number };
 
 export function MeetingsSettingsDialog({
@@ -72,12 +71,13 @@ export function MeetingsSettingsDialog({
   settings: MeetingsSettings;
   meetings: readonly Meeting[];
 }) {
+  const locale = useLocale();
   const action = useAction();
   const [shortening, setShortening] = useState<Shortening | null>(null);
   const save = (patch: MeetingsSettingsPatch): void => {
     void action.run(
       () => hubApi().updateMeetingsSettings(patch),
-      "Could not save the meeting settings.",
+      t(locale, "meetingSettings.saveFailed"),
     );
   };
   const changeRetention = (to: MeetingRetention) => {
@@ -112,15 +112,19 @@ export function MeetingsSettingsDialog({
           }
         >
           <div {...stylex.props(styles.head)}>
-            <Dialog.Title {...stylex.props(styles.title)}>Meeting settings</Dialog.Title>
-            <Dialog.Close render={<Button variant="icon" aria-label="Close meeting settings" />}>
+            <Dialog.Title {...stylex.props(styles.title)}>
+              {t(locale, "meetingSettings.title")}
+            </Dialog.Title>
+            <Dialog.Close
+              render={<Button variant="icon" aria-label={t(locale, "meetingSettings.close")} />}
+            >
               <XIcon size={16} />
             </Dialog.Close>
           </div>
           <Card>
             <Row
-              title="Maximum length"
-              detail="Recording stops at this length. You get a warning 5 minutes before."
+              title={t(locale, "meetingSettings.maxLengthTitle")}
+              detail={t(locale, "meetingSettings.maxLengthDetail")}
               onReset={reset("maxLength")}
             >
               <Select
@@ -131,8 +135,8 @@ export function MeetingsSettingsDialog({
               />
             </Row>
             <Row
-              title="Ask after 10 minutes of silence"
-              detail="Checks whether the meeting is over when nobody has spoken for 10 minutes."
+              title={t(locale, "meetingSettings.silencePromptTitle")}
+              detail={t(locale, "meetingSettings.silencePromptDetail")}
               nativeLabel
               onReset={reset("silencePrompt")}
             >
@@ -143,8 +147,8 @@ export function MeetingsSettingsDialog({
               />
             </Row>
             <Row
-              title="Open summary when ready"
-              detail="Shows the meeting here as soon as its summary is written."
+              title={t(locale, "meetingSettings.openSummaryTitle")}
+              detail={t(locale, "meetingSettings.openSummaryDetail")}
               nativeLabel
               onReset={reset("openSummaryWhenReady")}
             >
@@ -155,7 +159,7 @@ export function MeetingsSettingsDialog({
               />
             </Row>
             <Row
-              title="Keep meetings"
+              title={t(locale, "meetingSettings.retentionTitle")}
               detail={retentionSentence(settings.retention)}
               onReset={reset("retention", changeRetention)}
             >
@@ -167,8 +171,8 @@ export function MeetingsSettingsDialog({
               />
             </Row>
             <Row
-              title="Automatic folders"
-              detail="Adds a meeting to every automatic folder whose word is in its title."
+              title={t(locale, "meetingSettings.autoFoldersTitle")}
+              detail={t(locale, "meetingSettings.autoFoldersDetail")}
               nativeLabel
               onReset={reset("autoFolders")}
             >
@@ -188,11 +192,15 @@ export function MeetingsSettingsDialog({
             <ConfirmDialog
               open={shortening.open}
               onOpenChange={(next) => setShortening({ ...shortening, open: next })}
-              title={`Keep meetings for ${retentionLabels[shortening.to]}?`}
-              description={shorteningDescription(shortening.drops)}
+              title={t(locale, "meetingSettings.shortenTitle", {
+                period: retentionLabels[shortening.to],
+              })}
+              description={t(locale, "meetingSettings.shortenDescription", {
+                count: shortening.drops,
+              })}
               actions={[
                 {
-                  label: "Delete older",
+                  label: t(locale, "meetingSettings.shortenConfirm"),
                   variant: "destructive",
                   onClick: () => save({ retention: shortening.to }),
                 },

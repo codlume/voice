@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { CheckIcon, FolderPlusIcon } from "lucide-react";
 import { memo, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import {
   closedMs,
   titleText,
@@ -164,6 +165,7 @@ export function FolderMenu({
   children: ReactNode;
 }) {
   const action = useAction();
+  const locale = useLocale();
   const [creating, setCreating] = useState(false);
   const made = useRef<Folder | null>(null);
   // Every meeting row has this menu, and Base UI's is costly to mount, so a plain button stands in
@@ -176,7 +178,7 @@ export function FolderMenu({
   const toggle = (folder: Folder, inFolder: boolean) =>
     void action.run(
       () => hubApi().setMeetingInFolder(meeting.id, folder.id, inFolder),
-      "Could not change this meeting's folders.",
+      t(locale, "meetingsFoldersChangeFailed"),
     );
   return (
     <>
@@ -205,7 +207,9 @@ export function FolderMenu({
             {children}
           </MenuTrigger>
           <MenuPopup align="end">
-            {folders.length === 0 && <p {...stylex.props(menuStyles.empty)}>No folders yet</p>}
+            {folders.length === 0 && (
+              <p {...stylex.props(menuStyles.empty)}>{t(locale, "meetingsNoFoldersYet")}</p>
+            )}
             {folders.map((folder) => {
               const inFolder = meeting.folderIds.includes(folder.id);
               return (
@@ -232,7 +236,7 @@ export function FolderMenu({
                 setCreating(true);
               }}
             >
-              New folder…
+              {t(locale, "meetingsNewFolderEllipsis")}
             </MenuItem>
           </MenuPopup>
         </Menu>
@@ -272,10 +276,10 @@ const Row = memo(function Row({
   onSelect: (id: MeetingId) => void;
   onOpen: (id: MeetingId) => void;
 }) {
-  const status = statusLabel(meeting);
+  const locale = useLocale();
+  const status = statusLabel(meeting, locale);
   const at = meetingAt(meeting);
   const recorded = closedMs(meeting);
-  const locale = useLocale();
   // Clicks in the folder menu and dialog bubble here through their portals, outside the row.
   const open = (event: MouseEvent<HTMLLIElement>) => {
     const { target, currentTarget } = event;
@@ -298,7 +302,7 @@ const Row = memo(function Row({
           {recorded > 0 && (
             <>
               <span aria-hidden="true">·</span>
-              <span>{durationLabel(recorded)}</span>
+              <span>{durationLabel(recorded, locale)}</span>
             </>
           )}
           {status && <Badge>{status}</Badge>}
@@ -316,7 +320,7 @@ const Row = memo(function Row({
       <FolderMenu
         meeting={meeting}
         folders={folders}
-        label={`Add “${titleText(meeting)}” to a folder`}
+        label={t(locale, "meetingsAddToFolderLabel", { title: titleText(meeting) })}
         style={(menuOpen) => [
           surfaces.control,
           styles.folderButton,
@@ -324,7 +328,7 @@ const Row = memo(function Row({
         ]}
       >
         <FolderPlusIcon size={14} aria-hidden="true" />
-        Add to folder
+        {t(locale, "meetingsAddToFolder")}
       </FolderMenu>
     </li>
   );

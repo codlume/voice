@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 const spoken = (session: PillState) => {
-  act(() => root.render(<PillCapsule session={session} alwaysShowPill meeting={null} />));
+  act(() => root.render(<PillCapsule session={session} alwaysShowPill meeting={null} lang="en" />));
   return host.querySelector("[role=status]")?.textContent;
 };
 
@@ -53,7 +53,7 @@ describe("Flow Bar status for a screen reader", () => {
 });
 
 const show = (snapshot: PillSnapshot) => {
-  act(() => root.render(<PillCapsule {...snapshot} />));
+  act(() => root.render(<PillCapsule {...snapshot} lang="en" />));
   return host.querySelector("[role=status]")?.textContent;
 };
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));

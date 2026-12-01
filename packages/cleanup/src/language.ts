@@ -639,6 +639,15 @@ export const languageProfiles = {
 
 export type Language = keyof typeof languageProfiles;
 
+export const LANGUAGES = Object.keys(languageProfiles) as Language[];
+
+// S1-mini is trained on English only. The other profiled languages wait for rules-based cleanup.
+const S1_MINI_LANGUAGES: readonly Language[] = ["en"];
+
+export function s1MiniLanguage(language: string): Language | undefined {
+  return S1_MINI_LANGUAGES.find((candidate) => candidate === language);
+}
+
 export function perLanguage<T>(build: (profile: LanguageProfile) => T): Record<Language, T> {
   return Object.fromEntries(
     Object.entries(languageProfiles).map(([language, profile]) => [language, build(profile)]),

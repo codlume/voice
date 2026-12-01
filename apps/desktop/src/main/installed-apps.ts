@@ -1,6 +1,7 @@
 import { parseBundleId, type BundleId } from "../shared/app-categories.ts";
 import type { AppIcons, InstalledApp } from "../shared/api.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
+import { uiText } from "./ui-text.ts";
 
 type Listed = Extract<HelperEvent, { type: "apps.listed" }>["apps"];
 type Rendered = Extract<HelperEvent, { type: "icons.rendered" }>["icons"];
@@ -37,7 +38,7 @@ export function createInstalledApps(options: {
       const listed = await reply<Listed>((resolve) => (onListed = resolve), {
         type: "apps.list",
       });
-      if (listed === null) throw new Error("The helper did not list installed apps.");
+      if (listed === null) throw new Error(uiText("settingsInstalledAppsFailed"));
       const apps = new Map<BundleId, { name: string; path: string; browser: boolean }>();
       for (const { bundleId: raw, name, path, browser } of listed) {
         const bundleId = parseBundleId(raw);
