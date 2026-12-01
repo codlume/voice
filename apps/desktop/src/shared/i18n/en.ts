@@ -1,3 +1,4 @@
+import { enMeetings } from "./en-meetings.ts";
 import { home } from "./en/home.ts";
 import { settings } from "./settings.ts";
 
@@ -11,4 +12,5 @@ export const en = {
     "Used for Voice's own text, dates, and numbers. System default follows your preferred languages and shows {language} now.",
   uiLanguageSystem: "System default",
   uiLanguageSaveFailed: "Could not save app language.",
+  ...enMeetings,
 } as const;
