@@ -260,6 +260,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
 }
 
 function cleanupDetail(language: DictationLanguage): string {
+  if (language === "auto") return "Cleans up text in the language Voice detects, on this Mac.";
   if (s1MiniLanguage(language)) return "Removes filler words and fixes punctuation, on this Mac.";
   if (profiledLanguage(language)) {
     return "Removes hesitation sounds and applies your style, on this Mac.";

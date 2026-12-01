@@ -1,3 +1,5 @@
+import type { Language } from "@voice/cleanup/language";
+
 export const historyRetentions = ["memory", "day", "month", "forever"] as const;
 export type HistoryRetention = (typeof historyRetentions)[number];
 
@@ -29,10 +31,11 @@ export type HistoryEntry = {
   raw: string;
   text: string;
   status: HistoryStatus;
+  detectedLanguage?: Language;
 };
 
 /** What a session hands the history: its transcript so far, before any insert was answered. */
-export type Transcript = Pick<HistoryEntry, "id" | "raw" | "text"> & {
+export type Transcript = Pick<HistoryEntry, "id" | "raw" | "text" | "detectedLanguage"> & {
   status: "pending" | "notInserted";
 };
 

@@ -312,7 +312,16 @@ describe("createCleanup", () => {
     await expect(cleanup.clean("hi", style, request)).rejects.toThrow();
   });
 
-  test.each(["auto", "pl"] satisfies DictationLanguage[])(
+  test("Auto-detect loads the model at startup, since its sessions may be English", async () => {
+    await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
+    const settings: Settings = { ...DEFAULT_SETTINGS, dictationLanguage: "auto" };
+    const cleanup = start(fakeModule(), () => wantsS1Mini(settings));
+    await cleanup.loadIfDownloaded();
+    expect(cleanup.loaded()).toBe(true);
+    await cleanup.dispose();
+  });
+
+  test.each(["de", "pl"] satisfies DictationLanguage[])(
     "%s skips loading at startup, then English can load without another download",
     async (dictationLanguage) => {
       await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
@@ -693,7 +702,7 @@ describe("followSettings", () => {
     return { store, cleanup, commands, dictation, setLanguage, record, finish };
   }
 
-  test.each(["pl", "auto"] satisfies DictationLanguage[])(
+  test.each(["pl", "de"] satisfies DictationLanguage[])(
     "switching English to %s mid-session cleans that session, then unloads the model",
     async (language) => {
       const a = app();
