@@ -2,7 +2,6 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { assertPlausibleCleanup } from "./plausibility.ts";
 
-// What the ASR and S1-mini returned for the English short.wav and long.wav verify fixtures.
 const SHORT_RAW =
   "Hi Anna, can we move our meeting to Thursday at 3.30? Let me know if that works.";
 const SHORT_CLEANED =

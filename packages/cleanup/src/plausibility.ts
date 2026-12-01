@@ -138,12 +138,33 @@ function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
   return found;
 }
 
+const CLOCK_HOUR = /^(?:[01]?\d|2[0-3])$/;
+const CLOCK_MINUTE = /^[0-5]\d$/;
+
+const isClockTime = (hour = "", minute = "") => CLOCK_HOUR.test(hour) && CLOCK_MINUTE.test(minute);
+
+function clockTimeDots(digits: string[]): Set<number> {
+  const dots = new Set<number>();
+  let offset = 0;
+  digits.forEach((entry, i) => {
+    if (entry === "." && isClockTime(digits[i - 1], digits[i + 1])) dots.add(offset);
+    offset += entry.length;
+  });
+  return dots;
+}
+
 function outputNumbersSpellInputDigits(input: string[], output: string[]): boolean {
   const target = input.join("");
+  const clockDots = clockTimeDots(input);
   let reached = new Set([0]);
   for (const number of output) {
     const next = new Set(reached);
-    for (const at of reached) if (target.startsWith(number, at)) next.add(at + number.length);
+    for (const at of reached) {
+      if (!target.startsWith(number, at)) continue;
+      const end = at + number.length;
+      next.add(end);
+      if (clockDots.has(end)) next.add(end + 1);
+    }
     reached = next;
   }
   return reached.has(target.length);
@@ -217,6 +238,7 @@ function splitNumberCompound(rules: Rules, word: string): string[] {
 }
 
 const MAX_REPAIRED_WORDS = 3;
+const MAX_WORDS_TO_NEW_NUMBER = 5;
 
 // A spoken repair restarts the phrase it takes back: "am montag nein am dienstag". A cleanup may
 // drop the taken-back words with the markers, or keep the whole repair. Dropping only a marker
@@ -229,18 +251,38 @@ function withoutRepairs(rules: Rules, said: string[], cleaned: string[]): string
   );
   const taken = new Set<number>();
   const isMarker = (k: number) => rules.corrections.has(said[spoken[k] ?? -1] ?? "");
+  const isNumberAt = (k: number) => isNumber(rules, said[spoken[k] ?? -1] ?? "");
+  const takenBackNumberStart = (at: number, end: number) => {
+    let start = at;
+    while (isNumberAt(start - 1)) start--;
+    const newNumber = spoken
+      .slice(end, end + MAX_WORDS_TO_NEW_NUMBER)
+      .some((i) => isNumber(rules, said[i]!));
+    return start < at && newNumber ? start : undefined;
+  };
+  const wordsKept = (indices: number[]) => indices.some((i) => kept.has(said[i]!));
+  const numbersKeptByValue = (indices: number[]) =>
+    outputNumbersSpellInputDigits(
+      spokenNumbersAsDigits(
+        rules,
+        indices.map((i) => said[i]!),
+      ),
+      spokenNumbersAsDigits(rules, cleaned),
+    );
   spoken.forEach((_, at) => {
     if (!isMarker(at) || isMarker(at - 1)) return;
     let end = at;
     while (isMarker(end)) end++;
     const restart = said[spoken[end] ?? -1];
+    const oldest = Math.max(0, at - 1 - MAX_REPAIRED_WORDS);
     let frame = at - 2;
-    while (frame >= Math.max(0, at - 1 - MAX_REPAIRED_WORDS) && said[spoken[frame]!] !== restart)
-      frame--;
-    if (restart === undefined || frame < Math.max(0, at - 1 - MAX_REPAIRED_WORDS)) return;
-    const repaired = spoken.slice(frame + 1, at);
+    while (frame >= oldest && said[spoken[frame]!] !== restart) frame--;
+    const restarted = restart !== undefined && frame >= oldest;
+    const from = restarted ? frame + 1 : takenBackNumberStart(at, end);
+    if (from === undefined) return;
+    const repaired = spoken.slice(from, at);
     const markers = spoken.slice(at, end);
-    if (repaired.every((i) => !kept.has(said[i]!))) {
+    if (!(restarted ? wordsKept(repaired) : numbersKeptByValue(repaired))) {
       for (const i of [...repaired, ...markers]) taken.add(i);
     } else if (!markers.every((i) => kept.has(said[i]!))) {
       throw new Error("Cleanup changed a self-correction the user said");
