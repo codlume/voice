@@ -14,6 +14,16 @@ const letterCues: Record<Language, string> = {
   es: "ñáéíóúü",
 };
 
+const otherLatin = {
+  words: [
+    "les des du au aux une est sont suis êtes être avoir avec dans sur pas ne nous vous ils elles je il elle qui ce cette ces mais ou où donc très aussi merci bonjour demain aujourdhui peux peut veux faire fait chez notre votre leur alors toujours rien",
+    "il gli lo della dello degli delle nel nella che di sono siamo hanno ho hai questo questa quello anche io noi voi loro ti ci molto grazie buongiorno ciao domani oggi perché sempre già fatto essere avere posso puoi vuoi",
+    "não você vocês eu nós ele ela eles elas um uma do da no na nas em isso isto esse essa muito obrigado obrigada também amanhã hoje então ainda agora fazer tenho tem temos pode ao aos pela meu minha seu sua",
+    "het een ik je jij jou jullie hij zij wij niet geen ook maar dat dit deze wat waar hoe voor naar aan bij uit kan kun kunnen moet moeten wil willen zijn heb hebt heeft hebben wordt worden vandaag graag dank bedankt goed alleen nog toch",
+  ].join(" "),
+  letters: "ãõçàèùâêîôûëïœìò",
+};
+
 const profileWords = (profile: LanguageProfile) =>
   [
     profile.stopWords,
@@ -46,15 +56,34 @@ function uniqueOwners<T>(sets: [Language, Iterable<T>][]): Map<T, Language> {
   return new Map([...owners].filter((entry): entry is [T, Language] => entry[1] !== null));
 }
 
-const markerWords = uniqueOwners(
-  LANGUAGES.map((language) => [
-    language,
-    [...profileWords(languageProfiles[language]), ...functionWords[language].split(" ")].filter(
-      (word) => word.length > 1 && !word.includes(" "),
-    ),
-  ]),
+type Candidate = Language | "other";
+
+const supportedWords = LANGUAGES.map(
+  (language) =>
+    [
+      language,
+      [...profileWords(languageProfiles[language]), ...functionWords[language].split(" ")].filter(
+        (word) => word.length > 1 && !word.includes(" "),
+      ),
+    ] as [Language, string[]],
 );
-const markerLetters = uniqueOwners(LANGUAGES.map((language) => [language, letterCues[language]]));
+const claimedWords = new Set(supportedWords.flatMap(([, words]) => words));
+const claimedLetters = new Set(Object.values(letterCues).join(""));
+
+const markerWords = new Map<string, Candidate>([
+  ...uniqueOwners(supportedWords),
+  ...otherLatin.words
+    .split(" ")
+    .filter((word) => !claimedWords.has(word))
+    .map((word) => [word, "other"] as const),
+]);
+const markerLetters = new Map<string, Candidate>([
+  ...uniqueOwners(LANGUAGES.map((language) => [language, letterCues[language]])),
+  ...[...otherLatin.letters]
+    .filter((letter) => !claimedLetters.has(letter))
+    .map((letter) => [letter, "other"] as const),
+]);
+const CANDIDATES: readonly Candidate[] = [...LANGUAGES, "other"];
 
 const MIN_WORDS = 4;
 const RUNNER_UP_RATIO = 2;
@@ -66,7 +95,7 @@ export function detectLanguage(text: string): Language | undefined {
       .replace(/['’]/g, "")
       .match(/\p{L}+/gu) ?? [];
   if (tokens.length < MIN_WORDS) return undefined;
-  const scores: Record<Language, number> = { en: 0, pl: 0, de: 0, es: 0 };
+  const scores: Record<Candidate, number> = { en: 0, pl: 0, de: 0, es: 0, other: 0 };
   let latin = 0;
   for (const token of tokens) {
     if (!/\p{Script=Latin}/u.test(token)) continue;
@@ -82,13 +111,13 @@ export function detectLanguage(text: string): Language | undefined {
     }
   }
   if (latin * 4 < tokens.length * 3) return undefined;
-  let best: Language | undefined;
+  let best: Candidate | undefined;
   let top = 0;
   let runnerUp = 0;
-  for (const language of LANGUAGES) {
+  for (const language of CANDIDATES) {
     const score = scores[language];
     if (score > top) [best, top, runnerUp] = [language, score, top];
     else if (score > runnerUp) runnerUp = score;
   }
-  return top > RUNNER_UP_RATIO * runnerUp ? best : undefined;
+  return best !== "other" && top > RUNNER_UP_RATIO * runnerUp ? best : undefined;
 }

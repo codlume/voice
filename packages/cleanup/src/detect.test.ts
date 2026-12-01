@@ -93,3 +93,21 @@ test.each([
 ])("leaves a %s sentence undetected", (_script, text) => {
   expect(detectLanguage(text)).toBeUndefined();
 });
+
+test.each([
+  ["French", "Je pense que nous devons parler du projet demain matin"],
+  ["French", "Est-ce que tu peux m'envoyer le document avant la réunion"],
+  ["French", "On se voit jeudi à trois heures pour le meeting"],
+  ["French", "Merci beaucoup pour ton aide, je te rappelle ce soir"],
+  ["Italian", "Penso che dobbiamo parlare del progetto domani mattina"],
+  ["Italian", "Puoi mandarmi il documento prima della riunione di giovedì"],
+  ["Italian", "Ci vediamo giovedì alle tre per parlare del budget"],
+  ["Portuguese", "Eu acho que precisamos falar sobre o projeto amanhã"],
+  ["Portuguese", "Você pode me mandar o documento antes da reunião"],
+  ["Portuguese", "A gente se vê na quinta às três da tarde"],
+  ["Dutch", "Ik denk dat we morgen over het project moeten praten"],
+  ["Dutch", "Kun je me het document sturen voor de vergadering"],
+  ["Dutch", "We zien elkaar donderdag om drie uur op kantoor"],
+])("leaves a %s sentence undetected: %s", (_language, text) => {
+  expect(detectLanguage(text)).toBeUndefined();
+});
