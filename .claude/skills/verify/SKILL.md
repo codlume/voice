@@ -37,7 +37,7 @@ Scenarios report unmet builds, model readiness, or Accessibility as `BLOCKED` an
 
 The scratch settings use hold `fn`, toggle `rightOption`, the chosen language, and cleanup on. The driver runs `dictate <fixture> --key=toggle` through a real synthetic shortcut, file capture, ASR, cleanup, and insertion into the scratch textarea. It checks a new history ID, inserted status and outcome, exact target/history equality, and the language's anchor words in both raw and inserted text. English anchors are Anna, meeting, the time, and Thursday. Polish, German, and Spanish anchors are the words for meeting and Thursday. Model punctuation can vary.
 
-Cleanup runs only for English today. A non-English run proves transcription and insertion, not cleanup. The `dictations` table in `scripts/scenarios.mjs` owns each fixture and its anchors.
+English cleanup runs the S1-mini model. Other languages run rules cleanup, which removes hesitation sounds and applies the style. The Polish, German, and Spanish fixtures have no hesitations, and the scratch target gets the Formal style, so a non-English run proves transcription and insertion, not cleanup. To see rules cleanup, dictate `short-pl.wav` with `--app=com.apple.MobileSMS` and a Very casual Personal style: `inserted` is lowercase with no final period. The `dictations` table in `scripts/scenarios.mjs` owns each fixture and its anchors.
 
 - `short-dictation` checks the complete insertion path.
 - `cleanup-failure` rejects the next cleanup call through the existing unpackaged adapter. It checks exact raw/history/target equality and the consumed rejection, then dictates again and checks normal cleanup succeeds with a new history ID. The probe dies with the disposable instance.
