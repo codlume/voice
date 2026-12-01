@@ -177,7 +177,7 @@ describe("checklist", () => {
     expect(checklist(denied).ready).toBe(false);
   });
 
-  test.each(dictationLanguages.filter(({ value }) => value !== "en"))(
+  test.each(dictationLanguages.filter(({ value }) => value !== "en" && value !== "auto"))(
     "$label does not require the English cleanup model",
     ({ value }) => {
       const snapshot: Snapshot = {
@@ -189,6 +189,16 @@ describe("checklist", () => {
       expect(checklist(snapshot).rows.map((r) => r.id)).not.toContain("cleanup");
     },
   );
+
+  test("Auto-detect requires the English cleanup model, since its sessions may be English", () => {
+    const snapshot: Snapshot = {
+      ...allReady,
+      models: { ...allReady.models, cleanup: { state: "missing" } },
+      settings: { ...allReady.settings, dictationLanguage: "auto" },
+    };
+    expect(checklist(snapshot).ready).toBe(false);
+    expect(checklist(snapshot).rows.map((r) => r.id)).toContain("cleanup");
+  });
 
   test("the transform model joins the checklist only while Transforms are on", () => {
     expect(checklist(allReady).rows.map((r) => r.id)).not.toContain("transform");

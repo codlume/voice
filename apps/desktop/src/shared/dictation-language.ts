@@ -45,9 +45,12 @@ export function parseDictationLanguage(value: unknown): DictationLanguage {
   return dictationLanguages.find((language) => language.value === value)?.value ?? "en";
 }
 
+export const cleanupSupported = (language: DictationLanguage): boolean =>
+  language === "auto" || s1MiniLanguage(language) !== undefined;
+
 export function wantsCleanup(settings: {
   dictationLanguage: DictationLanguage;
   cleanup: { enabled: boolean };
 }): boolean {
-  return settings.cleanup.enabled && s1MiniLanguage(settings.dictationLanguage) !== undefined;
+  return settings.cleanup.enabled && cleanupSupported(settings.dictationLanguage);
 }

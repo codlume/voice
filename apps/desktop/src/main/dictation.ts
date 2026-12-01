@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { detectLanguage } from "@voice/cleanup/detect";
 import { s1MiniLanguage, type Language } from "@voice/cleanup/language";
 import { countWords } from "@voice/cleanup/words";
 import * as Effect from "effect/Effect";
@@ -77,9 +78,14 @@ export type Dictation = {
   onHelperEvent(event: HelperEvent): void;
 };
 
+type Detection = { language: Language | undefined };
+
+const ASSUMED_UNTIL_DETECTED: Language = "en";
+
 type Started = {
   id: string;
   language: DictationLanguage;
+  detected?: Detection | undefined;
   pressedAt: number;
   startMs?: number | undefined;
   pressRelayMs?: number | undefined;
@@ -158,6 +164,11 @@ function sessionTimings(s: Started, outcome: Outcome["kind"], finishedAt: number
   };
 }
 
+function spokenLanguage({ language, detected }: Started): string | undefined {
+  if (language !== "auto") return language;
+  return detected ? detected.language : ASSUMED_UNTIL_DETECTED;
+}
+
 function insertDecision(outcome: Outcome) {
   if (outcome.kind === "inserted") return { method: outcome.method };
   if (outcome.kind !== "notInserted") return {};
@@ -179,7 +190,10 @@ export function createDictation(options: DictationOptions): Dictation {
   let asrPreparingTimer: NodeJS.Timeout | null = null;
   let started: Started | null = null;
 
-  function track(id: string, patch: Partial<Omit<Started, "id" | "language" | "pressedAt">>) {
+  function track(
+    id: string,
+    patch: Partial<Omit<Started, "id" | "language" | "detected" | "pressedAt">>,
+  ) {
     if (started?.id === id) Object.assign(started, patch);
   }
   let watchdog: NodeJS.Timeout | null = null;
@@ -192,7 +206,8 @@ export function createDictation(options: DictationOptions): Dictation {
     if (transform && options.transform.model.onDisk()) {
       return { kind: "transform", transformId: transform.id };
     }
-    const language = s1MiniLanguage(started.language);
+    const spoken = spokenLanguage(started);
+    const language = spoken && s1MiniLanguage(spoken);
     if (language && settings.cleanup.enabled && cleanup.loaded()) {
       return { kind: "style", language };
     }
@@ -344,12 +359,20 @@ export function createDictation(options: DictationOptions): Dictation {
         });
         return;
       }
-      case "remember":
+      case "remember": {
+        const detectedLanguage = started?.id === effect.id ? started.detected?.language : undefined;
         options.history.remember(
-          { id: effect.id, raw: effect.raw, text: effect.text, status: effect.status },
+          {
+            id: effect.id,
+            raw: effect.raw,
+            text: effect.text,
+            status: effect.status,
+            ...(detectedLanguage && { detectedLanguage }),
+          },
           now(),
         );
         return;
+      }
       case "copy": {
         const { id } = effect;
         void new Promise<void>((resolve) => resolve(options.copy(effect.output))).then(
@@ -367,7 +390,7 @@ export function createDictation(options: DictationOptions): Dictation {
           raw: effect.raw,
           insertedCleanup: effect.insertedCleanup,
           dictionaryFixes: effect.dictionaryFixes,
-          language: s?.language ?? "auto",
+          language: s?.detected?.language ?? s?.language ?? "auto",
           paceMs: s?.speechMs ?? s?.audioMs ?? null,
           finishedAt: now(),
           destination: effect.destination,
@@ -528,6 +551,9 @@ export function createDictation(options: DictationOptions): Dictation {
           asrMs: event.asrMs,
           releaseRelayMs: event.relayMs ?? undefined,
         });
+        if (started?.id === event.id && started.language === "auto") {
+          started.detected = { language: detectLanguage(event.text) };
+        }
         const { settings } = store.state;
         const category = classify(event.target, settings.cleanup.assignments);
         const decided = workFor(event.id);

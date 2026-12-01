@@ -6,12 +6,11 @@ import * as stylex from "@stylexjs/stylex";
 import { CheckIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-import { s1MiniLanguage } from "@voice/cleanup/language";
 import { finishText, type WritingStyle } from "@voice/cleanup/style";
 
 import type { Settings as SettingsValue, SettingsPatch } from "../shared/api.ts";
 import { CATEGORIES, type Category } from "../shared/app-categories.ts";
-import { wantsCleanup } from "../shared/dictation-language.ts";
+import { cleanupSupported, wantsCleanup } from "../shared/dictation-language.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { pageStyles } from "./pageStyles.ts";
@@ -163,7 +162,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
   const cleanupId = useId();
   const action = useAction();
   const { error: saveError, run } = action;
-  const cleanupSupported = s1MiniLanguage(settings.dictationLanguage) !== undefined;
+  const supported = cleanupSupported(settings.dictationLanguage);
   const cleanupEnabled = wantsCleanup(settings);
   const [category, setCategory] = useState<Category>("personal");
   const [openPicker, setOpenPicker] = useState<Category | null>(null);
@@ -197,7 +196,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
         <Switch
           id={cleanupId}
           checked={cleanupEnabled}
-          disabled={!cleanupSupported}
+          disabled={!supported}
           onChange={(enabled) => void changeCleanup({ enabled })}
         />
       </div>
@@ -250,8 +249,8 @@ export function Style({ settings }: { settings: SettingsValue }) {
       </Tabs.Root>
 
       <p {...stylex.props(styles.detail)}>
-        {!cleanupSupported
-          ? "Text cleanup is available for English only. Choose English in Settings to use your saved style."
+        {!supported
+          ? "Text cleanup is available for English only. Choose English or Auto-detect in Settings to use your saved style."
           : !cleanupEnabled
             ? "Turn on cleanup to apply a style. Your transcript is currently inserted as recognized."
             : "Style applies to English dictation. Voice checks which app, and which website in a browser, you are dictating into, on this Mac only. Nothing is sent. Insights counts your words per app."}

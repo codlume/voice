@@ -167,6 +167,18 @@ test("the cleanup switch is named Clean up text and turns cleanup off", async ()
   expect(updateSettings).toHaveBeenLastCalledWith({ cleanup: { enabled: false } });
 });
 
+test.each([
+  ["Auto-detect", "auto", false],
+  ["Polish", "pl", true],
+] as const)(
+  "with %s, the cleanup switch is off-limits only when the language has no cleanup",
+  async (_, dictationLanguage, disabled) => {
+    await renderStyle({ ...DEFAULT_SETTINGS, dictationLanguage });
+    expect(isDisabled(byRole("switch", "Clean up text"))).toBe(disabled);
+    expect(document.body.textContent?.includes("available for English only")).toBe(disabled);
+  },
+);
+
 test("the + picker lists installed apps and assigns the picked one to the category", async () => {
   await renderStyle();
   await click(byRole("button", "Add an app or website to Personal messages"));
