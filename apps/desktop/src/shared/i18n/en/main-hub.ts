@@ -1,6 +1,6 @@
 export const mainHub = {
   historyEntryGone: "This transcript is no longer in your history.",
-  historyDeleteFailed: "Could not delete this transcript from the saved history. Try again.",
+  historySavedDeleteFailed: "Could not delete this transcript from the saved history. Try again.",
   historyClearFailed: "Could not clear the saved history. Try again.",
   historyRetentionFailed: "Could not change where your history is kept. Try again.",
   insightsClearFailed: "Could not clear insights. Try again.",

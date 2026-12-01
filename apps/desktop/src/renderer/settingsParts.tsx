@@ -5,6 +5,8 @@ import * as stylex from "@stylexjs/stylex";
 import { useId, type ReactNode } from "react";
 
 import type { SettingsPatch } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { useLocale } from "./locale.tsx";
 import { SettingTitle } from "./SettingTitle.tsx";
 import { segmentStyles } from "./ToggleGroup.tsx";
 import { color, leading, space, text } from "./tokens.stylex.ts";
@@ -56,17 +58,13 @@ export const styles = stylex.create({
 
 type Action = ReturnType<typeof useAction>;
 
-export function update(action: Action, patch: SettingsPatch) {
-  return action.run(() => hubApi().updateSettings(patch), "Could not save settings.");
+export function update(action: Action, patch: SettingsPatch, locale: string | undefined) {
+  return action.run(() => hubApi().updateSettings(patch), t(locale, "settings.saveFailed"));
 }
 
 export function GlobeHint({ style }: { style?: stylex.StyleXStyles }) {
-  return (
-    <p {...stylex.props(styles.hint, style)}>
-      If the Globe key opens the emoji picker, set System Settings &gt; Keyboard &gt; &ldquo;Press
-      🌐 key to&rdquo; to &ldquo;Do Nothing&rdquo;.
-    </p>
-  );
+  const locale = useLocale();
+  return <p {...stylex.props(styles.hint, style)}>{t(locale, "settings.globeHint")}</p>;
 }
 
 export function resetTo<T>(

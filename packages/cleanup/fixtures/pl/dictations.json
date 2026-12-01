@@ -1,0 +1,69 @@
+[
+  {
+    "name": "short-command",
+    "text": "wyślij mamie wiadomość że będę w domu o szóstej",
+    "expected": "Wyślij mamie wiadomość, że będę w domu o szóstej."
+  },
+  {
+    "name": "short-reminder",
+    "text": "przypomnij mi jutro o ósmej żeby zadzwonić do dentysty",
+    "expected": "Przypomnij mi jutro o ósmej, żeby zadzwonić do dentysty."
+  },
+  {
+    "name": "message-40w",
+    "text": "cześć ania słuchaj nie dam rady dzisiaj przyjść na trening bo mam jeszcze sporo pracy w biurze ale może spotkamy się w czwartek wieczorem jeśli będziesz miała czas daj mi znać to zarezerwuję kort na dziewiętnastą z góry dzięki i do zobaczenia",
+    "expected": "Cześć Ania, słuchaj, nie dam rady dzisiaj przyjść na trening, bo mam jeszcze sporo pracy w biurze. Ale może spotkamy się w czwartek wieczorem? Jeśli będziesz miała czas, daj mi znać, to zarezerwuję kort na dziewiętnastą. Z góry dzięki i do zobaczenia."
+  },
+  {
+    "name": "paragraph-150w",
+    "text": "w tym kwartale skupiliśmy się przede wszystkim na poprawie stabilności aplikacji mobilnej i skróceniu czasu ładowania ekranu głównego udało nam się zmniejszyć liczbę awarii mniej więcej o połowę a średni czas uruchomienia spadł z czterech do dwóch sekund zespół backendowy przepisał moduł płatności który od dawna sprawiał problemy przy większym ruchu i teraz bez trudu obsługuje kilka tysięcy transakcji na minutę równolegle prowadziliśmy rozmowy z klientami żeby lepiej zrozumieć czego brakuje im w obecnej wersji najczęściej powtarzały się prośby o tryb ciemny eksport raportów do pliku oraz lepsze powiadomienia w kolejnym kwartale chcemy zająć się właśnie tymi funkcjami ale najpierw musimy uporządkować dokumentację i dopisać testy do najstarszych części kodu bo bez tego każda większa zmiana będzie ryzykowna na koniec chciałbym podziękować wszystkim za zaangażowanie szczególnie w ostatnich tygodniach kiedy pracy było naprawdę dużo i często zostawaliście po godzinach dzięki temu zdążyliśmy przed terminem i klient był bardzo zadowolony z efektów",
+    "expected": "W tym kwartale skupiliśmy się przede wszystkim na poprawie stabilności aplikacji mobilnej i skróceniu czasu ładowania ekranu głównego. Udało nam się zmniejszyć liczbę awarii mniej więcej o połowę, a średni czas uruchomienia spadł z czterech do dwóch sekund. Zespół backendowy przepisał moduł płatności, który od dawna sprawiał problemy przy większym ruchu, i teraz bez trudu obsługuje kilka tysięcy transakcji na minutę. Równolegle prowadziliśmy rozmowy z klientami, żeby lepiej zrozumieć, czego brakuje im w obecnej wersji. Najczęściej powtarzały się prośby o tryb ciemny, eksport raportów do pliku oraz lepsze powiadomienia. W kolejnym kwartale chcemy zająć się właśnie tymi funkcjami, ale najpierw musimy uporządkować dokumentację i dopisać testy do najstarszych części kodu, bo bez tego każda większa zmiana będzie ryzykowna. Na koniec chciałbym podziękować wszystkim za zaangażowanie, szczególnie w ostatnich tygodniach, kiedy pracy było naprawdę dużo i często zostawaliście po godzinach. Dzięki temu zdążyliśmy przed terminem i klient był bardzo zadowolony z efektów."
+  },
+  {
+    "name": "fillers",
+    "text": "yyy no więc eee jakby chciałem zapytać czy ten raport jest już gotowy bo wiesz szef o niego pyta",
+    "expected": "Więc chciałem zapytać, czy ten raport jest już gotowy, bo szef o niego pyta.",
+    "alternatives": ["Chciałem zapytać, czy ten raport jest już gotowy, bo szef o niego pyta."]
+  },
+  {
+    "name": "false-start",
+    "text": "spotkajmy się w poniedziałek nie we wtorek o dziesiątej w biurze na mokotowie",
+    "expected": "Spotkajmy się we wtorek o dziesiątej w biurze na Mokotowie."
+  },
+  {
+    "name": "names-acronyms",
+    "text": "małgorzata wiśniewska dzwoniła z krakowa w sprawie skierowania z nfz i przelewu z pko bp",
+    "expected": "Małgorzata Wiśniewska dzwoniła z Krakowa w sprawie skierowania z NFZ i przelewu z PKO BP."
+  },
+  {
+    "name": "numbers-dates",
+    "text": "termin oddania projektu to trzeciego maja dwa tysiące dwudziestego szóstego a budżet wynosi dwanaście tysięcy pięćset złotych",
+    "expected": "Termin oddania projektu to 3 maja 2026, a budżet wynosi 12 500 złotych.",
+    "alternatives": [
+      "Termin oddania projektu to trzeciego maja dwa tysiące dwudziestego szóstego, a budżet wynosi dwanaście tysięcy pięćset złotych."
+    ]
+  },
+  {
+    "name": "url-email",
+    "text": "wejdź na stronę voice kropka app ukośnik cennik albo napisz do mnie na adres jan kropka kowalski małpa firma kropka pl",
+    "expected": "Wejdź na stronę voice.app/cennik albo napisz do mnie na adres jan.kowalski@firma.pl.",
+    "alternatives": [
+      "Wejdź na stronę voice kropka app ukośnik cennik albo napisz do mnie na adres jan kropka kowalski małpa firma kropka pl."
+    ]
+  },
+  {
+    "name": "diacritics",
+    "text": "łukasz i żaneta jadą jutro do łodzi a potem na śląsk źle się czuję więc zostanę w domu ósma rano to dla mnie za wcześnie ćwiczenia przełożymy na środę zażółć gęślą jaźń",
+    "expected": "Łukasz i Żaneta jadą jutro do Łodzi, a potem na Śląsk. Źle się czuję, więc zostanę w domu. Ósma rano to dla mnie za wcześnie. Ćwiczenia przełożymy na środę. Zażółć gęślą jaźń."
+  },
+  {
+    "name": "email-greeting",
+    "text": "dzień dobry pani doroto w nawiązaniu do naszej wczorajszej rozmowy przesyłam w załączniku poprawioną wersję umowy proszę o informację czy wszystko się zgadza pozdrawiam serdecznie tomasz nowak",
+    "expected": "Dzień dobry Pani Doroto,\n\nw nawiązaniu do naszej wczorajszej rozmowy przesyłam w załączniku poprawioną wersję umowy. Proszę o informację, czy wszystko się zgadza.\n\nPozdrawiam serdecznie,\nTomasz Nowak"
+  },
+  {
+    "name": "code-switch",
+    "text": "jutro mamy demo dla klienta i szczerze mówiąc i think we are not ready yet więc może przesuńmy je o tydzień",
+    "expected": "Jutro mamy demo dla klienta i, szczerze mówiąc, I think we are not ready yet, więc może przesuńmy je o tydzień."
+  }
+]

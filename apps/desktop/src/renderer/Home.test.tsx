@@ -41,7 +41,13 @@ const downloading: ChecklistRow = {
   title: "Cleanup model",
   subtitle: "Tidies punctuation.",
   status: { kind: "busy", text: "Downloading 40%", progress: 0.4 },
-  actions: [{ label: "Cancel", command: { type: "uninstallModel", id: "cleanup" } }],
+  actions: [
+    {
+      label: "Cancel",
+      failure: "Could not cancel Cleanup model.",
+      command: { type: "uninstallModel", id: "cleanup" },
+    },
+  ],
 };
 
 test("a setup action that main refuses tells the user why", async () => {

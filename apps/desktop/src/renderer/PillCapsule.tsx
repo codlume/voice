@@ -9,7 +9,8 @@ import {
   type AnimationEvent,
 } from "react";
 
-import type { PillSnapshot } from "../shared/api.ts";
+import type { HtmlLang, PillSnapshot } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { a11y } from "./a11y.ts";
 import {
   BAR_COUNT,
@@ -217,7 +218,9 @@ const styles = stylex.create({
 const resting = Array.from({ length: BAR_COUNT }, () => MIN_BAR_SCALE);
 const barKeys = Array.from({ length: BAR_COUNT }, (_, i) => `bar-${i}`);
 
-function Wave() {
+type Locale = { locale: string | undefined };
+
+function Wave({ locale }: Locale) {
   const [scales, setScales] = useState(resting);
   useEffect(() => {
     let level = 0;
@@ -230,7 +233,7 @@ function Wave() {
   }, []);
   return (
     <div {...stylex.props(styles.row, styles.wave)}>
-      <span {...stylex.props(a11y.visuallyHidden)}>Listening</span>
+      <span {...stylex.props(a11y.visuallyHidden)}>{t(locale, "flowBarListening")}</span>
       {scales.map((scale, i) => (
         <div key={barKeys[i]} {...stylex.props(styles.bar, styles.barScale(scale))} />
       ))}
@@ -259,17 +262,17 @@ function Shimmer({ text }: { text: string }) {
   );
 }
 
-function Check({ pasted }: { pasted: boolean }) {
+function Check({ pasted, locale }: { pasted: boolean } & Locale) {
   return (
     <div {...stylex.props(styles.row, styles.check)}>
       <CheckIcon
         size={16}
         strokeWidth={3}
         role="img"
-        aria-label={pasted ? "Pasted" : "Inserted"}
+        aria-label={t(locale, pasted ? "flowBarPasted" : "flowBarInserted")}
         {...stylex.props(styles.checkStroke)}
       />
-      {pasted && <span {...stylex.props(styles.text)}>Pasted</span>}
+      {pasted && <span {...stylex.props(styles.text)}>{t(locale, "flowBarPasted")}</span>}
     </div>
   );
 }
@@ -295,11 +298,11 @@ function MeetingGlyph({ look }: { look: MeetingLook }) {
   );
 }
 
-function MeetingButton({ look, text }: { look: MeetingLook; text: string }) {
+function MeetingButton({ look, text, locale }: { look: MeetingLook; text: string } & Locale) {
   return (
     <button
       type="button"
-      aria-label={`${text}. Open the meeting notepad`}
+      aria-label={t(locale, "flowBarOpenNotepad", { status: text })}
       onPointerEnter={() => void pillApi().setPillClickable(true)}
       onPointerLeave={() => void pillApi().setPillClickable(false)}
       onClick={() => void pillApi().openNotepad()}
@@ -325,20 +328,20 @@ function AllowButton({ permission, text }: Extract<PillView, { kind: "allow" }>)
   );
 }
 
-function Content({ view }: { view: PillView }) {
+function Content({ view, locale }: { view: PillView } & Locale) {
   switch (view.kind) {
     case "idle":
       return null;
     case "listening":
-      return <Wave />;
+      return <Wave locale={locale} />;
     case "processing":
       return <Shimmer text={view.text} />;
     case "inserted":
-      return <Check pasted={view.method === "paste"} />;
+      return <Check pasted={view.method === "paste"} locale={locale} />;
     case "message":
       return <div {...stylex.props(styles.text, styles.message)}>{view.text}</div>;
     case "meeting":
-      return <MeetingButton look={view.look} text={view.text} />;
+      return <MeetingButton look={view.look} text={view.text} locale={locale} />;
     case "allow":
       return <AllowButton {...view} />;
   }
@@ -368,9 +371,9 @@ function useLeaving(view: PillView) {
   return { leaving, onLeft };
 }
 
-export function PillCapsule(snapshot: PillSnapshot) {
+export function PillCapsule({ lang, ...snapshot }: PillSnapshot & HtmlLang) {
   const now = useNow(ticks(snapshot));
-  const view = flowBarView(snapshot, now);
+  const view = flowBarView(snapshot, now, lang);
   const key = lookKey(view);
   const size = lookSize[key];
   const { leaving, onLeft } = useLeaving(view);
@@ -396,7 +399,7 @@ export function PillCapsule(snapshot: PillSnapshot) {
               styles.size(lookSize[leaving.key].width, lookSize[leaving.key].height),
             )}
           >
-            <Content view={leaving.view} />
+            <Content view={leaving.view} locale={lang} />
           </div>
         )}
         <div
@@ -407,7 +410,7 @@ export function PillCapsule(snapshot: PillSnapshot) {
         >
           {view.kind !== "idle" && (
             <div key={key} {...stylex.props(styles.enter)}>
-              <Content view={view} />
+              <Content view={view} locale={lang} />
             </div>
           )}
         </div>

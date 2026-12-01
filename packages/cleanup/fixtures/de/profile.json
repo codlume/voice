@@ -1,0 +1,112 @@
+{
+  "plausibility": [
+    {
+      "input": "äh ähm also naja",
+      "output": "",
+      "verdict": "ok"
+    },
+    {
+      "input": "äh also ich wollte ähm fragen ob wir uns am montag nein am dienstag treffen können",
+      "output": "Ich wollte fragen, ob wir uns am Dienstag treffen können.",
+      "verdict": "ok"
+    },
+    {
+      "input": "der termin ist am dritten märz zweitausendsechsundzwanzig um vierzehn uhr",
+      "output": "Der Termin ist am 3. März 2026 um 14 Uhr.",
+      "verdict": "ok"
+    },
+    {
+      "input": "das kostet dreihundertzwanzigtausend euro",
+      "output": "Das kostet 320.000 €.",
+      "verdict": "ok"
+    },
+    {
+      "input": "der wert liegt bei eins komma fünf prozent",
+      "output": "Der Wert liegt bei 1,5 %.",
+      "verdict": "ok"
+    },
+    {
+      "input": "schau unter beispiel punkt de schrägstrich preise",
+      "output": "Schau unter beispiel.de/preise.",
+      "verdict": "ok"
+    },
+    {
+      "input": "im neunzehnten jahrhundert",
+      "output": "Im 19. Jahrhundert.",
+      "verdict": "ok"
+    },
+    {
+      "input": "schick die nachricht an thomas",
+      "output": "Gerne! Schick die Nachricht an Thomas.",
+      "verdict": "chat reply"
+    },
+    {
+      "input": "der termin ist am dritten märz um vierzehn uhr",
+      "output": "Der Termin ist am 4. März um 14 Uhr.",
+      "verdict": "number"
+    },
+    {
+      "input": "wir können das heute nicht mehr liefern weil der fahrer krank ist",
+      "output": "Wir können das heute mehr liefern, weil der Fahrer krank ist.",
+      "verdict": "negation"
+    },
+    {
+      "input": "bitte schick den bericht bis freitag an anna und denk daran bob und das ganze designteam in kopie zu setzen",
+      "output": "Bitte schick den Bericht bis Freitag an Anna.",
+      "verdict": "kept only"
+    },
+    {
+      "input": "bitte schick den bericht bis freitag an anna",
+      "output": "Bitte schick den Bericht bis Freitag an Anna. Sag Bescheid, wenn du noch etwas brauchst.",
+      "verdict": "added"
+    },
+    {
+      "input": "ich wollte fragen ob wir uns am montag nein am dienstag treffen können",
+      "output": "Ich wollte fragen, ob wir uns am Montag oder am Dienstag treffen können.",
+      "verdict": "self-correction"
+    }
+  ],
+  "finalPeriod": [
+    ["Schick es am Freitag.", "Schick es am Freitag"],
+    ["Wir sehen uns am 3.", "Wir sehen uns am 3."],
+    ["Äpfel, Birnen usw.", "Äpfel, Birnen usw."],
+    ["Das ist Version 1.3.", "Das ist Version 1.3"]
+  ],
+  "chunks": [
+    {
+      "text": "der termin ist am 3. märz. dann gehen wir essen.",
+      "maxChars": 22,
+      "chunks": ["der termin ist am", "3. märz.", "dann gehen wir essen."]
+    },
+    {
+      "text": "schick die notizen und ruf anna an aber warte auf bob weil er spät ist",
+      "maxChars": 25,
+      "chunks": ["schick die notizen", "und ruf anna an", "aber warte auf bob", "weil er spät ist"]
+    },
+    {
+      "text": "Sie sagte „wir liefern heute.“ Dann jubelten alle.",
+      "maxChars": 30,
+      "chunks": ["Sie sagte „wir liefern heute.“", "Dann jubelten alle."]
+    }
+  ],
+  "stitch": [
+    {
+      "raw": "die Haltestelle wird geschlossen, Fußgänger müssen über die Brücke ausweichen",
+      "pieces": [
+        "die Haltestelle wird geschlossen,",
+        "Fußgänger müssen über die Brücke ausweichen"
+      ],
+      "outputs": [
+        "Die Haltestelle wird geschlossen,",
+        "Fußgänger müssen über die Brücke ausweichen."
+      ],
+      "stitched": "Die Haltestelle wird geschlossen, Fußgänger müssen über die Brücke ausweichen."
+    },
+    {
+      "raw": "ruf Anna an und dann schicke ich die Notizen",
+      "pieces": ["ruf Anna an und", "dann schicke ich die Notizen"],
+      "outputs": ["Ruf Anna an und", "Dann schicke ich die Notizen."],
+      "stitched": "Ruf Anna an und dann schicke ich die Notizen."
+    }
+  ]
+}

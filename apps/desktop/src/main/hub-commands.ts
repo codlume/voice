@@ -149,7 +149,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
       await history.remove(id);
     } catch (error) {
       log(`history: delete failed (${String(error)})`);
-      throw new Error(uiText("historyDeleteFailed"), { cause: error });
+      throw new Error(uiText("historySavedDeleteFailed"), { cause: error });
     }
   });
   hubCommands.handle(Channel.clearHistory, async () => {

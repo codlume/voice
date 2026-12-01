@@ -4,10 +4,12 @@ import { parseBundleId, type BundleId } from "../shared/app-categories.ts";
 import { EMPTY_INSIGHTS, type DayKey, type Insights } from "../shared/insights.ts";
 import {
   cellLabel,
+  fasterThanTyping,
   heatmap,
   insightsView,
   level,
   pace,
+  percent,
   stepDay,
   streaks,
   usage,
@@ -341,5 +343,21 @@ describe("usage", () => {
       "Obs Studio",
       "Todesktop",
     ]);
+  });
+});
+
+describe("fasterThanTyping", () => {
+  test("shows one decimal in the UI locale", () => {
+    expect(fasterThanTyping(1.5, "en")).toBe("1.5× faster than typing");
+    expect(fasterThanTyping(2, "en")).toBe("2.0× faster than typing");
+    expect(fasterThanTyping(1.5, "pl-PL")).toBe("1,5× faster than typing");
+  });
+});
+
+describe("percent", () => {
+  test("shows a share in the UI locale", () => {
+    expect(percent(12, "en")).toBe("12%");
+    expect(percent(0.01, "en")).toBe("0.01%");
+    expect(percent(0.01, "pl-PL")).toBe("0,01%");
   });
 });

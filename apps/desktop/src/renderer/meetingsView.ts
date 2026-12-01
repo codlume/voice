@@ -1,5 +1,5 @@
 import { dayKey, type DayKey } from "../shared/insights.ts";
-import { clock, markerText, shownSummary } from "../shared/meeting-markdown.ts";
+import { clock, markerLine, shownSummary } from "../shared/meeting-markdown.ts";
 import {
   endedAt,
   meetingRetentionMs,
@@ -24,10 +24,9 @@ import {
   type TranscriptEntry,
   type Voice,
 } from "../shared/meetings.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { dateFormat } from "../shared/i18n/format.ts";
 import { localDate, recentDayLabel, timeLabel } from "./historyView.ts";
-
-export const CONSENT_REMINDER = "Always get consent before recording others.";
 
 export const meetingAt = (meeting: Meeting) => startedAt(meeting) ?? meeting.createdAt;
 
@@ -68,12 +67,14 @@ export function meetingWhen(meeting: Meeting, locale?: string): string {
   return `${shortDate(locale).format(at)} · ${timeLabel(at, locale)}`;
 }
 
-export function durationLabel(ms: number): string {
+export function durationLabel(ms: number, locale?: string): string {
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 1) return "Under a minute";
+  if (minutes < 1) return t(locale, "meetingsDurationUnderMinute");
   const hours = Math.floor(minutes / 60);
-  if (hours === 0) return `${minutes} min`;
-  return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+  if (hours === 0) return t(locale, "meetingsDurationMinutes", { minutes });
+  return minutes % 60 === 0
+    ? t(locale, "meetingsDurationHours", { hours })
+    : t(locale, "meetingsDurationHoursMinutes", { hours, minutes: minutes % 60 });
 }
 
 type SummaryNotice = {
@@ -81,8 +82,6 @@ type SummaryNotice = {
   error: boolean;
   action: "generate" | "retry" | "update" | null;
 };
-
-const SHORT = "Short meetings get a summary only when you ask for one.";
 
 const say = (text: string, action: SummaryNotice["action"] = null, error = false) => ({
   text,
@@ -94,34 +93,35 @@ const say = (text: string, action: SummaryNotice["action"] = null, error = false
  * What to say about the meeting's summary beside or instead of it, the same on the meeting page
  * and in the overview panel; null when the summary needs no words.
  */
-export function summaryNotice(meeting: Meeting): SummaryNotice | null {
+export function summaryNotice(meeting: Meeting, locale?: string): SummaryNotice | null {
   const { summary, status } = meeting;
+  const short = t(locale, "meetingsSummaryShortOnRequest");
   if (status.kind === "summarizing") {
     const { progress } = status;
-    const step =
-      progress && progress.total > 1 ? ` Step ${progress.step} of ${progress.total}.` : "";
-    return say(`Writing the summary…${step}`);
+    return say(
+      progress && progress.total > 1
+        ? t(locale, "meetingsSummaryWritingStep", { step: progress.step, total: progress.total })
+        : t(locale, "meetingsSummaryWriting"),
+    );
   }
   if (status.kind === "transcribing" && summary.kind === "none") {
-    return say(
-      summarizesOnStop(meeting) ? "The summary is written once the transcript is final." : SHORT,
-    );
+    return say(summarizesOnStop(meeting) ? t(locale, "meetingsSummaryAfterTranscript") : short);
   }
   if (status.kind !== "ready") {
     return say(
       shownSummary(meeting)
-        ? "Update the summary after the meeting ends."
-        : "The summary is written when the meeting ends.",
+        ? t(locale, "meetingsSummaryUpdateAfterEnd")
+        : t(locale, "meetingsSummaryWrittenAtEnd"),
     );
   }
   if (summary.kind === "failed") {
-    const shown = summary.previous ? " Showing the previous summary." : "";
-    return say(`The summary could not be written. ${summary.message}${shown}`, "retry", true);
+    const key = summary.previous ? "meetingsSummaryFailedShowingPrevious" : "meetingsSummaryFailed";
+    return say(t(locale, key, { message: summary.message }), "retry", true);
   }
   if (summary.kind === "none") {
-    return say(summarizesOnStop(meeting) ? "This meeting has no summary yet." : SHORT, "generate");
+    return say(summarizesOnStop(meeting) ? t(locale, "meetingsSummaryNone") : short, "generate");
   }
-  if (summaryStale(meeting)) return say("New recording since this summary.", "update");
+  if (summaryStale(meeting)) return say(t(locale, "meetingsSummaryStale"), "update");
   return null;
 }
 
@@ -273,6 +273,7 @@ export type TranscriptRow =
 export function transcriptRows(
   lines: readonly TranscriptEntry[],
   speakers: readonly Speaker[],
+  locale?: string,
 ): TranscriptRow[] {
   const rows: TranscriptRow[] = [];
   let lastSpeaker: string | null = null;
@@ -281,7 +282,7 @@ export function transcriptRows(
       rows.push({
         kind: "marker",
         id: `marker-${index}`,
-        text: `${markerText[entry.marker]} at ${clock(entry.atMs)}`,
+        text: markerLine(entry, locale),
       });
       lastSpeaker = null;
       continue;
@@ -326,12 +327,12 @@ export function partialRows(partials: Partial<Record<MeetingSource, string>>): T
   });
 }
 
-const hitLabels: Record<MeetingSearchField, string | null> = {
+const hitLabels = {
   title: null,
-  summary: "Summary",
-  notes: "My thoughts",
-  transcript: "Transcript",
-};
+  summary: "meetingsSummary",
+  notes: "meetingsMyThoughts",
+  transcript: "meetingsTranscript",
+} as const satisfies Record<MeetingSearchField, MessageKey | null>;
 
 type SearchResult = { meeting: Meeting; where: string | null; snippet: MeetingSnippet };
 
@@ -339,11 +340,13 @@ type SearchResult = { meeting: Meeting; where: string | null; snippet: MeetingSn
 export function searchResults(
   meetings: readonly Meeting[],
   hits: readonly MeetingSearchHit[],
+  locale?: string,
 ): SearchResult[] {
   const byId = new Map(meetings.map((meeting) => [meeting.id, meeting]));
   return hits.flatMap(({ id, field, snippet }) => {
     const meeting = byId.get(id);
-    return meeting ? [{ meeting, where: hitLabels[field], snippet }] : [];
+    const label = hitLabels[field];
+    return meeting ? [{ meeting, where: label && t(locale, label), snippet }] : [];
   });
 }
 
