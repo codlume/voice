@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 
 import type { Outcome, Settings } from "../shared/api.ts";
-import { wantsCleanup, type DictationLanguage } from "../shared/dictation-language.ts";
+import { wantsS1Mini, type DictationLanguage } from "../shared/dictation-language.ts";
 import type { SettledStatus } from "../shared/history.ts";
 import type { Output } from "../shared/rewrite.ts";
 import { classify, cleanupStyleFor } from "../shared/style.ts";
@@ -258,7 +258,7 @@ export function createDictation(options: DictationOptions): Dictation {
           language: started.language,
           outputVolumeScale: outputVolumeScale(store.state.settings),
           microphone: store.state.settings.microphone,
-          detectHost: wantsCleanup(store.state.settings),
+          detectHost: wantsS1Mini(store.state.settings),
           hotkeyUptimeMs: command.hotkeyUptimeMs,
         });
         if (workFor(command.id)?.kind === "transform") options.transform.model.warm();

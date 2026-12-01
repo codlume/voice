@@ -11,7 +11,7 @@ import { finishText, type WritingStyle } from "@voice/cleanup/style";
 
 import type { Settings as SettingsValue, SettingsPatch } from "../shared/api.ts";
 import { CATEGORIES, type Category } from "../shared/app-categories.ts";
-import { wantsCleanup } from "../shared/dictation-language.ts";
+import { wantsS1Mini } from "../shared/dictation-language.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { pageStyles } from "./pageStyles.ts";
@@ -164,7 +164,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
   const action = useAction();
   const { error: saveError, run } = action;
   const cleanupSupported = s1MiniLanguage(settings.dictationLanguage) !== undefined;
-  const cleanupEnabled = wantsCleanup(settings);
+  const cleanupEnabled = wantsS1Mini(settings);
   const [category, setCategory] = useState<Category>("personal");
   const [openPicker, setOpenPicker] = useState<Category | null>(null);
   const installed = useInstalledApps();
