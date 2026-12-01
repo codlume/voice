@@ -264,6 +264,7 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
     const locale = uiLocale(settings.uiLanguage, systemLanguages);
     return {
       meeting,
+      locale,
       markdown: meetingMarkdown(meeting, await meetings.transcript(id), { locale }),
     };
   }
@@ -336,10 +337,10 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   hubCommands.handle(Channel.exportMeetingMarkdown, async (event, raw: unknown) => {
     const id = parseMeetingId(raw);
     if (!id) return "cancelled";
-    const { meeting, markdown } = await markdownOf(id);
+    const { meeting, locale, markdown } = await markdownOf(id);
     const window = BrowserWindow.fromWebContents(event.sender);
     const options = {
-      defaultPath: `${titleText(meeting).replace(UNSAFE_FILE_NAME, "-")}.md`,
+      defaultPath: `${titleText(meeting, locale).replace(UNSAFE_FILE_NAME, "-")}.md`,
       filters: [{ name: "Markdown", extensions: ["md"] }],
     };
     const { canceled, filePath } = window

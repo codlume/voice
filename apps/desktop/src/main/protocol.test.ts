@@ -711,9 +711,7 @@ describe("shared helper protocol corpus", () => {
 
   test("covers every command, event and language without duplicate cases", () => {
     expect(corpus.protocolVersion).toBe(HELPER_PROTOCOL_VERSION);
-    expect(corpus.languages.toSorted()).toEqual(
-      dictationLanguages.map(({ value }) => value).toSorted(),
-    );
+    expect(corpus.languages.toSorted()).toEqual(dictationLanguages.toSorted());
     expect(corpus.commands.map(({ name }) => name).toSorted()).toEqual(
       Object.keys(commandCases).toSorted(),
     );
@@ -757,11 +755,9 @@ describe("shared helper protocol corpus", () => {
     expect(expected).toBeDefined();
     const h = startContractHelper();
     try {
-      dictationLanguages.forEach(({ value }) =>
-        h.helper.send({ ...captureStart, language: value }),
-      );
+      dictationLanguages.forEach((value) => h.helper.send({ ...captureStart, language: value }));
       expect(h.lines).toHaveLength(corpus.languages.length);
-      dictationLanguages.forEach(({ value }, index) => {
+      dictationLanguages.forEach((value, index) => {
         expect(decodeWire(h.lines[index] ?? "")).toEqual({ ...expected?.wire, language: value });
       });
     } finally {

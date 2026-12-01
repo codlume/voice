@@ -31,7 +31,7 @@ import { Card } from "./Card.tsx";
 import { meetingsChecklist, summaryModelRow, type ChecklistRow } from "./checklist.ts";
 import { EmptyState } from "./EmptyState.tsx";
 import { SearchField } from "./Input.tsx";
-import { runSetupCommand, setupFailure } from "./SetupChecklist.tsx";
+import { runSetupCommand } from "./SetupChecklist.tsx";
 import { MeetingDetail } from "./MeetingDetail.tsx";
 import { MeetingFolders } from "./MeetingFolders.tsx";
 import { MeetingList } from "./MeetingList.tsx";
@@ -362,10 +362,7 @@ function SummaryModelNotice({ row }: { row: ChecklistRow }) {
               title: row.title,
             })}
             onClick={() =>
-              void setupAction.run(
-                () => runSetupCommand(action.command),
-                setupFailure(action.label, row.title),
-              )
+              void setupAction.run(() => runSetupCommand(action.command), action.failure)
             }
           >
             {action.label}
@@ -404,7 +401,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
         />
         <div {...stylex.props(styles.liveText)}>
           <button type="button" onClick={onOpen} {...stylex.props(styles.liveTitle)}>
-            {titleText(meeting)}
+            {titleText(meeting, locale)}
           </button>
           <span {...stylex.props(styles.liveMeta)}>
             {statusView(status, locale).label} · <StatusClock meeting={meeting} />
@@ -431,7 +428,7 @@ function OverviewPanel({ meeting }: { meeting: Meeting }) {
       {...helpAnchor("meetings.overview")}
       {...stylex.props(styles.aside)}
     >
-      <h2 {...stylex.props(styles.asideTitle)}>{titleText(meeting)}</h2>
+      <h2 {...stylex.props(styles.asideTitle)}>{titleText(meeting, locale)}</h2>
       <p {...stylex.props(styles.asideWhen)}>{meetingWhen(meeting, locale)}</p>
       <hr {...stylex.props(styles.asideRule)} />
       <h3 {...stylex.props(styles.overviewLabel)}>{t(locale, "meetingsOverview")}</h3>
@@ -575,7 +572,7 @@ function MeetingsPage({
   const { meetingShortcut } = snapshot.settings;
   const setup = meetingsChecklist(snapshot, {
     tried: meetings.length > 0,
-    shortcut: meetingShortcut && shortcutLabel(meetingShortcut, keyboard),
+    shortcut: meetingShortcut && shortcutLabel(meetingShortcut, keyboard, locale),
   });
   const summaryModel = summaryModelRow(snapshot);
   const opened = meetings.find(({ id }) => id === openId);

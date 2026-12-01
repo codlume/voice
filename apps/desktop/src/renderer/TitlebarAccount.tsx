@@ -4,21 +4,26 @@ import { UserIcon } from "lucide-react";
 import { useRef } from "react";
 
 import type { AccountState } from "../shared/api.ts";
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import { accountName } from "./accountView.ts";
 import { Avatar } from "./Avatar.tsx";
 import { transitionHidden } from "./ConfirmDialog.tsx";
 import { HiddenEmail } from "./HiddenEmail.tsx";
+import { useLocale } from "./locale.tsx";
 import { surfaces } from "./surfaces.ts";
 import { titlebar } from "./titlebar.ts";
 import { color, leading, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";
 
-const buttonLabels: Record<Exclude<AccountState["kind"], "unavailable" | "signedIn">, string> = {
-  restoring: "Account, checking sign-in",
-  signedOut: "Account, signed out",
-  signingIn: "Account, signing in",
-  error: "Account, sign-in failed",
+const buttonLabels: Record<
+  Exclude<AccountState["kind"], "unavailable" | "signedIn">,
+  PlainMessageKey
+> = {
+  restoring: "titlebarAccountRestoring",
+  signedOut: "titlebarAccountSignedOut",
+  signingIn: "titlebarAccountSigningIn",
+  error: "titlebarAccountError",
 };
 
 const styles = stylex.create({
@@ -91,8 +96,9 @@ function SignedInMenu({
   const { pending, error, run, clearError } = useAction();
   // The menu moves focus while it closes, so Account opens only after it has closed.
   const openAccountOnClose = useRef(false);
-  const title = accountName(account);
-  const label = `Account, ${title}`;
+  const locale = useLocale();
+  const title = accountName(account, locale);
+  const label = t(locale, "titlebarAccountNamed", { name: title });
   return (
     <Menu.Root
       onOpenChange={(open) => {
@@ -149,18 +155,18 @@ function SignedInMenu({
               }}
               className={itemClassName}
             >
-              Manage account
+              {t(locale, "titlebarManageAccount")}
             </Menu.Item>
             <Menu.Item
               closeOnClick={false}
               disabled={pending || account.deletion !== undefined}
               onClick={() => {
                 onSignOut();
-                void run(() => hubApi().signOut(), "Could not sign out.");
+                void run(() => hubApi().signOut(), t(locale, "titlebarSignOutFailed"));
               }}
               className={itemClassName}
             >
-              Sign out
+              {t(locale, "titlebarSignOut")}
             </Menu.Item>
             {error && (
               <p role="alert" {...stylex.props(styles.error)}>
@@ -182,6 +188,7 @@ export function TitlebarAccount({
   onOpenAccount: () => void;
 }) {
   const focusAfterSignOut = useRef(false);
+  const locale = useLocale();
   if (account.kind === "unavailable") return null;
   if (account.kind === "signedIn") {
     return (
@@ -194,7 +201,7 @@ export function TitlebarAccount({
       />
     );
   }
-  const label = buttonLabels[account.kind];
+  const label = t(locale, buttonLabels[account.kind]);
   return (
     <button
       ref={(button) => {

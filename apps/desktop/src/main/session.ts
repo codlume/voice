@@ -14,6 +14,7 @@ import type { DictationLanguage } from "../shared/dictation-language.ts";
 import type { Transcript } from "../shared/history.ts";
 import type { CaptureFailure } from "./protocol.ts";
 import type { TransformId } from "../shared/transforms.ts";
+import { uiText } from "./ui-text.ts";
 import {
   finalRewrite,
   rewrite,
@@ -132,11 +133,6 @@ export const IDLE_AFTER_PERMISSION_MS = 6000;
 // test-fixtures/helper-protocol.json, so a timeout means the text did not reach the app.
 export const INSERT_TIMEOUT_MS = 6500;
 export const COPY_TIMEOUT_MS = 2000;
-export const ASR_MISSING_MESSAGE = "Set up the speech model in Voice first";
-export const ASR_DOWNLOADING_MESSAGE = "The speech model is still downloading";
-export const HELPER_EXITED_MESSAGE = "Voice helper stopped";
-export const HELPER_TIMEOUT_MESSAGE = "Voice helper did not respond";
-export const TRANSCRIBE_GAVE_UP_MESSAGE = "Transcription did not finish";
 
 export const idle: Session = { phase: "idle" };
 
@@ -163,10 +159,10 @@ function start(
   hotkey: HotkeyTime,
 ): Step {
   if (asr === "missing" || asr === "failed") {
-    return finish(id, { kind: "failed", message: ASR_MISSING_MESSAGE });
+    return finish(id, { kind: "failed", message: uiText("sessionAsrMissing") });
   }
   if (asr === "downloading")
-    return finish(id, { kind: "failed", message: ASR_DOWNLOADING_MESSAGE });
+    return finish(id, { kind: "failed", message: uiText("sessionAsrDownloading") });
   return {
     state: { phase: "starting", id, mode, pressedAt: now },
     effects: [send({ type: "capture.start", id, hotkeyUptimeMs: hotkey.hotkeyUptimeMs })],
@@ -415,13 +411,13 @@ export function step(state: Session, event: SessionEvent, now: number): Step {
         return produced(uncleaned(state), lost, { type: "cancelCleanup", id: state.id });
       }
       if (state.phase === "inserting") return produced(state, lost);
-      return finish(state.id, { kind: "failed", message: HELPER_EXITED_MESSAGE });
+      return finish(state.id, { kind: "failed", message: uiText("sessionHelperStopped") });
     }
     case "timedOut": {
       if (state.phase === "starting") {
         return finish(
           state.id,
-          { kind: "failed", message: HELPER_TIMEOUT_MESSAGE },
+          { kind: "failed", message: uiText("sessionHelperTimeout") },
           send({ type: "capture.cancel", id: state.id }),
         );
       }
@@ -429,7 +425,7 @@ export function step(state: Session, event: SessionEvent, now: number): Step {
         if (!state.overdue) return { state: { ...state, overdue: true }, effects: [] };
         return finish(
           state.id,
-          { kind: "failed", message: TRANSCRIBE_GAVE_UP_MESSAGE },
+          { kind: "failed", message: uiText("sessionTranscribeGaveUp") },
           send({ type: "capture.detach", id: state.id }),
         );
       }

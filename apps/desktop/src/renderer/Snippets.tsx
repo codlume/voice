@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { lazy, Suspense, useEffect, useId } from "react";
 
 import type { DictionaryEntry } from "../shared/dictionary.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import {
   EXPANSION_MAX_LENGTH,
   snippetProblem,
@@ -9,6 +10,7 @@ import {
   type Snippet,
 } from "../shared/snippets.ts";
 import { Input } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import { CountedField, RecordList, type Copy } from "./RecordList.tsx";
 import { surfaces } from "./surfaces.ts";
 import { Switch } from "./Switch.tsx";
@@ -26,18 +28,18 @@ const local = stylex.create({
   editorLoading: { minHeight: snippetEditor.minHeight },
 });
 
-const copy: Copy = {
-  title: "Snippets",
-  subtitle: "Say a short phrase and Voice types the saved text, anywhere you dictate.",
-  hint: "Snippets type exactly what you saved. Cleanup never changes them.",
-  deleteTitle: "Delete snippet?",
+const copyFor = (locale: string | undefined): Copy => ({
+  title: t(locale, "snippetsTitle"),
+  subtitle: t(locale, "snippetsSubtitle"),
+  hint: t(locale, "snippetsHint"),
+  deleteTitle: t(locale, "snippetsDeleteTitle"),
   editor: {
-    add: { title: "Add snippet", save: "Add snippet" },
-    edit: { title: "Edit snippet", save: "Save changes" },
+    add: { title: t(locale, "snippetsAdd"), save: t(locale, "snippetsAdd") },
+    edit: { title: t(locale, "snippetsEditTitle"), save: t(locale, "recordsSaveChanges") },
   },
-  saveFailed: "Could not save this snippet. Try again.",
-  deleteFailed: "Could not delete this snippet. Try again.",
-};
+  saveFailed: t(locale, "snippetsSaveFailed"),
+  deleteFailed: t(locale, "snippetsDeleteFailed"),
+});
 
 export function Snippets({
   snippets,
@@ -46,12 +48,13 @@ export function Snippets({
   snippets: readonly Snippet[];
   dictionary: readonly DictionaryEntry[];
 }) {
+  const locale = useLocale();
   useEffect(() => {
     void loadSnippetEditor();
   }, []);
   return (
     <RecordList
-      copy={copy}
+      copy={copyFor(locale)}
       records={snippets}
       save={(next) => hubApi().updateSettings({ snippets: next })}
       blank={() => ({
@@ -62,19 +65,22 @@ export function Snippets({
         enabled: true,
       })}
       name={(snippet) => snippet.trigger}
-      example={{ title: "my email", detail: "name@example.com" }}
+      example={{
+        title: t(locale, "snippetsExampleTrigger"),
+        detail: t(locale, "snippetsExampleExpansion"),
+      }}
       row={(snippet) => ({
         title: snippet.trigger,
         detail: snippet.expansion,
         off: !snippet.enabled,
       })}
       normalize={(draft) => ({ ...draft, trigger: draft.trigger.trim() })}
-      problem={(snippet, others) => snippetProblem(snippet, others, dictionary)}
+      problem={(snippet, others) => snippetProblem(snippet, others, dictionary, locale)}
       wide
       renderFields={({ draft, edit, shown, message, submit, saveOnEnter }) => (
         <>
           <CountedField
-            label="Trigger"
+            label={t(locale, "snippetsTrigger")}
             length={draft.trigger.length}
             max={TRIGGER_MAX_LENGTH}
             problem={message("trigger")}
@@ -84,14 +90,14 @@ export function Snippets({
               maxLength={TRIGGER_MAX_LENGTH}
               autoComplete="off"
               spellCheck={false}
-              placeholder="my email"
+              placeholder={t(locale, "snippetsExampleTrigger")}
               invalid={shown?.field === "trigger"}
               onChange={(event) => edit({ trigger: event.currentTarget.value })}
               onKeyDown={saveOnEnter}
             />
           </CountedField>
           <CountedField
-            label="Expansion"
+            label={t(locale, "snippetsExpansion")}
             length={draft.expansion.length}
             max={EXPANSION_MAX_LENGTH}
             problem={message("expansion")}
@@ -111,7 +117,7 @@ export function Snippets({
       )}
       renderFooter={({ draft, edit }) => (
         <FooterSwitch
-          label="Enabled"
+          label={t(locale, "snippetsEnabled")}
           checked={draft.enabled}
           onChange={(enabled) => edit({ enabled })}
         />

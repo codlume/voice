@@ -2,7 +2,9 @@ import { useRender } from "@base-ui/react/use-render";
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { emailDecoy } from "./accountView.ts";
+import { useLocale } from "./locale.tsx";
 import { radius } from "./tokens.stylex.ts";
 
 const reducedMotion = "@media (prefers-reduced-motion: reduce)";
@@ -43,13 +45,14 @@ export function HiddenEmail({
   email: string;
   render?: useRender.RenderProp;
 }) {
+  const locale = useLocale();
   const [revealedEmail, setRevealedEmail] = useState<string | null>(null);
   const revealed = revealedEmail === email;
   return useRender({
     render,
     props: {
-      "aria-label": revealed ? undefined : "Show email",
-      title: revealed ? "Click to hide email" : "Click to reveal email",
+      "aria-label": revealed ? undefined : t(locale, "emailShow"),
+      title: t(locale, revealed ? "emailHide" : "emailReveal"),
       onClick: () => setRevealedEmail(revealed ? null : email),
       // Blurring the clickable element itself would blur its focus outline too.
       children: (

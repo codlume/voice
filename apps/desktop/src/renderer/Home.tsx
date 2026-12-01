@@ -115,13 +115,13 @@ function Setup({ snapshot, rows }: { snapshot: Snapshot; rows: readonly Checklis
 
 function Lede({ settings }: { settings: Settings }) {
   const locale = useLocale();
-  const hold = <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap>;
+  const hold = <Keycap>{hotkeyKeycap(settings.hotkey, locale)}</Keycap>;
   return (
     <p {...stylex.props(styles.lede)}>
       {settings.toggleHotkey
         ? messageNodes(locale, "homeLedeWithToggle", {
             hold,
-            toggle: <Keycap>{hotkeyKeycap(settings.toggleHotkey)}</Keycap>,
+            toggle: <Keycap>{hotkeyKeycap(settings.toggleHotkey, locale)}</Keycap>,
           })
         : messageNodes(locale, "homeLede", { hold })}
     </p>
@@ -138,7 +138,9 @@ function TryIt({ settings }: { settings: Settings }) {
       </label>
       <textarea
         id={id}
-        placeholder={t(locale, "homeTryItPlaceholder", { hotkey: hotkeyLabel(settings.hotkey) })}
+        placeholder={t(locale, "homeTryItPlaceholder", {
+          hotkey: hotkeyLabel(settings.hotkey, locale),
+        })}
         {...stylex.props(surfaces.control, surfaces.field, styles.textarea)}
       />
       {dictatesWithFn(settings) && <GlobeHint />}
@@ -159,7 +161,7 @@ function TryItLine({ settings }: { settings: Settings }) {
       />
       <span aria-hidden {...stylex.props(styles.lineHint)}>
         {messageNodes(locale, "homeTryItLineHint", {
-          hold: <Keycap>{hotkeyKeycap(settings.hotkey)}</Keycap>,
+          hold: <Keycap>{hotkeyKeycap(settings.hotkey, locale)}</Keycap>,
         })}
       </span>
     </label>

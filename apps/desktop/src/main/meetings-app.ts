@@ -11,15 +11,18 @@ import {
   type WebPreferences,
 } from "electron";
 
-import { Channel, type HtmlLang, type NotepadApi } from "../shared/api.ts";
-import { uiLocale } from "../shared/i18n/locale.ts";
+import {
+  Channel,
+  toNotepadSnapshot,
+  type NotepadApi,
+  type NotepadSnapshot,
+} from "../shared/api.ts";
 import {
   meetingToggle,
   parseMeetingId,
   meetingToggleLabels,
   type MeetingId,
   type MeetingToggle,
-  type NotepadState,
 } from "../shared/meetings.ts";
 import { writeFileAtomic } from "./atomic-file.ts";
 import type { Log } from "./diagnostics-scrub.ts";
@@ -143,18 +146,16 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     },
   });
 
-  function notepadState(): (NotepadState & HtmlLang) | null {
+  function notepadState(): NotepadSnapshot | null {
     const id = notepad.meetingId();
     const meeting = id && meetings.get(id);
     if (!meeting) return null;
-    const { settings, systemLanguages } = store.state;
-    const lang =
-      settings.dictationLanguage === "auto"
-        ? uiLocale(settings.uiLanguage, systemLanguages)
-        : settings.dictationLanguage;
-    return { meeting, prompt: promptFor(meeting, store.state.meeting), lang };
+    return toNotepadSnapshot(store.state, {
+      meeting,
+      prompt: promptFor(meeting, store.state.meeting),
+    });
   }
-  let sentNotepad: (NotepadState & HtmlLang) | null = null;
+  let sentNotepad: NotepadSnapshot | null = null;
   function syncNotepad() {
     if (notepad.meetingId() === null) return;
     const next = notepadState();

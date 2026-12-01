@@ -222,7 +222,7 @@ export function SystemSettings({
                 step={PAGE_ANIMATION_STEP_MS}
                 readout={(ms) => t(locale, "system.millisecondsReadout", { ms })}
                 label={t(locale, "system.pageAnimationDuration")}
-                valueText={(ms) => t(locale, "system.millisecondsValueText", { ms })}
+                valueText={(ms) => t(locale, "system.millisecondsValueText", { ms, count: ms })}
               />
             </div>
           </Row>

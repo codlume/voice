@@ -320,9 +320,7 @@ async function main() {
           ? { kind: "idle" }
           : {
               kind: "disabled",
-              reason: development
-                ? "Updates are disabled in development builds."
-                : "Updates are unavailable in this build.",
+              reason: uiText(development ? "updatesDisabledDevelopment" : "updatesUnavailable"),
             },
     },
     microphones: { kind: "loading" },

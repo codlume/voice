@@ -1,8 +1,10 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { t } from "../shared/i18n/catalog.ts";
 import type { MeetingBanner } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
+import { useLocale } from "./locale.tsx";
 import { color, leading, space, text } from "./tokens.stylex.ts";
 import { hubApi } from "./voice.ts";
 
@@ -29,6 +31,7 @@ const styles = stylex.create({
 });
 
 export function RestartNotice({ notice }: { notice: MeetingBanner | null }) {
+  const locale = useLocale();
   if (!notice) return null;
   return (
     <Card style={styles.notice}>
@@ -36,7 +39,7 @@ export function RestartNotice({ notice }: { notice: MeetingBanner | null }) {
         {notice.text}
       </p>
       <Button variant="secondary" onClick={() => void hubApi().dismissMeetingNotice(notice.key)}>
-        Dismiss
+        {t(locale, "meetingsDismiss")}
       </Button>
     </Card>
   );

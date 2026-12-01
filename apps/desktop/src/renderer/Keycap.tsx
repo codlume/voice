@@ -1,5 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { t } from "../shared/i18n/catalog.ts";
+import { useLocale } from "./locale.tsx";
 import { color, font, leading, radius, text } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
@@ -31,7 +33,8 @@ export function Keycap({ children }: { children: string }) {
 }
 
 export function Keys({ keys }: { keys: readonly string[] | null }) {
-  if (keys === null) return <span {...stylex.props(styles.none)}>No shortcut</span>;
+  const locale = useLocale();
+  if (keys === null) return <span {...stylex.props(styles.none)}>{t(locale, "keysNone")}</span>;
   return (
     <kbd {...stylex.props(styles.keys)}>
       {keys.map((key) => (

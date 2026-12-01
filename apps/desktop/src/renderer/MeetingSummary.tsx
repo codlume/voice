@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 
 import type { Speaker } from "../shared/meetings.ts";
+import { useLocale } from "./locale.tsx";
 import { inlineRuns, summaryBlocks, type Block } from "./meetingsView.ts";
 import { color, leading, radius, space, text as size } from "./tokens.stylex.ts";
 
@@ -41,7 +42,7 @@ const styles = stylex.create({
 });
 
 export function Inline({ text, speakers }: { text: string; speakers: readonly Speaker[] }) {
-  return inlineRuns(text, speakers).map((run) =>
+  return inlineRuns(text, speakers, useLocale()).map((run) =>
     run.name ? (
       <mark key={run.at} {...stylex.props(styles.name, run.bold && styles.bold)}>
         {run.text}

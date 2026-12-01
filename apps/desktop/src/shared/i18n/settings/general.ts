@@ -26,6 +26,7 @@ export const general = {
   "general.dictationLanguageTitle": "Spoken language",
   "general.dictationLanguageDetail":
     "Your choice guides speech recognition for your next dictation. Choose Auto-detect for multiple languages. Text cleanup is most thorough in English.",
+  "general.dictationLanguageAuto": "Auto-detect",
   "general.dictationLanguageSaveFailed": "Could not save dictation language.",
   "general.afterDictationSection": "After dictation",
   "general.clipboardTitle": "Copy transcript to clipboard",

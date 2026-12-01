@@ -10,7 +10,7 @@ import type {
 } from "../shared/api.ts";
 import { DEFAULT_SETTINGS, UPDATE_CHANNELS } from "../shared/api.ts";
 import {
-  dictationLanguages,
+  dictationLanguageOptions,
   systemDictationLanguage,
   type DictationLanguage,
 } from "../shared/dictation-language.ts";
@@ -178,7 +178,7 @@ export function GeneralSettings({
               id="setting-dictation-language"
               style={styles.select}
               value={settings.dictationLanguage}
-              options={dictationLanguages}
+              options={dictationLanguageOptions(locale)}
               onChange={changeLanguage}
             />
           </Row>
@@ -274,7 +274,7 @@ export function GeneralSettings({
                 {t(locale, "general.updateStatusTitle")}
               </span>
               <p role="status" aria-live="polite" {...stylex.props(styles.rowDetail)}>
-                {updateStatusText(updates.status)}
+                {updateStatusText(updates.status, locale)}
               </p>
               {channelAction.error && (
                 <p role="alert" {...stylex.props(pageStyles.error)}>

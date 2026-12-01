@@ -302,7 +302,7 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
         <div {...stylex.props(settings.row, styles.markRow)}>
           <Avatar identity={account} size={markSize} />
           <div {...stylex.props(styles.identity)}>
-            <span {...stylex.props(styles.name)}>{accountName(account)}</span>
+            <span {...stylex.props(styles.name)}>{accountName(account, locale)}</span>
             <span {...stylex.props(styles.signedInAs)}>
               {t(locale, "account.signedInAs")} <HiddenEmail email={account.email} />
             </span>

@@ -67,6 +67,7 @@ function fakeEngine({ wedged = false } = {}) {
 const engineProcess = (fork: ForkEngine, onLost: (message: string) => void) =>
   createEngineProcess<Echo, string>({
     name: "test model",
+    stoppedMessage: () => "The test model stopped unexpectedly.",
     modelPath,
     fork,
     decodeResult: Schema.decodeUnknownOption(Schema.String),

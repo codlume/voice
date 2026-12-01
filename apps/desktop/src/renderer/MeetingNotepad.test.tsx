@@ -3,7 +3,7 @@ import { act, useLayoutEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import type { HtmlLang, NotepadApi } from "../shared/api.ts";
+import type { NotepadApi, NotepadSnapshot } from "../shared/api.ts";
 import type {
   Meeting,
   MeetingId,
@@ -50,13 +50,17 @@ const said = (segmentId: string, text: string, source: "mic" | "system"): Transc
 
 const ok = async () => ({ kind: "ok", id }) as const;
 
-function fakeNotepad(first: NotepadState, transcript: TranscriptEntry[] = []) {
-  const notepadListeners = new Set<(state: (NotepadState & HtmlLang) | null) => void>();
+function fakeNotepad(
+  first: NotepadState,
+  transcript: TranscriptEntry[] = [],
+  languages: Pick<NotepadSnapshot, "lang" | "notesLang"> = { lang: "en", notesLang: "en" },
+) {
+  const notepadListeners = new Set<(state: NotepadSnapshot | null) => void>();
   const transcriptListeners = new Set<(change: MeetingTranscriptChange) => void>();
   const partialListeners = new Set<(partial: MeetingPartial) => void>();
   const api = {
     diagnosticsStartedAtLaunch: false,
-    getNotepad: async () => ({ ...first, lang: "en" }),
+    getNotepad: async () => ({ ...first, ...languages }),
     onNotepad: (listener) => {
       notepadListeners.add(listener);
       return () => notepadListeners.delete(listener);
@@ -84,7 +88,7 @@ function fakeNotepad(first: NotepadState, transcript: TranscriptEntry[] = []) {
     api,
     push: (state: NotepadState | null) =>
       act(() =>
-        notepadListeners.forEach((listener) => listener(state && { ...state, lang: "en" })),
+        notepadListeners.forEach((listener) => listener(state && { ...state, ...languages })),
       ),
     hear: (entries: TranscriptEntry[]) =>
       act(() => transcriptListeners.forEach((listener) => listener({ id, entries, revision: 1 }))),
@@ -274,6 +278,15 @@ describe("the notepad", () => {
     await act(async () => button("Keep recording")?.click());
     expect(api.dismissMeetingPrompt).toHaveBeenCalled();
     expect(api.stopMeeting).not.toHaveBeenCalled();
+  });
+
+  test("speaks the UI language while the notes keep the dictation language", async () => {
+    fakeNotepad({ meeting, prompt: null }, [], { lang: "pl-PL", notesLang: "en" });
+    await render();
+    expect(document.documentElement.lang).toBe("pl-PL");
+    expect(document.querySelector('[role="status"]')?.textContent).toBe("Nagrywanie");
+    await act(async () => button("Moje uwagi")?.click());
+    expect(thoughts().lang).toBe("en");
   });
 });
 

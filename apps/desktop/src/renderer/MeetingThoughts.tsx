@@ -43,10 +43,12 @@ export function ThoughtsEditor({
   meeting,
   save,
   look,
+  lang,
 }: {
   meeting: Meeting;
   save: (notes: string) => Promise<void>;
   look: "page" | "notepad";
+  lang?: string;
 }) {
   const thoughts = useThoughts(meeting, save);
   const locale = useLocale();
@@ -54,6 +56,7 @@ export function ThoughtsEditor({
     <>
       <textarea
         aria-label={t(locale, "meetingsMyThoughts")}
+        lang={lang}
         value={thoughts.text}
         placeholder={t(locale, "meetingsThoughtsPlaceholder")}
         onChange={(event) => thoughts.change(event.target.value)}

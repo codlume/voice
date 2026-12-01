@@ -1,5 +1,5 @@
 import { SPEAKER_TOKEN } from "@voice/cleanup/summary";
-import type { MessageKey } from "./i18n/catalog.ts";
+import { t, type MessageKey, type PlainMessageKey, type Translate } from "./i18n/catalog.ts";
 import type { Shortcut } from "./transforms.ts";
 
 export type MeetingId = string & { readonly __brand: "MeetingId" };
@@ -321,48 +321,48 @@ export type MeetingBanner = {
   dismissable: boolean;
 };
 
-function lostText(loss: AudioLoss | null): string {
-  const what =
-    loss === null
-      ? "Audio stopped coming in"
-      : loss.reason === "permission"
-        ? `Voice is no longer allowed to record ${loss.source === "mic" ? "the microphone" : "system audio"}`
-        : loss.source === "mic"
-          ? "The microphone stopped"
-          : "System audio stopped";
-  return `${what}, so the meeting is paused. Resume to keep recording.`;
+function lostKey(loss: AudioLoss | null): PlainMessageKey {
+  if (loss === null) return "noticeAudioStopped";
+  if (loss.reason === "permission") {
+    return loss.source === "mic" ? "noticeMicNotAllowed" : "noticeSystemAudioNotAllowed";
+  }
+  return loss.source === "mic" ? "noticeMicStopped" : "noticeSystemAudioStopped";
 }
 
 /** What a notice says, or null for one that only asks a question. */
-export function noticeText(notice: MeetingNotice): string | null {
+export function noticeText(notice: MeetingNotice, text: Translate): string | null {
   switch (notice.kind) {
     case "startFailed":
     case "resumeFailed":
       return notice.message;
     case "captureLost":
-      return lostText(notice.loss);
+      return text(lostKey(notice.loss));
     case "systemAudioMissing":
-      return notice.reason === "permission"
-        ? "Voice is not allowed to record system audio, so this meeting records only your microphone."
-        : "System audio could not be recorded, so this meeting records only your microphone.";
+      return text(
+        notice.reason === "permission" ? "noticeSystemAudioDenied" : "noticeSystemAudioFailed",
+      );
     case "restartBlocked":
-      return "A meeting is in progress, so Voice did not restart. Stop the meeting, then restart to install the update.";
+      return text("noticeRestartBlocked");
     case "maxLengthReached":
-      return "Recording stopped at the maximum length.";
+      return text("noticeMaxLengthReached");
     case "silenceStopped":
-      return "Recording stopped after 10 minutes without speech.";
+      return text("noticeSilenceStopped");
     case "atMaxLength":
-      return "This meeting is at its maximum length and cannot record more.";
+      return text("noticeAtMaxLength");
     case "finalPassFailed":
-      return notice.reason === "speakerModels"
-        ? "Speaker detection is not downloaded, so the final transcript could not be made. Download it in Set up Meetings, then try again. The live transcript and the audio are kept."
-        : "The final transcript could not be made. The live transcript is kept, and so is the audio until you try again or delete it.";
+      return text(
+        notice.reason === "speakerModels"
+          ? "noticeFinalPassNoSpeakerModels"
+          : "noticeFinalPassFailed",
+      );
     case "audioDeleteFailed":
-      return "Voice could not delete this meeting's audio. Delete audio to try again. Voice also tries again each time it opens.";
+      return text("noticeAudioDeleteFailed");
     case "summaryFailed":
-      return `The summary could not be written.${notice.message ? ` ${notice.message}` : ""}`;
+      return notice.message
+        ? text("meetingsSummaryFailed", { message: notice.message })
+        : text("noticeSummaryFailed");
     case "summaryReady":
-      return "Your summary is ready.";
+      return text("noticeSummaryReady");
     case "maxLengthSoon":
     case "silence":
       return null;
@@ -428,18 +428,28 @@ export const summarizesOnStop = (meeting: Meeting): boolean =>
 export const summaryStale = (meeting: Meeting): boolean =>
   meeting.summary.kind === "ready" && meeting.summary.summary.coversUntilMs < closedMs(meeting);
 
-export const titleText = (meeting: Meeting) => meeting.title ?? "Untitled meeting";
+export const titleText = (meeting: Meeting, locale?: string) =>
+  meeting.title ?? t(locale, "meetingsUntitled");
 
-export const YOU = "You";
-export const OTHERS = "Others";
+const NUMBERED_LABEL = /^Speaker (\d+)$/u;
 
-export const speakerDisplayName = (speaker: Speaker) => speaker.name ?? speaker.label;
+export function speakerLabel({ label }: Speaker, locale?: string): string {
+  const number = NUMBERED_LABEL.exec(label)?.[1];
+  return number === undefined ? label : t(locale, "meetingsSpeakerNumber", { number });
+}
+
+export const speakerDisplayName = (speaker: Speaker, locale?: string): string =>
+  speaker.name ?? speakerLabel(speaker, locale);
 
 /** Who spoke a segment: You, a speaker's name or label, or Others before diarization. */
-export function speakerName(segment: Segment, speakers: readonly Speaker[]): string {
-  if (segment.source === "mic") return YOU;
+export function speakerName(
+  segment: Segment,
+  speakers: readonly Speaker[],
+  locale?: string,
+): string {
+  if (segment.source === "mic") return t(locale, "meetingsYou");
   const speaker = speakers.find(({ id }) => id === segment.speakerId);
-  return speaker ? speakerDisplayName(speaker) : OTHERS;
+  return speaker ? speakerDisplayName(speaker, locale) : t(locale, "meetingsOthers");
 }
 
 export { SPEAKER_TOKEN } from "@voice/cleanup/summary";
@@ -449,14 +459,17 @@ export const YOU_ID = "you";
 export const OTHERS_ID = "others";
 
 /** The name a summary token stands for; an id the meeting no longer has reads as Others. */
-export function tokenName(id: string, speakers: readonly Speaker[]): string {
-  if (id === YOU_ID) return YOU;
+export function tokenName(id: string, speakers: readonly Speaker[], locale?: string): string {
+  if (id === YOU_ID) return t(locale, "meetingsYou");
   const speaker = speakers.find((candidate) => candidate.id === id);
-  return speaker ? speakerDisplayName(speaker) : OTHERS;
+  return speaker ? speakerDisplayName(speaker, locale) : t(locale, "meetingsOthers");
 }
 
-export const resolveSpeakerTokens = (markdown: string, speakers: readonly Speaker[]) =>
-  markdown.replace(SPEAKER_TOKEN, (_token, id: string) => tokenName(id, speakers));
+export const resolveSpeakerTokens = (
+  markdown: string,
+  speakers: readonly Speaker[],
+  locale?: string,
+) => markdown.replace(SPEAKER_TOKEN, (_token, id: string) => tokenName(id, speakers, locale));
 
 /** Sets or, when blank, clears the user's name for one speaker. */
 export function renameSpeaker(meeting: Meeting, id: SpeakerId, text: string): Meeting {
@@ -570,17 +583,23 @@ function fold(text: string): { folded: string; from: number[] } {
   return { folded, from };
 }
 
-const summaryText = (markdown: string, speakers: readonly Speaker[]) =>
-  resolveSpeakerTokens(markdown, speakers)
+const summaryText = (markdown: string, speakers: readonly Speaker[], locale?: string) =>
+  resolveSpeakerTokens(markdown, speakers, locale)
     .replace(/^#+\s*/gm, "")
     .replace(/^\s*-\s+/gm, "")
     .replaceAll("**", "");
 
 /** The transcript as search reads it: each line with the name of whoever said it. */
-export const spokenText = (meeting: Meeting, transcript: readonly TranscriptEntry[]): string =>
+export const spokenText = (
+  meeting: Meeting,
+  transcript: readonly TranscriptEntry[],
+  locale?: string,
+): string =>
   transcript
     .flatMap((entry) =>
-      entry.kind === "segment" ? [`${speakerName(entry, meeting.speakers)}: ${entry.text}`] : [],
+      entry.kind === "segment"
+        ? [`${speakerName(entry, meeting.speakers, locale)}: ${entry.text}`]
+        : [],
     )
     .join("\n");
 
@@ -592,12 +611,13 @@ export function searchMeeting(
   meeting: Meeting,
   spoken: string,
   query: string,
+  locale?: string,
 ): MeetingSearchHit | null {
   const needle = foldText(query.trim());
   if (needle === "") return null;
   const summary =
     meeting.summary.kind === "ready"
-      ? summaryText(meeting.summary.summary.markdown, meeting.speakers)
+      ? summaryText(meeting.summary.summary.markdown, meeting.speakers, locale)
       : "";
   const fields: [MeetingSearchField, string][] = [
     ["title", meeting.title ?? ""],

@@ -27,8 +27,11 @@ const capitalized = (text: string, locale?: string) =>
 export const relativeDay = (days: number, locale?: string) =>
   capitalized(relativeTime(locale).format(days, "day"), locale);
 
-export const endonym = (language: string) =>
-  capitalized(
-    new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language,
-    language,
-  );
+const languageNames = perLocale(
+  (locale) => new Intl.DisplayNames([locale ?? "en"], { type: "language" }),
+);
+
+export const languageName = (language: string, locale?: string) =>
+  capitalized(languageNames(locale).of(language) ?? language, locale);
+
+export const endonym = (language: string) => languageName(language, language);

@@ -32,6 +32,7 @@ import {
 
 import iconUrl from "../../build/icon.svg";
 import type { Snapshot } from "../shared/api.ts";
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import type { OpenMeetingRequest } from "../shared/meetings.ts";
 import type { HistoryState } from "../shared/history.ts";
 import { TITLEBAR_HEIGHT, trafficLightsInset } from "../shared/titlebar.ts";
@@ -44,7 +45,8 @@ import { GeneralSettings } from "./GeneralSettings.tsx";
 import { Home } from "./Home.tsx";
 import { Insights } from "./Insights.tsx";
 import { Keycap } from "./Keycap.tsx";
-import { helpFor } from "./help.ts";
+import { useLocale } from "./locale.tsx";
+import { viewHelp } from "./help.ts";
 import { HelpContext, helpClosed, HelpPopover, type HelpState } from "./HelpPopover.tsx";
 import { Meetings } from "./Meetings.tsx";
 import { ModelsSettings } from "./ModelsSettings.tsx";
@@ -73,30 +75,37 @@ import { SidebarUpdates } from "./Updates.tsx";
 import { hubApi } from "./voice.ts";
 import { color, elevation, font, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 
+type NavGroups<Id extends string> = readonly (readonly {
+  id: Id;
+  label: PlainMessageKey;
+  icon: LucideIcon;
+  badge?: PlainMessageKey;
+}[])[];
+
 const appPageGroups = [
   [
-    { id: "home", label: "Home", icon: HouseIcon },
-    { id: "meetings", label: "Meetings", icon: UsersIcon, badge: "Beta" },
-    { id: "insights", label: "Insights", icon: ChartColumnIcon },
-    { id: "style", label: "Style", icon: PenLineIcon },
-    { id: "transforms", label: "Transforms", icon: WandSparklesIcon },
-    { id: "snippets", label: "Snippets", icon: TextQuoteIcon },
-    { id: "dictionary", label: "Dictionary", icon: BookAIcon },
+    { id: "home", label: "navHome", icon: HouseIcon },
+    { id: "meetings", label: "navMeetings", icon: UsersIcon, badge: "navBeta" },
+    { id: "insights", label: "navInsights", icon: ChartColumnIcon },
+    { id: "style", label: "navStyle", icon: PenLineIcon },
+    { id: "transforms", label: "navTransforms", icon: WandSparklesIcon },
+    { id: "snippets", label: "navSnippets", icon: TextQuoteIcon },
+    { id: "dictionary", label: "navDictionary", icon: BookAIcon },
   ],
 ] as const;
 
 const settingsPageGroups = [
   [
-    { id: "general", label: "General", icon: SlidersHorizontalIcon },
-    { id: "system", label: "System", icon: MonitorIcon },
-    { id: "models", label: "Models", icon: BoxIcon },
-    { id: "shortcuts", label: "Shortcuts", icon: KeyboardIcon },
+    { id: "general", label: "navGeneral", icon: SlidersHorizontalIcon },
+    { id: "system", label: "navSystem", icon: MonitorIcon },
+    { id: "models", label: "navModels", icon: BoxIcon },
+    { id: "shortcuts", label: "navShortcuts", icon: KeyboardIcon },
   ],
   [
-    { id: "account", label: "Account", icon: UserIcon },
-    { id: "privacy", label: "Data and Privacy", icon: ShieldCheckIcon },
+    { id: "account", label: "navAccount", icon: UserIcon },
+    { id: "privacy", label: "navPrivacy", icon: ShieldCheckIcon },
   ],
-] as const;
+] as const satisfies NavGroups<string>;
 
 const appPages = appPageGroups.flat();
 const widePages: ReadonlySet<AppPage> = new Set(["meetings"]);
@@ -517,11 +526,12 @@ function NavItems<Id extends string>({
   showShortcut,
   onSelect,
 }: {
-  groups: readonly (readonly { id: Id; label: string; icon: LucideIcon; badge?: string }[])[];
+  groups: NavGroups<Id>;
   current: Id;
   showShortcut: boolean;
   onSelect: (id: Id) => void;
 }) {
+  const locale = useLocale();
   let index = 0;
   return groups.map((items, groupIndex) => (
     <Fragment key={items[0]?.id}>
@@ -529,9 +539,9 @@ function NavItems<Id extends string>({
       {items.map(({ id, label, icon, badge }) => (
         <NavItem
           key={id}
-          label={label}
+          label={t(locale, label)}
           icon={icon}
-          badge={badge}
+          badge={badge && t(locale, badge)}
           shortcut={jumpShortcuts[index++]}
           current={current === id}
           showShortcut={showShortcut}
@@ -573,6 +583,7 @@ function Titlebar({ zoomLevel, children }: { zoomLevel: number; children: ReactN
 
 /** What the Voice window draws until the first snapshot and history arrive. */
 export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: boolean }) {
+  const locale = useLocale();
   return (
     <div {...stylex.props(styles.shell)}>
       <Titlebar zoomLevel={0}>
@@ -585,7 +596,7 @@ export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: 
             {appPages.map(({ id, label }) => (
               <span key={id} {...stylex.props(styles.skeletonRow)}>
                 <Skeleton width={`${navIconSize}px`} height={`${navIconSize}px`} />
-                <Skeleton width={`${label.length * 7 + 16}px`} height="12px" />
+                <Skeleton width={`${t(locale, label).length * 7 + 16}px`} height="12px" />
               </span>
             ))}
           </div>
@@ -599,7 +610,7 @@ export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: 
       </div>
       <main
         aria-busy="true"
-        aria-label="Loading"
+        aria-label={t(locale, "shellLoading")}
         {...stylex.props(styles.main, collapsed && styles.mainBesideCollapsed)}
       >
         <div {...stylex.props(styles.column, styles.skeletonPage)}>
@@ -619,8 +630,10 @@ export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: 
 
 type SettingsModalState = { open: boolean; section: SettingsPage };
 
-const sectionLabel = (id: SettingsPage) =>
-  settingsPages.find((page) => page.id === id)?.label ?? "";
+const sectionLabel = (id: SettingsPage, locale: string | undefined) => {
+  const page = settingsPages.find((candidate) => candidate.id === id);
+  return page ? t(locale, page.label) : "";
+};
 
 function jumpBindings<Id extends string>(
   pages: readonly { id: Id }[],
@@ -651,6 +664,7 @@ function SettingsModal({
     scrollerRef.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react/exhaustive-effect-dependencies
   }, [state.section]);
+  const locale = useLocale();
   const SectionView = settingsPageViews[state.section];
   return (
     <Dialog.Root
@@ -691,7 +705,7 @@ function SettingsModal({
           >
             <div {...stylex.props(styles.settingsNav)}>
               <nav
-                aria-label="Settings"
+                aria-label={t(locale, "shellSettings")}
                 {...stylex.props(styles.nav, navHighlightAt(settingsPageGroups, state.section))}
               >
                 <NavItems
@@ -705,15 +719,17 @@ function SettingsModal({
             <div {...stylex.props(styles.settingsContent)}>
               <div {...stylex.props(styles.settingsHeader)}>
                 <Dialog.Title render={<h2 />} {...stylex.props(styles.breadcrumb)}>
-                  <span {...stylex.props(styles.breadcrumbParent)}>Settings</span>
+                  <span {...stylex.props(styles.breadcrumbParent)}>
+                    {t(locale, "shellSettings")}
+                  </span>
                   <span aria-hidden="true" {...stylex.props(styles.breadcrumbParent)}>
                     /
                   </span>
-                  <span>{sectionLabel(state.section)}</span>
+                  <span>{sectionLabel(state.section, locale)}</span>
                 </Dialog.Title>
                 <Dialog.Close
-                  aria-label="Close settings"
-                  title="Close settings (Esc)"
+                  aria-label={t(locale, "shellCloseSettings")}
+                  title={t(locale, "shellCloseSettingsTitle")}
                   {...stylex.props(titlebar.button)}
                 >
                   <XIcon size={navIconSize} />
@@ -783,7 +799,7 @@ export function HubShell({
   const [shown, setShown] = useState({ page: appPage, rises: false });
   if (shown.page !== appPage) {
     setShown({ page: appPage, rises: true });
-    if (help.kind !== "closed") setHelp(helpFor(appPage) ? { kind: "list" } : helpClosed);
+    if (help.kind !== "closed") setHelp(viewHelp[appPage] ? { kind: "list" } : helpClosed);
     if (appPage !== "meetings") setOpenMeeting(null);
   }
   if (help.kind !== "closed" && helpButton === null && helpButtonOn?.page === appPage) {
@@ -837,7 +853,8 @@ export function HubShell({
   useMeetingShortcut(snapshot.settings.meetingShortcut, () => void hubApi().toggleMeeting());
   const commandHeld = useCommandHeld(snapshot.settings);
 
-  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const locale = useLocale();
+  const toggleLabel = t(locale, collapsed ? "shellExpandSidebar" : "shellCollapseSidebar");
   const view: PageView = {
     snapshot,
     history,
@@ -901,12 +918,12 @@ export function HubShell({
             />
             <button
               type="button"
-              aria-label="Settings"
+              aria-label={t(locale, "shellSettings")}
               onClick={() => openSettings("general")}
               {...stylex.props(styles.navItem)}
             >
               <SettingsIcon size={navIconSize} {...stylex.props(styles.icon)} />
-              <span {...stylex.props(styles.label)}>Settings</span>
+              <span {...stylex.props(styles.label)}>{t(locale, "shellSettings")}</span>
               <span aria-hidden="true" {...stylex.props(styles.trailing)}>
                 <Keycap>{shortcuts.openSettings.hint}</Keycap>
               </span>

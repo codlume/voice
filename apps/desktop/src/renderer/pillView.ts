@@ -143,7 +143,7 @@ function promptText(
   switch (prompt?.kind) {
     case "startedByMistake":
     case "silence":
-      return promptTitles[prompt.kind];
+      return t(locale, promptTitles[prompt.kind]);
     case "maxLengthSoon":
       return t(locale, "flowBarRecordingEnds", { count: minutesLeft(prompt.endsAt, now) });
     default:
@@ -160,7 +160,7 @@ function meetingView(
   if (asking !== null) {
     return meeting(status.kind === "recording" ? "recordingPrompt" : "prompt", asking);
   }
-  const { label } = statusView(status);
+  const { label } = statusView(status, locale);
   switch (status.kind) {
     case "starting":
     case "finishing":
@@ -170,7 +170,7 @@ function meetingView(
     case "paused":
       return meeting("paused", `${label} · ${clock(closedMs)}`);
     case "confirmingShort":
-      return meeting("prompt", promptTitles.startedByMistake);
+      return meeting("prompt", t(locale, promptTitles.startedByMistake));
   }
 }
 

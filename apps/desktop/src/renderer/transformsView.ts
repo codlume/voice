@@ -107,7 +107,7 @@ export function restoreDescription(
   const withheld = BUILT_IN_TRANSFORMS.flatMap((builtIn) => {
     const holder = customHolderOf(builtIn, items);
     if (builtIn.shortcut === null || holder === null) return [];
-    const shortcut = shortcutLabel(builtIn.shortcut, layout);
+    const shortcut = shortcutLabel(builtIn.shortcut, layout, locale);
     return [
       t(locale, "transformsRestoreWithheld", { name: builtIn.name, shortcut, holder: holder.name }),
     ];

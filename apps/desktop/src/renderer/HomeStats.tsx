@@ -152,12 +152,12 @@ function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void
       <span {...stylex.props(styles.statList)}>
         <Stat
           value={view ? view.totalWords.toLocaleString(locale) : "–"}
-          label={t(locale, "homeStatsWords")}
+          label={t(locale, "homeStatsWords", { count: view?.totalWords ?? 0 })}
         />
         <Stat value={view?.pace ? String(view.pace.wpm) : "–"} label={t(locale, "insightsWpm")} />
         <Stat
           value={view ? String(view.streak.current) : "–"}
-          label={t(locale, "homeStatsStreak")}
+          label={t(locale, "homeStatsStreak", { count: view?.streak.current ?? 0 })}
         />
       </span>
     </InsightsLink>

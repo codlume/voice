@@ -17,6 +17,7 @@ import {
   type MeetingEffect,
   type MeetingEvent,
 } from "./meeting-lifecycle.ts";
+import { uiText } from "./ui-text.ts";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b" as MeetingId;
 const MIN = 60_000;
@@ -419,8 +420,8 @@ describe("meeting lifecycle", () => {
     ]);
     const notice = { kind: "finalPassFailed", reason: "speakerModels" } as const;
     expect(effects).toContainEqual({ type: "notify", notice });
-    expect(noticeText(notice)).toContain("Download it in Set up Meetings, then try again.");
-    expect(noticeText({ ...notice, reason: "other" })).not.toContain("Speaker detection");
+    expect(noticeText(notice, uiText)).toContain("Download it in Set up Meetings, then try again.");
+    expect(noticeText({ ...notice, reason: "other" }, uiText)).not.toContain("Speaker detection");
   });
 
   test("a failed final pass keeps the live transcript and the audio until the user retries or deletes it", () => {

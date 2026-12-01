@@ -1,4 +1,5 @@
 import type { Hotkey, OptionCharacters } from "../shared/api.ts";
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import { codeForKeycode, keycodeForCode, typesCharacter, usLabel } from "../shared/keycodes.ts";
 import {
   MODIFIERS,
@@ -25,6 +26,7 @@ const GLYPHS: Record<Modifier, string> = { control: "⌃", option: "⌥", shift:
 
 const RESERVED_WITH_COMMAND = new Set(["c", "v", "x", "z", "a", "q", "w"]);
 const TAB = keycodeForCode("Tab");
+const SPACE = keycodeForCode("Space");
 
 const MODIFIER_CODES = new Set([
   "ShiftLeft",
@@ -50,23 +52,28 @@ export const heldModifiers = (press: Omit<KeyPress, "code">): Modifier[] =>
       })[modifier],
   );
 
-export function keyLabel(keycode: number, layout: KeyboardLayout | null): string {
+export function keyLabel(keycode: number, layout: KeyboardLayout | null, locale?: string): string {
   const code = codeForKeycode(keycode);
   const typed = code === null ? undefined : layout?.get(code);
   if (typed !== undefined && typed.trim().length === 1) return typed.toUpperCase();
-  return usLabel(keycode) ?? `Key ${keycode}`;
+  if (keycode === SPACE) return t(locale, "shortcuts.keySpace");
+  return usLabel(keycode) ?? t(locale, "shortcuts.keyNumbered", { keycode: String(keycode) });
 }
 
 export const modifierKeys = (modifiers: readonly Modifier[]): string[] =>
   modifiers.map((modifier) => GLYPHS[modifier]);
 
-export const shortcutKeys = (shortcut: Shortcut, layout: KeyboardLayout | null): string[] => [
-  ...modifierKeys(shortcut.modifiers),
-  keyLabel(shortcut.keycode, layout),
-];
+export const shortcutKeys = (
+  shortcut: Shortcut,
+  layout: KeyboardLayout | null,
+  locale?: string,
+): string[] => [...modifierKeys(shortcut.modifiers), keyLabel(shortcut.keycode, layout, locale)];
 
-export const shortcutLabel = (shortcut: Shortcut, layout: KeyboardLayout | null): string =>
-  shortcutKeys(shortcut, layout).join("");
+export const shortcutLabel = (
+  shortcut: Shortcut,
+  layout: KeyboardLayout | null,
+  locale?: string,
+): string => shortcutKeys(shortcut, layout, locale).join("");
 
 function isReserved({ keycode, modifiers }: Shortcut, layout: KeyboardLayout | null): boolean {
   if (!modifiers.includes("command")) return false;
@@ -81,10 +88,11 @@ function isReserved({ keycode, modifiers }: Shortcut, layout: KeyboardLayout | n
   );
 }
 
-export const MEETING_SHORTCUT_TITLE = "Start or stop a meeting";
-
-export const meetingShortcutHolder = (shortcut: Shortcut | null): ShortcutHolder => ({
-  name: MEETING_SHORTCUT_TITLE,
+export const meetingShortcutHolder = (
+  shortcut: Shortcut | null,
+  locale?: string,
+): ShortcutHolder => ({
+  name: t(locale, "shortcuts.meetingShortcutTitle"),
   shortcut,
 });
 
@@ -99,9 +107,11 @@ export function capture(
   {
     others,
     layout,
+    locale,
   }: {
     others: readonly ShortcutHolder[];
     layout: KeyboardLayout | null;
+    locale?: string | undefined;
   },
 ): Capture {
   if (press.code === "Tab" && !press.ctrlKey && !press.altKey && !press.metaKey) {
@@ -112,24 +122,28 @@ export function capture(
   const modifiers = heldModifiers(press);
   if (MODIFIER_CODES.has(press.code)) return { kind: "pending", modifiers };
   const keycode = keycodeForCode(press.code);
-  if (keycode === null)
-    return { kind: "refused", message: "This key can't be part of a shortcut." };
+  if (keycode === null) return { kind: "refused", message: t(locale, "shortcuts.keyUnsupported") };
   const shortcut = parseShortcut({ keycode, modifiers });
   if (shortcut === null) {
-    return { kind: "refused", message: "Hold Control, Option or Command with the key." };
+    return { kind: "refused", message: t(locale, "shortcuts.needsModifier") };
   }
-  const label = shortcutLabel(shortcut, layout);
+  const label = shortcutLabel(shortcut, layout, locale);
   if (isReserved(shortcut, layout)) {
-    return { kind: "refused", message: `${label} is a system shortcut. Choose another.` };
+    return { kind: "refused", message: t(locale, "shortcuts.systemShortcut", { shortcut: label }) };
   }
   const holder = others.find((other) => other.shortcut && sameShortcut(other.shortcut, shortcut));
-  if (holder) return { kind: "refused", message: `${holder.name} already uses ${label}.` };
+  if (holder) {
+    return {
+      kind: "refused",
+      message: t(locale, "shortcuts.alreadyUsed", { name: holder.name, shortcut: label }),
+    };
+  }
   return { kind: "recorded", shortcut };
 }
 
-const SIDES: readonly { modifier: Modifier; hotkey: Hotkey; name: string }[] = [
-  { modifier: "option", hotkey: "rightOption", name: "Option" },
-  { modifier: "command", hotkey: "rightCommand", name: "Command" },
+const SIDES: readonly { modifier: Modifier; hotkey: Hotkey; note: PlainMessageKey }[] = [
+  { modifier: "option", hotkey: "rightOption", note: "shortcuts.rightOptionDictates" },
+  { modifier: "command", hotkey: "rightCommand", note: "shortcuts.rightCommandDictates" },
 ];
 
 export function shortcutNotes(
@@ -137,13 +151,12 @@ export function shortcutNotes(
   dictationKeys: readonly Hotkey[],
   optionCharacters: OptionCharacters,
   layout: KeyboardLayout | null,
+  locale?: string,
 ): string[] {
   const { keycode, modifiers } = shortcut;
   const notes = SIDES.filter(
     ({ modifier, hotkey }) => modifiers.includes(modifier) && dictationKeys.includes(hotkey),
-  ).map(
-    ({ name }) => `Right ${name} starts dictation. This shortcut fires from the left ${name} key.`,
-  );
+  ).map(({ note }) => t(locale, note));
   const takesCharacter =
     typesCharacter(keycode) &&
     modifiers.includes("option") &&
@@ -153,8 +166,11 @@ export function shortcutNotes(
     const character = modifiers.includes("shift") ? undefined : optionCharacters[keycode];
     notes.push(
       character === undefined
-        ? "Option shortcuts replace the character this combination types in other apps."
-        : `${shortcutLabel(shortcut, layout)} types ${character} on your keyboard layout. This shortcut replaces it in other apps.`,
+        ? t(locale, "shortcuts.optionReplacesCharacter")
+        : t(locale, "shortcuts.optionTypesCharacter", {
+            shortcut: shortcutLabel(shortcut, layout, locale),
+            character,
+          }),
     );
   }
   return notes;
@@ -176,14 +192,23 @@ function accentedOwnLetters(optionCharacters: OptionCharacters, layout: Keyboard
     .map(({ typed }) => typed);
 }
 
-const joinNaturally = (items: readonly string[]): string =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+const joinNaturally = (items: readonly string[], locale: string | undefined): string =>
+  items.length < 2
+    ? items.join("")
+    : t(locale, "shortcuts.listAnd", {
+        items: items.slice(0, -1).join(", "),
+        last: items.at(-1) ?? "",
+      });
 
 export function rightOptionNote(
   optionCharacters: OptionCharacters,
   layout: KeyboardLayout | null,
+  locale?: string,
 ): string {
   const examples = accentedOwnLetters(optionCharacters, layout).slice(0, 3);
-  const like = examples.length === 0 ? "" : ` like ${joinNaturally(examples)}`;
-  return `Right Option with a letter types characters${like} on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.`;
+  return examples.length === 0
+    ? t(locale, "shortcuts.rightOptionNote")
+    : t(locale, "shortcuts.rightOptionNoteExamples", {
+        examples: joinNaturally(examples, locale),
+      });
 }

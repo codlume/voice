@@ -51,15 +51,14 @@ import {
   type HelperEvent,
 } from "./protocol.ts";
 import {
-  ASR_MISSING_MESSAGE,
   IDLE_AFTER_INSERTED_MS,
   IDLE_AFTER_OTHER_MS,
   COPY_TIMEOUT_MS,
   INSERT_TIMEOUT_MS,
-  TRANSCRIBE_GAVE_UP_MESSAGE,
   idle,
   type SessionEvent,
 } from "./session.ts";
+import { uiText } from "./ui-text.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
@@ -484,7 +483,7 @@ describe("createDictation", () => {
     expect(h.entries).toEqual([{ message: "hotkey tap installed", level: "info" }]);
   });
 
-  test.each(dictationLanguages)("passes $label to speech recognition", ({ value }) => {
+  test.each(dictationLanguages)("passes %s to speech recognition", (value) => {
     const h = harness({ dictationLanguage: value });
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
     expect(h.commands).toEqual([
@@ -1090,7 +1089,7 @@ describe("createDictation", () => {
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
     expect(h.reports).toHaveLength(2);
     expect(h.reports[1]).toEqual({
-      outcome: { kind: "failed", message: ASR_MISSING_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionAsrMissing") },
       finishedAt: Date.now(),
       capture: null,
     });
@@ -1104,11 +1103,11 @@ describe("createDictation", () => {
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
     expect(h.store.state.session).toMatchObject({
       phase: "done",
-      outcome: { kind: "failed", message: ASR_MISSING_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionAsrMissing") },
     });
     expect(h.reports).toHaveLength(2);
     expect(h.reports[1]).toEqual({
-      outcome: { kind: "failed", message: ASR_MISSING_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionAsrMissing") },
       finishedAt: Date.now(),
       capture: null,
     });
@@ -1352,12 +1351,10 @@ describe("createDictation", () => {
 
   test.each(
     dictationLanguages
-      .filter(({ value }) => value !== "en")
-      .flatMap(({ value, label }) =>
-        (["NFC", "NFD"] as const).map((form) => ({ value, label, form })),
-      ),
+      .filter((value) => value !== "en")
+      .flatMap((value) => (["NFC", "NFD"] as const).map((form) => ({ value, form }))),
   )(
-    "$label preserves the original $form Unicode transcript through insertion",
+    "$value preserves the original $form Unicode transcript through insertion",
     async ({ value, form }) => {
       const h = harness({ dictationLanguage: value });
       const raw =
@@ -2189,7 +2186,7 @@ describe("createDictation", () => {
     expect(h.store.state.session).toEqual({
       phase: "done",
       id,
-      outcome: { kind: "failed", message: TRANSCRIBE_GAVE_UP_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionTranscribeGaveUp") },
     });
     expect(h.commands.at(-1)).toEqual({ type: "capture.detach", id });
     h.helper.transcript(id, "late words");

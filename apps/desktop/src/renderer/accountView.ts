@@ -1,15 +1,15 @@
 import type { AccountIdentity, AccountName, AccountState } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 
-const UNNAMED_ACCOUNT = "Google account";
+const GOOGLE_INITIAL = "G";
 
 export function initials({ firstName, lastName }: AccountName): string {
   const letters = [firstName, lastName].map((part) => [...part.trim()][0] ?? "").join("");
-  return (letters || UNNAMED_ACCOUNT.charAt(0)).toUpperCase();
+  return (letters || GOOGLE_INITIAL).toUpperCase();
 }
 
-export function accountName(identity: AccountIdentity): string {
-  return identity.name.trim() || UNNAMED_ACCOUNT;
+export function accountName(identity: AccountIdentity, locale?: string): string {
+  return identity.name.trim() || t(locale, "accountUnnamed");
 }
 
 export function accountRow(

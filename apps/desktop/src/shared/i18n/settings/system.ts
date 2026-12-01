@@ -31,7 +31,7 @@ export const system = {
   "system.pageAnimationsDetail": "Set how fast pages and the sidebar move.",
   "system.millisecondsReadout": "{ms} ms",
   "system.pageAnimationDuration": "Page animation duration",
-  "system.millisecondsValueText": "{ms} milliseconds",
+  "system.millisecondsValueText": { one: "{ms} millisecond", other: "{ms} milliseconds" },
   "system.reducedMotionHint":
     "Reduce motion is on in your system settings, so pages change without animation.",
   "system.replayPageAnimationPreview": "Replay page animation preview",

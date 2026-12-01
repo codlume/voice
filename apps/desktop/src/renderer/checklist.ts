@@ -10,7 +10,6 @@ import type {
 import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { uiLocale } from "../shared/i18n/locale.ts";
 import { modelById, models, type Model, type ModelId } from "../shared/models.ts";
-import { PREPARING_TEXT } from "./modelView.ts";
 
 export type SetupCommand =
   | { type: "requestPermission"; kind: PermissionKind }
@@ -123,8 +122,8 @@ function modelState(row: Row, model: Model, status: ModelStatus): RowState {
   }
 }
 
-const preparing = (status: ModelStatus) =>
-  status.state === "loading" && status.preparing ? PREPARING_TEXT : undefined;
+const preparing = (status: ModelStatus, locale: string | undefined) =>
+  status.state === "loading" && status.preparing ? t(locale, "models.preparing") : undefined;
 
 export function checklist(snapshot: Snapshot): Checklist {
   const { permissions, models: statuses, settings } = snapshot;
@@ -151,13 +150,14 @@ export function checklist(snapshot: Snapshot): Checklist {
   ];
   for (const model of models) {
     if (!model.wanted(settings)) continue;
+    const title = t(locale, model.kind);
     rows.push({
       id: model.id,
-      title: model.kind,
+      title,
       subtitle:
-        preparing(statuses[model.id]) ??
+        preparing(statuses[model.id], locale) ??
         t(locale, "setupModelSubtitle", { name: model.name, vendor: model.vendor }),
-      ...modelState({ locale, title: model.kind }, model, statuses[model.id]),
+      ...modelState({ locale, title }, model, statuses[model.id]),
     });
   }
   return { ready: rows.every((row) => row.status.kind === "ready"), rows };

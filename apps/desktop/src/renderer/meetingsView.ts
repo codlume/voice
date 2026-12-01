@@ -4,8 +4,6 @@ import {
   endedAt,
   meetingRetentionMs,
   sortTranscript,
-  OTHERS,
-  YOU,
   SPEAKER_TOKEN,
   speakerDisplayName,
   speakerName,
@@ -24,7 +22,7 @@ import {
   type TranscriptEntry,
   type Voice,
 } from "../shared/meetings.ts";
-import { t, type MessageKey } from "../shared/i18n/catalog.ts";
+import { t, type MessageKey, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import { dateFormat } from "../shared/i18n/format.ts";
 import { localDate, recentDayLabel, timeLabel } from "./historyView.ts";
 
@@ -203,6 +201,7 @@ function speakerRuns(
   start: number,
   pattern: RegExp | null,
   speakers: readonly Speaker[],
+  locale: string | undefined,
 ): Run[] {
   let at = start;
   return text.split(speakerTokens).flatMap((part, index) => {
@@ -212,7 +211,7 @@ function speakerRuns(
       return nameRuns(part, bold, from, pattern);
     }
     at += `{{speaker:${part}}}`.length;
-    return [{ text: tokenName(part, speakers), bold, name: true, at: from }];
+    return [{ text: tokenName(part, speakers, locale), bold, name: true, at: from }];
   });
 }
 
@@ -221,8 +220,8 @@ function speakerRuns(
  * shows the speaker's current name; a name written out matches as a whole word, so "Ann" does
  * not light up inside "Annual".
  */
-export function inlineRuns(text: string, speakers: readonly Speaker[]): Run[] {
-  const names = speakers.map(speakerDisplayName);
+export function inlineRuns(text: string, speakers: readonly Speaker[], locale?: string): Run[] {
+  const names = speakers.map((speaker) => speakerDisplayName(speaker, locale));
   const sorted = names.filter((name) => name.trim() !== "").toSorted((a, b) => b.length - a.length);
   const pattern =
     sorted.length > 0
@@ -236,7 +235,7 @@ export function inlineRuns(text: string, speakers: readonly Speaker[]): Run[] {
     const bold = index % 2 === 1;
     const start = at + (bold ? 2 : 0);
     at += part.length + (bold ? 4 : 0);
-    return speakerRuns(part, bold, start, pattern, speakers);
+    return speakerRuns(part, bold, start, pattern, speakers, locale);
   });
 }
 
@@ -287,7 +286,7 @@ export function transcriptRows(
       lastSpeaker = null;
       continue;
     }
-    const speaker = speakerName(entry, speakers);
+    const speaker = speakerName(entry, speakers, locale);
     rows.push({
       kind: "speech",
       id: entry.id,
@@ -307,7 +306,10 @@ export function transcriptRows(
  * Unconfirmed text as gray rows after the transcript, the user's first. The other side is
  * Others: speakers are told apart only after Stop.
  */
-export function partialRows(partials: Partial<Record<MeetingSource, string>>): TranscriptRow[] {
+export function partialRows(
+  partials: Partial<Record<MeetingSource, string>>,
+  locale?: string,
+): TranscriptRow[] {
   return (["mic", "system"] as const).flatMap((source) => {
     const text = partials[source]?.trim();
     if (!text) return [];
@@ -316,7 +318,7 @@ export function partialRows(partials: Partial<Record<MeetingSource, string>>): T
       {
         kind: "speech",
         id: `partial-${source}`,
-        speaker: mine ? YOU : OTHERS,
+        speaker: t(locale, mine ? "meetingsYou" : "meetingsOthers"),
         tone: mine ? "you" : "others",
         time: "",
         text,
@@ -350,29 +352,27 @@ export function searchResults(
   });
 }
 
-export const maxLengthLabels: Record<MaxLength, string> = {
-  "30m": "30 minutes",
-  "1h": "1 hour",
-  "2h": "2 hours",
-  "3h": "3 hours",
+export const maxLengthLabels: Record<MaxLength, PlainMessageKey> = {
+  "30m": "meetingsMaxLength30m",
+  "1h": "meetingsMaxLength1h",
+  "2h": "meetingsMaxLength2h",
+  "3h": "meetingsMaxLength3h",
 };
 
-export const retentionLabels: Record<MeetingRetention, string> = {
-  day: "24 hours",
-  week: "7 days",
-  month: "30 days",
-  quarter: "90 days",
-  halfYear: "6 months",
-  year: "1 year",
-  forever: "Forever",
+export const retentionLabels: Record<MeetingRetention, PlainMessageKey> = {
+  day: "meetingsRetentionDay",
+  week: "meetingsRetentionWeek",
+  month: "meetingsRetentionMonth",
+  quarter: "meetingsRetentionQuarter",
+  halfYear: "meetingsRetentionHalfYear",
+  year: "meetingsRetentionYear",
+  forever: "meetingsRetentionForever",
 };
 
-export function retentionSentence(retention: MeetingRetention): string {
-  const kept =
-    retention === "forever"
-      ? "Transcripts, summaries and your thoughts stay on this Mac until you delete them."
-      : `Transcripts, summaries and your thoughts stay on this Mac for ${retentionLabels[retention]}, then they are deleted.`;
-  return `${kept} Meeting audio is deleted once the transcript is done.`;
+export function retentionSentence(retention: MeetingRetention, locale?: string): string {
+  return retention === "forever"
+    ? t(locale, "meetingsRetentionForeverSentence")
+    : t(locale, "meetingsRetentionSentence", { period: t(locale, retentionLabels[retention]) });
 }
 
 /** How many finished meetings a shorter retention deletes at `now`, counted the way main expires them. */

@@ -48,12 +48,6 @@ const styles = stylex.create({
   title: { margin: 0, fontSize: text.xl, fontWeight: 600, lineHeight: leading.xl },
 });
 
-const maxLengthOptions = maxLengths.map((value) => ({ value, label: maxLengthLabels[value] }));
-const retentionOptions = meetingRetentions.map((value) => ({
-  value,
-  label: retentionLabels[value],
-}));
-
 // Outside the component so the purity lint sees the clock read happens on a change, not a render.
 const expiringNow = (meetings: readonly Meeting[], to: MeetingRetention) =>
   expiredBy(meetings, to, Date.now());
@@ -72,6 +66,14 @@ export function MeetingsSettingsDialog({
   meetings: readonly Meeting[];
 }) {
   const locale = useLocale();
+  const maxLengthOptions = maxLengths.map((value) => ({
+    value,
+    label: t(locale, maxLengthLabels[value]),
+  }));
+  const retentionOptions = meetingRetentions.map((value) => ({
+    value,
+    label: t(locale, retentionLabels[value]),
+  }));
   const action = useAction();
   const [shortening, setShortening] = useState<Shortening | null>(null);
   const save = (patch: MeetingsSettingsPatch): void => {
@@ -160,7 +162,7 @@ export function MeetingsSettingsDialog({
             </Row>
             <Row
               title={t(locale, "meetingSettings.retentionTitle")}
-              detail={retentionSentence(settings.retention)}
+              detail={retentionSentence(settings.retention, locale)}
               onReset={reset("retention", changeRetention)}
             >
               <Select
@@ -193,7 +195,7 @@ export function MeetingsSettingsDialog({
               open={shortening.open}
               onOpenChange={(next) => setShortening({ ...shortening, open: next })}
               title={t(locale, "meetingSettings.shortenTitle", {
-                period: retentionLabels[shortening.to],
+                period: t(locale, retentionLabels[shortening.to]),
               })}
               description={t(locale, "meetingSettings.shortenDescription", {
                 count: shortening.drops,

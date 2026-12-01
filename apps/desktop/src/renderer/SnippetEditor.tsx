@@ -52,9 +52,11 @@ import {
 import { BoldIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type MouseEvent, type ReactNode } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { allowedHref } from "../shared/snippet-html.ts";
 import { Button } from "./Button.tsx";
 import { Input } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import {
   $readSnippetText,
   $storedLink,
@@ -180,6 +182,8 @@ export function SnippetEditor({
   onChange: (text: SnippetText) => void;
   onSave: () => void;
 }) {
+  const locale = useLocale();
+  const example = t(locale, "snippetsExampleExpansion");
   return (
     <LexicalComposer
       initialConfig={{
@@ -214,8 +218,8 @@ export function SnippetEditor({
                     data-invalid={invalid ? "" : undefined}
                     aria-multiline
                     spellCheck={false}
-                    aria-placeholder="name@example.com"
-                    placeholder={<div {...stylex.props(styles.placeholder)}>name@example.com</div>}
+                    aria-placeholder={example}
+                    placeholder={<div {...stylex.props(styles.placeholder)}>{example}</div>}
                     {...stylex.props(styles.content)}
                   />
                 )}
@@ -273,6 +277,7 @@ function SupportedFormatsOnly() {
 type LinkRow = { url: string; selectionAtOpen: BaseSelection | null };
 
 function Toolbar({ onSave }: { onSave: () => void }) {
+  const locale = useLocale();
   const [editor] = useLexicalComposerContext();
   const [formats, setFormats] = useState(NO_FORMATS);
   const [linkRow, setLinkRow] = useState<LinkRow | null>(null);
@@ -350,9 +355,13 @@ function Toolbar({ onSave }: { onSave: () => void }) {
   return (
     <>
       <Tooltip.Provider delay={150} closeDelay={0}>
-        <div role="toolbar" aria-label="Formatting" {...stylex.props(styles.toolbar)}>
+        <div
+          role="toolbar"
+          aria-label={t(locale, "snippetsFormatting")}
+          {...stylex.props(styles.toolbar)}
+        >
           <ToolButton
-            label="Bold"
+            label={t(locale, "snippetsBold")}
             shortcutKey="B"
             pressed={formats.bold}
             onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
@@ -360,7 +369,7 @@ function Toolbar({ onSave }: { onSave: () => void }) {
             <BoldIcon size={16} />
           </ToolButton>
           <ToolButton
-            label="Italic"
+            label={t(locale, "snippetsItalic")}
             shortcutKey="I"
             pressed={formats.italic}
             onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
@@ -369,7 +378,7 @@ function Toolbar({ onSave }: { onSave: () => void }) {
           </ToolButton>
           <span {...stylex.props(styles.divider)} />
           <ToolButton
-            label="Bulleted list"
+            label={t(locale, "snippetsBulletedList")}
             pressed={formats.list === "bullet"}
             onClick={() =>
               editor.dispatchCommand(
@@ -381,7 +390,7 @@ function Toolbar({ onSave }: { onSave: () => void }) {
             <ListIcon size={16} />
           </ToolButton>
           <ToolButton
-            label="Numbered list"
+            label={t(locale, "snippetsNumberedList")}
             pressed={formats.list === "number"}
             onClick={() =>
               editor.dispatchCommand(
@@ -394,7 +403,7 @@ function Toolbar({ onSave }: { onSave: () => void }) {
           </ToolButton>
           <span {...stylex.props(styles.divider)} />
           <ToolButton
-            label="Link"
+            label={t(locale, "snippetsLink")}
             shortcutKey="K"
             pressed={formats.link !== null || linkRow !== null}
             onClick={openLinkRow}
@@ -409,7 +418,7 @@ function Toolbar({ onSave }: { onSave: () => void }) {
           <Field.Root {...stylex.props(styles.linkField)}>
             <Input
               autoFocus
-              aria-label="Link address"
+              aria-label={t(locale, "snippetsLinkAddress")}
               placeholder="https://example.com"
               value={linkRow.url}
               spellCheck={false}
@@ -427,11 +436,11 @@ function Toolbar({ onSave }: { onSave: () => void }) {
             />
           </Field.Root>
           <Button variant="secondary" disabled={href === null} onClick={() => applyLink(href)}>
-            Apply
+            {t(locale, "snippetsLinkApply")}
           </Button>
           {formats.link !== null && (
             <Button variant="secondary" onClick={() => applyLink(null)}>
-              Remove
+              {t(locale, "snippetsLinkRemove")}
             </Button>
           )}
         </div>

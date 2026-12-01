@@ -46,7 +46,7 @@ export function meetingMarkdown(
   transcript: readonly TranscriptEntry[],
   format: { locale?: string; timeZone?: string } = {},
 ): string {
-  const sections = [`# ${titleText(meeting)}`];
+  const sections = [`# ${titleText(meeting, format.locale)}`];
   const at = startedAt(meeting) ?? meeting.createdAt;
   sections.push(
     new Intl.DateTimeFormat(format.locale, {
@@ -57,7 +57,7 @@ export function meetingMarkdown(
   );
   const summary = shownSummary(meeting);
   if (summary) {
-    const markdown = resolveSpeakerTokens(summary.markdown, meeting.speakers).trim();
+    const markdown = resolveSpeakerTokens(summary.markdown, meeting.speakers, format.locale).trim();
     const note =
       meeting.summary.kind === "failed"
         ? `*${t(format.locale, "meetingsPreviousSummaryFailed")}*\n\n`
@@ -72,7 +72,9 @@ export function meetingMarkdown(
     const text = entry.text.trim();
     return text === ""
       ? []
-      : [`**${speakerName(entry, meeting.speakers)}** (${clock(entry.startMs)}): ${text}`];
+      : [
+          `**${speakerName(entry, meeting.speakers, format.locale)}** (${clock(entry.startMs)}): ${text}`,
+        ];
   });
   if (lines.length > 0) {
     sections.push(`## ${t(format.locale, "meetingsTranscript")}\n\n${lines.join("\n\n")}`);

@@ -350,7 +350,7 @@ describe("fasterThanTyping", () => {
   test("shows one decimal in the UI locale", () => {
     expect(fasterThanTyping(1.5, "en")).toBe("1.5× faster than typing");
     expect(fasterThanTyping(2, "en")).toBe("2.0× faster than typing");
-    expect(fasterThanTyping(1.5, "pl-PL")).toBe("1,5× faster than typing");
+    expect(fasterThanTyping(1.5, "pl-PL")).toBe("1,5× szybciej niż pisanie");
   });
 });
 

@@ -1,4 +1,4 @@
-export const UI_LANGUAGES = ["en"] as const;
+export const UI_LANGUAGES = ["en", "pl"] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
 export const UI_LANGUAGE_SETTINGS = ["system", ...UI_LANGUAGES] as const;
 export type UiLanguageSetting = (typeof UI_LANGUAGE_SETTINGS)[number];

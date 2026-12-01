@@ -1,12 +1,16 @@
 import type { Hotkey, Settings } from "../shared/api.ts";
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 
-const hotkeyKeys: Record<Hotkey, { label: string; symbol: string | null }> = {
+const hotkeyKeys: Record<Hotkey, { label: PlainMessageKey | "fn"; symbol: string | null }> = {
   fn: { label: "fn", symbol: null },
-  rightOption: { label: "Right Option", symbol: "⌥" },
-  rightCommand: { label: "Right Command", symbol: "⌘" },
+  rightOption: { label: "shortcuts.rightOption", symbol: "⌥" },
+  rightCommand: { label: "shortcuts.rightCommand", symbol: "⌘" },
 };
 
-export const hotkeyLabel = (hotkey: Hotkey) => hotkeyKeys[hotkey].label;
+export function hotkeyLabel(hotkey: Hotkey, locale?: string): string {
+  const { label } = hotkeyKeys[hotkey];
+  return label === "fn" ? label : t(locale, label);
+}
 
 export type DictationKeySettings = Pick<Settings, "hotkey" | "toggleHotkey">;
 
@@ -17,7 +21,8 @@ export const dictationKeys = ({ hotkey, toggleHotkey }: DictationKeySettings): H
 export const dictatesWithFn = (settings: DictationKeySettings) =>
   dictationKeys(settings).includes("fn");
 
-export function hotkeyKeycap(hotkey: Hotkey): string {
-  const { label, symbol } = hotkeyKeys[hotkey];
+export function hotkeyKeycap(hotkey: Hotkey, locale?: string): string {
+  const { symbol } = hotkeyKeys[hotkey];
+  const label = hotkeyLabel(hotkey, locale);
   return symbol === null ? label : `${symbol} ${label}`;
 }

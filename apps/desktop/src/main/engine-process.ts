@@ -4,8 +4,6 @@ import { createInterface } from "node:readline";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { uiText } from "./ui-text.ts";
-
 export const ABORT_GRACE_MS = 2000;
 export const DISPOSE_GRACE_MS = 2000;
 
@@ -167,12 +165,14 @@ const anyResult = () => Option.some(undefined);
 
 export function createEngineProcess<Work, Result, Notice = never>({
   name,
+  stoppedMessage,
   modelPath,
   fork,
   decodeResult,
   onLost,
 }: {
   name: string;
+  stoppedMessage: () => string;
   modelPath: string;
   fork: ForkEngine;
   decodeResult: (result: unknown) => Option.Option<Result>;
@@ -185,7 +185,7 @@ export function createEngineProcess<Work, Result, Notice = never>({
 
   function stopped() {
     if (lost) return;
-    const lostMessage = uiText("engineStopped", { name });
+    const lostMessage = stoppedMessage();
     lost = new Error(lostMessage);
     for (const call of calls.values()) {
       clearTimeout(call.grace);

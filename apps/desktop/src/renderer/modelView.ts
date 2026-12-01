@@ -2,8 +2,6 @@ import type { ModelStatus, PillState } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import type { BusyDuring, Model } from "../shared/models.ts";
 
-export const PREPARING_TEXT = "Preparing for this Mac, about 30 s";
-
 export type ModelAction = "Install" | "Retry" | "Uninstall" | "Cancel";
 
 export type Activity = BusyDuring | "idle";

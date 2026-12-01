@@ -163,7 +163,7 @@ export function Transforms({
   const autoApplyId = useId();
   const { enabled, items, autoApply } = settings.transforms;
   const layout = useKeyboardLayout();
-  const meeting = meetingShortcutHolder(settings.meetingShortcut);
+  const meeting = meetingShortcutHolder(settings.meetingShortcut, locale);
   const [modal, setModal] = useState<Modal | null>(null);
   const createRef = useRef<HTMLButtonElement>(null);
   const action = useAction();
@@ -274,7 +274,9 @@ export function Transforms({
                         {firstLine(transform.instruction)}
                       </span>
                     </span>
-                    <Keys keys={transform.shortcut && shortcutKeys(transform.shortcut, layout)} />
+                    <Keys
+                      keys={transform.shortcut && shortcutKeys(transform.shortcut, layout, locale)}
+                    />
                   </button>
                 </li>
               ))}

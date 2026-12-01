@@ -19,6 +19,7 @@ import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
   closedMs,
   isLive,
+  speakerLabel,
   titleText,
   type Folder,
   type Meeting,
@@ -392,8 +393,10 @@ function SpeakerChip({
       <label {...stylex.props(styles.chip)}>
         <SpeakerDot tone={speakerToneAt(index)} />
         <DraftInput
-          aria-label={t(locale, "meetingsSpeakerNameLabel", { speaker: speaker.label })}
-          placeholder={speaker.label}
+          aria-label={t(locale, "meetingsSpeakerNameLabel", {
+            speaker: speakerLabel(speaker, locale),
+          })}
+          placeholder={speakerLabel(speaker, locale)}
           saved={speaker.name ?? ""}
           save={(name) =>
             action.run(
@@ -757,7 +760,7 @@ export function MeetingDetail({
       <ConfirmDialog
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}
-        title={t(locale, "meetingsDeleteConfirmTitle", { title: titleText(meeting) })}
+        title={t(locale, "meetingsDeleteConfirmTitle", { title: titleText(meeting, locale) })}
         description={t(locale, "meetingsDeleteConfirmDetail")}
         actions={[{ label: t(locale, "meetingsDelete"), variant: "destructive", onClick: remove }]}
       />

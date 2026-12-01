@@ -108,3 +108,36 @@ describe("Flow Bar when the microphone is refused", () => {
     expect(voice?.allowPermission).toHaveBeenCalledWith("microphone");
   });
 });
+
+const polishMeetingButton = (snapshot: Omit<PillSnapshot, "session" | "alwaysShowPill">) => {
+  act(() =>
+    root.render(
+      <PillCapsule session={{ kind: "idle" }} alwaysShowPill {...snapshot} lang="pl-PL" />,
+    ),
+  );
+  return host.querySelector("[role=status] button");
+};
+
+describe("Flow Bar meeting labels in a Polish UI", () => {
+  test("names a paused meeting in Polish", () => {
+    const button = polishMeetingButton({
+      meeting: { status: { kind: "paused" }, closedMs: 0, prompt: null },
+    });
+    expect(button?.textContent).toBe("Wstrzymano · 00:00");
+    expect(button?.getAttribute("aria-label")).toBe(
+      "Wstrzymano · 00:00. Otwórz notatnik spotkania",
+    );
+  });
+
+  test("asks whether the meeting started by mistake in Polish", () => {
+    const button = polishMeetingButton({
+      meeting: {
+        status: { kind: "recording", since: Date.now() },
+        closedMs: 0,
+        prompt: { kind: "startedByMistake" },
+      },
+    });
+    expect(button?.textContent).toBe("Przez pomyłkę?");
+    expect(button?.getAttribute("aria-label")).toContain("Przez pomyłkę?");
+  });
+});

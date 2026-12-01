@@ -13,6 +13,7 @@ import {
   type ForkEngine,
   type ParentPort,
 } from "./engine-process.ts";
+import { uiText } from "./ui-text.ts";
 
 const TransformSchema = Schema.Struct({
   type: Schema.Literal("transform"),
@@ -108,6 +109,7 @@ export function createTransformProcess({
 }): TransformEngine {
   const engine = createEngineProcess<typeof WorkSchema.Type, unknown>({
     name: "transform model",
+    stoppedMessage: () => uiText("transformEngineStopped"),
     modelPath,
     fork,
     decodeResult: Option.some,
