@@ -1,4 +1,7 @@
+import { settings } from "./settings.ts";
+
 export const en = {
+  ...settings,
   wordCount: { one: "{count} word", other: "{count} words" },
   uiLanguageSection: "App language",
   uiLanguageTitle: "Display language",

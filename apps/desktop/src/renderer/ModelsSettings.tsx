@@ -2,10 +2,12 @@ import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 
 import type { ModelStatus, PillState, Settings, Snapshot } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { models, type Model, type ModelId } from "../shared/models.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { useLocale } from "./locale.tsx";
 import { activityOf, modelView, type Activity, type ModelAction } from "./modelView.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { Section, styles } from "./settingsParts.tsx";
@@ -19,6 +21,39 @@ const modelActions = {
   Cancel: (id) => hubApi().uninstallModel(id),
 } satisfies Record<ModelAction, (id: ModelId) => Promise<void>>;
 
+const modelText = {
+  asr: {
+    purpose: "models.asrPurpose",
+    uninstallTitle: "models.asrUninstallTitle",
+    uninstallDescription: "models.asrUninstallDescription",
+  },
+  cleanup: {
+    purpose: "models.cleanupPurpose",
+    uninstallTitle: "models.cleanupUninstallTitle",
+    uninstallDescription: "models.cleanupUninstallDescription",
+  },
+  transform: {
+    purpose: "models.transformPurpose",
+    uninstallTitle: "models.transformUninstallTitle",
+    uninstallDescription: "models.transformUninstallDescription",
+  },
+} as const;
+
+const actionText = {
+  Install: {
+    label: "models.install",
+    named: "models.installModel",
+    failed: "models.installFailed",
+  },
+  Retry: { label: "models.retry", named: "models.retryModel", failed: "models.retryFailed" },
+  Uninstall: {
+    label: "models.uninstall",
+    named: "models.uninstallModel",
+    failed: "models.uninstallFailed",
+  },
+  Cancel: { label: "models.cancel", named: "models.cancelModel", failed: "models.cancelFailed" },
+} as const satisfies Record<ModelAction, unknown>;
+
 function ModelSection({
   model,
   status,
@@ -30,9 +65,11 @@ function ModelSection({
   cleanupEnabled: boolean;
   activity: Activity;
 }) {
+  const locale = useLocale();
   const { pending, error, run: runAction } = useAction();
   const [confirmingUninstall, setConfirmingUninstall] = useState(false);
-  const view = modelView(model, status, { cleanupEnabled, activity });
+  const view = modelView(model, status, { cleanupEnabled, activity }, locale);
+  const text = modelText[model.id];
   const canUninstall = view.actions.some(
     ({ label, disabled }) => label === "Uninstall" && !disabled,
   );
@@ -41,11 +78,11 @@ function ModelSection({
   const run = (action: ModelAction) =>
     runAction(
       () => modelActions[action](model.id),
-      `Could not ${action.toLowerCase()} ${model.name}.`,
+      t(locale, actionText[action].failed, { name: model.name }),
     );
 
   return (
-    <Section label={model.purpose}>
+    <Section label={t(locale, text.purpose)}>
       <Card>
         <div {...stylex.props(styles.row)}>
           <div {...stylex.props(styles.rowText)}>
@@ -67,13 +104,13 @@ function ModelSection({
                 <Button
                   key={label}
                   variant={label === "Install" || label === "Retry" ? "primary" : "secondary"}
-                  aria-label={`${label} ${model.name}`}
+                  aria-label={t(locale, actionText[label].named, { name: model.name })}
                   disabled={pending || disabled}
                   onClick={() =>
                     label === "Uninstall" ? setConfirmingUninstall(true) : void run(label)
                   }
                 >
-                  {label}
+                  {t(locale, actionText[label].label)}
                 </Button>
               ))}
             </div>
@@ -88,10 +125,14 @@ function ModelSection({
       <ConfirmDialog
         open={confirmingUninstall}
         onOpenChange={setConfirmingUninstall}
-        title={`Uninstall the ${model.kind.toLowerCase()}?`}
-        description={`${model.lostUntilReinstalled} until you install it again, which is about a ${model.size} download.`}
+        title={t(locale, text.uninstallTitle)}
+        description={t(locale, text.uninstallDescription, { size: model.size })}
         actions={[
-          { label: "Uninstall", variant: "destructive", onClick: () => void run("Uninstall") },
+          {
+            label: t(locale, "models.uninstall"),
+            variant: "destructive",
+            onClick: () => void run("Uninstall"),
+          },
         ]}
       />
     </Section>

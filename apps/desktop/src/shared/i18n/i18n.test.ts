@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { t, translator, type Catalog } from "./catalog.ts";
+import { en } from "./en.ts";
 import { dateFormat, relativeDay } from "./format.ts";
 import { preferredLanguage, uiLanguage, uiLocale } from "./locale.ts";
 
 const pl = {
+  ...en,
   wordCount: {
     one: "{count} słowo",
     few: "{count} słowa",
