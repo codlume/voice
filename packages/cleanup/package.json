@@ -7,6 +7,10 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
+    "./detect": {
+      "types": "./src/detect.ts",
+      "import": "./src/detect.ts"
+    },
     "./language": {
       "types": "./src/language.ts",
       "import": "./src/language.ts"
