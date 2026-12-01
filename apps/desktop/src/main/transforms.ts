@@ -19,6 +19,7 @@ import {
   type TransformEvent,
   type TransformRun,
 } from "./transform-run.ts";
+import { uiText } from "./ui-text.ts";
 
 type TransformsOptions = {
   store: Store;
@@ -40,7 +41,6 @@ export type Transforms = {
   dispose(): void;
 };
 
-export const NO_LAST_TRANSFORM_MESSAGE = "There is no last transform to copy.";
 const ABORTED = new Error("Transform cancelled");
 
 type Active = {
@@ -161,7 +161,7 @@ export function createTransforms(options: TransformsOptions): Transforms {
         return;
       case "keep":
         setLast({
-          name: transformById(effect.transformId)?.name ?? "Transform",
+          name: transformById(effect.transformId)?.name ?? uiText("transformFallbackName"),
           before: effect.before,
           after: effect.after,
         });
@@ -255,7 +255,7 @@ export function createTransforms(options: TransformsOptions): Transforms {
     dispatch,
     lastTransform: () => last,
     copyLastTransform: (which) => {
-      if (!last) return Promise.reject(new Error(NO_LAST_TRANSFORM_MESSAGE));
+      if (!last) return Promise.reject(new Error(uiText("transformNoLast")));
       return options.copy(last[which]);
     },
     remember: setLast,

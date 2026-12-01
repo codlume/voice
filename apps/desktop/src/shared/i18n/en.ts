@@ -1,6 +1,9 @@
 import { enMeetings } from "./en-meetings.ts";
 import { flowBar } from "./en/flowBar.ts";
 import { home } from "./en/home.ts";
+import { mainApp } from "./en/main-app.ts";
+import { mainHub } from "./en/main-hub.ts";
+import { mainMeetings } from "./en/main-meetings.ts";
 import { onboarding } from "./en/onboarding.ts";
 import { settings } from "./settings.ts";
 
@@ -17,4 +20,7 @@ export const en = {
   uiLanguageSystem: "System default",
   uiLanguageSaveFailed: "Could not save app language.",
   ...enMeetings,
+  ...mainApp,
+  ...mainHub,
+  ...mainMeetings,
 } as const;

@@ -1,5 +1,6 @@
 import type { Settings } from "../shared/api.ts";
 import { applyAssignmentEdit, parseAssignmentEdit } from "../shared/style.ts";
+import { uiText } from "./ui-text.ts";
 
 export type SettingsQueue = {
   run(change: (current: Settings) => Settings): Promise<Settings>;
@@ -38,7 +39,7 @@ export function createSettingsQueue(options: {
 
 export function editAssignments(queue: SettingsQueue, raw: unknown): Promise<Settings> {
   const edit = parseAssignmentEdit(raw);
-  if (edit === null) return Promise.reject(new Error("Could not save these app assignments."));
+  if (edit === null) return Promise.reject(new Error(uiText("settingsAssignmentsSaveFailed")));
   return queue.run((current) => {
     const assignments = applyAssignmentEdit(current.cleanup.assignments, edit);
     return assignments === current.cleanup.assignments

@@ -11,6 +11,7 @@ import {
 import { atRiskOnQuit, type HistoryEntry, type HistoryState } from "../shared/history.ts";
 import { liveMeeting, type Meeting, type MeetingId } from "../shared/meetings.ts";
 import { notesSinceInstalled } from "./release-notes.ts";
+import { uiText } from "./ui-text.ts";
 
 export type ReleaseConfig = { channel: UpdateChannel; updateUrl: string };
 
@@ -73,10 +74,9 @@ export function parseRestartRequest(value: unknown): RestartRequest | null {
 }
 
 export function restartRefusal(request: RestartRequest, history: HistoryState): string | null {
-  if (request.latest !== (history.entries[0]?.id ?? null))
-    return "A new transcript arrived. Check it, then restart.";
+  if (request.latest !== (history.entries[0]?.id ?? null)) return uiText("updateNewTranscript");
   if (request.choice === "restart" && atRiskOnQuit(history))
-    return "Your last transcript is not saved anywhere. Copy it, then restart.";
+    return uiText("updateTranscriptUnsaved");
   return null;
 }
 
@@ -85,14 +85,11 @@ type CheckOutcome =
   | { kind: "none" }
   | { kind: "error" };
 
-const CHECK_FAILED: UpdateStatus = {
+const checkFailed = (): UpdateStatus => ({ kind: "failed", message: uiText("updateCheckFailed") });
+const downloadFailed = (): UpdateStatus => ({
   kind: "failed",
-  message: "Could not check for updates. Check your connection and try again.",
-};
-const DOWNLOAD_FAILED: UpdateStatus = {
-  kind: "failed",
-  message: "The update could not be downloaded. Check your connection and try again.",
-};
+  message: uiText("updateDownloadFailed"),
+});
 
 function reconcile(status: UpdateStatus, outcome: CheckOutcome): UpdateStatus {
   const standing = pendingUpdate(status);
@@ -107,8 +104,8 @@ function reconcile(status: UpdateStatus, outcome: CheckOutcome): UpdateStatus {
     case "none":
       return status.kind === "ready" ? status : { kind: "current" };
     case "error":
-      if (status.kind === "downloading") return DOWNLOAD_FAILED;
-      return standing ? status : CHECK_FAILED;
+      if (status.kind === "downloading") return downloadFailed();
+      return standing ? status : checkFailed();
   }
 }
 
@@ -160,8 +157,8 @@ export function createUpdates({
   const installing = () => snapshot.status.kind === "installing";
   function assertRestartable() {
     if (!engine || disposed || snapshot.status.kind !== "ready")
-      throw new Error("No update is ready to install.");
-    if (!canRestart()) throw new Error("Finish dictation before restarting Voice.");
+      throw new Error(uiText("updateNotReady"));
+    if (!canRestart()) throw new Error(uiText("updateFinishDictation"));
     return { installer: engine, version: snapshot.status.version };
   }
   const stillApplies = (expectedGeneration: number) => generation === expectedGeneration;
@@ -177,10 +174,7 @@ export function createUpdates({
   // is still in flight belongs to that operation.
   const onError = () => {
     if (installing() && running === null) {
-      publish({
-        kind: "failed",
-        message: "The update could not be installed. Quit and reopen Voice, then try again.",
-      });
+      publish({ kind: "failed", message: uiText("updateInstallFailed") });
       onRestartFailure();
     }
   };
@@ -255,7 +249,7 @@ export function createUpdates({
       // A failed download also drops the release electron-updater had staged, so a re-download
       // over a ready update that fails leaves nothing to install.
       if (stillApplies(expectedGeneration))
-        publish(started === "user" ? DOWNLOAD_FAILED : { kind: "available", version, notes });
+        publish(started === "user" ? downloadFailed() : { kind: "available", version, notes });
       return;
     } finally {
       engine.removeListener("download-progress", progress);
@@ -314,7 +308,7 @@ export function createUpdates({
       );
     },
     async setChannel(channel: UpdateChannel) {
-      if (installing()) throw new Error("Voice is restarting for an update.");
+      if (installing()) throw new Error(uiText("updateRestarting"));
       if (snapshot.channel === channel || disposed) return;
       generation += 1;
       const expectedGeneration = generation;
@@ -335,11 +329,7 @@ export function createUpdates({
         installer.quitAndInstall();
       } catch (error) {
         if (installing()) {
-          publish({
-            kind: "failed",
-            message:
-              "Voice could not restart for the update. Quit and reopen Voice, then try again.",
-          });
+          publish({ kind: "failed", message: uiText("updateRestartFailed") });
           onRestartFailure();
         }
         throw error;

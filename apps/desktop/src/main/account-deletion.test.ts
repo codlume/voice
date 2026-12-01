@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import {
-  AUTH_SESSION_CHECK_INTERVAL_MS,
-  DELETE_ACCOUNT_FAILED_MESSAGE,
-  DELETE_ACCOUNT_OFFLINE_MESSAGE,
-  SIGN_IN_TIMEOUT_MS,
-  SIGN_IN_ERRORS,
-} from "./account.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { AUTH_SESSION_CHECK_INTERVAL_MS, SIGN_IN_TIMEOUT_MS, SIGN_IN_ERRORS } from "./account.ts";
 import {
   GRACE,
   SECOND_CODE,
@@ -145,7 +140,7 @@ describe("account deletion through the snapshot", () => {
         deletion: {
           kind: "failed",
           message:
-            kind === "offline" ? DELETE_ACCOUNT_OFFLINE_MESSAGE : DELETE_ACCOUNT_FAILED_MESSAGE,
+            kind === "offline" ? t("en", "accountDeleteOffline") : t("en", "accountDeleteFailed"),
         },
       });
       expect(h.fake.forgotten).toBe(1);
@@ -205,7 +200,7 @@ describe("account deletion through the snapshot", () => {
         expect(h.state).toEqual({
           kind: "signedIn",
           ...USER,
-          deletion: { kind: "reauthFailed", message: SIGN_IN_ERRORS.rejected },
+          deletion: { kind: "reauthFailed", message: t("en", SIGN_IN_ERRORS.rejected) },
         });
       } else {
         expect(h.state).toEqual({ kind: "signedIn", ...USER });
