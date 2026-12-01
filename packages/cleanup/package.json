@@ -15,6 +15,10 @@
       "types": "./src/download.ts",
       "import": "./src/download.ts"
     },
+    "./rules": {
+      "types": "./src/rules.ts",
+      "import": "./src/rules.ts"
+    },
     "./style": {
       "types": "./src/style.ts",
       "import": "./src/style.ts"

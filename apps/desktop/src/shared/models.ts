@@ -1,5 +1,5 @@
 import type { Settings } from "./api.ts";
-import { wantsCleanup } from "./dictation-language.ts";
+import { wantsS1Mini } from "./dictation-language.ts";
 
 export type BusyDuring = "dictation" | "transform";
 
@@ -24,7 +24,7 @@ export const models = [
     size: "480 MB",
     lostUntilReinstalled: "Text cleanup stops",
     busyDuring: null,
-    wanted: (settings: Settings) => wantsCleanup(settings),
+    wanted: (settings: Settings) => wantsS1Mini(settings),
   },
   {
     id: "transform",

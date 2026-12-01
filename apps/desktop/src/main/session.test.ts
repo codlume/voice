@@ -50,6 +50,7 @@ const NONE: Rewrites = { dictionary: [], snippets: [] };
 const STYLE: CleanupWork = {
   kind: "style",
   style: { style: "casual", layout: "general" },
+  engine: "s1Mini",
   language: "en",
 };
 const transcript = (

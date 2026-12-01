@@ -50,5 +50,5 @@ Preconditions: baseline. Cleanup is on. Personal is Casual and the other three c
 - The email layout applies only when the dictation has 10 or more words and fits in one cleanup chunk. Shorter dictations into Mail get the Email style on one line. `short.wav` has 17 words.
 - The email layout comes from the cleanup model, so the exact line breaks can vary. Check that the greeting is on its own line, not the full text.
 - The target never appears in the logs, the session report, or the history. Insights stores the app's bundle id in `insights.json`, never the website. `app` in the `dictate` output is what you passed, not something Voice recorded.
-- Cleanup supports English only. With another dictation language, the switch is disabled. Check `settings.dictationLanguage` before treating a disabled switch as a bug.
+- Only English uses the S1-mini model. Polish, German, and Spanish use rules that remove hesitation sounds such as "yyy" or "äh" and apply the style. Auto-detect and other languages get the style alone. Rules do not fix punctuation or lay out email. The model stays `installed`, not `ready`, while the language is not English.
 - Reloading the model after you turn cleanup back on takes seconds. Wait on the model state, not a timer.

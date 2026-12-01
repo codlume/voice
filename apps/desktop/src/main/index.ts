@@ -33,7 +33,7 @@ import {
   type Settings,
   VOICE_URL_SCHEME,
 } from "../shared/api.ts";
-import { wantsCleanup } from "../shared/dictation-language.ts";
+import { wantsS1Mini } from "../shared/dictation-language.ts";
 import { copyText } from "../shared/history.ts";
 import { uiLocale } from "../shared/i18n/locale.ts";
 import type { MeetingId } from "../shared/meetings.ts";
@@ -376,7 +376,7 @@ async function main() {
   const cleanup = createCleanup({
     modelsDir,
     baseUrl: testMode ? process.env.VOICE_CLEANUP_MODEL_URL : undefined,
-    shouldLoad: () => wantsCleanup(store.state.settings),
+    shouldLoad: () => wantsS1Mini(store.state.settings),
     onStatus: (status) => store.update((s) => ({ ...s, models: { ...s.models, cleanup: status } })),
     log,
   });

@@ -5,6 +5,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { type Chunk, chunkTranscript, stitch } from "./chunk.ts";
 import { LANGUAGES, languageProfiles } from "./language.ts";
 import { assertPlausibleCleanup } from "./plausibility.ts";
+import { collapseRepeats } from "./rules.ts";
 import { dropFinalPeriod } from "./style.ts";
 
 type Dictation = { name: string; text: string; expected: string; alternatives?: string[] };
@@ -34,6 +35,12 @@ describe.each(LANGUAGES)("%s profile", (language) => {
   const verdicts = languageProfiles[language].corrections.length
     ? [...VERDICTS, "self-correction"]
     : VERDICTS;
+
+  test("lists every hesitation as a filler", () => {
+    const { fillers, hesitations } = languageProfiles[language];
+    const collapsed = new Set(fillers.map(collapseRepeats));
+    expect(hesitations.filter((hesitation) => !collapsed.has(hesitation))).toEqual([]);
+  });
 
   test("has fixtures covering every rule", () => {
     expect(existsSync(file), `add fixtures/${language}/profile.json`).toBe(true);

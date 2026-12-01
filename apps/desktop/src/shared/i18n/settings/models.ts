@@ -29,7 +29,7 @@ export const models = {
   "models.asrUninstallDescription":
     "Dictation stops working until you install it again, which is about a {size} download.",
   "models.cleanupUninstallDescription":
-    "Text cleanup stops until you install it again, which is about a {size} download.",
+    "English text cleanup stops until you install it again, which is about a {size} download.",
   "models.transformUninstallDescription":
     "Transforms stop working until you install it again, which is about a {size} download.",
 } as const;

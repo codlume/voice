@@ -7,7 +7,7 @@ This map lists the flows a user can run in Voice. Each row names the live check,
 - Build fresh: `swift build --package-path native/voice-helper`, `node scripts/fixtures.mjs`, then `pnpm build`.
 - For interactive recipes, start one instance with `vv launch`. `vv doctor` must report `built` everywhere, both pages on CDP, both models `ready`, and Accessibility `granted`. A `vv scenario` run starts and stops its own instance instead.
 - Use scratch userData only. Never drive the user's Voice.app or a `pnpm dev` session.
-- The instance starts on the default settings: hotkey `fn`, cleanup on, Personal casual and the other styles formal, and the Mac's first preferred language that Voice supports, else `en`. On a Polish Mac it starts in Polish, which turns cleanup off, so pick English in `css:#setting-dictation-language` before a recipe that needs cleanup.
+- The instance starts on the default settings: hotkey `fn`, cleanup on, Personal casual and the other styles formal, and the Mac's first preferred language that Voice supports, else `en`. On a Polish Mac it starts in Polish, which gets rules cleanup instead of the S1-mini model, so pick English in `css:#setting-dictation-language` before a recipe that needs the model.
 
 ## Conventions
 

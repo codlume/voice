@@ -45,7 +45,7 @@ export function parseDictationLanguage(value: unknown): DictationLanguage {
   return dictationLanguages.find((language) => language.value === value)?.value ?? "en";
 }
 
-export function wantsCleanup(settings: {
+export function wantsS1Mini(settings: {
   dictationLanguage: DictationLanguage;
   cleanup: { enabled: boolean };
 }): boolean {
