@@ -49,5 +49,9 @@ export function wantsS1Mini(settings: {
   dictationLanguage: DictationLanguage;
   cleanup: { enabled: boolean };
 }): boolean {
-  return settings.cleanup.enabled && s1MiniLanguage(settings.dictationLanguage) !== undefined;
+  const { dictationLanguage } = settings;
+  return (
+    settings.cleanup.enabled &&
+    (dictationLanguage === "auto" || s1MiniLanguage(dictationLanguage) !== undefined)
+  );
 }

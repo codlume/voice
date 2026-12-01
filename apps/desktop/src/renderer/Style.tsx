@@ -263,6 +263,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
 }
 
 function cleanupDetail(language: DictationLanguage) {
+  if (language === "auto") return "styleCleanupDetected";
   if (s1MiniLanguage(language)) return "styleCleanupFillerWords";
   if (profiledLanguage(language)) return "styleCleanupHesitation";
   return "styleCleanupStyleOnly";

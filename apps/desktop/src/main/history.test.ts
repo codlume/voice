@@ -297,6 +297,41 @@ describe("saved history", () => {
     ]);
   });
 
+  test("a detected language is saved with its entry and comes back after a restart", async () => {
+    const first = harness("month");
+    first.history.remember(
+      { id: "a", raw: "um hi", text: "um hi", status: "pending", detectedLanguage: "pl" },
+      START,
+    );
+    first.history.remember({ id: "a", raw: "um hi", text: "Hi.", status: "pending" }, START);
+    first.history.settle("a", "inserted");
+    first.history.remember({ id: "b", raw: "fixed", text: "fixed", status: "pending" }, START + 1);
+    await first.history.settled();
+
+    const second = harness();
+    await second.history.settled();
+    expect(second.history.entries()).toEqual([
+      { id: "b", at: START + 1, raw: "fixed", text: "fixed", status: "notInserted" },
+      { id: "a", at: START, raw: "um hi", text: "Hi.", status: "inserted", detectedLanguage: "pl" },
+    ]);
+  });
+
+  test("a saved language this Voice does not know is dropped on load, and the entry kept", async () => {
+    await writeFile(
+      file,
+      envelope("forever", [
+        { ...savedEntry("klingon", START), detectedLanguage: "tlh" },
+        { ...savedEntry("german", START + 1), detectedLanguage: "de" },
+      ]),
+    );
+    const { history } = harness();
+    await history.settled();
+    expect(history.entries()).toEqual([
+      { ...savedEntry("german", START + 1), detectedLanguage: "de" },
+      savedEntry("klingon", START),
+    ]);
+  });
+
   test("an entry whose insertion was not confirmed is saved and comes back that way after a restart", async () => {
     const first = harness("month");
     first.history.remember({ id: "a", raw: "um hi", text: "Hi.", status: "pending" }, START);

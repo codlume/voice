@@ -2,6 +2,7 @@ export const style = {
   styleTitle: "Style",
   styleSubtitle: "Choose how your dictation reads.",
   styleCleanUpText: "Clean up text",
+  styleCleanupDetected: "Cleans up text in the language Voice detects, on this Mac.",
   styleCleanupFillerWords: "Removes filler words and fixes punctuation, on this Mac.",
   styleCleanupHesitation: "Removes hesitation sounds and applies your style, on this Mac.",
   styleCleanupStyleOnly: "Applies your style, on this Mac.",

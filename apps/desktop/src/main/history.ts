@@ -1,6 +1,8 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import * as NodePath from "node:path";
 
+import { LANGUAGES, type Language } from "@voice/cleanup/language";
+
 import {
   historyRetentions,
   insertEntry,
@@ -301,16 +303,17 @@ export function createHistory(options: {
   });
 
   return {
-    remember({ id, raw, text, status }, at) {
+    remember({ id, raw, text, status, detectedLanguage }, at) {
       if (tombstones.has(id)) return;
+      const detected = detectedLanguage && { detectedLanguage };
       const index = entries.findIndex((entry) => entry.id === id);
       if (index < 0) {
-        change(insertEntry(entries, { id, at, raw, text, status }));
+        change(insertEntry(entries, { id, at, raw, text, status, ...detected }));
         return;
       }
       const existing = entries[index]!;
       if (existing.status !== "pending") return;
-      entries = entries.with(index, { ...existing, raw, text, status });
+      entries = entries.with(index, { ...existing, raw, text, status, ...detected });
       publishSoon();
     },
     settle(id, status) {
@@ -398,6 +401,8 @@ const isStatus = (value: unknown): value is HistoryStatus =>
   value === "pending" || value === "inserted" || value === "notInserted" || value === "unconfirmed";
 const isSavedRetention = (value: unknown): value is SavedRetention =>
   value !== "memory" && historyRetentions.some((retention) => retention === value);
+const isLanguage = (value: unknown): value is Language =>
+  LANGUAGES.some((language) => language === value);
 const statusAfterRestart = (status: HistoryStatus): HistoryStatus =>
   status === "pending" ? "notInserted" : status;
 
@@ -420,7 +425,7 @@ function parseEntries(raw: unknown): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
   for (const item of list) {
     if (typeof item !== "object" || item === null) continue;
-    const { id, at, raw: said, text, status } = item as Record<string, unknown>;
+    const { id, at, raw: said, text, status, detectedLanguage } = item as Record<string, unknown>;
     if (!isText(id) || id === "" || seen.has(id)) continue;
     if (typeof at !== "number" || Number.isNaN(new Date(at).getTime())) continue;
     if (!isText(said) || !isText(text) || !isStatus(status)) continue;
@@ -431,6 +436,7 @@ function parseEntries(raw: unknown): HistoryEntry[] {
       raw: said,
       text,
       status: statusAfterRestart(status),
+      ...(isLanguage(detectedLanguage) && { detectedLanguage }),
     });
   }
   return entries.toSorted(newestFirst);

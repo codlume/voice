@@ -184,7 +184,10 @@ test.each([
     detail: "Removes hesitation sounds and applies your style, on this Mac.",
   },
   { dictationLanguage: "fr", detail: "Applies your style, on this Mac." },
-  { dictationLanguage: "auto", detail: "Applies your style, on this Mac." },
+  {
+    dictationLanguage: "auto",
+    detail: "Cleans up text in the language Voice detects, on this Mac.",
+  },
 ] as const)(
   "$dictationLanguage dictation can turn cleanup on and off and pick a style",
   async ({ dictationLanguage, detail }) => {
