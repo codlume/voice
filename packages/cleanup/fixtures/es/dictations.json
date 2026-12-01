@@ -1,0 +1,38 @@
+[
+  {
+    "name": "short-command",
+    "text": "envía un mensaje a lucía diciendo que llego tarde",
+    "expected": "Envía un mensaje a Lucía diciendo que llego tarde."
+  },
+  {
+    "name": "fillers",
+    "text": "eh o sea este quería preguntarte si ya terminaste el informe porque mi jefe lo necesita hoy",
+    "expected": "Quería preguntarte si ya terminaste el informe, porque mi jefe lo necesita hoy."
+  },
+  {
+    "name": "diacritics-marks",
+    "text": "hola qué tal cómo estás qué alegría saber que mañana vienes a la reunión del año el niño de la señora núñez también vendrá con su pingüino de peluche",
+    "expected": "Hola, ¿qué tal? ¿Cómo estás? ¡Qué alegría saber que mañana vienes a la reunión del año! El niño de la señora Núñez también vendrá con su pingüino de peluche."
+  },
+  {
+    "name": "false-start-date",
+    "text": "la entrega es el lunes no perdón el martes quince de abril de dos mil veintiséis y el presupuesto es de tres mil quinientos euros",
+    "expected": "La entrega es el martes 15 de abril de 2026 y el presupuesto es de 3500 euros.",
+    "alternatives": [
+      "La entrega es el martes quince de abril de dos mil veintiséis y el presupuesto es de tres mil quinientos euros."
+    ]
+  },
+  {
+    "name": "email-greeting",
+    "text": "estimado señor garcía le escribo para confirmar la reunión del próximo jueves en madrid le agradecería que me enviara la agenda con antelación un cordial saludo ana martínez",
+    "expected": "Estimado señor García:\n\nLe escribo para confirmar la reunión del próximo jueves en Madrid. Le agradecería que me enviara la agenda con antelación.\n\nUn cordial saludo,\nAna Martínez"
+  },
+  {
+    "name": "code-switch-email",
+    "text": "mándame el archivo a ana arroba empresa punto es porque the deadline is tomorrow morning y no quiero llegar tarde",
+    "expected": "Mándame el archivo a ana@empresa.es, porque the deadline is tomorrow morning y no quiero llegar tarde.",
+    "alternatives": [
+      "Mándame el archivo a ana arroba empresa punto es, porque the deadline is tomorrow morning y no quiero llegar tarde."
+    ]
+  }
+]

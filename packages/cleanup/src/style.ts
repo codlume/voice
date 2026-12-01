@@ -37,13 +37,14 @@ export function finishText(style: WritingStyle, text: string, language: Language
   return last(chunk(text), language);
 }
 
-const ABBREVIATION_END = perLanguage(
-  (profile) =>
-    new RegExp(
-      String.raw`(?:^|[^\p{L}\p{N}.])(?:(?:\p{L}\.){2,}|(?:${profile.abbreviations.final.join("|")})\.)$`,
-      "iu",
-    ),
-);
+const ABBREVIATION_END = perLanguage(({ abbreviations }) => {
+  const endings = [
+    String.raw`(?:\p{L}\.){2,}`,
+    String.raw`(?:${abbreviations.final.join("|")})\.`,
+    ...(abbreviations.ordinalDot ? [String.raw`\p{N}+\.`] : []),
+  ];
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}.])(?:${endings.join("|")})$`, "iu");
+});
 
 export function dropFinalPeriod(text: string, language: Language = "en"): string {
   return /[^.]\.$/u.test(text) && !ABBREVIATION_END[language].test(text) ? text.slice(0, -1) : text;
