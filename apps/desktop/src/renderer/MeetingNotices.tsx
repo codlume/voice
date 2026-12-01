@@ -1,8 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
-  meetingNoticeActionLabels,
   titleText,
   type Meeting,
   type MeetingBanner,
@@ -11,6 +11,7 @@ import {
 } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { color, leading, space, text as size } from "./tokens.stylex.ts";
 import { hubApi } from "./voice.ts";
@@ -34,7 +35,12 @@ const styles = stylex.create({
   muted: { color: color.mutedForeground },
 });
 
-// A ready summary is the one notice that reports no problem; it alone offers View summary.
+const actionLabels = {
+  viewSummary: "meetingsViewSummary",
+  retryFinalPass: "meetingsTryAgain",
+  deleteAudio: "meetingsDeleteAudio",
+} as const satisfies Record<MeetingNoticeAction, MessageKey>;
+
 const warns = (actions: readonly MeetingNoticeAction[]) => !actions.includes("viewSummary");
 
 /**
@@ -53,6 +59,7 @@ export function MeetingNotices({
   onViewSummary: (id: MeetingId) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const locale = useLocale();
   if (notices.length === 0) return null;
   const act = (action: MeetingNoticeAction, id: MeetingId) => {
     if (action === "viewSummary") {
@@ -64,7 +71,7 @@ export function MeetingNotices({
       action === "retryFinalPass" ? hubApi().retryMeetingTranscript : hubApi().deleteMeetingAudio;
     command(id).then(
       (result) => setError(result.kind === "refused" ? result.message : null),
-      () => setError("Could not do that. Try again."),
+      () => setError(t(locale, "meetingsNoticeActionFailed")),
     );
   };
   return (
@@ -84,17 +91,17 @@ export function MeetingNotices({
             </p>
             {actions.map((action) => (
               <Button key={action} variant="secondary" onClick={() => act(action, id)}>
-                {meetingNoticeActionLabels[action]}
+                {t(locale, actionLabels[action])}
               </Button>
             ))}
             {meeting && onOpen && actions.length === 0 && (
               <Button variant="secondary" onClick={() => onOpen(id)}>
-                Open
+                {t(locale, "meetingsOpen")}
               </Button>
             )}
             {dismissable && (
               <Button variant="text" onClick={() => void hubApi().dismissMeetingNotice(key)}>
-                Dismiss
+                {t(locale, "meetingsDismiss")}
               </Button>
             )}
           </Card>

@@ -320,12 +320,6 @@ export type MeetingBanner = {
   dismissable: boolean;
 };
 
-export const meetingNoticeActionLabels: Record<MeetingNoticeAction, string> = {
-  viewSummary: "View summary",
-  retryFinalPass: "Try again",
-  deleteAudio: "Delete audio",
-};
-
 function lostText(loss: AudioLoss | null): string {
   const what =
     loss === null

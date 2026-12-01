@@ -17,6 +17,7 @@ import type {
   HistoryState,
   HistoryStatus,
 } from "../shared/history.ts";
+import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import type { DayKey } from "../shared/insights.ts";
 import { a11y } from "./a11y.ts";
 import { Button } from "./Button.tsx";
@@ -142,24 +143,25 @@ const styles = stylex.create({
 
 const ROWS_PER_PAGE = 100;
 
-const storageLabels: Record<HistoryRetention, string> = {
-  memory: "Kept in memory until you quit Voice",
-  day: "Saved on this Mac for 24 hours",
-  month: "Saved on this Mac for 30 days",
-  forever: "Saved on this Mac",
-};
+const storageLabels = {
+  memory: "historyStorageMemory",
+  day: "historyStorageDay",
+  month: "historyStorageMonth",
+  forever: "historyStorageForever",
+} satisfies Record<HistoryRetention, MessageKey>;
 
 type Copied = { id: string; version: TranscriptVersion };
 
-const copiedLabels: Record<TranscriptVersion, string> = {
-  text: "Copied",
-  raw: "Copied raw transcript",
-};
+const copiedLabels = {
+  text: "historyCopied",
+  raw: "historyCopiedRaw",
+} satisfies Record<TranscriptVersion, MessageKey>;
 
-/** The statuses whose text may not be in the app, and what their row says. */
-const missedLabels: Partial<Record<HistoryStatus, string>> = {
-  notInserted: "Not inserted",
-  unconfirmed: "Not confirmed",
+const maybeNotInsertedLabels: Partial<
+  Record<HistoryStatus, "historyNotInserted" | "historyNotConfirmed">
+> = {
+  notInserted: "historyNotInserted",
+  unconfirmed: "historyNotConfirmed",
 };
 
 const Row = memo(function Row({
@@ -175,7 +177,7 @@ const Row = memo(function Row({
 }) {
   const locale = useLocale();
   const time = timeLabel(entry.at, locale);
-  const named = `from ${time}: ${excerpt(entry.text)}`;
+  const named = { time, excerpt: excerpt(entry.text) };
   const copyRow = (event: MouseEvent<HTMLLIElement>) => {
     const clickedButton =
       event.target instanceof Element && event.target.closest("button") !== null;
@@ -183,7 +185,7 @@ const Row = memo(function Row({
     if (clickedButton || keepSelection) return;
     onCopy(entry.id, "text");
   };
-  const missedLabel = missedLabels[entry.status];
+  const missedLabel = maybeNotInsertedLabels[entry.status];
   const missed = missedLabel !== undefined;
   // A missed row confirms its copy on the labelled button the user just pressed.
   const copiedHere = missed && copied === "text";
@@ -199,11 +201,11 @@ const Row = memo(function Row({
           <div {...stylex.props(styles.recovery)}>
             <span {...stylex.props(styles.notInserted)}>
               <CircleAlertIcon size={12} strokeWidth={2.25} aria-hidden />
-              {missedLabel}
+              {t(locale, missedLabel)}
             </span>
             <Button
               variant="secondary"
-              aria-label={`Copy dictation ${named}`}
+              aria-label={t(locale, "historyCopyDictationLabel", named)}
               onClick={() => onCopy(entry.id, "text")}
             >
               {copiedHere ? (
@@ -211,7 +213,7 @@ const Row = memo(function Row({
               ) : (
                 <CopyIcon size={16} aria-hidden />
               )}
-              {copiedHere ? "Copied" : "Copy"}
+              {t(locale, copiedHere ? "historyCopied" : "historyCopy")}
             </Button>
           </div>
         )}
@@ -220,14 +222,14 @@ const Row = memo(function Row({
         {copied !== null && !copiedHere && (
           <span aria-hidden="true" {...stylex.props(styles.copied)}>
             <CheckIcon size={14} />
-            {copiedLabels[copied]}
+            {t(locale, copiedLabels[copied])}
           </span>
         )}
         {!missed && (
           <Button
             variant="icon"
-            aria-label={`Copy dictation ${named}`}
-            title="Copy"
+            aria-label={t(locale, "historyCopyDictationLabel", named)}
+            title={t(locale, "historyCopy")}
             onClick={() => onCopy(entry.id, "text")}
           >
             <CopyIcon size={16} />
@@ -236,8 +238,8 @@ const Row = memo(function Row({
         {entry.raw !== entry.text && (
           <Button
             variant="icon"
-            aria-label={`Copy raw transcript ${named}`}
-            title="Copy raw transcript"
+            aria-label={t(locale, "historyCopyRawLabel", named)}
+            title={t(locale, "historyCopyRaw")}
             onClick={() => onCopy(entry.id, "raw")}
           >
             <FileTextIcon size={16} />
@@ -245,8 +247,8 @@ const Row = memo(function Row({
         )}
         <Button
           variant="icon"
-          aria-label={`Delete dictation ${named}`}
-          title="Delete"
+          aria-label={t(locale, "historyDeleteDictationLabel", named)}
+          title={t(locale, "historyDelete")}
           onClick={() => onDelete(entry.id)}
         >
           <Trash2Icon size={16} />
@@ -258,6 +260,7 @@ const Row = memo(function Row({
 
 function Search({ query, onChange }: { query: string; onChange: (query: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const locale = useLocale();
   useShortcuts([
     {
       shortcut: shortcuts.searchHistory,
@@ -271,10 +274,10 @@ function Search({ query, onChange }: { query: string; onChange: (query: string) 
     <span {...stylex.props(styles.search)}>
       <SearchField
         ref={input}
-        aria-label="Search history"
+        aria-label={t(locale, "historySearchLabel")}
         autoComplete="off"
         spellCheck={false}
-        placeholder={withShortcut("Search", shortcuts.searchHistory)}
+        placeholder={withShortcut(t(locale, "historySearch"), shortcuts.searchHistory)}
         value={query}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
@@ -317,16 +320,19 @@ export const History = memo(function History({
   const { run: runDelete } = deleteAction;
   const copy = useCallback(
     (id: string, version: TranscriptVersion) =>
-      void runCopy(async () => {
-        await hubApi().copyHistoryEntry(id, version);
-        setCopied({ id, version });
-      }, "Could not copy the transcript."),
-    [runCopy],
+      void runCopy(
+        async () => {
+          await hubApi().copyHistoryEntry(id, version);
+          setCopied({ id, version });
+        },
+        t(locale, "historyCopyFailed"),
+      ),
+    [runCopy, locale],
   );
   const remove = useCallback(
     (id: string) =>
-      void runDelete(() => hubApi().deleteHistoryEntry(id), "Could not delete the transcript."),
-    [runDelete],
+      void runDelete(() => hubApi().deleteHistoryEntry(id), t(locale, "historyDeleteFailed")),
+    [runDelete, locale],
   );
 
   return (
@@ -334,12 +340,10 @@ export const History = memo(function History({
       <div {...stylex.props(styles.head)}>
         <div {...stylex.props(styles.heading)}>
           <h2 id="history" {...stylex.props(styles.title)}>
-            History
+            {t(locale, "historyTitle")}
           </h2>
           <p {...stylex.props(styles.note, saveFailed && styles.noteFailed)}>
-            {saveFailed
-              ? "Could not save on this Mac, so kept until you quit"
-              : storageLabels[retention]}
+            {saveFailed ? t(locale, "historySaveFailed") : t(locale, storageLabels[retention])}
           </p>
         </div>
         {entries.length > 0 && <Search query={query} onChange={setQuery} />}
@@ -348,16 +352,16 @@ export const History = memo(function History({
         <Card>
           <EmptyState
             icon={<HistoryIcon size={16} />}
-            title="No dictations yet"
-            description="Your dictations show up here, so you can copy one if it didn't land."
+            title={t(locale, "historyEmptyTitle")}
+            description={t(locale, "historyEmptyDetail")}
           />
         </Card>
       ) : days.length === 0 ? (
         <Card>
           <EmptyState
             icon={<SearchIcon size={16} />}
-            title={`No dictations match “${query.trim()}”`}
-            description="Search looks through the text and the raw transcript."
+            title={t(locale, "historyNoMatchTitle", { query: query.trim() })}
+            description={t(locale, "historyNoMatchDetail")}
           />
         </Card>
       ) : (
@@ -386,14 +390,14 @@ export const History = memo(function History({
                 variant="secondary"
                 onClick={() => setRowLimit((limit) => limit + ROWS_PER_PAGE)}
               >
-                Show {Math.min(hidden, ROWS_PER_PAGE)} more
+                {t(locale, "historyShowMore", { count: Math.min(hidden, ROWS_PER_PAGE) })}
               </Button>
             </div>
           )}
         </div>
       )}
       <p role="status" {...stylex.props(a11y.visuallyHidden)}>
-        {copied && copiedLabels[copied.version]}
+        {copied && t(locale, copiedLabels[copied.version])}
       </p>
       {deleteAction.error && (
         <p role="alert" {...stylex.props(pageStyles.error)}>

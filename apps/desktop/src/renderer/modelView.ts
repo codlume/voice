@@ -1,4 +1,5 @@
 import type { ModelStatus, PillState } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { BusyDuring, Model } from "../shared/models.ts";
 
 export const PREPARING_TEXT = "Preparing for this Mac, about 30 s";
@@ -30,6 +31,7 @@ export function modelView(
   model: Model,
   status: ModelStatus,
   { cleanupEnabled, activity }: { cleanupEnabled: boolean; activity: Activity },
+  locale?: string,
 ): ModelView {
   const install = { label: "Install", disabled: false } as const;
   const retry = { label: "Retry", disabled: false } as const;
@@ -37,34 +39,39 @@ export function modelView(
   const uninstall = { label: "Uninstall", disabled: model.busyDuring === activity } as const;
   switch (status.state) {
     case "missing":
-      return { text: "Not installed", actions: [install] };
+      return { text: t(locale, "models.notInstalled"), actions: [install] };
     case "downloading":
       return {
         text:
           status.progress === undefined
-            ? "Downloading"
-            : `Downloading ${Math.round(status.progress * 100)}%`,
+            ? t(locale, "models.downloading")
+            : t(locale, "models.downloadingPercent", {
+                percent: Math.round(status.progress * 100),
+              }),
         actions: [cancel],
       };
     case "loading":
-      return { text: status.preparing ? PREPARING_TEXT : "Loading", actions: [] };
+      return {
+        text: status.preparing ? t(locale, "models.preparing") : t(locale, "models.loading"),
+        actions: [],
+      };
     case "ready":
-      return { text: "Installed", actions: [uninstall] };
+      return { text: t(locale, "models.installed"), actions: [uninstall] };
     case "installed":
-      return { text: installedText(model, cleanupEnabled), actions: [uninstall] };
+      return { text: installedText(model, cleanupEnabled, locale), actions: [uninstall] };
     case "failed":
       return { text: status.message, actions: [retry, uninstall] };
   }
 }
 
-function installedText(model: Model, cleanupEnabled: boolean): string {
+function installedText(model: Model, cleanupEnabled: boolean, locale?: string): string {
   switch (model.id) {
     case "transform":
-      return "Installed. Loads when you run a transform.";
+      return t(locale, "models.installedLoadsOnTransform");
     case "asr":
     case "cleanup":
       return cleanupEnabled
-        ? "Installed. Loads when you dictate in English."
-        : "Installed. Loads when text cleanup is on.";
+        ? t(locale, "models.installedLoadsOnEnglish")
+        : t(locale, "models.installedLoadsWithCleanup");
   }
 }

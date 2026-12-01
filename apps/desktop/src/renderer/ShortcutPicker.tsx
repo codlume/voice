@@ -2,9 +2,11 @@ import * as stylex from "@stylexjs/stylex";
 import { useId, useState, type KeyboardEvent } from "react";
 
 import type { Hotkey, OptionCharacters } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { Modifier, Shortcut, ShortcutHolder } from "../shared/transforms.ts";
 import { Button } from "./Button.tsx";
 import { Keys } from "./Keycap.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { styles as form } from "./RecordList.tsx";
 import { styles as settings } from "./settingsParts.tsx";
@@ -46,7 +48,7 @@ const styles = stylex.create({
 type Recording = { modifiers: readonly Modifier[]; refusal: string | null };
 
 export function ShortcutPicker({
-  label = "Shortcut",
+  label,
   value,
   others,
   layout,
@@ -64,6 +66,7 @@ export function ShortcutPicker({
   invalid: boolean;
   onChange: (shortcut: Shortcut | null) => void;
 }) {
+  const locale = useLocale();
   const labelId = useId();
   const hintId = useId();
   const [recording, setRecording] = useState<Recording | null>(null);
@@ -105,7 +108,7 @@ export function ShortcutPicker({
   return (
     <div {...stylex.props(form.field)}>
       <span id={labelId} {...stylex.props(settings.rowTitle)}>
-        {label}
+        {label ?? t(locale, "shortcuts.pickerLabel")}
       </span>
       <div {...stylex.props(styles.row)}>
         <button
@@ -133,24 +136,26 @@ export function ShortcutPicker({
             recording.modifiers.length > 0 ? (
               <Keys keys={modifierKeys(recording.modifiers)} />
             ) : (
-              <span {...stylex.props(styles.placeholder)}>Type a shortcut</span>
+              <span {...stylex.props(styles.placeholder)}>
+                {t(locale, "shortcuts.pickerRecordingPlaceholder")}
+              </span>
             )
           ) : value !== null ? (
             <Keys keys={shortcutKeys(value, layout)} />
           ) : (
-            <span {...stylex.props(styles.placeholder)}>None</span>
+            <span {...stylex.props(styles.placeholder)}>{t(locale, "shortcuts.pickerEmpty")}</span>
           )}
         </button>
         {value !== null && recording === null && (
           <Button variant="text" onClick={() => onChange(null)}>
-            Remove
+            {t(locale, "shortcuts.pickerRemove")}
           </Button>
         )}
       </div>
       <p id={hintId} {...stylex.props(settings.hint)}>
         {recording !== null
-          ? "Hold Control, Option or Command and press a key. Backspace removes the shortcut. Escape stops recording."
-          : "Click to record a shortcut."}
+          ? t(locale, "shortcuts.pickerRecordingHint")
+          : t(locale, "shortcuts.pickerIdleHint")}
       </p>
       {recording?.refusal && (
         <p role="alert" {...stylex.props(pageStyles.error)}>

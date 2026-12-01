@@ -1,7 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { t } from "../shared/i18n/catalog.ts";
 import type { Meeting } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { surfaces } from "./surfaces.ts";
 import { color, leading, space, text } from "./tokens.stylex.ts";
@@ -47,12 +49,13 @@ export function ThoughtsEditor({
   look: "page" | "notepad";
 }) {
   const thoughts = useThoughts(meeting, save);
+  const locale = useLocale();
   return (
     <>
       <textarea
-        aria-label="My thoughts"
+        aria-label={t(locale, "meetingsMyThoughts")}
         value={thoughts.text}
-        placeholder="Write your thoughts here. The summary never changes them."
+        placeholder={t(locale, "meetingsThoughtsPlaceholder")}
         onChange={(event) => thoughts.change(event.target.value)}
         {...stylex.props(
           styles.area,
@@ -66,7 +69,7 @@ export function ThoughtsEditor({
             {thoughts.error}
           </p>
           <Button variant="secondary" disabled={thoughts.pending} onClick={thoughts.retry}>
-            Try again
+            {t(locale, "meetingsTryAgain")}
           </Button>
         </div>
       )}
