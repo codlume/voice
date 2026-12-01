@@ -1,4 +1,4 @@
-import { cleanupLanguage } from "@voice/cleanup/language";
+import { s1MiniLanguage } from "@voice/cleanup/language";
 
 import { preferredLanguage } from "./i18n/locale.ts";
 
@@ -49,5 +49,5 @@ export function wantsCleanup(settings: {
   dictationLanguage: DictationLanguage;
   cleanup: { enabled: boolean };
 }): boolean {
-  return settings.cleanup.enabled && cleanupLanguage(settings.dictationLanguage) !== undefined;
+  return settings.cleanup.enabled && s1MiniLanguage(settings.dictationLanguage) !== undefined;
 }

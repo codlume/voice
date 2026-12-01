@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { cleanupLanguage, type Language } from "@voice/cleanup/language";
+import { s1MiniLanguage, type Language } from "@voice/cleanup/language";
 import { countWords } from "@voice/cleanup/words";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -192,7 +192,7 @@ export function createDictation(options: DictationOptions): Dictation {
     if (transform && options.transform.model.onDisk()) {
       return { kind: "transform", transformId: transform.id };
     }
-    const language = cleanupLanguage(started.language);
+    const language = s1MiniLanguage(started.language);
     if (language && settings.cleanup.enabled && cleanup.loaded()) {
       return { kind: "style", language };
     }

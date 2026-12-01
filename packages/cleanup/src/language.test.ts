@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vite-plus/test";
 
 import { type Chunk, chunkTranscript, stitch } from "./chunk.ts";
-import { LANGUAGES } from "./language.ts";
+import { LANGUAGES, languageProfiles } from "./language.ts";
 import { assertPlausibleCleanup } from "./plausibility.ts";
 import { dropFinalPeriod } from "./style.ts";
 
