@@ -237,6 +237,16 @@ describe("assertPlausibleCleanup", () => {
     expect(() => assertPlausibleCleanup(input, output, false)).toThrow("number");
   });
 
+  test.each([
+    [
+      "give him 2. no, wait 6 hours before the next dose",
+      "Give him. Wait 6 hours before the next dose.",
+    ],
+    ["order 3. no, wait until monday then order 4", "Wait until Monday, then order 4."],
+  ])("rejects a dropped number before a wait that is not a correction in %j", (input, output) => {
+    expect(() => assertPlausibleCleanup(input, output, false)).toThrow();
+  });
+
   test("rejects a recorded dictation that kept the date the user took back", () => {
     const output = LONG_CLEANED.replace("15th", "12th");
     expect(() => assertPlausibleCleanup(LONG_RAW, output, false)).toThrow("self-correction");

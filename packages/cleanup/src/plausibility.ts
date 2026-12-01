@@ -282,7 +282,10 @@ function withoutRepairs(rules: Rules, said: string[], cleaned: string[]): string
     if (from === undefined) return;
     const repaired = spoken.slice(from, at);
     const markers = spoken.slice(at, end);
-    if (!(restarted ? wordsKept(repaired) : numbersKeptByValue(repaired))) {
+    const repairKept = restarted
+      ? wordsKept(repaired)
+      : numbersKeptByValue(repaired) || wordsKept(markers);
+    if (!repairKept) {
       for (const i of [...repaired, ...markers]) taken.add(i);
     } else if (!markers.every((i) => kept.has(said[i]!))) {
       throw new Error("Cleanup changed a self-correction the user said");
