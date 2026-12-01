@@ -5,7 +5,7 @@ import {
   type Category,
 } from "../shared/app-categories.ts";
 import { t } from "../shared/i18n/catalog.ts";
-import { dateFormat } from "../shared/i18n/format.ts";
+import { dateFormat, perLocale } from "../shared/i18n/format.ts";
 import type { DayKey, Insights, Pace, Usage } from "../shared/insights.ts";
 
 /** The average typist, from Dhakal et al., CHI 2018, "Observations on Typing from 136M Keystrokes". */
@@ -133,9 +133,25 @@ const cellDate = dateFormat({
 });
 
 export function cellLabel(cell: NonNullable<HeatmapCell>, locale?: string): string {
-  const words = t(locale, "wordCount", { count: cell.words });
-  return `${words} on ${cellDate(locale).format(utcDayNumber(cell.day) * DAY_MS)}`;
+  return t(locale, "insightsCellLabel", {
+    count: cell.words,
+    date: cellDate(locale).format(utcDayNumber(cell.day) * DAY_MS),
+  });
 }
+
+const oneDecimal = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+);
+
+export const fasterThanTyping = (times: number, locale?: string) =>
+  t(locale, "insightsFasterThanTyping", { times: oneDecimal(locale).format(times) });
+
+const percentFormat = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }),
+);
+
+export const percent = (share: number, locale?: string) =>
+  percentFormat(locale).format(share / 100);
 
 const STEPS: Partial<Record<string, number>> = {
   ArrowUp: -1,
