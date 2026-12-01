@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { settled, type ChecklistRow, type SetupCommand } from "./checklist.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { ProgressBar } from "./Skeleton.tsx";
 import { Switch } from "./Switch.tsx";
+import { useLocale } from "./locale.tsx";
 import { color, leading, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";
@@ -106,6 +108,7 @@ export const setupFailure = (label: string, title: string) =>
 
 function SetupRow({ row }: { row: ChecklistRow }) {
   const { status, actions } = row;
+  const locale = useLocale();
   const setupAction = useAction();
   const StatusIcon = statusIcons[status.kind];
   return (
@@ -138,20 +141,20 @@ function SetupRow({ row }: { row: ChecklistRow }) {
         <span>{status.text}</span>
         {status.kind === "busy" && status.progress !== undefined && (
           <span {...stylex.props(styles.download)}>
-            <ProgressBar label={`${row.title} download`} value={status.progress * 100} />
+            <ProgressBar
+              label={t(locale, "setupDownloadLabel", { title: row.title })}
+              value={status.progress * 100}
+            />
           </span>
         )}
       </div>
       {actions.map((action) => (
         <Button
           key={action.label}
-          variant={action.label === "Cancel" ? "secondary" : "primary"}
-          aria-label={`${action.label} ${row.title}`}
+          variant={action.command.type === "uninstallModel" ? "secondary" : "primary"}
+          aria-label={t(locale, "setupActionLabel", { action: action.label, title: row.title })}
           onClick={() =>
-            void setupAction.run(
-              () => runSetupCommand(action.command),
-              setupFailure(action.label, row.title),
-            )
+            void setupAction.run(() => runSetupCommand(action.command), action.failure)
           }
         >
           {action.label}
@@ -163,17 +166,16 @@ function SetupRow({ row }: { row: ChecklistRow }) {
 
 export function CrashReportsRow({ on }: { on: boolean }) {
   const id = useId();
+  const locale = useLocale();
   const diagnosticsAction = useAction();
   return (
     <div {...stylex.props(styles.row)}>
       <ActivityIcon size={16} aria-hidden {...stylex.props(styles.icon)} />
       <div {...stylex.props(styles.rowText)}>
         <label htmlFor={id} {...stylex.props(styles.rowTitle)}>
-          Crash reports
+          {t(locale, "setupCrashReportsTitle")}
         </label>
-        <p {...stylex.props(styles.rowSubtitle)}>
-          Crashes, timings, and app events. Never your words or audio.
-        </p>
+        <p {...stylex.props(styles.rowSubtitle)}>{t(locale, "setupCrashReportsSubtitle")}</p>
         {diagnosticsAction.error && (
           <p role="alert" {...stylex.props(pageStyles.error)}>
             {diagnosticsAction.error}
@@ -186,7 +188,7 @@ export function CrashReportsRow({ on }: { on: boolean }) {
         onChange={(checked) =>
           void diagnosticsAction.run(
             () => hubApi().updateSettings({ diagnostics: checked ? "on" : "off" }),
-            "Could not save settings.",
+            t(locale, "setupSaveSettingsFailed"),
           )
         }
       />
@@ -208,6 +210,7 @@ export function SetupChecklist({
   after?: ReactNode;
 }) {
   const id = useId();
+  const locale = useLocale();
   const done = rows.filter(settled).length;
   return (
     <section aria-labelledby={id} {...stylex.props(styles.section)}>
@@ -218,10 +221,13 @@ export function SetupChecklist({
         {counted && (
           <div {...stylex.props(styles.progress)}>
             <p {...stylex.props(styles.note)}>
-              {done} of {rows.length} done
+              {t(locale, "setupProgress", { done, total: rows.length })}
             </p>
             <div {...stylex.props(styles.progressBar)}>
-              <ProgressBar label={`${title} progress`} value={(done / rows.length) * 100} />
+              <ProgressBar
+                label={t(locale, "setupProgressLabel", { title })}
+                value={(done / rows.length) * 100}
+              />
             </div>
           </div>
         )}

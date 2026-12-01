@@ -2,7 +2,9 @@ import * as stylex from "@stylexjs/stylex";
 import { CheckIcon } from "lucide-react";
 import { useId } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { settled, type ChecklistRow } from "./checklist.ts";
+import { useLocale } from "./locale.tsx";
 import { runSetupCommand, setupFailure } from "./SetupChecklist.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { ProgressBar } from "./Skeleton.tsx";
@@ -76,12 +78,16 @@ export function MeetingsSetup({
   const id = useId();
   const done = rows.filter(settled).length;
   const setupAction = useAction();
+  const locale = useLocale();
   return (
     <section aria-labelledby={id} {...stylex.props(styles.card)}>
       <h2 id={id} {...stylex.props(styles.title)}>
-        Set up Meetings
+        {t(locale, "meetingsSetupTitle")}
       </h2>
-      <ProgressBar label={`${done} of ${rows.length} done`} value={(done / rows.length) * 100} />
+      <ProgressBar
+        label={t(locale, "meetingsSetupProgress", { done, total: rows.length })}
+        value={(done / rows.length) * 100}
+      />
       <ul {...stylex.props(styles.list)}>
         {rows.map((row) => {
           const ready = row.status.kind === "ready";
@@ -104,7 +110,10 @@ export function MeetingsSetup({
                 <button
                   key={action.label}
                   type="button"
-                  aria-label={`${action.label} ${row.title}`}
+                  aria-label={t(locale, "meetingsSetupActionLabel", {
+                    action: action.label,
+                    title: row.title,
+                  })}
                   onClick={() =>
                     void setupAction.run(
                       () => runSetupCommand(action.command),

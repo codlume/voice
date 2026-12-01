@@ -42,6 +42,7 @@ import { SettingsPatchSchema } from "../shared/settings-patch.ts";
 import { parseZoomLevel } from "../shared/zoom.ts";
 import { writeFileAtomic } from "./atomic-file.ts";
 import type { Log } from "./diagnostics-scrub.ts";
+import { uiText } from "./ui-text.ts";
 
 const STYLE_BY_LEGACY_STYLING = new Map<unknown, WritingStyle>([
   ["casual", "veryCasual"],
@@ -153,7 +154,7 @@ export function parseSettings(raw: unknown, defaultChannel: UpdateChannel = "sta
 const decodePatch = Schema.decodeUnknownOption(SettingsPatchSchema, { onExcessProperty: "error" });
 
 export function parseSettingsPatch(raw: unknown): SettingsPatch {
-  return Option.getOrThrowWith(decodePatch(raw), () => new Error("Could not save these settings."));
+  return Option.getOrThrowWith(decodePatch(raw), () => new Error(uiText("settingsSaveRejected")));
 }
 
 export function applyPatch(

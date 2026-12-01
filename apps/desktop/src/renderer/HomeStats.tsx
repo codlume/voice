@@ -2,11 +2,19 @@ import * as stylex from "@stylexjs/stylex";
 import { useMemo, type ReactNode } from "react";
 
 import type { DayKey } from "../shared/insights.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { Assignment } from "../shared/style.ts";
 import { a11y } from "./a11y.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { Card } from "./Card.tsx";
-import { insightsView, usage, type InsightsView, type UsageView } from "./insightsView.ts";
+import {
+  fasterThanTyping,
+  insightsView,
+  percent,
+  usage,
+  type InsightsView,
+  type UsageView,
+} from "./insightsView.ts";
 import { appNames } from "./styleView.ts";
 import { color, layout, leading, motion, space, text } from "./tokens.stylex.ts";
 import { useLocale } from "./locale.tsx";
@@ -113,10 +121,11 @@ function InsightsLink({
   foot: ReactNode;
   children: ReactNode;
 }) {
+  const locale = useLocale();
   return (
     <Card>
       <button type="button" onClick={onOpen} {...stylex.props(styles.link)}>
-        <span {...stylex.props(a11y.visuallyHidden)}>Open Insights.</span>
+        <span {...stylex.props(a11y.visuallyHidden)}>{t(locale, "homeStatsOpenInsights")}</span>
         {children}
         {foot && <span {...stylex.props(styles.foot)}>{foot}</span>}
       </button>
@@ -138,28 +147,35 @@ function Stats({ view, onOpen }: { view: InsightsView | null; onOpen: () => void
   return (
     <InsightsLink
       onOpen={onOpen}
-      foot={
-        view?.pace?.fasterThanTyping &&
-        `${view.pace.fasterThanTyping.toFixed(1)}× faster than typing`
-      }
+      foot={view?.pace?.fasterThanTyping && fasterThanTyping(view.pace.fasterThanTyping, locale)}
     >
       <span {...stylex.props(styles.statList)}>
-        <Stat value={view ? view.totalWords.toLocaleString(locale) : "–"} label="words" />
-        <Stat value={view?.pace ? String(view.pace.wpm) : "–"} label="WPM" />
-        <Stat value={view ? String(view.streak.current) : "–"} label="day streak" />
+        <Stat
+          value={view ? view.totalWords.toLocaleString(locale) : "–"}
+          label={t(locale, "homeStatsWords")}
+        />
+        <Stat value={view?.pace ? String(view.pace.wpm) : "–"} label={t(locale, "insightsWpm")} />
+        <Stat
+          value={view ? String(view.streak.current) : "–"}
+          label={t(locale, "homeStatsStreak")}
+        />
       </span>
     </InsightsLink>
   );
 }
 
 function TopApps({ where, onOpen }: { where: UsageView; onOpen: () => void }) {
+  const locale = useLocale();
   return (
     <InsightsLink
       onOpen={onOpen}
-      foot={where.appsUsed > where.topApps.length && `${where.appsUsed} apps used`}
+      foot={
+        where.appsUsed > where.topApps.length &&
+        t(locale, "homeStatsAppsUsed", { count: where.appsUsed })
+      }
     >
       <span {...stylex.props(styles.topApps)}>
-        <span {...stylex.props(styles.label)}>Top apps</span>
+        <span {...stylex.props(styles.label)}>{t(locale, "insightsTopApps")}</span>
         <span {...stylex.props(styles.appList)}>
           {where.topApps.map(({ bundleId, name, share }) => (
             <span key={bundleId} {...stylex.props(styles.app)}>
@@ -167,7 +183,7 @@ function TopApps({ where, onOpen }: { where: UsageView; onOpen: () => void }) {
               <span title={name} {...stylex.props(styles.appName)}>
                 {name}
               </span>
-              <span {...stylex.props(styles.appShare)}>{share}%</span>
+              <span {...stylex.props(styles.appShare)}>{percent(share, locale)}</span>
             </span>
           ))}
         </span>
@@ -197,7 +213,7 @@ export function YourStats({
     [insights, assignments, installed],
   );
   return (
-    <aside aria-label="Your stats" {...stylex.props(styles.aside)}>
+    <aside aria-label={t(locale, "homeStatsLabel")} {...stylex.props(styles.aside)}>
       <Stats view={view} onOpen={onOpenInsights} />
       {where && where.topApps.length > 0 && <TopApps where={where} onOpen={onOpenInsights} />}
     </aside>

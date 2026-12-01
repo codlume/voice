@@ -26,6 +26,7 @@ import {
 } from "../shared/meetings.ts";
 import type { MeetingsStore } from "./meetings-store.ts";
 import type { TransformModel } from "./transform-model.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 type SummaryOutcomeFailure = SummaryFailure | { kind: "stopped" };
 
@@ -45,13 +46,13 @@ export type MeetingSummarizer = {
 
 export const STEP_BUDGET_MS = 240_000;
 
-export const summaryFailureMessage: Record<SummaryOutcomeFailure["kind"], string> = {
-  tooShort: "The meeting was too short to summarize.",
-  noTranscript: "There is no transcript to summarize.",
-  modelUnavailable: "Download the summary model, then try again.",
-  timedOut: "The summary took too long.",
-  rejected: "The summary model gave no usable summary.",
-  stopped: "The summary model stopped.",
+const SUMMARY_FAILURES: Record<SummaryOutcomeFailure["kind"], PlainMessageKey> = {
+  tooShort: "summaryTooShort",
+  noTranscript: "summaryNoTranscript",
+  modelUnavailable: "summaryModelUnavailable",
+  timedOut: "summaryTimedOut",
+  rejected: "summaryRejected",
+  stopped: "summaryModelStopped",
 };
 
 export function summaryInput(
@@ -99,7 +100,7 @@ const failed = (meeting: Meeting, failure: SummaryOutcomeFailure): Meeting => ({
   ...meeting,
   summary: {
     kind: "failed",
-    message: summaryFailureMessage[failure.kind],
+    message: uiText(SUMMARY_FAILURES[failure.kind]),
     previous: lastSummary(meeting.summary),
   },
 });

@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { HtmlLang } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type {
   MeetingCommandResult,
   MeetingId,
@@ -19,9 +20,9 @@ import {
 } from "./MeetingParts.tsx";
 import { ThoughtsEditor } from "./MeetingThoughts.tsx";
 import type { Read } from "./useMeetings.ts";
-import { CONSENT_REMINDER, type TranscriptRow } from "./meetingsView.ts";
+import type { TranscriptRow } from "./meetingsView.ts";
 import { commandRefusal, promptView, statusView, type PromptCommand } from "./meetingStatus.ts";
-import { useDocumentLang } from "./locale.tsx";
+import { useDocumentLang, useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { color, font, leading, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
@@ -131,10 +132,6 @@ const styles = stylex.create({
 });
 
 type NotepadTab = "transcript" | "thoughts";
-const tabs = [
-  { value: "transcript", label: "Transcript" },
-  { value: "thoughts", label: "My thoughts" },
-] as const satisfies readonly { value: NotepadTab; label: string }[];
 
 function useNotepadState(): (NotepadState & HtmlLang) | null | undefined {
   const [state, setState] = useState<(NotepadState & HtmlLang) | null | undefined>(undefined);
@@ -149,6 +146,7 @@ function useNotepadState(): (NotepadState & HtmlLang) | null | undefined {
 }
 
 function Transcript({ transcript }: { transcript: Read<readonly TranscriptRow[]> }) {
+  const locale = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const rows = transcript.kind === "read" ? transcript.value : null;
@@ -159,10 +157,10 @@ function Transcript({ transcript }: { transcript: Read<readonly TranscriptRow[]>
   if (transcript.kind === "failed") {
     return (
       <div {...stylex.props(styles.empty)}>
-        <p {...stylex.props(styles.emptyLine)}>Could not load the transcript.</p>
+        <p {...stylex.props(styles.emptyLine)}>{t(locale, "meetingsTranscriptLoadFailed")}</p>
         <div {...stylex.props(styles.retry)}>
           <Button variant="secondary" onClick={transcript.retry}>
-            Try again
+            {t(locale, "meetingsTryAgain")}
           </Button>
         </div>
       </div>
@@ -180,8 +178,10 @@ function Transcript({ transcript }: { transcript: Read<readonly TranscriptRow[]>
     >
       {rows.length === 0 ? (
         <div {...stylex.props(styles.empty)}>
-          <p {...stylex.props(styles.emptyLine)}>What people say shows up here.</p>
-          <p {...stylex.props(styles.emptyLine, styles.consent)}>{CONSENT_REMINDER}</p>
+          <p {...stylex.props(styles.emptyLine)}>{t(locale, "meetingsTranscriptEmpty")}</p>
+          <p {...stylex.props(styles.emptyLine, styles.consent)}>
+            {t(locale, "meetingsConsentReminder")}
+          </p>
         </div>
       ) : (
         <TranscriptList rows={rows} look="notepad" />
@@ -199,11 +199,12 @@ function Prompt({
   pending: boolean;
   onAnswer: (command: PromptCommand) => void;
 }) {
+  const locale = useLocale();
   const now = useNow(prompt.kind === "maxLengthSoon");
-  const asked = promptView(prompt, now);
+  const asked = promptView(prompt, now, locale);
   return (
     <section
-      aria-label={asked.title ?? "Notice"}
+      aria-label={asked.title ?? t(locale, "meetingsNotice")}
       {...stylex.props(styles.prompt, prompt.kind !== "summaryReady" && styles.promptWarning)}
     >
       {asked.title && <p {...stylex.props(styles.promptTitle)}>{asked.title}</p>}
@@ -247,16 +248,20 @@ async function send(command: PromptCommand, id: MeetingId): Promise<MeetingComma
 }
 
 function MeetingNotepad({ meeting, prompt }: NotepadState) {
+  const locale = useLocale();
   const transcript = useTranscriptRows(notepadApi(), meeting);
-  const status = statusView(meeting.status);
+  const status = statusView(meeting.status, locale);
   const [tab, setTab] = useState<NotepadTab>("transcript");
   const action = useAction();
   const run = (command: PromptCommand) =>
-    void action.run(async () => {
-      const result = await send(command, meeting.id);
-      const refusal = result && commandRefusal(result);
-      if (refusal) throw new Error(refusal);
-    }, "Could not change the recording. Try again.");
+    void action.run(
+      async () => {
+        const result = await send(command, meeting.id);
+        const refusal = result && commandRefusal(result);
+        if (refusal) throw new Error(refusal);
+      },
+      t(locale, "meetingsRecordingChangeFailed"),
+    );
   return (
     <div {...stylex.props(styles.root)}>
       <header data-drag-region {...stylex.props(styles.header)}>
@@ -282,7 +287,16 @@ function MeetingNotepad({ meeting, prompt }: NotepadState) {
           {action.error}
         </p>
       )}
-      <MeetingTabs tabs={tabs} value={tab} onChange={setTab} look="notepad" style={styles.tabs}>
+      <MeetingTabs
+        tabs={[
+          { value: "transcript", label: t(locale, "meetingsTranscript") },
+          { value: "thoughts", label: t(locale, "meetingsMyThoughts") },
+        ]}
+        value={tab}
+        onChange={setTab}
+        look="notepad"
+        style={styles.tabs}
+      >
         <Tabs.Panel value="transcript" {...stylex.props(styles.panel)}>
           <Transcript transcript={transcript} />
         </Tabs.Panel>

@@ -9,10 +9,12 @@ import {
   type HistoryRetention,
   type HistoryState,
 } from "../shared/history.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { retentionLoss, type RetentionLoss } from "./historyView.ts";
+import { useLocale } from "./locale.tsx";
 import { retentionSentence } from "./meetingsView.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
@@ -22,30 +24,31 @@ import { useMeetings } from "./useMeetings.ts";
 import { Switch } from "./Switch.tsx";
 import { hubApi } from "./voice.ts";
 
-const retentionLabels: Record<HistoryRetention, string> = {
-  memory: "Until I quit Voice",
-  day: "24 hours",
-  month: "30 days",
-  forever: "Forever",
-};
-const retentionOptions = historyRetentions.map((value) => ({
-  value,
-  label: retentionLabels[value],
-}));
+const retentionLabel = (locale: string | undefined, retention: HistoryRetention) =>
+  ({
+    memory: t(locale, "privacy.retentionMemory"),
+    day: t(locale, "privacy.retentionDay"),
+    month: t(locale, "privacy.retentionMonth"),
+    forever: t(locale, "privacy.retentionForever"),
+  })[retention];
 // Outside the component so the purity lint sees the clock read happens on a click, not a render.
 const lossNow = (entries: readonly HistoryEntry[], from: HistoryRetention, to: HistoryRetention) =>
   retentionLoss(entries, from, to, Date.now());
-const lossQuestion = (to: HistoryRetention, { kind, count }: RetentionLoss) =>
+const lossQuestion = (
+  locale: string | undefined,
+  to: HistoryRetention,
+  { kind, count }: RetentionLoss,
+) =>
   kind === "older"
     ? {
-        title: `Keep history for ${retentionLabels[to]}?`,
-        description: `${count === 1 ? "1 older transcript is" : `${count} older transcripts are`} deleted from your history. This cannot be undone.`,
-        confirm: "Delete older",
+        title: t(locale, "privacy.olderLossTitle", { period: retentionLabel(locale, to) }),
+        description: t(locale, "privacy.olderLossDescription", { count }),
+        confirm: t(locale, "privacy.olderLossConfirm"),
       }
     : {
-        title: "Keep history only until you quit Voice?",
-        description: `${count === 1 ? "1 saved transcript is" : `${count} saved transcripts are`} deleted from this Mac now. Home shows them until you quit Voice. This cannot be undone.`,
-        confirm: "Delete from this Mac",
+        title: t(locale, "privacy.savedLossTitle"),
+        description: t(locale, "privacy.savedLossDescription", { count }),
+        confirm: t(locale, "privacy.savedLossConfirm"),
       };
 
 export function DataPrivacySettings({
@@ -57,20 +60,21 @@ export function DataPrivacySettings({
   history: HistoryState;
   onOpenMeetingSettings: () => void;
 }) {
+  const locale = useLocale();
   const meetings = useMeetings();
   const diagnosticsAction = useAction();
   const changeDiagnostics = (diagnostics: DiagnosticsConsent) =>
-    update(diagnosticsAction, { diagnostics });
+    update(diagnosticsAction, { diagnostics }, locale);
   const clearAction = useAction();
   const [confirmingClear, setConfirmingClear] = useState(false);
   return (
     <div {...stylex.props(styles.page)}>
-      <Section label="Diagnostics">
+      <Section label={t(locale, "privacy.diagnosticsSection")}>
         <Card>
           <Row
             nativeLabel
-            title="Share crash reports"
-            detail="Sends crashes, dictation timings, and app events, such as a helper restart or a failed cleanup. Never sends your words, audio, clipboard, or the app you dictate into. Turning this on takes effect the next time Voice opens. Turning it off stops sending right away."
+            title={t(locale, "privacy.diagnosticsTitle")}
+            detail={t(locale, "privacy.diagnosticsDetail")}
             onReset={resetTo(settings.diagnostics, DEFAULT_SETTINGS.diagnostics, changeDiagnostics)}
           >
             <Switch
@@ -89,35 +93,37 @@ export function DataPrivacySettings({
 
       <HistorySection history={history} />
 
-      <Section label="Meetings">
+      <Section label={t(locale, "privacy.meetingsSection")}>
         <Card>
           <Row
-            title="Keep meetings"
+            title={t(locale, "privacy.keepMeetingsTitle")}
             detail={
-              meetings ? retentionSentence(meetings.settings.retention) : "Reading your meetings…"
+              meetings
+                ? retentionSentence(meetings.settings.retention)
+                : t(locale, "privacy.readingMeetings")
             }
             onReset={undefined}
           >
             <Button variant="secondary" onClick={onOpenMeetingSettings}>
-              Meeting settings…
+              {t(locale, "privacy.meetingSettingsButton")}
             </Button>
           </Row>
         </Card>
       </Section>
 
-      <Section label="Insights">
+      <Section label={t(locale, "privacy.insightsSection")}>
         <Card>
           <Row
-            title="Clear insights"
-            detail="Deletes your word counts, pace, fixes, streaks, and app usage from this Mac. Your dictionary and snippets stay."
+            title={t(locale, "privacy.clearInsightsTitle")}
+            detail={t(locale, "privacy.clearInsightsDetail")}
             onReset={undefined}
           >
             <Button
               variant="secondary"
-              aria-label="Clear insights"
+              aria-label={t(locale, "privacy.clearInsightsTitle")}
               onClick={() => setConfirmingClear(true)}
             >
-              Clear…
+              {t(locale, "privacy.clearButton")}
             </Button>
           </Row>
         </Card>
@@ -129,14 +135,17 @@ export function DataPrivacySettings({
         <ConfirmDialog
           open={confirmingClear}
           onOpenChange={setConfirmingClear}
-          title="Clear insights?"
-          description="Your words, pace, fixes, streaks, and app usage start again from zero. This cannot be undone."
+          title={t(locale, "privacy.clearInsightsConfirmTitle")}
+          description={t(locale, "privacy.clearInsightsConfirmDescription")}
           actions={[
             {
-              label: "Clear",
+              label: t(locale, "privacy.clearConfirm"),
               variant: "destructive",
               onClick: () =>
-                void clearAction.run(() => hubApi().clearInsights(), "Could not clear insights."),
+                void clearAction.run(
+                  () => hubApi().clearInsights(),
+                  t(locale, "privacy.clearInsightsFailed"),
+                ),
             },
           ]}
         />
@@ -148,25 +157,30 @@ export function DataPrivacySettings({
 type Asking = { open: boolean; to: HistoryRetention } & ReturnType<typeof lossQuestion>;
 
 function HistorySection({ history: { entries, retention } }: { history: HistoryState }) {
+  const locale = useLocale();
   const action = useAction();
   const apply = (to: HistoryRetention) =>
     void action.run(
       () => hubApi().setHistoryRetention(to),
-      "Could not change where your history is kept.",
+      t(locale, "privacy.changeRetentionFailed"),
     );
   const [asking, setAsking] = useState<Asking | null>(null);
   const change = (to: HistoryRetention) => {
     const loss = lossNow(entries, retention, to);
-    if (loss) setAsking({ open: true, to, ...lossQuestion(to, loss) });
+    if (loss) setAsking({ open: true, to, ...lossQuestion(locale, to, loss) });
     else apply(to);
   };
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const retentionOptions = historyRetentions.map((value) => ({
+    value,
+    label: retentionLabel(locale, value),
+  }));
   return (
-    <Section label="History">
+    <Section label={t(locale, "privacy.historySection")}>
       <Card>
         <Row
-          title="Keep history"
-          detail="Your transcripts on Home. Saved history stays on this Mac. Audio is never saved."
+          title={t(locale, "privacy.keepHistoryTitle")}
+          detail={t(locale, "privacy.keepHistoryDetail")}
           disabled={action.pending}
           onReset={resetTo(retention, "memory", change)}
         >
@@ -180,16 +194,16 @@ function HistorySection({ history: { entries, retention } }: { history: HistoryS
           />
         </Row>
         <Row
-          title="Clear history"
-          detail="Deletes every transcript in your history, in memory and on this Mac."
+          title={t(locale, "privacy.clearHistoryTitle")}
+          detail={t(locale, "privacy.clearHistoryDetail")}
           onReset={undefined}
         >
           <Button
             variant="secondary"
-            aria-label="Clear history"
+            aria-label={t(locale, "privacy.clearHistoryTitle")}
             onClick={() => setConfirmingClear(true)}
           >
-            Clear…
+            {t(locale, "privacy.clearButton")}
           </Button>
         </Row>
       </Card>
@@ -212,14 +226,17 @@ function HistorySection({ history: { entries, retention } }: { history: HistoryS
       <ConfirmDialog
         open={confirmingClear}
         onOpenChange={setConfirmingClear}
-        title="Clear history?"
-        description="Every transcript in your history is deleted. This cannot be undone."
+        title={t(locale, "privacy.clearHistoryConfirmTitle")}
+        description={t(locale, "privacy.clearHistoryConfirmDescription")}
         actions={[
           {
-            label: "Clear",
+            label: t(locale, "privacy.clearConfirm"),
             variant: "destructive",
             onClick: () =>
-              void action.run(() => hubApi().clearHistory(), "Could not clear history."),
+              void action.run(
+                () => hubApi().clearHistory(),
+                t(locale, "privacy.clearHistoryFailed"),
+              ),
           },
         ]}
       />

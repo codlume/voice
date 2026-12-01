@@ -3,6 +3,7 @@ import { CircleAlertIcon, CircleUserRoundIcon, Trash2Icon, UserRoundXIcon } from
 import { useState, type ReactNode } from "react";
 
 import { ACCOUNT_NAME_MAX_LENGTH, type AccountName, type AccountState } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { accountName, accountRow } from "./accountView.ts";
 import { Avatar, AvatarSpinner } from "./Avatar.tsx";
 import { Button } from "./Button.tsx";
@@ -12,6 +13,7 @@ import { EmptyState } from "./EmptyState.tsx";
 import { HiddenEmail } from "./HiddenEmail.tsx";
 import { GoogleIcon } from "./Icons.tsx";
 import { Input } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { useHoldNavigation } from "./navigationHold.ts";
 import { Section, styles as settings } from "./settingsParts.tsx";
@@ -92,8 +94,9 @@ const rowRoles: Partial<Record<AccountState["kind"], RowRole>> = {
 };
 
 function RowText({ account }: { account: Exclude<AccountState, { kind: "signedIn" }> }) {
+  const locale = useLocale();
   const role = rowRoles[account.kind];
-  const { title, detail } = accountRow(account);
+  const { title, detail } = accountRow(account, locale);
   return (
     <div
       role={role}
@@ -125,6 +128,7 @@ function ErrorLine({ message }: { message: string }) {
 }
 
 function SignedOutRow({ account }: { account: Extract<AccountState, { kind: "signedOut" }> }) {
+  const locale = useLocale();
   const { pending, error, run } = useAction();
   return (
     <>
@@ -138,10 +142,10 @@ function SignedOutRow({ account }: { account: Extract<AccountState, { kind: "sig
             id="setting-sign-in"
             variant="secondary"
             disabled={pending}
-            onClick={() => void run(() => hubApi().signIn(), "Could not start signing in.")}
+            onClick={() => void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))}
           >
             <GoogleIcon width={16} height={16} />
-            Sign in with Google
+            {t(locale, "account.signInWithGoogle")}
           </Button>
         </div>
       </Card>
@@ -162,13 +166,14 @@ function RestoringRow({ account }: { account: Extract<AccountState, { kind: "res
 }
 
 function SigningInRow({ account }: { account: Extract<AccountState, { kind: "signingIn" }> }) {
+  const locale = useLocale();
   const { pending, error, run, clearError } = useAction();
   const [pasting, setPasting] = useState(false);
   const [code, setCode] = useState("");
   const pastedCode = code.trim();
   const submitCode = () => {
     if (!pastedCode || pending) return;
-    void run(() => hubApi().submitSignInCode(pastedCode), "Could not check the code.");
+    void run(() => hubApi().submitSignInCode(pastedCode), t(locale, "account.checkCodeFailed"));
   };
   return (
     <>
@@ -179,16 +184,18 @@ function SigningInRow({ account }: { account: Extract<AccountState, { kind: "sig
             <RowText account={account} />
             {!pasting && (
               <Button variant="text" onClick={() => setPasting(true)}>
-                Paste a code instead
+                {t(locale, "account.pasteCodeInstead")}
               </Button>
             )}
           </div>
           <Button
             variant="secondary"
             disabled={account.purpose === "deleteAccount" && account.phase === "finishing"}
-            onClick={() => void run(() => hubApi().cancelSignIn(), "Could not cancel signing in.")}
+            onClick={() =>
+              void run(() => hubApi().cancelSignIn(), t(locale, "account.cancelSignInFailed"))
+            }
           >
-            Cancel sign-in
+            {t(locale, "account.cancelSignIn")}
           </Button>
         </div>
         {pasting && (
@@ -196,11 +203,11 @@ function SigningInRow({ account }: { account: Extract<AccountState, { kind: "sig
             <span {...stylex.props(styles.codeField)}>
               <Input
                 id="setting-sign-in-code"
-                aria-label="Sign-in code"
+                aria-label={t(locale, "account.signInCode")}
                 autoComplete="off"
                 autoFocus
                 spellCheck={false}
-                placeholder="Paste the code from the browser"
+                placeholder={t(locale, "account.signInCodePlaceholder")}
                 value={code}
                 onChange={(event) => {
                   setCode(event.target.value);
@@ -212,7 +219,7 @@ function SigningInRow({ account }: { account: Extract<AccountState, { kind: "sig
               />
             </span>
             <Button disabled={!pastedCode || pending} onClick={submitCode}>
-              Continue
+              {t(locale, "account.continue")}
             </Button>
           </div>
         )}
@@ -264,6 +271,7 @@ function NameField({
 }
 
 function SignedInRow({ account }: { account: Extract<AccountState, { kind: "signedIn" }> }) {
+  const locale = useLocale();
   const { pending, error, run, clearError } = useAction();
   const deletion = account.deletion;
   const [draft, setDraft] = useState<AccountName | null>(null);
@@ -278,13 +286,16 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
   };
   const save = () => {
     if (!canSave) return;
-    void run(async () => {
-      await hubApi().updateAccountName(name);
-      setDraft(null);
-    }, "Could not save your name.");
+    void run(
+      async () => {
+        await hubApi().updateAccountName(name);
+        setDraft(null);
+      },
+      t(locale, "account.saveNameFailed"),
+    );
   };
   const cancelDeletion = () =>
-    void run(() => hubApi().cancelAccountDeletion(), "Could not cancel deletion.");
+    void run(() => hubApi().cancelAccountDeletion(), t(locale, "account.cancelDeletionFailed"));
   return (
     <>
       <Card>
@@ -293,16 +304,16 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
           <div {...stylex.props(styles.identity)}>
             <span {...stylex.props(styles.name)}>{accountName(account)}</span>
             <span {...stylex.props(styles.signedInAs)}>
-              Signed in as <HiddenEmail email={account.email} />
+              {t(locale, "account.signedInAs")} <HiddenEmail email={account.email} />
             </span>
           </div>
           <Button
             id="setting-sign-out"
             variant="secondary"
             disabled={pending || deletion !== undefined}
-            onClick={() => void run(() => hubApi().signOut(), "Could not sign out.")}
+            onClick={() => void run(() => hubApi().signOut(), t(locale, "account.signOutFailed"))}
           >
-            Sign out
+            {t(locale, "account.signOut")}
           </Button>
         </div>
         {account.notice && (
@@ -312,11 +323,11 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
         )}
       </Card>
 
-      <Section label="Profile">
+      <Section label={t(locale, "account.profile")}>
         <Card>
           <NameField
             id="setting-first-name"
-            label="First name"
+            label={t(locale, "account.firstName")}
             value={shown.firstName}
             disabled={deletion !== undefined}
             readOnly={pending}
@@ -325,7 +336,7 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
           />
           <NameField
             id="setting-last-name"
-            label="Last name"
+            label={t(locale, "account.lastName")}
             value={shown.lastName}
             disabled={deletion !== undefined}
             readOnly={pending}
@@ -334,21 +345,20 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
           />
           <div {...stylex.props(styles.strip, styles.stripEnd)}>
             <Button id="setting-save-name" disabled={!canSave} onClick={save}>
-              Save
+              {t(locale, "account.save")}
             </Button>
           </div>
         </Card>
         <ErrorLine message={error} />
       </Section>
 
-      <Section label="Danger">
+      <Section label={t(locale, "account.danger")}>
         <Card>
           <div {...stylex.props(settings.row)}>
             <div {...stylex.props(settings.rowText)}>
-              <span {...stylex.props(settings.rowTitle)}>Delete account</span>
+              <span {...stylex.props(settings.rowTitle)}>{t(locale, "account.deleteAccount")}</span>
               <p {...stylex.props(settings.rowDetail)}>
-                Permanently deletes your Voice account and signs you out. You can create a new,
-                empty account by signing in again.
+                {t(locale, "account.deleteAccountDetail")}
               </p>
             </div>
             <Button
@@ -358,12 +368,14 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
               onClick={() =>
                 void run(
                   () => hubApi().requestAccountDeletion(),
-                  "Could not start deleting your account.",
+                  t(locale, "account.startDeletionFailed"),
                 )
               }
             >
               <Trash2Icon size={16} aria-hidden />
-              {deletion?.kind === "deleting" ? "Deleting…" : "Delete account"}
+              {deletion?.kind === "deleting"
+                ? t(locale, "account.deleting")
+                : t(locale, "account.deleteAccount")}
             </Button>
           </div>
           {(deletion?.kind === "reauthRequired" || deletion?.kind === "reauthFailed") && (
@@ -374,19 +386,23 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
               <div {...stylex.props(settings.actions)}>
                 <Button
                   disabled={pending}
-                  onClick={() => void run(() => hubApi().signIn(), "Could not start signing in.")}
+                  onClick={() =>
+                    void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))
+                  }
                 >
-                  {deletion.kind === "reauthFailed" ? "Retry" : "Sign in again"}
+                  {deletion.kind === "reauthFailed"
+                    ? t(locale, "account.retry")
+                    : t(locale, "account.signInAgain")}
                 </Button>
                 <Button variant="secondary" disabled={pending} onClick={cancelDeletion}>
-                  Cancel deletion
+                  {t(locale, "account.cancelDeletion")}
                 </Button>
               </div>
             </div>
           )}
           {deletion?.kind === "revoking" && (
             <div role="status" {...stylex.props(settings.row, settings.rowDetail)}>
-              Ending your previous sign-in…
+              {t(locale, "account.endingPreviousSignIn")}
             </div>
           )}
           {(deletion?.kind === "failed" || deletion?.kind === "revocationFailed") && (
@@ -398,13 +414,16 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
                 <Button
                   disabled={pending}
                   onClick={() =>
-                    void run(() => hubApi().retryAccountDeletion(), "Could not retry deletion.")
+                    void run(
+                      () => hubApi().retryAccountDeletion(),
+                      t(locale, "account.retryDeletionFailed"),
+                    )
                   }
                 >
-                  Retry
+                  {t(locale, "account.retry")}
                 </Button>
                 <Button variant="secondary" disabled={pending} onClick={cancelDeletion}>
-                  Cancel deletion
+                  {t(locale, "account.cancelDeletion")}
                 </Button>
               </div>
             </div>
@@ -417,14 +436,14 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
         onOpenChange={(open) => {
           if (!open) cancelDeletion();
         }}
-        title="Delete your Voice account?"
-        description={`This permanently deletes the Voice account for ${account.email} and signs you out. You can create a new, empty account by signing in again.`}
+        title={t(locale, "account.deleteDialogTitle")}
+        description={t(locale, "account.deleteDialogDescription", { email: account.email })}
         actions={[
           {
-            label: "Delete account",
+            label: t(locale, "account.deleteAccount"),
             variant: "destructive",
             onClick: () =>
-              void run(() => hubApi().confirmAccountDeletion(), "Could not delete your account."),
+              void run(() => hubApi().confirmAccountDeletion(), t(locale, "account.deleteFailed")),
           },
         ]}
       />
@@ -433,6 +452,7 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
 }
 
 function ErrorRow({ account }: { account: Extract<AccountState, { kind: "error" }> }) {
+  const locale = useLocale();
   const { pending, error, run } = useAction();
   return (
     <>
@@ -445,18 +465,21 @@ function ErrorRow({ account }: { account: Extract<AccountState, { kind: "error" 
           <div {...stylex.props(settings.actions)}>
             <Button
               disabled={pending}
-              onClick={() => void run(() => hubApi().signIn(), "Could not start signing in.")}
+              onClick={() => void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))}
             >
-              Retry
+              {t(locale, "account.retry")}
             </Button>
             <Button
               variant="secondary"
               disabled={pending}
               onClick={() =>
-                void run(() => hubApi().dismissAccountError(), "Could not dismiss the error.")
+                void run(
+                  () => hubApi().dismissAccountError(),
+                  t(locale, "account.dismissErrorFailed"),
+                )
               }
             >
-              Dismiss
+              {t(locale, "account.dismiss")}
             </Button>
           </div>
         </div>
@@ -467,9 +490,10 @@ function ErrorRow({ account }: { account: Extract<AccountState, { kind: "error" 
 }
 
 function AccountRow({ account }: { account: AccountState }) {
+  const locale = useLocale();
   switch (account.kind) {
     case "unavailable": {
-      const { title, detail } = accountRow(account);
+      const { title, detail } = accountRow(account, locale);
       return (
         <Card>
           <EmptyState icon={<UserRoundXIcon size={20} />} title={title} description={detail} />

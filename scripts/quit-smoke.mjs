@@ -79,7 +79,7 @@ const startCleaning = (inspectPort) =>
     inspectPort,
     `globalThis.voiceTest.cleanup.clean(${JSON.stringify(LONG_DICTATION)},
       { style: "formal", layout: "general" },
-      { budgetMs: 60_000, signal: new AbortController().signal }).catch(() => undefined); 'cleaning'`,
+      { language: "en", budgetMs: 60_000, signal: new AbortController().signal }).catch(() => undefined); 'cleaning'`,
   );
 
 async function startTranscribing(hub, snapshots) {

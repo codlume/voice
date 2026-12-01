@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import type { ModelStatus, SelectionFailure, TransformOutcome } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { TransformId } from "../shared/transforms.ts";
 import {
   HELPER_EXITED_MESSAGE,
@@ -9,10 +10,6 @@ import {
   IDLE_AFTER_OTHER_MS,
 } from "./session.ts";
 import {
-  ENGINE_STOPPED_MESSAGE,
-  REJECTED_MESSAGE,
-  SELECTION_FAILED_MESSAGE,
-  TIMED_OUT_MESSAGE,
   idleRun,
   step,
   toPillState,
@@ -111,7 +108,7 @@ describe("transform run", () => {
     ["secureInput", { kind: "secureInput" }],
     ["noFocusedField", { kind: "noFocusedField" }],
     ["keysHeld", { kind: "keysHeld" }],
-    ["failed", { kind: "failed", message: SELECTION_FAILED_MESSAGE }],
+    ["failed", { kind: "failed", message: t("en", "transformSelectionFailed") }],
   ])("a selection read that fails with %s ends the run as %j", (failure, outcome) => {
     expect(step(reading, { type: "selectionFailed", id: "r1", failure })).toEqual(ending(outcome));
   });
@@ -121,9 +118,9 @@ describe("transform run", () => {
       { kind: "tooLong", maxWords: 640 },
       { kind: "tooLong", maxWords: 640 },
     ],
-    [{ kind: "timedOut" }, { kind: "failed", message: TIMED_OUT_MESSAGE }],
-    [{ kind: "rejected" }, { kind: "failed", message: REJECTED_MESSAGE }],
-    [{ kind: "error" }, { kind: "failed", message: ENGINE_STOPPED_MESSAGE }],
+    [{ kind: "timedOut" }, { kind: "failed", message: t("en", "transformTimedOut") }],
+    [{ kind: "rejected" }, { kind: "failed", message: t("en", "transformRejected") }],
+    [{ kind: "error" }, { kind: "failed", message: t("en", "transformModelStopped") }],
   ])("a generation that fails with %j ends the run as %j", (failure, outcome) => {
     expect(step(generating, { type: "generateFailed", id: "r1", failure })).toEqual(
       ending(outcome),
@@ -228,7 +225,7 @@ describe("transform run", () => {
       ending({ kind: "failed", message: HELPER_TIMEOUT_MESSAGE }),
     );
     expect(step(generating, { type: "timedOut", id: "r1", phase: "generating" })).toEqual(
-      ending({ kind: "failed", message: TIMED_OUT_MESSAGE }),
+      ending({ kind: "failed", message: t("en", "transformTimedOut") }),
     );
     expect(step(inserting, { type: "timedOut", id: "r1", phase: "inserting" })).toEqual(
       ending({ kind: "notInserted", reason: "failed" }),

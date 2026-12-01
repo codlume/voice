@@ -9,11 +9,13 @@ import {
   type Meeting,
   type MeetingId,
   type MeetingNotice,
+  type MeetingSource,
   type MeetingStatus,
   type MeetingsSettings,
   type SummaryProgress,
 } from "../shared/meetings.ts";
 import type { FinalSegment } from "./meeting-final-pass.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 export type LifecycleConfig = Pick<
   MeetingsSettings,
@@ -168,12 +170,12 @@ function resumeEnded(meeting: Meeting, from: "paused" | "ready", then: MeetingEf
   return { meeting: ended.meeting, effects: [{ type: "stopCapture" }, ...ended.effects, ...then] };
 }
 
-const lossMessage = ({ source, reason }: AudioLoss) => {
-  if (reason === "permission") {
-    return `Voice is not allowed to record ${source === "mic" ? "the microphone" : "system audio"}.`;
-  }
-  return source === "mic" ? "The microphone stopped." : "System audio stopped.";
+const LOSS_MESSAGES: Record<AudioLoss["reason"], Record<MeetingSource, PlainMessageKey>> = {
+  permission: { mic: "meetingMicNotAllowed", system: "meetingSystemAudioNotAllowed" },
+  device: { mic: "meetingMicStopped", system: "meetingSystemAudioStopped" },
 };
+
+const lossMessage = ({ source, reason }: AudioLoss) => uiText(LOSS_MESSAGES[reason][source]);
 
 function startFailure(event: MeetingEvent): string | null {
   switch (event.type) {
@@ -182,9 +184,9 @@ function startFailure(event: MeetingEvent): string | null {
     case "captureLost":
       return lossMessage(event.loss);
     case "stalled":
-      return event.watch === "start" ? "Recording did not start. Try again." : null;
+      return event.watch === "start" ? uiText("meetingDidNotStartRetry") : null;
     case "helperExited":
-      return "Voice's audio helper stopped. Try again.";
+      return uiText("meetingHelperStopped");
     default:
       return null;
   }

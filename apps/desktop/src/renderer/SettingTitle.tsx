@@ -4,6 +4,8 @@ import * as stylex from "@stylexjs/stylex";
 import { Undo2Icon } from "lucide-react";
 import { useRef } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
+import { useLocale } from "./locale.tsx";
 import { color, leading, radius, text } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 
@@ -54,12 +56,13 @@ function ResetButton({
   disabled: boolean;
   onReset: () => void;
 }) {
+  const locale = useLocale();
   return (
     <Tooltip.Root>
       <Tooltip.Trigger
         render={<button type="button" disabled={disabled} />}
         disabled={disabled}
-        aria-label={`Reset ${title} to default`}
+        aria-label={t(locale, "settings.resetLabel", { title })}
         onClick={onReset}
         {...stylex.props(styles.button)}
       >
@@ -67,7 +70,9 @@ function ResetButton({
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner side="top" sideOffset={6} className={tooltipPositionerClass()}>
-          <Tooltip.Popup className={tooltipPopupClass()}>Reset to default</Tooltip.Popup>
+          <Tooltip.Popup className={tooltipPopupClass()}>
+            {t(locale, "settings.resetTooltip")}
+          </Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
