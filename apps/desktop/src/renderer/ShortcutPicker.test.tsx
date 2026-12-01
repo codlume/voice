@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 
 import type { Shortcut } from "../shared/transforms.ts";
+import type { OptionCharacters } from "../shared/api.ts";
 import { ShortcutPicker } from "./ShortcutPicker.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -17,7 +18,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function mount(saved: Shortcut | null) {
+function mount(saved: Shortcut | null, optionCharacters: OptionCharacters = {}) {
   const onChange = vi.fn();
   function Harness() {
     const [value, setValue] = useState(saved);
@@ -26,6 +27,7 @@ function mount(saved: Shortcut | null) {
         value={value}
         others={[]}
         layout={null}
+        optionCharacters={optionCharacters}
         dictationKeys={["fn"]}
         invalid={false}
         onChange={(next) => {
@@ -41,7 +43,7 @@ function mount(saved: Shortcut | null) {
   act(() => root?.render(<Harness />));
   const picker = host.querySelector<HTMLButtonElement>("button[aria-describedby]");
   if (picker === null) throw new Error("no picker");
-  return { picker, onChange };
+  return { host, picker, onChange };
 }
 
 const press = (target: Element, init: KeyboardEventInit) => {
@@ -83,4 +85,13 @@ test("Space or Enter on the focused picker starts recording", () => {
     act(() => root?.unmount());
     document.body.replaceChildren();
   }
+});
+
+test("an Option letter shortcut names the character it takes on the user's layout", () => {
+  const { host, picker } = mount(null, { 0: "ą", 8: "ć", 14: "ę" });
+  act(() => picker.click());
+  press(picker, { key: "ą", code: "KeyA", altKey: true });
+  expect(host.textContent).toContain(
+    "⌥A types ą on your keyboard layout. This shortcut replaces it in other apps.",
+  );
 });

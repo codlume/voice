@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-import type { Hotkey, ModelStatus, Settings } from "../shared/api.ts";
+import type { Hotkey, ModelStatus, OptionCharacters, Settings } from "../shared/api.ts";
 import { DEFAULT_SETTINGS, hotkeys } from "../shared/api.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
@@ -9,7 +9,7 @@ import { Keys } from "./Keycap.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
 import { GlobeHint, resetTo, Row, Section, styles, update } from "./settingsParts.tsx";
-import { MEETING_SHORTCUT_TITLE, shortcutKeys } from "./shortcutCapture.ts";
+import { MEETING_SHORTCUT_TITLE, rightOptionNote, shortcutKeys } from "./shortcutCapture.ts";
 import { ShortcutPicker } from "./ShortcutPicker.tsx";
 import { jumpShortcuts, shortcuts } from "./shortcuts.ts";
 import { shortcutsHint } from "./transformsView.ts";
@@ -43,10 +43,12 @@ function ShortcutRow({
 export function ShortcutsSettings({
   settings,
   transformModel,
+  optionCharacters,
   onOpenTransforms,
 }: {
   settings: Settings;
   transformModel: ModelStatus;
+  optionCharacters: OptionCharacters;
   onOpenTransforms: () => void;
 }) {
   const hotkeyAction = useAction();
@@ -103,6 +105,11 @@ export function ShortcutsSettings({
           </p>
         )}
         {dictatesWithFn(settings) && <GlobeHint style={styles.note} />}
+        {settings.hotkey === "rightOption" && (
+          <p {...stylex.props(styles.hint, styles.note)}>
+            {rightOptionNote(optionCharacters, layout)}
+          </p>
+        )}
       </Section>
 
       <Section label="Meetings">
@@ -114,6 +121,7 @@ export function ShortcutsSettings({
                 value={settings.meetingShortcut}
                 others={transforms.items}
                 layout={layout}
+                optionCharacters={optionCharacters}
                 dictationKeys={dictationKeys(settings)}
                 invalid={false}
                 onChange={(meetingShortcut) => update(meetingAction, { meetingShortcut })}

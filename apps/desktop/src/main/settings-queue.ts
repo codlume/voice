@@ -3,6 +3,7 @@ import { applyAssignmentEdit, parseAssignmentEdit } from "../shared/style.ts";
 
 export type SettingsQueue = {
   run(change: (current: Settings) => Settings): Promise<Settings>;
+  persist(): Promise<void>;
   settled(): Promise<void>;
 };
 
@@ -23,6 +24,11 @@ export function createSettingsQueue(options: {
         applied(next, previous);
         return next;
       });
+      last = saved.catch(() => {});
+      return saved;
+    },
+    persist() {
+      const saved = last.then(() => save(current()));
       last = saved.catch(() => {});
       return saved;
     },

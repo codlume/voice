@@ -2,14 +2,14 @@
 import "@sentry/electron/preload";
 import { contextBridge, ipcRenderer } from "electron";
 
-import { Channel, DIAGNOSTICS_ARGUMENT, type NotepadApi } from "../shared/api.ts";
+import { Channel, DIAGNOSTICS_ARGUMENT, type HtmlLang, type NotepadApi } from "../shared/api.ts";
 import type { MeetingPartial, MeetingTranscriptChange, NotepadState } from "../shared/meetings.ts";
 import { subscribe } from "./subscribe.ts";
 
 const voice: NotepadApi = {
   diagnosticsStartedAtLaunch: process.argv.includes(DIAGNOSTICS_ARGUMENT),
   getNotepad: () => ipcRenderer.invoke(Channel.getNotepad),
-  onNotepad: (listener) => subscribe<NotepadState | null>(Channel.notepad, listener),
+  onNotepad: (listener) => subscribe<(NotepadState & HtmlLang) | null>(Channel.notepad, listener),
   dismissMeetingPrompt: () => ipcRenderer.invoke(Channel.dismissMeetingPrompt),
   viewMeetingSummary: (id) => ipcRenderer.invoke(Channel.viewMeetingSummary, id),
   getMeeting: (id) => ipcRenderer.invoke(Channel.getMeeting, id),

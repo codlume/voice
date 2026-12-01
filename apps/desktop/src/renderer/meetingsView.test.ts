@@ -60,6 +60,19 @@ describe("meetingDays", () => {
     expect(days[1]!.meetings.map(({ id }) => id)).toEqual(["retro", "planning"]);
   });
 
+  test("names Today and Yesterday in the UI locale's own words", () => {
+    const meetings = [
+      meeting("standup", at(22, 9)),
+      meeting("retro", at(21, 16)),
+      meeting("kickoff", at(14, 11)),
+    ];
+    expect(meetingDays(meetings, today, "pl-PL").map(({ label }) => label)).toEqual([
+      "Dzisiaj",
+      "Wczoraj",
+      "śr., 14 paź",
+    ]);
+  });
+
   test("files a meeting that never recorded under the day it was made", () => {
     const empty = meeting("empty", at(20, 8), {
       spans: [],

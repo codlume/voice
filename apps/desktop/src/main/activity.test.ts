@@ -42,6 +42,7 @@ const busy: AppState = {
   loginItem: "off",
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "missing" } },
   settings: DEFAULT_SETTINGS,
+  systemLanguages: [],
   updates: {
     version: "0.0.1",
     installedChannel: "stable",
@@ -50,6 +51,7 @@ const busy: AppState = {
   },
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
+  optionCharacters: {},
   account: { kind: "signedOut" },
 };
 

@@ -638,6 +638,7 @@ const commandCases = {
 const eventTypes = {
   "microphones.changed": true,
   "microphones.unavailable": true,
+  "keyboard.changed": true,
   ready: true,
   hotkey: true,
   transform: true,
@@ -763,6 +764,26 @@ describe("shared helper protocol corpus", () => {
       dictationLanguages.forEach(({ value }, index) => {
         expect(decodeWire(h.lines[index] ?? "")).toEqual({ ...expected?.wire, language: value });
       });
+    } finally {
+      await h.helper.stop();
+    }
+  });
+
+  test("sends a non-ASCII insert with its exact code points, decomposed text included", async () => {
+    const composed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".normalize("NFC");
+    const decomposed = composed.normalize("NFD");
+    expect(decomposed).not.toBe(composed);
+    const h = startContractHelper();
+    try {
+      const inserts = [composed, decomposed].map((text) => ({
+        type: "insert" as const,
+        id: "s1",
+        text,
+        html: `<p>${text}</p>`,
+        keepOnClipboard: false,
+      }));
+      for (const insert of inserts) h.helper.send(insert);
+      expect(h.lines.map((sent) => decodeWire(sent))).toEqual(inserts);
     } finally {
       await h.helper.stop();
     }

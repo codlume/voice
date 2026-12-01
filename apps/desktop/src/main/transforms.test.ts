@@ -66,6 +66,7 @@ function harness(opts: Options = {}) {
       cleanup: { state: "ready" },
       transform: opts.model ?? { state: "ready" },
     },
+    systemLanguages: [],
     settings: {
       ...DEFAULT_SETTINGS,
       copyToClipboard: opts.copyToClipboard ?? false,
@@ -73,6 +74,7 @@ function harness(opts: Options = {}) {
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },
+    optionCharacters: {},
     account: { kind: "signedOut" },
   });
   const commands: HelperCommand[] = [];

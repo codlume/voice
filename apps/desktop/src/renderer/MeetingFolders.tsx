@@ -18,6 +18,7 @@ import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { FolderDialog } from "./FolderDialog.tsx";
 import { MeetingList } from "./MeetingList.tsx";
+import { useLocale } from "./locale.tsx";
 import { meetingDays } from "./meetingsView.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { Switch } from "./Switch.tsx";
@@ -116,6 +117,7 @@ export function MeetingFolders({
   const [editing, setEditing] = useState<Editing | null>(null);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
   const action = useAction();
+  const locale = useLocale();
   const inFolder = (folder: Folder) =>
     meetings.filter(({ folderIds }) => folderIds.includes(folder.id));
   const open = folders.find(({ id }) => id === openId);
@@ -164,7 +166,7 @@ export function MeetingFolders({
   );
 
   if (open) {
-    const days = meetingDays(inFolder(open), today);
+    const days = meetingDays(inFolder(open), today, locale);
     return (
       <div {...stylex.props(styles.page)}>
         <div {...stylex.props(styles.back)}>

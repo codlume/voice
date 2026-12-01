@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import Darwin
 import Foundation
 import VoiceHelperCore
@@ -62,6 +63,14 @@ final class Helper {
                             newDetector: { await voiceDetection.detector() }, finalPass: finalPass, isDictating: { capture.isDictating },
                             isCapturingDictation: { capture.isCapturingDictation })
         diarizer.reportStatus()
+        Self.reportKeyboard(to: output)
+        _ = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main
+        ) { [output] _ in Self.reportKeyboard(to: output) }
+    }
+
+    private static func reportKeyboard(to output: Output) {
+        output.emit(.keyboardChanged(optionCharacters: currentLayoutData().map(OptionLayer.characters(in:)) ?? [:]))
     }
 
     func startHotkeyTap() {

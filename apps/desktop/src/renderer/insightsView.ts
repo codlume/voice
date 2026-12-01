@@ -4,6 +4,8 @@ import {
   type BundleId,
   type Category,
 } from "../shared/app-categories.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { dateFormat } from "../shared/i18n/format.ts";
 import type { DayKey, Insights, Pace, Usage } from "../shared/insights.ts";
 
 /** The average typist, from Dhakal et al., CHI 2018, "Observations on Typing from 136M Keystrokes". */
@@ -33,7 +35,12 @@ const utcDayNumber = (day: DayKey) => {
 const keyOf = (dayIndex: number) =>
   new Date(dayIndex * DAY_MS).toISOString().slice(0, 10) as DayKey;
 
-export function insightsView(insights: Insights, today: DayKey, weeks: number): InsightsView {
+export function insightsView(
+  insights: Insights,
+  today: DayKey,
+  weeks: number,
+  locale?: string,
+): InsightsView {
   const totalWords = Object.values(insights.days).reduce((sum, words) => sum + words, 0);
   return {
     pace: pace(insights.recent),
@@ -44,7 +51,7 @@ export function insightsView(insights: Insights, today: DayKey, weeks: number): 
       dictionaryFixes: insights.dictionaryFixes,
     },
     streak: streaks(insights.days, today),
-    heatmap: heatmap(insights.days, today, weeks),
+    heatmap: heatmap(insights.days, today, weeks, locale),
   };
 }
 
@@ -87,9 +94,14 @@ export function level(words: number): Level {
   return 4;
 }
 
-const monthLabel = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+const monthLabel = dateFormat({ month: "short", timeZone: "UTC" });
 
-export function heatmap(days: Insights["days"], today: DayKey, weeks: number): Heatmap {
+export function heatmap(
+  days: Insights["days"],
+  today: DayKey,
+  weeks: number,
+  locale?: string,
+): Heatmap {
   const last = utcDayNumber(today);
   const firstSunday = last - new Date(last * DAY_MS).getUTCDay() - 7 * (weeks - 1);
   const columns: HeatmapCell[][] = [];
@@ -106,23 +118,23 @@ export function heatmap(days: Insights["days"], today: DayKey, weeks: number): H
       const words = days[day] ?? 0;
       cells.push({ day, words, level: level(words) });
       const date = new Date(dayIndex * DAY_MS);
-      if (date.getUTCDate() === 1) months.push({ column, label: monthLabel.format(date) });
+      if (date.getUTCDate() === 1) months.push({ column, label: monthLabel(locale).format(date) });
     }
     columns.push(cells);
   }
   return { weeks: columns, months };
 }
 
-const cellDate = new Intl.DateTimeFormat(undefined, {
+const cellDate = dateFormat({
   weekday: "long",
   month: "long",
   day: "numeric",
   timeZone: "UTC",
 });
 
-export function cellLabel(cell: NonNullable<HeatmapCell>): string {
-  const words = cell.words === 1 ? "1 word" : `${cell.words.toLocaleString()} words`;
-  return `${words} on ${cellDate.format(utcDayNumber(cell.day) * DAY_MS)}`;
+export function cellLabel(cell: NonNullable<HeatmapCell>, locale?: string): string {
+  const words = t(locale, "wordCount", { count: cell.words });
+  return `${words} on ${cellDate(locale).format(utcDayNumber(cell.day) * DAY_MS)}`;
 }
 
 const STEPS: Partial<Record<string, number>> = {
