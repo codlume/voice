@@ -22,6 +22,11 @@ npmRebuild: false
 extraResources:
   - from: ../../native/voice-helper/.build/release/voice-helper
     to: bin/voice-helper
+# Electron locales Voice ships. On macOS the matching *.lproj folders also tell the system
+# which languages the app speaks, so its permission prompts follow the user's language.
+electronLanguages:
+  - en
+  - pl
 mac:
   target:
     - target: dmg
@@ -34,6 +39,9 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   sign: ./build/sign.mjs
   notarize: false
+  extraResources:
+    - from: build/pl.lproj
+      to: pl.lproj
   extendInfo:
     NSMicrophoneUsageDescription: Voice uses your microphone only while you dictate or during a meeting you start.
     NSAudioCaptureUsageDescription: Voice records sound from other apps only during a meeting you start, to transcribe what other participants say. It stays on your Mac.
