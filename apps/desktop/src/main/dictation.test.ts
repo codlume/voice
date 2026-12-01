@@ -2,6 +2,7 @@ import { tmpdir } from "node:os";
 import * as NodePath from "node:path";
 
 import { type CleanResult, type CleanupStyle } from "@voice/cleanup";
+import type { Language } from "@voice/cleanup/language";
 import * as Option from "effect/Option";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
@@ -159,6 +160,7 @@ function harness(opts: Options = {}) {
   const styles: CleanupStyle[] = [];
   const signals: AbortSignal[] = [];
   const budgets: number[] = [];
+  const languages: Language[] = [];
   const hung: ((result: CleanResult) => void)[] = [];
   const levels: number[] = [];
   const logs: string[] = [];
@@ -199,8 +201,9 @@ function harness(opts: Options = {}) {
       loaded: () => opts.cleanupLoaded ?? true,
       keepGpuBusy: () => gpu.push("busy"),
       letGpuIdle: () => gpu.push("idle"),
-      clean: (raw, style, { budgetMs, signal }) => {
+      clean: (raw, style, { language, budgetMs, signal }) => {
         cleans.push(raw);
+        languages.push(language);
         styles.push(style);
         signals.push(signal);
         budgets.push(budgetMs);
@@ -280,6 +283,7 @@ function harness(opts: Options = {}) {
     styles,
     signals,
     budgets,
+    languages,
     hung,
     levels,
     logs,
@@ -612,6 +616,7 @@ describe("createDictation", () => {
     });
     await flush();
     expect(h.cleans).toEqual(["hello world"]);
+    expect(h.languages).toEqual(["en"]);
     expect(h.budgets).toEqual([cleanupBudgetMs("hello world")]);
     expect(h.entries).toEqual([]);
     expect(h.commands.at(-1)).toEqual({
@@ -1474,6 +1479,7 @@ describe("createDictation", () => {
         keepOnClipboard: false,
       });
       expect(h.cleans).toEqual([firstCleaned ? "first" : "second"]);
+      expect(h.languages).toEqual(["en"]);
     },
   );
 

@@ -47,7 +47,11 @@ const escape = (now: number) => [{ type: "cancel" }, now] as [SessionEvent, numb
 const started = (now: number) =>
   [{ type: "captureStarted", id: ID }, now] as [SessionEvent, number];
 const NONE: Rewrites = { dictionary: [], snippets: [] };
-const STYLE: CleanupWork = { kind: "style", style: { style: "casual", layout: "general" } };
+const STYLE: CleanupWork = {
+  kind: "style",
+  style: { style: "casual", layout: "general" },
+  language: "en",
+};
 const transcript = (
   text: string,
   cleanup: CleanupWork | null,

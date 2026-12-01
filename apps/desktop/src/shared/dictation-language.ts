@@ -1,3 +1,5 @@
+import { s1MiniLanguage } from "@voice/cleanup/language";
+
 import { preferredLanguage } from "./i18n/locale.ts";
 
 export const dictationLanguages = [
@@ -43,13 +45,9 @@ export function parseDictationLanguage(value: unknown): DictationLanguage {
   return dictationLanguages.find((language) => language.value === value)?.value ?? "en";
 }
 
-export function supportsCleanup(language: DictationLanguage): boolean {
-  return language === "en";
-}
-
 export function wantsCleanup(settings: {
   dictationLanguage: DictationLanguage;
   cleanup: { enabled: boolean };
 }): boolean {
-  return settings.cleanup.enabled && supportsCleanup(settings.dictationLanguage);
+  return settings.cleanup.enabled && s1MiniLanguage(settings.dictationLanguage) !== undefined;
 }
