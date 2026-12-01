@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { scenarioNamed, scenarioPrerequisites, scenarioSettings } from "./scenarios.mjs";
+import {
+  scenarioNamed,
+  scenarioPrerequisites,
+  scenarioSettings,
+  unreadyModels,
+} from "./scenarios.mjs";
 
 const raw = "Hi Anna, can we move our meeting to Thursday at 3.30? Let me know if that works.";
 const text = "Hi Anna, can we move our meeting to Thursday at 3:30? Let me know if that works.";
@@ -196,6 +201,18 @@ test("snippet expansion must match saved text and replace only the final trigger
     () => check({ ...result, latest: { ...result.latest, raw: rewritten } }, []),
     /lost Thursday/,
   );
+});
+
+test("a scenario needs the cleanup model only for a language that runs S1-mini", () => {
+  const unloaded = { asr: { state: "ready" }, cleanup: { state: "installed" } };
+  assert.deepEqual(unreadyModels(unloaded, "en"), [["cleanup", { state: "installed" }]]);
+  for (const language of ["pl", "de", "es"])
+    assert.deepEqual(unreadyModels(unloaded, language), []);
+  assert.deepEqual(unreadyModels({ ...unloaded, asr: { state: "loading" } }, "pl"), [
+    ["asr", { state: "loading" }],
+  ]);
+  const loaded = { asr: { state: "ready" }, cleanup: { state: "ready" } };
+  assert.deepEqual(unreadyModels(loaded, "en"), []);
 });
 
 test("unmet prerequisites stay separate from scenario assertions", () => {

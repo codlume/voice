@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 
+import { s1MiniLanguage } from "../../../../packages/cleanup/src/language.ts";
+
 // Match a whole word in any script: `\b` treats non-ASCII letters as boundaries.
 const word = (pattern) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, "iu");
 
@@ -140,6 +142,11 @@ export function scenarioSettings(name, language = "en") {
     snippets: [],
     ...scenarioNamed(name, language).settings,
   };
+}
+
+export function unreadyModels(models, language) {
+  const needed = s1MiniLanguage(language) ? ["asr", "cleanup"] : ["asr"];
+  return needed.map((id) => [id, models[id]]).filter(([, model]) => model.state !== "ready");
 }
 
 export function scenarioPrerequisites(report) {

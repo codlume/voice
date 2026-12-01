@@ -50,6 +50,7 @@ test("cold doctor and help run without dependencies and leave caches untouched",
     ...sources("scripts"),
     "native/voice-helper/scripts/helper.mjs",
     "packages/cleanup/src/download.ts",
+    "packages/cleanup/src/language.ts",
     "packages/cleanup/src/apache-2.0.ts",
     "packages/cleanup/src/transform/model.ts",
   ];

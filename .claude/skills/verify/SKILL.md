@@ -31,7 +31,7 @@ node .claude/skills/verify/scripts/voice-verify.mjs scenario short-dictation --l
 
 Each command owns a fresh disposable launch and teardown. Run it with no worktree verifier already recorded. Stop an interactive verifier yourself first. A scenario refuses existing instances and other Voice processes, and stops only the instance it launched, including failed attempts.
 
-Scenarios report unmet builds, model readiness, or Accessibility as `BLOCKED` and exit nonzero. Missing cached models require a normal `launch` to prepare them, followed by `stop`. A blocked run is not a pass.
+A fresh instance starts in the Mac's OS language, so a scenario applies its own settings first and then waits for the models they need: ASR for every language, plus S1-mini for `en`. Scenarios report unmet builds, model readiness, or Accessibility as `BLOCKED` and exit nonzero. Missing cached models require a normal `launch` to prepare them, followed by `stop`. A blocked run is not a pass.
 
 `--language` sets the dictation language and picks its fixture. It defaults to `en` (`short.wav`). `short-dictation` also takes `pl`, `de`, and `es` (`short-pl.wav`, `short-de.wav`, `short-es.wav`). The other scenarios take only `en`, because their rewrites and cleanup probe depend on the English fixture. Unsupported languages fail before launch.
 
