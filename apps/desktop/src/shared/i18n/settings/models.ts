@@ -9,7 +9,8 @@ export const models = {
   "models.preparing": "Preparing for this Mac, about 30 s",
   "models.installed": "Installed",
   "models.installedLoadsOnTransform": "Installed. Loads when you run a transform.",
-  "models.installedLoadsOnEnglish": "Installed. Loads when you dictate in English.",
+  "models.installedLoadsOnEnglish":
+    "Installed. Loads when the dictation language is English or Auto-detect.",
   "models.installedLoadsWithCleanup": "Installed. Loads when text cleanup is on.",
   "models.install": "Install",
   "models.retry": "Retry",

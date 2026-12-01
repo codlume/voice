@@ -55,7 +55,7 @@ describe("modelView", () => {
       actions: [uninstall],
     });
     expect(modelView(cleanup, { state: "installed" }, idle)).toEqual({
-      text: "Installed. Loads when you dictate in English.",
+      text: "Installed. Loads when the dictation language is English or Auto-detect.",
       actions: [uninstall],
     });
   });

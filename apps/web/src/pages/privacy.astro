@@ -63,16 +63,20 @@ const mailto = `mailto:${CONTACT_EMAIL}`;
       </li>
       <li {...li}>
         <strong>Cleanup.</strong> This optional step tidies up the transcribed text. It is on by
-        default and works in English. It runs locally with a local model. Nothing is sent.
+        default. English uses a local model. Polish, German, and Spanish use rules that remove
+        hesitation sounds and apply your writing style. Other languages get the writing style alone.
+        With Auto-detect, Voice identifies each transcript's language on your Mac and cleans it the
+        same way. All cleanup runs on your Mac. Nothing is sent.
       </li>
       <li {...li}>
         <strong>Transcripts and files.</strong> Voice shows your transcripts as a history on its Home
         page, so you can copy one that did not land. By default the history lives in memory only and
         is gone when you quit Voice. If you choose to keep it for 24 hours, 30 days, or forever in
-        Settings &gt; Data and Privacy, Voice saves your transcripts and that choice in one file on
-        your Mac, deletes the transcripts older than your choice, and never sends them anywhere.
-        Switching back to keeping it until you quit deletes that file right away, and Clear history
-        deletes every transcript. If Voice cannot read that file, it leaves the file alone, keeps
+        Settings &gt; Data and Privacy, Voice saves your transcripts, the language it detected for
+        each one under Auto-detect, and that choice in one file on your Mac, deletes the
+        transcripts older than your choice, and never sends them anywhere. Switching back to
+        keeping it until you quit deletes that file right away, and Clear history deletes every
+        transcript. If Voice cannot read that file, it leaves the file alone, keeps
         the history in memory, and says so on Home until you clear history.
         Dictation audio is never saved, whatever you choose. If you turn on Copy transcript to clipboard, each
         transcript also stays on your clipboard after Voice quits, where other apps and clipboard
@@ -97,8 +101,8 @@ const mailto = `mailto:${CONTACT_EMAIL}`;
         so the manager's own auto-clear is not undone. Voice compares the focused field, window, and
         window title with the target captured when dictation starts. These details stay in memory
         only for the session and are never stored or sent. Voice also notes which app has focus, to
-        pick the writing style and to count words per app for Insights. When cleanup is on for
-        English, it also reads which website a browser shows, to pick the style and the Style
+        pick the writing style and to count words per app for Insights. When cleanup is on, in any
+        language, it also reads which website a browser shows, to pick the style and the Style
         category Insights counts. The website stays in memory only for the session. Voice never captures your screen or reads other windows.
       </li>
       <li {...li}>
