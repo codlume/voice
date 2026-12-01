@@ -14,10 +14,12 @@ const charClass = (chars: string) => `[${chars.replaceAll(/[\\\]^-]/g, "\\$&")}]
 
 const RULES = perLanguage((profile) => {
   const closers = `${charClass(profile.sentenceClosers)}*`;
-  const abbreviationEnd = new RegExp(
-    `(?:\\b(?:${profile.abbreviations.midSentence.join("|")})\\.|(?:\\p{L}\\.){2,})${closers}\\s*$`,
-    "iu",
-  );
+  const abbreviations = [
+    String.raw`(?<![\p{L}\p{N}_])(?:${profile.abbreviations.midSentence.join("|")})\.`,
+    String.raw`(?:\p{L}\.){2,}`,
+    ...(profile.abbreviations.ordinalDot ? [String.raw`(?<![\p{L}\p{N}.])\p{N}+\.`] : []),
+  ];
+  const abbreviationEnd = new RegExp(`(?:${abbreviations.join("|")})${closers}\\s*$`, "iu");
   const joinAbbreviations = (parts: string[]): string[] => {
     const joined: string[] = [];
     for (const part of parts) {

@@ -6,11 +6,12 @@ import * as stylex from "@stylexjs/stylex";
 import { CheckIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
+import { s1MiniLanguage } from "@voice/cleanup/language";
 import { finishText, type WritingStyle } from "@voice/cleanup/style";
 
 import type { Settings as SettingsValue, SettingsPatch } from "../shared/api.ts";
 import { CATEGORIES, type Category } from "../shared/app-categories.ts";
-import { supportsCleanup, wantsCleanup } from "../shared/dictation-language.ts";
+import { wantsCleanup } from "../shared/dictation-language.ts";
 import type { Assignment } from "../shared/style.ts";
 import { AppIcon } from "./AppIcon.tsx";
 import { pageStyles } from "./pageStyles.ts";
@@ -162,7 +163,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
   const cleanupId = useId();
   const action = useAction();
   const { error: saveError, run } = action;
-  const cleanupSupported = supportsCleanup(settings.dictationLanguage);
+  const cleanupSupported = s1MiniLanguage(settings.dictationLanguage) !== undefined;
   const cleanupEnabled = wantsCleanup(settings);
   const [category, setCategory] = useState<Category>("personal");
   const [openPicker, setOpenPicker] = useState<Category | null>(null);

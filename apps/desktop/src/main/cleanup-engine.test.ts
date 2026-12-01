@@ -100,7 +100,7 @@ describe("cleanup engine process", () => {
     const { proxy, engine } = connect();
 
     await proxy.load();
-    const cleaning = proxy.clean("um hello there", style, { budgetMs: 4200 });
+    const cleaning = proxy.clean("um hello there", style, { language: "en", budgetMs: 4200 });
     const clean = await engine.cleanStarted;
     clean.finish({ text: "Hello there.", chunks: 2, cleaned: 1, queueMs: 0, generateMs: 0 });
 
@@ -116,6 +116,7 @@ describe("cleanup engine process", () => {
     expect(clean.raw).toBe("um hello there");
     expect(clean.style).toEqual(style);
     expect(clean.request?.budgetMs).toBe(4200);
+    expect(clean.request?.language).toBe("en");
   });
 
   test("a clean without a budget reaches the engine without one", async () => {

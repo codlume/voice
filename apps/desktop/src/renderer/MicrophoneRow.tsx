@@ -4,13 +4,14 @@ import { MicIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { MicrophoneTest, PermissionState } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
+import { useLocale } from "./locale.tsx";
 import {
   HEARD_LEVEL,
   QUIET_AFTER_MS,
   microphoneTestAction,
   microphoneTestStatus,
-  type MicrophoneTestAction,
 } from "./microphoneTestView.ts";
 import { smoothLevel } from "./pillView.ts";
 import { SettingTitle } from "./SettingTitle.tsx";
@@ -61,12 +62,6 @@ const styles = stylex.create({
   },
 });
 
-const accessibleLabels: Record<MicrophoneTestAction["kind"], string> = {
-  start: "Test microphone",
-  requestAccess: "Test microphone",
-  stop: "Stop microphone test",
-};
-
 function useLevel(episode: number | null) {
   const [level, setLevel] = useState(0);
   const [heard, setHeard] = useState(false);
@@ -113,6 +108,7 @@ export function MicrophoneRow({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const locale = useLocale();
   const [accessRequested, setAccessRequested] = useState(false);
   const { level, heard, quiet } = useLevel(test.kind === "listening" ? test.episode : null);
   const running = test.kind === "starting" || test.kind === "listening";
@@ -125,20 +121,26 @@ export function MicrophoneRow({
     [],
   );
 
-  const action = microphoneTestAction(test, permission, canTest);
-  const status = microphoneTestStatus(test, permission, { heard, quiet, accessRequested });
+  const action = microphoneTestAction(test, permission, canTest, locale);
+  const status = microphoneTestStatus(test, permission, { heard, quiet, accessRequested }, locale);
 
   function run() {
     if (action.kind === "stop") {
-      void runAction(() => hubApi().stopMicrophoneTest(), "Could not stop the microphone test.");
+      void runAction(
+        () => hubApi().stopMicrophoneTest(),
+        t(locale, "general.microphoneTestStopFailed"),
+      );
     } else if (action.kind === "requestAccess") {
       setAccessRequested(true);
       void runAction(
         () => hubApi().requestPermission("microphone"),
-        "Could not request microphone access.",
+        t(locale, "general.microphoneAccessFailed"),
       );
     } else {
-      void runAction(() => hubApi().startMicrophoneTest(), "Could not start the microphone test.");
+      void runAction(
+        () => hubApi().startMicrophoneTest(),
+        t(locale, "general.microphoneTestStartFailed"),
+      );
     }
   }
 
@@ -146,13 +148,21 @@ export function MicrophoneRow({
     <Field.Root {...stylex.props(styles.row)}>
       <div {...stylex.props(styles.line)}>
         <div {...stylex.props(styles.text)}>
-          <SettingTitle title="Microphone" onReset={onReset} disabled={disabled} />
+          <SettingTitle
+            title={t(locale, "general.microphoneTitle")}
+            onReset={onReset}
+            disabled={disabled}
+          />
           <p {...stylex.props(settingsStyles.rowDetail)}>{detail}</p>
         </div>
         <div {...stylex.props(styles.controls)}>
           <Button
             variant="secondary"
-            aria-label={accessibleLabels[action.kind]}
+            aria-label={
+              action.kind === "stop"
+                ? t(locale, "general.microphoneTestStopLabel")
+                : t(locale, "general.microphoneTestLabel")
+            }
             disabled={action.kind === "start" && action.disabled}
             onClick={run}
           >
