@@ -145,4 +145,22 @@ export const enMeetings = {
   meetingsSummaryNone: "This meeting has no summary yet.",
   meetingsSummaryStale: "New recording since this summary.",
   meetingsDeleteAudio: "Delete audio",
+  meetingsYou: "You",
+  meetingsOthers: "Others",
+  meetingsSpeakerNumber: "Speaker {number}",
+  meetingsMaxLength30m: "30 minutes",
+  meetingsMaxLength1h: "1 hour",
+  meetingsMaxLength2h: "2 hours",
+  meetingsMaxLength3h: "3 hours",
+  meetingsRetentionDay: "24 hours",
+  meetingsRetentionWeek: "7 days",
+  meetingsRetentionMonth: "30 days",
+  meetingsRetentionQuarter: "90 days",
+  meetingsRetentionHalfYear: "6 months",
+  meetingsRetentionYear: "1 year",
+  meetingsRetentionForever: "Forever",
+  meetingsRetentionSentence:
+    "Transcripts, summaries and your thoughts stay on this Mac for {period}, then they are deleted. Meeting audio is deleted once the transcript is done.",
+  meetingsRetentionForeverSentence:
+    "Transcripts, summaries and your thoughts stay on this Mac until you delete them. Meeting audio is deleted once the transcript is done.",
 } as const;

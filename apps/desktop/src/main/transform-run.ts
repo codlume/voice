@@ -9,12 +9,7 @@ import type {
   TransformOutcome,
 } from "../shared/api.ts";
 import type { TransformId } from "../shared/transforms.ts";
-import {
-  HELPER_EXITED_MESSAGE,
-  HELPER_TIMEOUT_MESSAGE,
-  IDLE_AFTER_INSERTED_MS,
-  IDLE_AFTER_OTHER_MS,
-} from "./session.ts";
+import { IDLE_AFTER_INSERTED_MS, IDLE_AFTER_OTHER_MS } from "./session.ts";
 import { budget, type Budget } from "./timing.ts";
 import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
@@ -177,7 +172,7 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     }
     case "helperExited": {
       if (state.phase === "reading" || state.phase === "generating") {
-        return finish(state.id, failed(HELPER_EXITED_MESSAGE));
+        return finish(state.id, failed(uiText("sessionHelperStopped")));
       }
       if (state.phase === "inserting") {
         return finish(state.id, { kind: "notInserted", reason: "failed" });
@@ -186,7 +181,8 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     }
     case "timedOut": {
       if (state.phase !== event.phase) return same;
-      if (state.phase === "reading") return finish(state.id, failed(HELPER_TIMEOUT_MESSAGE));
+      if (state.phase === "reading")
+        return finish(state.id, failed(uiText("sessionHelperTimeout")));
       if (state.phase === "generating") return finish(state.id, failedWith("transformTimedOut"));
       return finish(state.id, { kind: "notInserted", reason: "failed" });
     }

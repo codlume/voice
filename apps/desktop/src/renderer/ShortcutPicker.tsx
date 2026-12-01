@@ -74,7 +74,7 @@ export function ShortcutPicker({
 
   function onKeyDown(event: KeyboardEvent) {
     if (recording === null) return;
-    const result = capture(event, { others, layout });
+    const result = capture(event, { others, layout, locale });
     if (result.kind === "pass") return;
     event.preventDefault();
     event.stopPropagation();
@@ -104,7 +104,8 @@ export function ShortcutPicker({
     }
   }
 
-  const notes = value === null ? [] : shortcutNotes(value, dictationKeys, optionCharacters, layout);
+  const notes =
+    value === null ? [] : shortcutNotes(value, dictationKeys, optionCharacters, layout, locale);
   return (
     <div {...stylex.props(form.field)}>
       <span id={labelId} {...stylex.props(settings.rowTitle)}>
@@ -141,7 +142,7 @@ export function ShortcutPicker({
               </span>
             )
           ) : value !== null ? (
-            <Keys keys={shortcutKeys(value, layout)} />
+            <Keys keys={shortcutKeys(value, layout, locale)} />
           ) : (
             <span {...stylex.props(styles.placeholder)}>{t(locale, "shortcuts.pickerEmpty")}</span>
           )}

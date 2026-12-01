@@ -10,7 +10,8 @@ import {
   type TransformSettings,
 } from "../shared/transforms.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
-import { HELPER_TIMEOUT_MESSAGE, INSERT_TIMEOUT_MS, idle, type Session } from "./session.ts";
+import { INSERT_TIMEOUT_MS, idle, type Session } from "./session.ts";
+import { uiText } from "./ui-text.ts";
 import { createStore, toSnapshot } from "./store.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
@@ -432,7 +433,7 @@ describe("createTransforms", () => {
 
     expect(h.store.state.transform).toMatchObject({
       phase: "done",
-      outcome: { kind: "failed", message: HELPER_TIMEOUT_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionHelperTimeout") },
     });
     expect(h.runs).toEqual([]);
     expect(h.of("transform.end")).toHaveLength(1);

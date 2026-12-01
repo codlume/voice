@@ -10,6 +10,7 @@ import {
   type ForkEngine,
   type ParentPort,
 } from "./engine-process.ts";
+import { uiText } from "./ui-text.ts";
 
 export type CleanupEngine = Pick<S1Mini, "load" | "clean" | "keepGpuBusy" | "dispose">;
 
@@ -68,6 +69,7 @@ export function createS1MiniProcess({
     typeof KeepGpuBusySchema.Type
   >({
     name: "cleanup model",
+    stoppedMessage: () => uiText("cleanupEngineStopped"),
     modelPath,
     fork,
     decodeResult: Schema.decodeUnknownOption(ResultSchema),

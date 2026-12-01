@@ -1,3 +1,4 @@
+import { t } from "./i18n/catalog.ts";
 import { samePhrase } from "./phrase.ts";
 import type { Snippet } from "./snippets.ts";
 
@@ -18,23 +19,27 @@ export function dictionaryProblem(
   entry: DictionaryEntry,
   others: readonly DictionaryEntry[],
   snippets: readonly Snippet[],
+  locale?: string,
 ): DictionaryProblem | null {
   const { phrase, replacement } = entry;
-  if (phrase === "") return { field: "phrase", message: "Enter a word or phrase." };
+  if (phrase === "") return { field: "phrase", message: t(locale, "dictionaryPhraseMissing") };
   if (!/[\p{L}\p{N}]/u.test(phrase)) {
-    return { field: "phrase", message: "Use at least one letter or number." };
+    return { field: "phrase", message: t(locale, "recordsNeedsLetterOrNumber") };
   }
   if (phrase.length > PHRASE_MAX_LENGTH) {
-    return { field: "phrase", message: `Use ${PHRASE_MAX_LENGTH} characters or fewer.` };
+    return { field: "phrase", message: t(locale, "recordsTooLong", { max: PHRASE_MAX_LENGTH }) };
   }
   if (others.some((other) => samePhrase(other.phrase, phrase))) {
-    return { field: "phrase", message: "This phrase is already in your dictionary." };
+    return { field: "phrase", message: t(locale, "dictionaryPhraseTaken") };
   }
   if (snippets.some((snippet) => samePhrase(snippet.trigger, phrase))) {
-    return { field: "phrase", message: "This phrase is already a snippet trigger." };
+    return { field: "phrase", message: t(locale, "dictionaryPhraseIsTrigger") };
   }
   if (replacement !== null && replacement.length > REPLACEMENT_MAX_LENGTH) {
-    return { field: "replacement", message: `Use ${REPLACEMENT_MAX_LENGTH} characters or fewer.` };
+    return {
+      field: "replacement",
+      message: t(locale, "recordsTooLong", { max: REPLACEMENT_MAX_LENGTH }),
+    };
   }
   return null;
 }

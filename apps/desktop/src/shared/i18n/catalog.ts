@@ -1,4 +1,5 @@
 import { en } from "./en.ts";
+import { pl } from "./pl.ts";
 import { numberFormat, perLocale, pluralRules } from "./format.ts";
 import { preferredLanguage, UI_LANGUAGES, type UiLanguage } from "./locale.ts";
 
@@ -9,11 +10,13 @@ export type PluralMessage = { readonly other: string } & Partial<
   Record<Exclude<Intl.LDMLPluralRule, "other">, string>
 >;
 
-export type Catalog = {
-  readonly [K in MessageKey]: Source[K] extends string ? string : PluralMessage;
+export type Messages<S> = {
+  readonly [K in keyof S]: S[K] extends string ? string : PluralMessage;
 };
 
-export const catalogs = { en } satisfies Record<UiLanguage, Catalog>;
+export type Catalog = Messages<Source>;
+
+export const catalogs = { en, pl } satisfies Record<UiLanguage, Catalog>;
 
 export type Placeholders<S> = S extends `${string}{${infer Name}}${infer Rest}`
   ? Name | Placeholders<Rest>
@@ -23,6 +26,11 @@ type Params<K extends MessageKey> = Source[K] extends string
   ? Values<Placeholders<Source[K]>>
   : Values<Placeholders<Source[K][keyof Source[K]]>> & { count: number };
 type ParamsArg<K extends MessageKey> = keyof Params<K> extends never ? [] : [params: Params<K>];
+
+/** A key whose message takes no params, safe to store in data and translate later. */
+export type PlainMessageKey = {
+  [K in MessageKey]: ParamsArg<K> extends [] ? K : never;
+}[MessageKey];
 
 export type Translate = <K extends MessageKey>(key: K, ...params: ParamsArg<K>) => string;
 

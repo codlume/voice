@@ -134,14 +134,14 @@ describe("parseSettings", () => {
       expect(parseSettings({ dictationLanguage }).dictationLanguage).toBe("en");
     },
   );
-  test.each([undefined, null, "", "pl", "System", 42, {}])(
+  test.each([undefined, null, "", "xx", "PL", "pl-PL", "System", 42, {}, ["pl"]])(
     "defaults missing or invalid UI language %j to the system's",
     (uiLanguage) => {
       expect(parseSettings({ uiLanguage }).uiLanguage).toBe("system");
     },
   );
-  test("keeps a chosen UI language", () => {
-    expect(parseSettings({ uiLanguage: "en" }).uiLanguage).toBe("en");
+  test.each(["en", "pl"])("keeps a chosen UI language %j", (uiLanguage) => {
+    expect(parseSettings({ uiLanguage }).uiLanguage).toBe(uiLanguage);
   });
   test("uses the installed channel for old settings and preserves an explicit selection", () => {
     expect(parseSettings({}, "nightly").updateChannel).toBe("nightly");
@@ -812,7 +812,7 @@ describe("load and save", () => {
     },
   );
 
-  test.each(dictationLanguages)("persists $label across reloads", async ({ value }) => {
+  test.each(dictationLanguages)("persists %s across reloads", async (value) => {
     const file = NodePath.join(dir, "settings.json");
     const settings = applyPatch(DEFAULT_SETTINGS, { dictationLanguage: value });
     expect(settings.dictationLanguage).toBe(value);

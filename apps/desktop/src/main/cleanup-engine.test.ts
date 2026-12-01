@@ -4,6 +4,7 @@ import type { CleanRequest, CleanResult, CleanupStyle } from "@voice/cleanup";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { createS1MiniProcess, serve, type CleanupEngine } from "./cleanup-engine.ts";
+import { setUiLocale } from "./ui-text.ts";
 
 const style: CleanupStyle = { style: "veryCasual", layout: "email" };
 const modelPath = "/models/s1-mini.gguf";
@@ -63,9 +64,10 @@ const ports: MessagePort[] = [];
 afterEach(() => {
   for (const port of ports.splice(0)) port.close();
   vi.useRealTimers();
+  setUiLocale("en");
 });
 
-function connect(engine = fakeEngine()) {
+function connect(engine = fakeEngine(), onLost: (message: string) => void = () => {}) {
   const { port1, port2 } = new MessageChannel();
   ports.push(port1, port2);
   const received: unknown[] = [];
@@ -90,7 +92,7 @@ function connect(engine = fakeEngine()) {
         kill: () => port1.close(),
       };
     },
-    onLost: () => {},
+    onLost,
   });
   return { proxy, engine, received };
 }
@@ -180,5 +182,19 @@ describe("cleanup engine process", () => {
     await vi.waitFor(() => expect(received).toHaveLength(2));
     expect(engine.calls.cleans).toHaveLength(1);
     expect(engine.calls.loads).toBe(1);
+  });
+
+  test("a lost engine reports the loss in the UI language current when it stops", async () => {
+    let lostMessage: string | undefined;
+    const { proxy, engine } = connect(fakeEngine(), (message) => (lostMessage = message));
+    await proxy.load();
+    const cleaning = proxy.clean("hello", style);
+    await engine.cleanStarted;
+
+    setUiLocale("pl");
+    ports[0]?.close();
+
+    await expect(cleaning).rejects.toThrow("Model korekty nieoczekiwanie przestał działać.");
+    expect(lostMessage).toBe("Model korekty nieoczekiwanie przestał działać.");
   });
 });

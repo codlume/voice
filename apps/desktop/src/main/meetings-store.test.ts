@@ -17,6 +17,7 @@ import {
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
+import { setUiLocale } from "./ui-text.ts";
 
 const DAY = 86_400_000;
 const START = Date.UTC(2026, 9, 31, 9, 0);
@@ -34,6 +35,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  setUiLocale("en");
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -442,6 +444,37 @@ describe("meetings store", () => {
     }));
     expect(await store.search("hiring")).toEqual([]);
     expect((await store.search("roadmap")).map(({ id }) => id)).toEqual([A]);
+  });
+
+  test("search reads speaker names in the current UI language", async () => {
+    const { store, loaded } = harness();
+    await loaded;
+    const s2 = "s2" as SpeakerId;
+    await seed(
+      store,
+      meeting(A, {
+        speakers: [{ id: s2, label: "Speaker 2", name: null }],
+        summary: {
+          kind: "ready",
+          summary: { markdown: "{{speaker:you}} owns the budget.", coversUntilMs: 1 },
+        },
+      }),
+    );
+    await store.append(A, [
+      { ...segment("l1", "The budget is approved"), source: "system", speakerId: s2 },
+    ]);
+    expect((await store.search("speaker 2: the budget")).map(({ id }) => id)).toEqual([A]);
+    expect(await store.search("mówca 2")).toEqual([]);
+
+    setUiLocale("pl");
+
+    expect(await store.search("mówca 2: the budget")).toEqual([
+      { id: A, field: "transcript", snippet: snippet("", "Mówca 2: The budget", " is approved") },
+    ]);
+    expect(await store.search("speaker 2")).toEqual([]);
+    expect(await store.search("ty owns")).toEqual([
+      { id: A, field: "summary", snippet: snippet("", "Ty owns", " the budget.") },
+    ]);
   });
 
   test("deleting a folder takes its meetings out of it and keeps them", async () => {

@@ -103,9 +103,6 @@ export function runSetupCommand(command: SetupCommand): Promise<void> {
   }
 }
 
-export const setupFailure = (label: string, title: string) =>
-  `Could not ${label.toLowerCase()} ${title}.`;
-
 function SetupRow({ row }: { row: ChecklistRow }) {
   const { status, actions } = row;
   const locale = useLocale();

@@ -5,7 +5,7 @@ import { useId } from "react";
 import { t } from "../shared/i18n/catalog.ts";
 import { settled, type ChecklistRow } from "./checklist.ts";
 import { useLocale } from "./locale.tsx";
-import { runSetupCommand, setupFailure } from "./SetupChecklist.tsx";
+import { runSetupCommand } from "./SetupChecklist.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { ProgressBar } from "./Skeleton.tsx";
 import { color, elevation, font, leading, radius, space, text } from "./tokens.stylex.ts";
@@ -115,10 +115,7 @@ export function MeetingsSetup({
                     title: row.title,
                   })}
                   onClick={() =>
-                    void setupAction.run(
-                      () => runSetupCommand(action.command),
-                      setupFailure(action.label, row.title),
-                    )
+                    void setupAction.run(() => runSetupCommand(action.command), action.failure)
                   }
                   {...stylex.props(styles.action)}
                 >

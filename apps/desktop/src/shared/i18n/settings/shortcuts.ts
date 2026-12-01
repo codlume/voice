@@ -32,4 +32,26 @@ export const shortcuts = {
   "shortcuts.pickerRecordingHint":
     "Hold Control, Option or Command and press a key. Backspace removes the shortcut. Escape stops recording.",
   "shortcuts.pickerIdleHint": "Click to record a shortcut.",
+  "shortcuts.rightOption": "Right Option",
+  "shortcuts.rightCommand": "Right Command",
+  "shortcuts.keySpace": "Space",
+  "shortcuts.keyNumbered": "Key {keycode}",
+  "shortcuts.meetingShortcutTitle": "Start or stop a meeting",
+  "shortcuts.keyUnsupported": "This key can't be part of a shortcut.",
+  "shortcuts.needsModifier": "Hold Control, Option or Command with the key.",
+  "shortcuts.systemShortcut": "{shortcut} is a system shortcut. Choose another.",
+  "shortcuts.alreadyUsed": "{name} already uses {shortcut}.",
+  "shortcuts.rightOptionDictates":
+    "Right Option starts dictation. This shortcut fires from the left Option key.",
+  "shortcuts.rightCommandDictates":
+    "Right Command starts dictation. This shortcut fires from the left Command key.",
+  "shortcuts.optionReplacesCharacter":
+    "Option shortcuts replace the character this combination types in other apps.",
+  "shortcuts.optionTypesCharacter":
+    "{shortcut} types {character} on your keyboard layout. This shortcut replaces it in other apps.",
+  "shortcuts.rightOptionNote":
+    "Right Option with a letter types characters on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.",
+  "shortcuts.rightOptionNoteExamples":
+    "Right Option with a letter types characters like {examples} on your keyboard layout. Each one starts and cancels dictation. Type them with the left Option key.",
+  "shortcuts.listAnd": "{items} and {last}",
 } as const;

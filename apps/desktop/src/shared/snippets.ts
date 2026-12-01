@@ -1,3 +1,4 @@
+import { t } from "./i18n/catalog.ts";
 import { samePhrase } from "./phrase.ts";
 import { isSnippetHtml } from "./snippet-html.ts";
 
@@ -19,32 +20,33 @@ export function snippetProblem(
   snippet: Snippet,
   others: readonly Snippet[],
   dictionary: readonly { phrase: string }[],
+  locale?: string,
 ): SnippetProblem | null {
   const { trigger, expansion } = snippet;
-  if (trigger === "") return { field: "trigger", message: "Enter a trigger phrase." };
+  if (trigger === "") return { field: "trigger", message: t(locale, "snippetsTriggerMissing") };
   if (!/[\p{L}\p{N}]/u.test(trigger)) {
-    return { field: "trigger", message: "Use at least one letter or number." };
+    return { field: "trigger", message: t(locale, "recordsNeedsLetterOrNumber") };
   }
   if (trigger.length > TRIGGER_MAX_LENGTH) {
-    return { field: "trigger", message: `Use ${TRIGGER_MAX_LENGTH} characters or fewer.` };
+    return { field: "trigger", message: t(locale, "recordsTooLong", { max: TRIGGER_MAX_LENGTH }) };
   }
   if (others.some((other) => samePhrase(other.trigger, trigger))) {
-    return { field: "trigger", message: "This trigger is already used by another snippet." };
+    return { field: "trigger", message: t(locale, "snippetsTriggerTaken") };
   }
   if (dictionary.some((entry) => samePhrase(entry.phrase, trigger))) {
-    return { field: "trigger", message: "This trigger is already in your dictionary." };
+    return { field: "trigger", message: t(locale, "snippetsTriggerInDictionary") };
   }
   if (expansion.trim() === "") {
-    return { field: "expansion", message: "Enter the text Voice should type." };
+    return { field: "expansion", message: t(locale, "snippetsExpansionMissing") };
   }
   if (expansion.length > EXPANSION_MAX_LENGTH) {
     return {
       field: "expansion",
-      message: `Use ${EXPANSION_MAX_LENGTH.toLocaleString("en-US")} characters or fewer.`,
+      message: t(locale, "recordsTooLong", { max: EXPANSION_MAX_LENGTH }),
     };
   }
   if (snippet.expansionHtml !== null && snippet.expansionHtml.length > EXPANSION_HTML_MAX_LENGTH) {
-    return { field: "expansion", message: "This text has too much formatting. Remove some." };
+    return { field: "expansion", message: t(locale, "snippetsTooMuchFormatting") };
   }
   return null;
 }

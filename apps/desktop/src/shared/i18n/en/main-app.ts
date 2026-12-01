@@ -25,4 +25,12 @@ export const mainApp = {
   modelUninstallLoadingTransform: "Wait for the transform model to finish loading.",
   modelUninstallWhileDictating: "Finish dictating, then uninstall the speech model.",
   modelUninstallWhileTransforming: "Finish the transform, then uninstall the transform model.",
+  updatesDisabledDevelopment: "Updates are disabled in development builds.",
+  updatesUnavailable: "Updates are unavailable in this build.",
+  asrLoadFailed: "Speech model failed to load",
+  sessionAsrMissing: "Set up the speech model in Voice first",
+  sessionAsrDownloading: "The speech model is still downloading",
+  sessionHelperStopped: "Voice helper stopped",
+  sessionHelperTimeout: "Voice helper did not respond",
+  sessionTranscribeGaveUp: "Transcription did not finish",
 } as const;

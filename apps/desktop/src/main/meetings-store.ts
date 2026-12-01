@@ -37,6 +37,7 @@ import {
 } from "../shared/meetings.ts";
 import { writeFileAtomic } from "./atomic-file.ts";
 import type { Log } from "./diagnostics-scrub.ts";
+import { currentUiLocale } from "./ui-text.ts";
 
 type Unfinished = { meeting: Meeting; lastWriteAt: number };
 
@@ -127,7 +128,7 @@ export function createMeetingsStore(options: {
   let expiry: NodeJS.Timeout | null = null;
   const searchable = new Map<
     MeetingId,
-    { revision: number; speakers: readonly Speaker[]; text: string }
+    { revision: number; speakers: readonly Speaker[]; locale: string | undefined; text: string }
   >();
   let forgetSearchable: NodeJS.Timeout | null = null;
   let queue: Promise<void> = Promise.resolve();
@@ -301,15 +302,20 @@ export function createMeetingsStore(options: {
     return sortTranscript(text.split("\n").flatMap(parseLine));
   }
 
-  async function searchableText(meeting: Meeting): Promise<string> {
+  async function searchableText(meeting: Meeting, locale: string | undefined): Promise<string> {
     const kept = searchable.get(meeting.id);
-    if (kept?.revision === meeting.transcriptRevision && kept.speakers === meeting.speakers) {
+    if (
+      kept?.revision === meeting.transcriptRevision &&
+      kept.speakers === meeting.speakers &&
+      kept.locale === locale
+    ) {
       return kept.text;
     }
-    const text = spokenText(meeting, await readTranscript(meeting.id));
+    const text = spokenText(meeting, await readTranscript(meeting.id), locale);
     searchable.set(meeting.id, {
       revision: meeting.transcriptRevision,
       speakers: meeting.speakers,
+      locale,
       text,
     });
     return text;
@@ -462,6 +468,7 @@ export function createMeetingsStore(options: {
       forgetSearchable = setTimeout(() => searchable.clear(), SEARCH_KEEP_MS);
       forgetSearchable.unref();
       const hits: MeetingSearchHit[] = [];
+      const locale = currentUiLocale();
       let slice = performance.now();
       for (const meeting of list()) {
         if (performance.now() - slice > SEARCH_SLICE_MS) {
@@ -469,8 +476,8 @@ export function createMeetingsStore(options: {
           slice = performance.now();
         }
         const hit =
-          searchMeeting(meeting, "", query) ??
-          searchMeeting(meeting, await searchableText(meeting), query);
+          searchMeeting(meeting, "", query, locale) ??
+          searchMeeting(meeting, await searchableText(meeting, locale), query, locale);
         if (hit) hits.push(hit);
       }
       return hits;

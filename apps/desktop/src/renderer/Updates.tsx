@@ -4,8 +4,10 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { type PillState, type UpdateStatus, type UpdatesSnapshot } from "../shared/api.ts";
 import type { HistoryState } from "../shared/history.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { a11y } from "./a11y.ts";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { useLocale } from "./locale.tsx";
 import { UpdateCardTrigger } from "./UpdateCard.tsx";
 import {
   restartPrompt,
@@ -55,15 +57,16 @@ export function SidebarUpdates({
   /** The sidebar's row look, which the update row shares. */
   rowStyle: stylex.StyleXStyles;
 }) {
+  const locale = useLocale();
   const { error: actionError, run: runAction } = useAction();
   const [confirm, setConfirm] = useState<RestartConfirm | null>(null);
   const status = updates.status;
-  const { action, label } = updateButton(status, session);
+  const { action, label } = updateButton(status, session, locale);
   const card = updateCard(status, actionError);
   const shown = card !== null || status.kind === "installing";
   if (confirm?.open && (action !== "restart" || !samePrompt(confirm.history, history)))
     setConfirm({ ...confirm, open: false });
-  const prompt = confirm && restartPrompt(confirm.history);
+  const prompt = confirm && restartPrompt(confirm.history, locale);
 
   const confirmRestart = () => setConfirm({ open: true, history });
   const onRestartRequest = useEffectEvent(() => {
@@ -71,13 +74,12 @@ export function SidebarUpdates({
   });
   useEffect(() => hubApi().onRestartRequest(() => onRestartRequest()), []);
 
-  const run = (task: () => Promise<void>) =>
-    runAction(task, "The update action failed. Try again.");
+  const run = (task: () => Promise<void>) => runAction(task, t(locale, "updatesActionFailed"));
 
   return (
     <>
       <p role="status" aria-live="polite" {...stylex.props(a11y.visuallyHidden)}>
-        {actionError || updateStatusText(status)}
+        {actionError || updateStatusText(status, locale)}
       </p>
       {shown && (
         <UpdateCardTrigger
@@ -99,7 +101,7 @@ export function SidebarUpdates({
         <ConfirmDialog
           open={confirm.open}
           onOpenChange={(open) => setConfirm({ ...confirm, open })}
-          title="Restart Voice to install the update?"
+          title={t(locale, "updatesRestartTitle")}
           description={prompt.description}
           actions={prompt.actions.map((option) => ({
             label: option.label,

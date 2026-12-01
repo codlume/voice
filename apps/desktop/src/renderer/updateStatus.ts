@@ -6,25 +6,29 @@ import {
   type UpdateStatus,
 } from "../shared/api.ts";
 import { atRiskOnQuit, historySurvivesQuit, type HistoryState } from "../shared/history.ts";
+import { t } from "../shared/i18n/catalog.ts";
 
-export function updateStatusText(status: UpdateStatus): string {
+export function updateStatusText(status: UpdateStatus, locale?: string): string {
   switch (status.kind) {
     case "disabled":
       return status.reason;
     case "idle":
-      return "Updates are checked automatically";
+      return t(locale, "updatesIdle");
     case "checking":
-      return "Checking for updates…";
+      return t(locale, "updatesChecking");
     case "current":
-      return "Voice is up to date";
+      return t(locale, "updatesCurrent");
     case "available":
-      return `Version ${status.version} is available`;
+      return t(locale, "updatesAvailable", { version: status.version });
     case "downloading":
-      return `Downloading ${status.version} · ${Math.round(status.percent)}%`;
+      return t(locale, "updatesDownloading", {
+        version: status.version,
+        percent: Math.round(status.percent),
+      });
     case "ready":
-      return `Version ${status.version} is ready to install`;
+      return t(locale, "updatesReady", { version: status.version });
     case "installing":
-      return `Installing ${status.version}…`;
+      return t(locale, "updatesInstalling", { version: status.version });
     case "failed":
       return status.message;
     default: {
@@ -34,14 +38,14 @@ export function updateStatusText(status: UpdateStatus): string {
   }
 }
 
-export function releaseCardTitle(update: PendingUpdate): string {
+export function releaseCardTitle(update: PendingUpdate, locale?: string): string {
   switch (update.kind) {
     case "available":
-      return `Download ${update.version}`;
+      return t(locale, "updatesDownload", { version: update.version });
     case "ready":
-      return `Restart to install ${update.version}`;
+      return t(locale, "updatesRestartToInstall", { version: update.version });
     case "downloading":
-      return updateStatusText(update);
+      return updateStatusText(update, locale);
     default: {
       const exhaustive: never = update;
       return exhaustive;
@@ -62,23 +66,27 @@ export function updateCard(status: UpdateStatus, actionError: string): UpdateCar
 
 type UpdateButton = { action: "check" | "download" | "restart" | null; label: string };
 
-export function updateButton(status: UpdateStatus, session: PillState): UpdateButton {
+export function updateButton(
+  status: UpdateStatus,
+  session: PillState,
+  locale?: string,
+): UpdateButton {
   switch (status.kind) {
     case "idle":
     case "current":
     case "failed":
-      return { action: "check", label: "Check for updates" };
+      return { action: "check", label: t(locale, "updatesCheck") };
     case "available":
-      return { action: "download", label: releaseCardTitle(status) };
+      return { action: "download", label: releaseCardTitle(status, locale) };
     case "ready":
       return session.kind === "listening" || session.kind === "processing"
-        ? { action: null, label: "Finish dictation before restarting" }
-        : { action: "restart", label: releaseCardTitle(status) };
+        ? { action: null, label: t(locale, "updatesFinishDictation") }
+        : { action: "restart", label: releaseCardTitle(status, locale) };
     case "checking":
     case "downloading":
     case "installing":
     case "disabled":
-      return { action: null, label: updateStatusText(status) };
+      return { action: null, label: updateStatusText(status, locale) };
     default: {
       const exhaustive: never = status;
       return exhaustive;
@@ -91,34 +99,25 @@ export type RestartPrompt = {
   actions: readonly { label: string; choice: RestartChoice }[];
 };
 
-const restartAction = { label: "Restart", choice: "restart" } as const;
-const copyAndRestartAction = {
-  label: "Copy transcript and restart",
-  choice: "copyTranscriptAndRestart",
-} as const;
-
-export function restartPrompt(history: HistoryState): RestartPrompt {
+export function restartPrompt(history: HistoryState, locale?: string): RestartPrompt {
+  const restartAction = { label: t(locale, "updatesRestart"), choice: "restart" } as const;
+  const copyAndRestartAction = {
+    label: t(locale, "updatesCopyAndRestart"),
+    choice: "copyTranscriptAndRestart",
+  } as const;
   const { retention, saveFailed } = history;
   if (history.entries.length === 0) {
-    return {
-      description: "Voice will close and reopen with the downloaded version.",
-      actions: [restartAction],
-    };
+    return { description: t(locale, "updatesRestartDescription"), actions: [restartAction] };
   }
   if (historySurvivesQuit(retention, saveFailed)) {
-    return {
-      description:
-        "Voice will close and reopen with the downloaded version. Your history is saved on this Mac, so your transcripts will still be there.",
-      actions: [restartAction],
-    };
+    return { description: t(locale, "updatesRestartHistorySaved"), actions: [restartAction] };
   }
   const needsRecovery = atRiskOnQuit(history) !== null;
-  const kept =
-    retention === "memory"
-      ? "Your history is kept only until Voice closes."
-      : "Your history could not be saved on this Mac.";
   return {
-    description: `${kept} Copy your last transcript to the clipboard before restarting. This replaces the current clipboard contents.`,
+    description: t(
+      locale,
+      retention === "memory" ? "updatesRestartHistoryInMemory" : "updatesRestartHistoryUnsaved",
+    ),
     actions: needsRecovery ? [copyAndRestartAction] : [restartAction, copyAndRestartAction],
   };
 }

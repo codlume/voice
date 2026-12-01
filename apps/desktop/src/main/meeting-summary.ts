@@ -11,11 +11,9 @@ import {
 
 import {
   autoFolderIds,
-  OTHERS,
   OTHERS_ID,
   recordedMs,
   speakerDisplayName,
-  YOU,
   YOU_ID,
   type Meeting,
   type MeetingId,
@@ -54,6 +52,9 @@ const SUMMARY_FAILURES: Record<SummaryOutcomeFailure["kind"], PlainMessageKey> =
   rejected: "summaryRejected",
   stopped: "summaryModelStopped",
 };
+
+const YOU = "You";
+const OTHERS = "Others";
 
 export function summaryInput(
   transcript: readonly TranscriptEntry[],

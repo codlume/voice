@@ -5,13 +5,14 @@ import type { MenuItemConstructorOptions } from "electron";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import type { Permissions, UpdateStatus } from "../shared/api.ts";
+import { catalogs, type MessageKey } from "../shared/i18n/catalog.ts";
 import { en } from "../shared/i18n/en.ts";
 import { mainApp } from "../shared/i18n/en/main-app.ts";
 import { mainHub } from "../shared/i18n/en/main-hub.ts";
 import { mainMeetings } from "../shared/i18n/en/main-meetings.ts";
 import { applicationMenuTemplate } from "./menu.ts";
 import { trayMenuTemplate, trayStatus } from "./tray.ts";
-import { uiText } from "./ui-text.ts";
+import { setUiLocale, uiText } from "./ui-text.ts";
 
 vi.mock("./ui-text.ts", async (original) => {
   const actual = await original<typeof import("./ui-text.ts")>();
@@ -80,6 +81,22 @@ describe("main-process menus", () => {
     ]);
     expect(trayLabels(granted, "available")).toContain("Download update…");
     expect(trayLabels(granted, "ready")).toContain("Restart to update…");
+  });
+});
+
+describe("main-process menus in Polish", () => {
+  afterEach(() => setUiLocale("en"));
+
+  test("show the Polish message for every label, with nothing left to fill in", () => {
+    vi.mocked(uiText).mockImplementation((key) => key);
+    const keys = menus() as MessageKey[];
+    vi.mocked(uiText).mockImplementation(catalogText);
+    setUiLocale("pl-PL");
+    const polish = menus();
+    expect(polish).toEqual(keys.map((key) => catalogs.pl[key]));
+    expect(polish.filter((label) => /\{\w+\}/u.test(label))).toEqual([]);
+    expect(polish).toContain(catalogs.pl.trayQuit);
+    expect(polish).not.toContain(en.trayQuit);
   });
 });
 

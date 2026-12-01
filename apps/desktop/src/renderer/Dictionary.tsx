@@ -9,8 +9,10 @@ import {
   type DictionaryEntry,
   type DictionaryProblem,
 } from "../shared/dictionary.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import type { Snippet } from "../shared/snippets.ts";
 import { Input } from "./Input.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { RecordList, styles, type Copy } from "./RecordList.tsx";
 import { styles as settings } from "./settingsParts.tsx";
@@ -28,21 +30,18 @@ const local = stylex.create({
 const switchId = "dictionary-replace";
 const problemId = "dictionary-problem";
 
-const copy: Copy = {
-  title: "Dictionary",
-  subtitle: "Teach Voice how to write names and terms, or swap a phrase for other text.",
-  hint:
-    "Voice writes a word the way you saved it, whatever its case in speech. Accents count, so " +
-    "“cafe” and “café” are different words. Turn on “Replace with other text” to type " +
-    "something else instead.",
-  deleteTitle: "Delete from dictionary?",
+const copyFor = (locale: string | undefined): Copy => ({
+  title: t(locale, "dictionaryTitle"),
+  subtitle: t(locale, "dictionarySubtitle"),
+  hint: t(locale, "dictionaryHint"),
+  deleteTitle: t(locale, "dictionaryDeleteTitle"),
   editor: {
-    add: { title: "Add to dictionary", save: "Add to dictionary" },
-    edit: { title: "Edit dictionary entry", save: "Save changes" },
+    add: { title: t(locale, "dictionaryAdd"), save: t(locale, "dictionaryAdd") },
+    edit: { title: t(locale, "dictionaryEditTitle"), save: t(locale, "recordsSaveChanges") },
   },
-  saveFailed: "Could not save this entry. Try again.",
-  deleteFailed: "Could not delete this entry. Try again.",
-};
+  saveFailed: t(locale, "dictionarySaveFailed"),
+  deleteFailed: t(locale, "dictionaryDeleteFailed"),
+});
 
 const label = (entry: DictionaryEntry) =>
   entry.replacement === null ? entry.phrase : `${entry.phrase} → ${entry.replacement}`;
@@ -54,17 +53,18 @@ export function Dictionary({
   dictionary: readonly DictionaryEntry[];
   snippets: readonly Snippet[];
 }) {
+  const locale = useLocale();
   return (
     <RecordList
-      copy={copy}
+      copy={copyFor(locale)}
       records={dictionary}
       save={(next) => hubApi().updateSettings({ dictionary: next })}
       blank={() => ({ id: crypto.randomUUID(), phrase: "", replacement: null })}
       name={(entry) => entry.phrase}
-      example={{ title: "Worcestershire" }}
+      example={{ title: t(locale, "dictionaryExample") }}
       row={(entry) => ({ title: label(entry) })}
       normalize={dictionaryEntry}
-      problem={(entry, others) => dictionaryProblem(entry, others, snippets)}
+      problem={(entry, others) => dictionaryProblem(entry, others, snippets, locale)}
       renderFields={({ draft, edit, shown, saveOnEnter }) => {
         const { replacement } = draft;
         const replacing = replacement !== null;
@@ -80,7 +80,7 @@ export function Dictionary({
           <>
             <div {...stylex.props(local.toggle)}>
               <label htmlFor={switchId} {...stylex.props(settings.rowText, settings.rowTitle)}>
-                Replace with other text
+                {t(locale, "dictionaryReplaceSwitch")}
               </label>
               <Switch
                 id={switchId}
@@ -94,8 +94,11 @@ export function Dictionary({
                   <Input
                     value={draft.phrase}
                     maxLength={PHRASE_MAX_LENGTH}
-                    placeholder={replacing ? "Phrase" : "Add a new word"}
-                    aria-label={replacing ? "Phrase" : "Word or phrase"}
+                    placeholder={t(locale, replacing ? "dictionaryPhrase" : "dictionaryAddWord")}
+                    aria-label={t(
+                      locale,
+                      replacing ? "dictionaryPhrase" : "dictionaryWordOrPhrase",
+                    )}
                     onChange={(event) => edit({ phrase: event.currentTarget.value })}
                     {...input("phrase")}
                   />
@@ -109,8 +112,8 @@ export function Dictionary({
                       <Input
                         value={replacement}
                         maxLength={REPLACEMENT_MAX_LENGTH}
-                        placeholder="Replace with"
-                        aria-label="Replace with"
+                        placeholder={t(locale, "dictionaryReplaceWith")}
+                        aria-label={t(locale, "dictionaryReplaceWith")}
                         onChange={(event) => edit({ replacement: event.currentTarget.value })}
                         {...input("replacement")}
                       />

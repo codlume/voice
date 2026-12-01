@@ -1,27 +1,25 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { t, translator, type Catalog } from "./catalog.ts";
-import { en } from "./en.ts";
+import {
+  catalogs,
+  t,
+  type Catalog,
+  type MessageKey,
+  type Messages,
+  type PluralMessage,
+} from "./catalog.ts";
+import type { flowBar as englishFlowBar } from "./en/flowBar.ts";
 import { dateFormat, relativeDay } from "./format.ts";
 import { preferredLanguage, uiLanguage, uiLocale } from "./locale.ts";
-
-const pl = {
-  ...en,
-  wordCount: {
-    one: "{count} słowo",
-    few: "{count} słowa",
-    many: "{count} słów",
-    other: "{count} słowa",
-  },
-  uiLanguageSection: "Język aplikacji",
-  uiLanguageTitle: "Język interfejsu",
-  uiLanguageDetail: "Tekst, daty i liczby w Voice. Domyślny systemu to {language}.",
-  uiLanguageSystem: "Domyślny systemu",
-  uiLanguageSaveFailed: "Nie udało się zapisać języka aplikacji.",
-} satisfies Catalog;
+import { flowBar as polishFlowBar } from "./pl/flowBar.ts";
 
 // @ts-expect-error a catalog without every message fails typecheck
 const partial = { wordCount: { one: "{count} słowo", other: "{count} słowa" } } satisfies Catalog;
+
+// @ts-expect-error a translation with a message English lacks fails typecheck
+const extra = { ...polishFlowBar, flowBarNoSuchKey: "Brak" } satisfies Messages<
+  typeof englishFlowBar
+>;
 
 describe("preferredLanguage", () => {
   test("takes the first system language on the list, by its language alone", () => {
@@ -37,12 +35,17 @@ describe("preferredLanguage", () => {
 
 describe("the UI language", () => {
   test.each([
-    ["system", ["pl-PL", "en-GB"], "en", "en-GB"],
-    ["system", ["pl-PL"], "en", "en-PL"],
+    ["system", ["pl-PL", "en-GB"], "pl", "pl-PL"],
+    ["system", ["pl"], "pl", "pl"],
+    ["system", ["de-DE", "pl-PL", "en-US"], "pl", "pl-PL"],
+    ["system", ["ja-JP", "en-GB"], "en", "en-GB"],
     ["system", ["ja-JP"], "en", "en-JP"],
     ["system", ["ja"], "en", "en"],
     ["system", [], "en", "en"],
     ["en", ["pl-PL", "en-US"], "en", "en-US"],
+    ["en", ["pl-PL"], "en", "en-PL"],
+    ["pl", ["en-GB"], "pl", "pl-GB"],
+    ["pl", ["en-US", "pl-PL"], "pl", "pl-PL"],
   ] as const)(
     "%j with system languages %j is %j in %j",
     (setting, systemLanguages, language, locale) => {
@@ -61,26 +64,57 @@ describe("messages", () => {
     expect(t("en", "uiLanguageDetail", { language: "English" })).toContain("shows English now.");
   });
   test("pick Polish plural forms by the locale's rules", () => {
-    const translate = translator(pl, "pl-PL");
-    expect([1, 2, 5, 22, 112].map((count) => translate("wordCount", { count }))).toEqual([
+    expect([1, 2, 5, 22, 112, 0].map((count) => t("pl-PL", "wordCount", { count }))).toEqual([
       "1 słowo",
       "2 słowa",
       "5 słów",
       "22 słowa",
       "112 słów",
+      "0 słów",
     ]);
   });
   test("need a count for a plural message", () => {
     // @ts-expect-error a plural message needs its count
     expect(t("en", "wordCount")).toBe("{count} words");
     expect(partial.wordCount.other).toBe("{count} słowa");
+    expect(extra.flowBarNoSuchKey).toBe("Brak");
+  });
+});
+
+const placeholders = (text: string) =>
+  [...new Set(Array.from(text.matchAll(/\{(\w+)\}/gu), ([, name]) => name))].toSorted();
+
+const texts = (message: string | PluralMessage): string[] =>
+  typeof message === "string" ? [message] : Object.values(message);
+
+const languages = Object.entries(catalogs) as [keyof typeof catalogs, Catalog][];
+const keys = Object.keys(catalogs.en) as MessageKey[];
+
+describe.each(languages)("the %s catalog", (language, catalog) => {
+  test("has every plural category the language's rules select, and no other", () => {
+    const categories = new Intl.PluralRules(language).resolvedOptions().pluralCategories.toSorted();
+    for (const key of keys) {
+      const message: string | PluralMessage = catalog[key];
+      if (typeof message === "string") continue;
+      expect(Object.keys(message).toSorted(), key).toEqual(categories);
+    }
+  });
+  test("uses the same placeholders as English in every message and plural form", () => {
+    for (const key of keys) {
+      const english = placeholders(texts(catalogs.en[key]).join(" "));
+      for (const text of texts(catalog[key])) expect(placeholders(text), key).toEqual(english);
+    }
+  });
+  test("has no empty message", () => {
+    for (const key of keys)
+      for (const text of texts(catalog[key])) expect(text.trim(), key).not.toBe("");
   });
 });
 
 describe("dates", () => {
   test("keep the system's region when the UI language differs from the system's", () => {
     const time = dateFormat({ timeStyle: "short" });
-    expect(time(uiLocale("system", ["pl-PL"])).format(new Date(2026, 10, 30, 22, 3))).toBe("22:03");
+    expect(time(uiLocale("en", ["pl-PL"])).format(new Date(2026, 10, 30, 22, 3))).toBe("22:03");
   });
   test("name today and yesterday in the locale's words, capitalized", () => {
     expect([relativeDay(0, "en"), relativeDay(-1, "en")]).toEqual(["Today", "Yesterday"]);

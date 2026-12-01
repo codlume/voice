@@ -189,8 +189,8 @@ export function useTranscriptRows(
   return useMemo((): Read<readonly TranscriptRow[]> => {
     if (transcript.kind === "failed") return transcript;
     if (!saved) return { kind: "reading" };
-    return { kind: "read", value: [...saved, ...partialRows(partials)] };
-  }, [transcript, saved, partials]);
+    return { kind: "read", value: [...saved, ...partialRows(partials, locale)] };
+  }, [transcript, saved, partials, locale]);
 }
 
 type SpeechProps = Omit<Extract<TranscriptRow, { kind: "speech" }>, "kind" | "id"> & {

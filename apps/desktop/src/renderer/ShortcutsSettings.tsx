@@ -11,14 +11,13 @@ import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
 import { GlobeHint, resetTo, Row, Section, styles, update } from "./settingsParts.tsx";
-import { MEETING_SHORTCUT_TITLE, rightOptionNote, shortcutKeys } from "./shortcutCapture.ts";
+import { rightOptionNote, shortcutKeys } from "./shortcutCapture.ts";
 import { ShortcutPicker } from "./ShortcutPicker.tsx";
 import { jumpShortcuts, shortcuts } from "./shortcuts.ts";
 import { shortcutsHint } from "./transformsView.ts";
 import { useAction } from "./useAction.ts";
 import { useKeyboardLayout } from "./useKeyboardLayout.ts";
 
-const hotkeyOptions = hotkeys.map((value) => ({ value, label: hotkeyLabel(value) }));
 const TOGGLE_OFF = "off";
 type ToggleChoice = Hotkey | typeof TOGGLE_OFF;
 
@@ -58,6 +57,7 @@ export function ShortcutsSettings({
   const meetingAction = useAction();
   const layout = useKeyboardLayout();
   const transforms = settings.transforms;
+  const hotkeyOptions = hotkeys.map((value) => ({ value, label: hotkeyLabel(value, locale) }));
   const changeHotkey = (hotkey: Hotkey) => update(hotkeyAction, { hotkey }, locale);
   const toggleChoice: ToggleChoice = settings.toggleHotkey ?? TOGGLE_OFF;
   const changeToggle = (choice: ToggleChoice) =>
@@ -110,7 +110,7 @@ export function ShortcutsSettings({
         {dictatesWithFn(settings) && <GlobeHint style={styles.note} />}
         {settings.hotkey === "rightOption" && (
           <p {...stylex.props(styles.hint, styles.note)}>
-            {rightOptionNote(optionCharacters, layout)}
+            {rightOptionNote(optionCharacters, layout, locale)}
           </p>
         )}
       </Section>
@@ -120,7 +120,7 @@ export function ShortcutsSettings({
           <div {...stylex.props(styles.row)}>
             <div {...stylex.props(styles.rowText)}>
               <ShortcutPicker
-                label={MEETING_SHORTCUT_TITLE}
+                label={t(locale, "shortcuts.meetingShortcutTitle")}
                 value={settings.meetingShortcut}
                 others={transforms.items}
                 layout={layout}
@@ -147,7 +147,7 @@ export function ShortcutsSettings({
               <ShortcutRow
                 key={transform.id}
                 title={transform.name}
-                keys={transform.shortcut && shortcutKeys(transform.shortcut, layout)}
+                keys={transform.shortcut && shortcutKeys(transform.shortcut, layout, locale)}
               />
             ))}
           </Card>

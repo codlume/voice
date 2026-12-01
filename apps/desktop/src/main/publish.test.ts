@@ -90,6 +90,8 @@ describe("publish", () => {
   test("the pill declares the UI locale", () => {
     const { pill, update } = harness();
     update({ systemLanguages: ["pl-PL", "en-GB"] });
+    expect(pill.sent.at(-1)?.value).toMatchObject({ lang: "pl-PL" });
+    update({ settings: { ...DEFAULT_SETTINGS, uiLanguage: "en" } });
     expect(pill.sent.at(-1)?.value).toMatchObject({ lang: "en-GB" });
   });
 

@@ -22,7 +22,7 @@ import { ThoughtsEditor } from "./MeetingThoughts.tsx";
 import type { Read } from "./useMeetings.ts";
 import type { TranscriptRow } from "./meetingsView.ts";
 import { commandRefusal, promptView, statusView, type PromptCommand } from "./meetingStatus.ts";
-import { useDocumentLang, useLocale } from "./locale.tsx";
+import { LocaleScope, useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { color, font, leading, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
@@ -314,7 +314,10 @@ function MeetingNotepad({ meeting, prompt }: NotepadState) {
 
 export function Notepad() {
   const state = useNotepadState();
-  useDocumentLang(state?.lang);
   if (!state) return null;
-  return <MeetingNotepad key={state.meeting.id} {...state} />;
+  return (
+    <LocaleScope locale={state.lang}>
+      <MeetingNotepad key={state.meeting.id} {...state} />
+    </LocaleScope>
+  );
 }

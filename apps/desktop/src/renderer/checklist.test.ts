@@ -189,9 +189,9 @@ describe("checklist", () => {
     expect(checklist(denied).ready).toBe(false);
   });
 
-  test.each(dictationLanguages.filter(({ value }) => value !== "en" && value !== "auto"))(
-    "$label does not require the English cleanup model",
-    ({ value }) => {
+  test.each(dictationLanguages.filter((value) => value !== "en" && value !== "auto"))(
+    "%s does not require the English cleanup model",
+    (value) => {
       const snapshot: Snapshot = {
         ...allReady,
         models: { ...allReady.models, cleanup: { state: "missing" } },

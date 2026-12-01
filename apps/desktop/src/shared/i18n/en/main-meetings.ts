@@ -36,5 +36,32 @@ export const mainMeetings = {
   transformFallbackName: "Transform",
   transformClosing: "Voice is closing.",
   transformModelNotInstalled: "The transform model is not installed.",
-  engineStopped: "The {name} stopped unexpectedly.",
+  cleanupEngineStopped: "The cleanup model stopped unexpectedly.",
+  transformEngineStopped: "The transform model stopped unexpectedly.",
+  noticeAudioStopped:
+    "Audio stopped coming in, so the meeting is paused. Resume to keep recording.",
+  noticeMicNotAllowed:
+    "Voice is no longer allowed to record the microphone, so the meeting is paused. Resume to keep recording.",
+  noticeSystemAudioNotAllowed:
+    "Voice is no longer allowed to record system audio, so the meeting is paused. Resume to keep recording.",
+  noticeMicStopped: "The microphone stopped, so the meeting is paused. Resume to keep recording.",
+  noticeSystemAudioStopped:
+    "System audio stopped, so the meeting is paused. Resume to keep recording.",
+  noticeSystemAudioDenied:
+    "Voice is not allowed to record system audio, so this meeting records only your microphone.",
+  noticeSystemAudioFailed:
+    "System audio could not be recorded, so this meeting records only your microphone.",
+  noticeRestartBlocked:
+    "A meeting is in progress, so Voice did not restart. Stop the meeting, then restart to install the update.",
+  noticeMaxLengthReached: "Recording stopped at the maximum length.",
+  noticeSilenceStopped: "Recording stopped after 10 minutes without speech.",
+  noticeAtMaxLength: "This meeting is at its maximum length and cannot record more.",
+  noticeFinalPassNoSpeakerModels:
+    "Speaker detection is not downloaded, so the final transcript could not be made. Download it in Set up Meetings, then try again. The live transcript and the audio are kept.",
+  noticeFinalPassFailed:
+    "The final transcript could not be made. The live transcript is kept, and so is the audio until you try again or delete it.",
+  noticeAudioDeleteFailed:
+    "Voice could not delete this meeting's audio. Delete audio to try again. Voice also tries again each time it opens.",
+  noticeSummaryFailed: "The summary could not be written.",
+  noticeSummaryReady: "Your summary is ready.",
 } as const;

@@ -12,6 +12,7 @@ import {
   type PillMeeting,
   type PillMeetingStatus,
 } from "../shared/meetings.ts";
+import { uiText } from "./ui-text.ts";
 
 export type MeetingFocus = {
   current: CurrentMeeting | null;
@@ -70,7 +71,7 @@ export function noticePrompt(notice: MeetingNotice, now: number): MeetingPrompt 
     case "systemAudioMissing":
     case "maxLengthReached":
     case "atMaxLength": {
-      const text = noticeText(notice);
+      const text = noticeText(notice, uiText);
       return text === null ? null : { kind: "notice", text };
     }
     default:
@@ -130,7 +131,7 @@ export function raise(
   now: number,
 ): MeetingFocus {
   const prompt = noticePrompt(notice, now);
-  const text = noticeText(notice);
+  const text = noticeText(notice, uiText);
   const raised = (key: number | null) => prompt && { id, prompt, key, noticeKind: notice.kind };
   if (text === null) return prompt ? { ...focus, raised: raised(null) } : focus;
   const key = focus.nextKey;

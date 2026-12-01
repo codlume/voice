@@ -3,12 +3,8 @@ import { describe, expect, test } from "vite-plus/test";
 import type { ModelStatus, SelectionFailure, TransformOutcome } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import type { TransformId } from "../shared/transforms.ts";
-import {
-  HELPER_EXITED_MESSAGE,
-  HELPER_TIMEOUT_MESSAGE,
-  IDLE_AFTER_INSERTED_MS,
-  IDLE_AFTER_OTHER_MS,
-} from "./session.ts";
+import { IDLE_AFTER_INSERTED_MS, IDLE_AFTER_OTHER_MS } from "./session.ts";
+import { uiText } from "./ui-text.ts";
 import {
   idleRun,
   step,
@@ -211,7 +207,7 @@ describe("transform run", () => {
   });
 
   test("a helper exit fails the run, or reports the write unconfirmed once it started", () => {
-    const exited = { kind: "failed", message: HELPER_EXITED_MESSAGE } as const;
+    const exited = { kind: "failed", message: uiText("sessionHelperStopped") } as const;
     expect(step(reading, { type: "helperExited" })).toEqual(ending(exited));
     expect(step(generating, { type: "helperExited" })).toEqual(ending(exited));
     expect(step(inserting, { type: "helperExited" })).toEqual(
@@ -222,7 +218,7 @@ describe("transform run", () => {
 
   test("each phase's watchdog ends the run, and a watchdog from an earlier phase is ignored", () => {
     expect(step(reading, { type: "timedOut", id: "r1", phase: "reading" })).toEqual(
-      ending({ kind: "failed", message: HELPER_TIMEOUT_MESSAGE }),
+      ending({ kind: "failed", message: uiText("sessionHelperTimeout") }),
     );
     expect(step(generating, { type: "timedOut", id: "r1", phase: "generating" })).toEqual(
       ending({ kind: "failed", message: t("en", "transformTimedOut") }),

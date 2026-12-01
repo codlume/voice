@@ -4,7 +4,9 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import type { PendingUpdate } from "../shared/api.ts";
+import { t } from "../shared/i18n/catalog.ts";
 import { transitionHidden } from "./ConfirmDialog.tsx";
+import { useLocale } from "./locale.tsx";
 import { surfaces } from "./surfaces.ts";
 import { releaseCardTitle, type UpdateCard } from "./updateStatus.ts";
 import { color, leading, radius, space, text } from "./tokens.stylex.ts";
@@ -160,10 +162,11 @@ function CardPopup({ children }: { children: ReactNode }) {
 }
 
 function ErrorCard({ message }: { message: string }) {
+  const locale = useLocale();
   return (
     <>
       <Popover.Title {...stylex.props(styles.cardTitle, styles.errorTitle)}>
-        Update failed
+        {t(locale, "updatesFailed")}
       </Popover.Title>
       <Popover.Description {...stylex.props(styles.errorMessage)}>{message}</Popover.Description>
     </>
@@ -171,13 +174,16 @@ function ErrorCard({ message }: { message: string }) {
 }
 
 function ReleaseCard({ update }: { update: PendingUpdate }) {
+  const locale = useLocale();
   const { releases, more } = update.notes;
   return (
     <>
-      <Popover.Title {...stylex.props(styles.cardTitle)}>{releaseCardTitle(update)}</Popover.Title>
+      <Popover.Title {...stylex.props(styles.cardTitle)}>
+        {releaseCardTitle(update, locale)}
+      </Popover.Title>
       {releases.length > 0 && (
         <>
-          <h3 {...stylex.props(styles.notesHeading)}>What's changed</h3>
+          <h3 {...stylex.props(styles.notesHeading)}>{t(locale, "updatesWhatsChanged")}</h3>
           <div {...stylex.props(styles.notes)}>
             {releases.map(({ version, items }) => (
               <section key={version} {...stylex.props(styles.release)}>
@@ -191,7 +197,7 @@ function ReleaseCard({ update }: { update: PendingUpdate }) {
                 </ul>
               </section>
             ))}
-            {more && <p {...stylex.props(styles.more)}>And earlier releases</p>}
+            {more && <p {...stylex.props(styles.more)}>{t(locale, "updatesEarlierReleases")}</p>}
           </div>
         </>
       )}
@@ -200,7 +206,7 @@ function ReleaseCard({ update }: { update: PendingUpdate }) {
         onClick={() => void hubApi().openRelease()}
         {...stylex.props(styles.releaseLink)}
       >
-        View release on GitHub
+        {t(locale, "updatesViewOnGitHub")}
         <ExternalLinkIcon size={12} />
       </button>
     </>

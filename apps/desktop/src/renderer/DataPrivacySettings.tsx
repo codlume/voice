@@ -99,7 +99,7 @@ export function DataPrivacySettings({
             title={t(locale, "privacy.keepMeetingsTitle")}
             detail={
               meetings
-                ? retentionSentence(meetings.settings.retention)
+                ? retentionSentence(meetings.settings.retention, locale)
                 : t(locale, "privacy.readingMeetings")
             }
             onReset={undefined}

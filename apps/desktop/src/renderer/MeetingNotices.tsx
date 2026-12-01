@@ -86,7 +86,9 @@ export function MeetingNotices({
         return (
           <Card key={key} style={[styles.notice, warns(actions) && styles.warning]}>
             <p role="status" {...stylex.props(styles.text)}>
-              {meeting && <span {...stylex.props(styles.title)}>{titleText(meeting)} </span>}
+              {meeting && (
+                <span {...stylex.props(styles.title)}>{titleText(meeting, locale)} </span>
+              )}
               <span {...stylex.props(meeting && styles.muted)}>{text}</span>
             </p>
             {actions.map((action) => (

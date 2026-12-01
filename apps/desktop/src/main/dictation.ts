@@ -38,6 +38,7 @@ import {
 import type { Store } from "./store.ts";
 import { budget, timingLine, type Budget } from "./timing.ts";
 import type { TransformModel } from "./transform-model.ts";
+import { uiText } from "./ui-text.ts";
 
 export type DictationOptions = {
   store: Store;
@@ -358,7 +359,9 @@ export function createDictation(options: DictationOptions): Dictation {
       case "keepTransform": {
         const { items } = store.state.settings.transforms;
         options.transform.remember({
-          name: items.find((item) => item.id === effect.transformId)?.name ?? "Transform",
+          name:
+            items.find((item) => item.id === effect.transformId)?.name ??
+            uiText("transformFallbackName"),
           before: effect.before,
           after: effect.after,
         });
@@ -675,7 +678,7 @@ export function createDictation(options: DictationOptions): Dictation {
             ...s.models,
             asr:
               event.state === "failed"
-                ? { state: "failed", message: event.message ?? "Speech model failed to load" }
+                ? { state: "failed", message: event.message ?? uiText("asrLoadFailed") }
                 : { state: event.state },
           },
         }));

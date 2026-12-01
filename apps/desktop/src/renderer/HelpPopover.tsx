@@ -15,9 +15,11 @@ import {
   type RefObject,
 } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { findAnchor, helpFor, type ViewHelp } from "./help.ts";
 import { placeHelp, roomAbove } from "./helpPlacement.ts";
 import type { AppPage } from "./HubShell.tsx";
+import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { shortcuts, withShortcut } from "./shortcuts.ts";
 import { Button } from "./Button.tsx";
@@ -206,7 +208,7 @@ export function HelpTitle({
   children: ReactNode;
 }) {
   const control = use(HelpContext);
-  const help = helpFor(page);
+  const help = helpFor(page, useLocale());
   const expanded = control?.open ?? false;
   const placeButton = control?.placeButton;
   const ref = useCallback(
@@ -221,9 +223,9 @@ export function HelpTitle({
           ref={ref}
           id={buttonId(page)}
           handle={helpHandle}
-          aria-label={`How ${help.name} works`}
+          aria-label={help.heading}
           aria-keyshortcuts="Meta+/"
-          title={withShortcut(`How ${help.name} works`, shortcuts.help)}
+          title={withShortcut(help.heading, shortcuts.help)}
           {...stylex.props(styles.button, expanded && styles.buttonOpen)}
         >
           <InfoIcon size={16} aria-hidden="true" />
@@ -245,7 +247,8 @@ export function HelpPopover({
   onChange: (state: HelpState) => void;
   button: HTMLButtonElement | null;
 }) {
-  const written = helpFor(page);
+  const locale = useLocale();
+  const written = useMemo(() => helpFor(page, locale), [page, locale]);
   const open = state.kind !== "closed" && written !== null && button !== null;
   const [onScreen, setOnScreen] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
@@ -392,7 +395,12 @@ export function HelpPopover({
             <p role="status" {...stylex.props(styles.srOnly)}>
               {step &&
                 state.kind === "step" &&
-                `${step.title}, ${state.index + 1} of ${help.items.length}. ${step.body}`}
+                t(locale, "helpStepStatus", {
+                  title: step.title,
+                  index: state.index + 1,
+                  total: help.items.length,
+                  body: step.body,
+                })}
             </p>
             {state.kind === "step" && step ? (
               <Step
@@ -427,12 +435,13 @@ export function HelpPopover({
 }
 
 function Head({ children }: { children: ReactNode }) {
+  const locale = useLocale();
   return (
     <div {...stylex.props(styles.head)}>
       <h2 id={`${popupId}-heading`} {...stylex.props(styles.heading)}>
         {children}
       </h2>
-      <Popover.Close aria-label="Close help" {...stylex.props(styles.close)}>
+      <Popover.Close aria-label={t(locale, "helpClose")} {...stylex.props(styles.close)}>
         <XIcon size={16} aria-hidden="true" />
       </Popover.Close>
     </div>
@@ -450,10 +459,11 @@ function List({
   focusRef: RefObject<HTMLButtonElement | null>;
   onShow: (index: number) => void;
 }) {
+  const locale = useLocale();
   const focused = from ?? 0;
   return (
     <>
-      <Head>How {help.name} works</Head>
+      <Head>{help.heading}</Head>
       <p id={`${popupId}-text`} {...stylex.props(styles.muted)}>
         {help.overview}
       </p>
@@ -464,13 +474,13 @@ function List({
             <button
               ref={index === focused ? focusRef : undefined}
               type="button"
-              aria-label={`Show me ${item.title}`}
+              aria-label={t(locale, "helpShowMeLabel", { title: item.title })}
               // VoiceOver reads the button help opens on, not the dialog's description.
               aria-describedby={index === focused ? `${popupId}-text` : undefined}
               onClick={() => onShow(index)}
               {...stylex.props(styles.small, surfaces.control)}
             >
-              Show me
+              {t(locale, "helpShowMe")}
             </button>
           </li>
         ))}
@@ -496,6 +506,7 @@ function Step({
   onTry: (() => void) | null;
   onDone: () => void;
 }) {
+  const locale = useLocale();
   const item = help.items[index]!;
   const last = index === help.items.length - 1;
   return (
@@ -506,20 +517,20 @@ function Step({
       </p>
       <div {...stylex.props(styles.footer)}>
         <Button variant="text" onClick={onList}>
-          All tips
+          {t(locale, "helpAllTips")}
         </Button>
         <span {...stylex.props(styles.count)}>
-          {index + 1} of {help.items.length}
+          {t(locale, "helpStepCount", { index: index + 1, total: help.items.length })}
         </span>
         {onTry && (
           <Button variant="text" onClick={onTry}>
-            Try it
+            {t(locale, "helpTryIt")}
           </Button>
         )}
         {index > 0 && (
           <button
             type="button"
-            aria-label="Back"
+            aria-label={t(locale, "helpBack")}
             onClick={() => onGo(index - 1)}
             {...stylex.props(styles.small, surfaces.control)}
           >
@@ -532,7 +543,7 @@ function Step({
           onClick={last ? onDone : () => onGo(index + 1)}
           {...stylex.props(styles.small, styles.primary)}
         >
-          {last ? "Done" : "Next"}
+          {t(locale, last ? "helpDone" : "helpNext")}
           {!last && <ArrowRightIcon size={14} aria-hidden="true" />}
         </button>
       </div>

@@ -13,6 +13,17 @@ export function useDocumentLang(lang: string | undefined) {
   }, [lang]);
 }
 
+export function LocaleScope({
+  locale,
+  children,
+}: {
+  locale: string | undefined;
+  children: ReactNode;
+}) {
+  useDocumentLang(locale);
+  return <LocaleContext value={locale}>{children}</LocaleContext>;
+}
+
 export function LocaleProvider({
   snapshot,
   children,
@@ -21,6 +32,5 @@ export function LocaleProvider({
   children: ReactNode;
 }) {
   const locale = uiLocale(snapshot.settings.uiLanguage, snapshot.systemLanguages);
-  useDocumentLang(locale);
-  return <LocaleContext value={locale}>{children}</LocaleContext>;
+  return <LocaleScope locale={locale}>{children}</LocaleScope>;
 }

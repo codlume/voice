@@ -12,10 +12,12 @@ import {
   type RefObject,
 } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { ConfirmDialog, DialogFrame } from "./ConfirmDialog.tsx";
+import { useLocale } from "./locale.tsx";
 import { useHoldNavigation } from "./navigationHold.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { styles as settings } from "./settingsParts.tsx";
@@ -174,6 +176,7 @@ export function RecordList<T extends { id: string }, F extends string>({
   const addRef = useRef<HTMLButtonElement>(null);
   const baseId = useId();
   const rowAction = useAction();
+  const locale = useLocale();
 
   const show = (kind: Modal<T>["kind"], record: T) =>
     setModal({ kind, record, open: true, key: crypto.randomUUID() });
@@ -216,7 +219,7 @@ export function RecordList<T extends { id: string }, F extends string>({
           <h1 {...stylex.props(pageStyles.headline)}>{copy.title}</h1>
           <Button ref={addRef} onClick={() => show("add", blank())}>
             <PlusIcon size={16} aria-hidden />
-            Add new
+            {t(locale, "recordsAddNew")}
           </Button>
         </div>
         <p {...stylex.props(styles.subtitle)}>{copy.subtitle}</p>
@@ -226,7 +229,7 @@ export function RecordList<T extends { id: string }, F extends string>({
         {records.length === 0 ? (
           <div {...stylex.props(settings.row)}>
             {text(example, true)}
-            <span {...stylex.props(settings.hint)}>Example</span>
+            <span {...stylex.props(settings.hint)}>{t(locale, "recordsExample")}</span>
           </div>
         ) : (
           <ul {...stylex.props(styles.list)}>
@@ -239,23 +242,23 @@ export function RecordList<T extends { id: string }, F extends string>({
                   <div {...stylex.props(styles.trailing)}>
                     {rowText.off && (
                       <span id={offId}>
-                        <Badge>Off</Badge>
+                        <Badge>{t(locale, "recordsOff")}</Badge>
                       </span>
                     )}
                     <div {...stylex.props(styles.rowActions)}>
                       <Button
                         variant="icon"
-                        aria-label={`Edit ${name(record)}`}
+                        aria-label={t(locale, "recordsEditLabel", { name: name(record) })}
                         aria-describedby={rowText.off ? offId : undefined}
-                        title="Edit"
+                        title={t(locale, "recordsEdit")}
                         onClick={() => show("edit", record)}
                       >
                         <PencilIcon size={16} />
                       </Button>
                       <Button
                         variant="icon"
-                        aria-label={`Delete ${name(record)}`}
-                        title="Delete"
+                        aria-label={t(locale, "recordsDeleteLabel", { name: name(record) })}
+                        title={t(locale, "recordsDelete")}
                         onClick={() => show("delete", record)}
                       >
                         <Trash2Icon size={16} />
@@ -302,9 +305,13 @@ export function RecordList<T extends { id: string }, F extends string>({
           // The deleted row's trash button leaves the DOM, so focus would otherwise fall to <body>.
           finalFocus={modal.kind === "deleted" ? addRef : undefined}
           title={copy.deleteTitle}
-          description={`‘${name(modal.record)}’ will be deleted permanently.`}
+          description={t(locale, "recordsDeleteDescription", { name: name(modal.record) })}
           actions={[
-            { label: "Delete", variant: "destructive", onClick: () => remove(modal.record) },
+            {
+              label: t(locale, "recordsDelete"),
+              variant: "destructive",
+              onClick: () => remove(modal.record),
+            },
           ]}
         />
       )}

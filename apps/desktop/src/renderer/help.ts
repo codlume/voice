@@ -1,94 +1,67 @@
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import type { AppPage } from "./HubShell.tsx";
 
-type HelpItem = {
+type HelpItem<Text> = {
   readonly anchor: string;
-  readonly title: string;
-  readonly body: string;
+  readonly title: Text;
+  readonly body: Text;
 };
 
-export type ViewHelp = {
-  readonly name: string;
-  readonly overview: string;
-  readonly items: readonly HelpItem[];
+type Help<Text> = {
+  readonly heading: Text;
+  readonly overview: Text;
+  readonly items: readonly HelpItem<Text>[];
 };
+
+export type ViewHelp = Help<string>;
 
 /** Every page decides: its help, or null to show no info button until its help is written. */
 export const viewHelp = {
   home: null,
   meetings: {
-    name: "Meetings",
-    overview:
-      "Voice writes down what you and the others say in a meeting, on this Mac, and summarizes it when you stop.",
+    heading: "helpMeetingsHeading",
+    overview: "helpMeetingsOverview",
     items: [
-      {
-        anchor: "meetings.start",
-        title: "Start a meeting",
-        body: "Records your microphone and the other side's audio. Stop it here, from the menu bar, or with your meeting shortcut.",
-      },
+      { anchor: "meetings.start", title: "helpMeetingsStartTitle", body: "helpMeetingsStartBody" },
       {
         anchor: "meetings.settings",
-        title: "Meeting settings",
-        body: "Set the maximum length, how long meetings are kept, automatic folders, and when the summary opens.",
+        title: "helpMeetingsSettingsTitle",
+        body: "helpMeetingsSettingsBody",
       },
-      {
-        anchor: "meetings.tabs",
-        title: "Past notes and Folders",
-        body: "Past notes lists every meeting by day. Folders shows the meetings you filed together.",
-      },
+      { anchor: "meetings.tabs", title: "helpMeetingsTabsTitle", body: "helpMeetingsTabsBody" },
       {
         anchor: "meetings.search",
-        title: "Search",
-        body: "Finds a meeting by its title, summary, your thoughts, or anything said in it.",
+        title: "helpMeetingsSearchTitle",
+        body: "helpMeetingsSearchBody",
       },
-      {
-        anchor: "meetings.list",
-        title: "Your meetings",
-        body: "Click a meeting to read its transcript and summary. Add to folder files it.",
-      },
+      { anchor: "meetings.list", title: "helpMeetingsListTitle", body: "helpMeetingsListBody" },
       {
         anchor: "meetings.overview",
-        title: "Overview",
-        body: "The summary of the meeting you point at. Short meetings get one only when you ask.",
+        title: "helpMeetingsOverviewTitle",
+        body: "helpMeetingsOverviewBody",
       },
     ],
   },
   insights: {
-    name: "Insights",
-    overview:
-      "Counted on this Mac from your dictations. Voice keeps the numbers and the apps, never your words.",
+    heading: "helpInsightsHeading",
+    overview: "helpInsightsOverview",
     items: [
-      {
-        anchor: "insights.pace",
-        title: "Pace",
-        body: "How fast you speak in words per minute, compared with typing.",
-      },
-      {
-        anchor: "insights.words",
-        title: "Words",
-        body: "Every word you have dictated with Voice.",
-      },
-      {
-        anchor: "insights.fixes",
-        title: "Fixes made by Voice",
-        body: "Words that cleanup and your dictionary corrected for you.",
-      },
+      { anchor: "insights.pace", title: "helpInsightsPaceTitle", body: "helpInsightsPaceBody" },
+      { anchor: "insights.words", title: "helpInsightsWordsTitle", body: "helpInsightsWordsBody" },
+      { anchor: "insights.fixes", title: "helpInsightsFixesTitle", body: "helpInsightsFixesBody" },
       {
         anchor: "insights.streak",
-        title: "Streak",
-        body: "Days in a row you dictated. Each square is a day; darker means more words.",
+        title: "helpInsightsStreakTitle",
+        body: "helpInsightsStreakBody",
       },
-      {
-        anchor: "insights.where",
-        title: "Where you dictate",
-        body: "Which kinds of apps get your words. Change an app's category in Style.",
-      },
+      { anchor: "insights.where", title: "helpInsightsWhereTitle", body: "helpInsightsWhereBody" },
     ],
   },
   style: null,
   transforms: null,
   snippets: null,
   dictionary: null,
-} as const satisfies Record<AppPage, ViewHelp | null>;
+} as const satisfies Record<AppPage, Help<PlainMessageKey> | null>;
 
 export type HelpPage = {
   [P in AppPage]: (typeof viewHelp)[P] extends null ? never : P;
@@ -96,7 +69,20 @@ export type HelpPage = {
 
 export type HelpAnchor = (typeof viewHelp)[HelpPage]["items"][number]["anchor"];
 
-export const helpFor = (page: AppPage): ViewHelp | null => viewHelp[page];
+export function helpFor(page: AppPage, locale: string | undefined): ViewHelp | null {
+  const help: Help<PlainMessageKey> | null = viewHelp[page];
+  return (
+    help && {
+      heading: t(locale, help.heading),
+      overview: t(locale, help.overview),
+      items: help.items.map(({ anchor, title, body }) => ({
+        anchor,
+        title: t(locale, title),
+        body: t(locale, body),
+      })),
+    }
+  );
+}
 
 export const helpAnchor = (anchor: HelpAnchor) => ({ "data-help": anchor });
 

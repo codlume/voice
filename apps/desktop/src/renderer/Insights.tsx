@@ -482,7 +482,9 @@ export const Insights = memo(function Insights({
             </Stat>
             <Stat label={t(locale, "insightsWords")} help="insights.words">
               <p {...stylex.props(styles.value)}>{view.totalWords.toLocaleString(locale)}</p>
-              <p {...stylex.props(styles.detail)}>{t(locale, "insightsWordsDictated")}</p>
+              <p {...stylex.props(styles.detail)}>
+                {t(locale, "insightsWordsDictated", { count: view.totalWords })}
+              </p>
             </Stat>
             <Stat label={t(locale, "insightsFixes")} help="insights.fixes">
               <p {...stylex.props(styles.value)}>{view.fixes.total.toLocaleString(locale)}</p>

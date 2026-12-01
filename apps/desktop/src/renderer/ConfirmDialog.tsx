@@ -3,7 +3,9 @@ import { Dialog } from "@base-ui/react/dialog";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode, RefObject } from "react";
 
+import { t } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
+import { useLocale } from "./locale.tsx";
 import { surfaces } from "./surfaces.ts";
 import { color, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 
@@ -126,6 +128,7 @@ export function DialogFrame({
   wide?: boolean;
   children?: ReactNode;
 }) {
+  const locale = useLocale();
   return (
     <Dialog.Portal>
       <DialogBackdrop />
@@ -148,7 +151,9 @@ export function DialogFrame({
         <div {...stylex.props(styles.footer)}>
           {footerStart}
           <div {...stylex.props(styles.actions)}>
-            <Dialog.Close render={<Button variant="secondary" />}>Cancel</Dialog.Close>
+            <Dialog.Close render={<Button variant="secondary" />}>
+              {t(locale, "dialogCancel")}
+            </Dialog.Close>
             {actions}
           </div>
         </div>

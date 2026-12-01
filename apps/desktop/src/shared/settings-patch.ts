@@ -67,9 +67,7 @@ export const SettingsPatchSchema = Schema.Struct({
   copyToClipboard: Schema.optionalKey(Schema.Boolean),
   showInDock: Schema.optionalKey(Schema.Boolean),
   alwaysShowPill: Schema.optionalKey(Schema.Boolean),
-  dictationLanguage: Schema.optionalKey(
-    Schema.Literals(dictationLanguages.map((language) => language.value)),
-  ),
+  dictationLanguage: Schema.optionalKey(Schema.Literals(dictationLanguages)),
   uiLanguage: Schema.optionalKey(Schema.Literals(UI_LANGUAGE_SETTINGS)),
   updateChannel: Schema.optionalKey(Schema.Literals(UPDATE_CHANNELS)),
   theme: Schema.optionalKey(Schema.Literals(THEMES)),

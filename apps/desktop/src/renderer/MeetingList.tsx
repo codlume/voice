@@ -295,7 +295,7 @@ const Row = memo(function Row({
     >
       <div {...stylex.props(styles.body)}>
         <button type="button" onClick={() => onOpen(meeting.id)} {...stylex.props(styles.title)}>
-          {titleText(meeting)}
+          {titleText(meeting, locale)}
         </button>
         <span {...stylex.props(styles.meta)}>
           <time dateTime={new Date(at).toISOString()}>{timeLabel(at, locale)}</time>
@@ -320,7 +320,7 @@ const Row = memo(function Row({
       <FolderMenu
         meeting={meeting}
         folders={folders}
-        label={t(locale, "meetingsAddToFolderLabel", { title: titleText(meeting) })}
+        label={t(locale, "meetingsAddToFolderLabel", { title: titleText(meeting, locale) })}
         style={(menuOpen) => [
           surfaces.control,
           styles.folderButton,

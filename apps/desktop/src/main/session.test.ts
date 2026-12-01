@@ -7,14 +7,9 @@ import type { Snippet } from "../shared/snippets.ts";
 import { POLISH_ID } from "../shared/transforms.ts";
 
 import {
-  ASR_DOWNLOADING_MESSAGE,
-  ASR_MISSING_MESSAGE,
-  HELPER_EXITED_MESSAGE,
-  HELPER_TIMEOUT_MESSAGE,
   IDLE_AFTER_INSERTED_MS,
   IDLE_AFTER_OTHER_MS,
   IDLE_AFTER_PERMISSION_MS,
-  TRANSCRIBE_GAVE_UP_MESSAGE,
   idle,
   step,
   toPillState,
@@ -23,6 +18,7 @@ import {
   type Session,
   type SessionEvent,
 } from "./session.ts";
+import { uiText } from "./ui-text.ts";
 
 const ID = "s1";
 
@@ -152,7 +148,7 @@ describe("starting a session", () => {
       expect(state).toEqual({
         phase: "done",
         id: ID,
-        outcome: { kind: "failed", message: ASR_MISSING_MESSAGE },
+        outcome: { kind: "failed", message: uiText("sessionAsrMissing") },
       });
       expect(types(all)).not.toContain("capture.start");
       expect(all).toContainEqual({ type: "scheduleIdle", id: ID, ms: IDLE_AFTER_OTHER_MS });
@@ -164,7 +160,7 @@ describe("starting a session", () => {
     expect(state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: ASR_DOWNLOADING_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionAsrDownloading") },
     });
     expect(types(all)).not.toContain("capture.start");
   });
@@ -243,7 +239,7 @@ describe("hold and release", () => {
     expect(state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: HELPER_TIMEOUT_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionHelperTimeout") },
     });
     expect(effects).toEqual([
       { type: "send", command: { type: "capture.cancel", id: ID } },
@@ -1285,7 +1281,7 @@ describe("idle and stale events", () => {
     expect(state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: HELPER_EXITED_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionHelperStopped") },
     });
     expect(effects).toEqual([{ type: "scheduleIdle", id: ID, ms: IDLE_AFTER_OTHER_MS }]);
   });
@@ -1329,7 +1325,7 @@ describe("idle and stale events", () => {
     expect(state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: TRANSCRIBE_GAVE_UP_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionTranscribeGaveUp") },
     });
     expect(effects).toEqual([
       { type: "send", command: { type: "capture.detach", id: ID } },
@@ -1355,7 +1351,7 @@ describe("idle and stale events", () => {
     expect(run([...toOverdue, [{ type: "helperExited" }, 50_000]]).state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: HELPER_EXITED_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionHelperStopped") },
     });
   });
 
@@ -1441,7 +1437,7 @@ describe("pill projection", () => {
     expect(toPillState(run(toInserting).state)).toEqual({ kind: "processing", overdue: false });
     expect(toPillState(run([down(0, "missing")]).state)).toEqual({
       kind: "done",
-      outcome: { kind: "failed", message: ASR_MISSING_MESSAGE },
+      outcome: { kind: "failed", message: uiText("sessionAsrMissing") },
     });
   });
 });
