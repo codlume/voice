@@ -769,6 +769,26 @@ describe("shared helper protocol corpus", () => {
     }
   });
 
+  test("sends a non-ASCII insert with its exact code points, decomposed text included", async () => {
+    const composed = "Zażółć gęślą jaźń · Grüße · ¿Mañana? · Привет".normalize("NFC");
+    const decomposed = composed.normalize("NFD");
+    expect(decomposed).not.toBe(composed);
+    const h = startContractHelper();
+    try {
+      const inserts = [composed, decomposed].map((text) => ({
+        type: "insert" as const,
+        id: "s1",
+        text,
+        html: `<p>${text}</p>`,
+        keepOnClipboard: false,
+      }));
+      for (const insert of inserts) h.helper.send(insert);
+      expect(h.lines.map((sent) => decodeWire(sent))).toEqual(inserts);
+    } finally {
+      await h.helper.stop();
+    }
+  });
+
   test.each(corpus.versions)(
     "only accepts ready version $version when compatible=$compatible",
     async ({ version, compatible }) => {

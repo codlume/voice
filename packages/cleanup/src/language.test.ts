@@ -7,6 +7,8 @@ import { LANGUAGES } from "./language.ts";
 import { assertPlausibleCleanup } from "./plausibility.ts";
 import { dropFinalPeriod } from "./style.ts";
 
+type Dictation = { name: string; text: string; expected: string; alternatives?: string[] };
+
 type ProfileFixtures = {
   plausibility: { input: string; output: string; verdict: string }[];
   finalPeriod: [text: string, expected: string][];
@@ -29,11 +31,14 @@ function spans(raw: string, pieces: string[]): Chunk[] {
 
 describe.each(LANGUAGES)("%s profile", (language) => {
   const file = new URL(`../fixtures/${language}/profile.json`, import.meta.url);
+  const verdicts = languageProfiles[language].corrections.length
+    ? [...VERDICTS, "self-correction"]
+    : VERDICTS;
 
   test("has fixtures covering every rule", () => {
     expect(existsSync(file), `add fixtures/${language}/profile.json`).toBe(true);
     const fixtures = JSON.parse(readFileSync(file, "utf8")) as ProfileFixtures;
-    expect(new Set(fixtures.plausibility.map(({ verdict }) => verdict))).toEqual(new Set(VERDICTS));
+    expect(new Set(fixtures.plausibility.map(({ verdict }) => verdict))).toEqual(new Set(verdicts));
     expect(fixtures.finalPeriod).not.toHaveLength(0);
     expect(fixtures.chunks).not.toHaveLength(0);
     expect(fixtures.stitch).not.toHaveLength(0);
@@ -60,5 +65,17 @@ describe.each(LANGUAGES)("%s profile", (language) => {
 
   test.each(fixtures.stitch)("stitches $raw", ({ raw, pieces, outputs, stitched }) => {
     expect(stitch(raw, spans(raw, pieces), outputs, language)).toBe(stitched);
+  });
+
+  const dictationsFile = new URL(`../fixtures/${language}/dictations.json`, import.meta.url);
+  if (!existsSync(dictationsFile)) return;
+  const dictations = JSON.parse(readFileSync(dictationsFile, "utf8")) as Dictation[];
+
+  test.each(
+    dictations.flatMap(({ name, text, expected, alternatives = [] }) =>
+      [expected, ...alternatives].map((output) => ({ name, text, output })),
+    ),
+  )("accepts the correct cleanup of $name", ({ text, output }) => {
+    expect(() => assertPlausibleCleanup(text, output, false, language)).not.toThrow();
   });
 });

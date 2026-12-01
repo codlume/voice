@@ -48,7 +48,12 @@ import {
   TRANSFORM_PARAGRAPH,
   transformLogLine,
 } from "./transforms.mjs";
-import { scenarioNamed, scenarioPrerequisites, scenarioSettings } from "./scenarios.mjs";
+import {
+  dictations,
+  scenarioNamed,
+  scenarioPrerequisites,
+  scenarioSettings,
+} from "./scenarios.mjs";
 import {
   claimScratch,
   electronDependency,
@@ -416,7 +421,9 @@ const commands = {
           ? "stale: run swift build --package-path native/voice-helper"
           : "built",
       fnpost: existsSync(join(helperDir, ".build/debug/fnpost")) ? "built" : "missing",
-      fixtures: existsSync(join(fixturesDir, "short.wav"))
+      fixtures: Object.values(dictations).every(({ fixture }) =>
+        existsSync(join(fixturesDir, fixture)),
+      )
         ? "present"
         : "missing: run node scripts/fixtures.mjs",
       testModels: Object.fromEntries(
@@ -634,13 +641,16 @@ const commands = {
   },
 
   async scenario() {
-    const [name] = args;
-    const scenario = scenarioNamed(name);
-    if (args.length !== 1) fail("usage: scenario <name>");
+    const [name, ...flags] = args;
+    const languageFlag = flags.find((flag) => flag.startsWith("--language="));
+    if (flags.length !== (languageFlag ? 1 : 0))
+      fail("usage: scenario <name> [--language=<language>]");
+    const language = languageFlag?.slice("--language=".length) ?? "en";
+    const scenario = scenarioNamed(name, language);
     const prerequisites = scenarioPrerequisites(await commands.doctor({ print: false }));
     const blocked = () => Object.values(prerequisites).some((items) => items.length > 0);
     if (blocked()) {
-      out({ scenario: name, status: "BLOCKED", prerequisites });
+      out({ scenario: name, language, status: "BLOCKED", prerequisites });
       fail("BLOCKED: resolve the reported scenario prerequisites first");
     }
 
@@ -728,7 +738,9 @@ const commands = {
           prerequisites,
         );
       requireInstance(token);
-      await wait(hub.evaluate(`window.voice.updateSettings(${show(scenarioSettings(name))})`));
+      await wait(
+        hub.evaluate(`window.voice.updateSettings(${show(scenarioSettings(name, language))})`),
+      );
 
       if (name === "cleanup-failure") {
         requireInstance(token);
@@ -763,9 +775,12 @@ const commands = {
         const previousIds = await wait(
           hub.evaluate("window.voice.getHistory().then(h => h.entries.map(e => e.id))"),
         );
-        const result = await runVerifier(["dictate", "short.wav", "--key=toggle", ownershipFlag], {
-          signal: abort.signal,
-        });
+        const result = await runVerifier(
+          ["dictate", dictations[language].fixture, "--key=toggle", ownershipFlag],
+          {
+            signal: abort.signal,
+          },
+        );
         abort.signal.throwIfAborted();
         requireInstance(token);
         const probe = cleanupWrapped
@@ -774,7 +789,7 @@ const commands = {
             )
           : undefined;
         sessions.push({ ...result, previousIds, ...(probe && { probe }) });
-        check(result, previousIds, probe);
+        check(result, previousIds, probe, language);
       };
       await dictate(scenario.assert);
       if (scenario.assertRecovery) await dictate(scenario.assertRecovery);
@@ -795,6 +810,7 @@ const commands = {
     }
     const report = {
       scenario: name,
+      language,
       status: failure ? (failure instanceof VerificationBlocked ? "BLOCKED" : "FAIL") : "PASS",
       worktree,
       prerequisites,
@@ -804,7 +820,7 @@ const commands = {
     };
     if (state?.evidence) {
       mkdirSync(state.evidence, { recursive: true });
-      report.evidence = join(state.evidence, `scenario-${name}.json`);
+      report.evidence = join(state.evidence, `scenario-${name}-${language}.json`);
       writeFileSync(report.evidence, JSON.stringify(report, null, 2));
     }
     out(report);
@@ -1619,8 +1635,9 @@ const commands = {
   help() {
     out(`usage: node .claude/skills/verify/scripts/voice-verify.mjs <command>
   doctor                         read-only health report
-  scenario <short-dictation|cleanup-failure|dictionary-word|snippet-expansion>
-                                 launch, assert synthetic dictation, and tear down an owned instance
+  scenario <short-dictation|cleanup-failure|dictionary-word|snippet-expansion> [--language=en|pl|de|es]
+                                 launch, assert synthetic dictation, and tear down an owned instance;
+                                 only short-dictation takes a language other than en
   launch [--keep-user-data] [--seed]
                                  start this worktree's disposable instance (foreground; run in background);
                                  --keep-user-data reuses the userData a stop --keep-user-data left,

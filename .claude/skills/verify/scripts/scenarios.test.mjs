@@ -36,6 +36,54 @@ test("the named scenarios set only scratch shortcuts and rewrite preconditions",
   assert.deepEqual(scenarioSettings("snippet-expansion").dictionary, []);
 });
 
+test("only short dictation takes a language other than English", () => {
+  assert.deepEqual(scenarioNamed("short-dictation", "pl").languages, ["en", "pl", "de", "es"]);
+  for (const name of ["cleanup-failure", "dictionary-word", "snippet-expansion"])
+    assert.throws(() => scenarioNamed(name, "pl"), new RegExp(`${name} supports --language=en$`));
+  assert.throws(
+    () => scenarioNamed("short-dictation", "fr"),
+    /supports --language=en \| pl \| de \| es/,
+  );
+  assert.equal(scenarioSettings("short-dictation").dictationLanguage, "en");
+  assert.equal(scenarioSettings("short-dictation", "de").dictationLanguage, "de");
+  assert.equal(scenarioSettings("short-dictation", "de").cleanup.enabled, true);
+});
+
+const dictated = (fixture, transcript, inserted = transcript) =>
+  session({ fixture, inserted, latest: { ...session().latest, raw: transcript, text: inserted } });
+const checkIn = (language, result) =>
+  scenarioNamed("short-dictation", language).assert(result, [], undefined, language);
+
+test("Polish short dictation checks its own fixture and anchors on raw and text", () => {
+  const polish = "Cześć Zosia, czy możemy przenieść nasze spotkanie na czwartek o 15:30? Daj znać.";
+  checkIn("pl", dictated("short-pl.wav", polish));
+  const inflected = polish.replace("spotkanie", "spotkania").replace("czwartek", "Czwartku");
+  checkIn("pl", dictated("short-pl.wav", inflected));
+  assert.throws(() => checkIn("pl", dictated("short.wav", polish)), /short\.wav/);
+  assert.throws(() => checkIn("pl", session({ fixture: "short-pl.wav" })), /lost spotkanie/);
+  const noWeekday = polish.replace("czwartek", "piątek");
+  assert.throws(
+    () => checkIn("pl", dictated("short-pl.wav", noWeekday, polish)),
+    /short-pl\.wav transcript lost czwartek/,
+  );
+  assert.throws(() => checkIn("pl", dictated("short-pl.wav", polish, noWeekday)), /lost czwartek/);
+  const glued = polish.replace("spotkanie", "przedspotkanie");
+  assert.throws(() => checkIn("pl", dictated("short-pl.wav", polish, glued)), /lost spotkanie/);
+  assert.throws(() => checkIn("en", dictated("short-pl.wav", polish)), /short-pl\.wav/);
+});
+
+test("Spanish and German anchors match accented and capitalised words", () => {
+  const spanish = "Hola Begoña, ¿podemos mover nuestra REUNIÓN al jueves a las 3:30?";
+  checkIn("es", dictated("short-es.wav", spanish));
+  checkIn("es", dictated("short-es.wav", spanish, spanish.replace("REUNIÓN", "reunion")));
+  const german = "Hallo Jürgen, können wir unser Treffen auf Donnerstag verschieben?";
+  checkIn("de", dictated("short-de.wav", german));
+  assert.throws(
+    () => checkIn("de", dictated("short-de.wav", german.replace("Donnerstag", "Freitag"))),
+    /lost Donnerstag/,
+  );
+});
+
 test("short dictation accepts model punctuation and time variants", () => {
   const check = scenarioNamed("short-dictation").assert;
   check(session(), ["old-session"]);

@@ -1,15 +1,41 @@
 import assert from "node:assert/strict";
 
-function shortContent(text, { rewritten = false } = {}) {
-  assert.equal(typeof text, "string", "fixture transcript is missing");
-  assert.match(text, /\bAnna\b/i, "short fixture lost Anna");
-  assert.match(text, /\bmeeting\b/i, "short fixture lost meeting");
-  assert.match(text, /\b(?:3[.:]30|three thirty)\b/i, "short fixture lost the meeting time");
-  if (!rewritten) assert.match(text, /\bThursday\b/i, "short fixture lost Thursday");
+// Match a whole word in any script: `\b` treats non-ASCII letters as boundaries.
+const word = (pattern) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, "iu");
+
+export const dictations = {
+  en: {
+    fixture: "short.wav",
+    anchors: {
+      Anna: word("Anna"),
+      meeting: word("meeting"),
+      "the meeting time": word("3[.:]30|three thirty"),
+      Thursday: word("Thursday"),
+    },
+  },
+  pl: {
+    fixture: "short-pl.wav",
+    anchors: { spotkanie: word("spotkani\\p{L}*"), czwartek: word("czwart\\p{L}*") },
+  },
+  de: {
+    fixture: "short-de.wav",
+    anchors: { Treffen: word("Treffen"), Donnerstag: word("Donnerstag") },
+  },
+  es: {
+    fixture: "short-es.wav",
+    anchors: { reunión: word("reuni[oó]n"), jueves: word("jueves") },
+  },
+};
+
+function keepsAnchors(text, { fixture, anchors }, skip) {
+  assert.equal(typeof text, "string", `${fixture} transcript is missing`);
+  for (const [label, pattern] of Object.entries(anchors))
+    if (label !== skip) assert.match(text, pattern, `${fixture} transcript lost ${label}`);
 }
 
-function insertedSession(result, previousIds, { rewritten = false } = {}) {
-  assert.equal(result.fixture, "short.wav");
+function insertedSession(result, previousIds, language, { rewrites } = {}) {
+  const dictation = dictations[language];
+  assert.equal(result.fixture, dictation.fixture);
   assert.equal(result.end, "audio");
   assert.equal(result.mode, "toggle");
   assert.equal(result.hotkey, "rightOption");
@@ -23,19 +49,23 @@ function insertedSession(result, previousIds, { rewritten = false } = {}) {
   assert.equal(typeof result.inserted, "string", "target text is missing");
   assert.ok(result.inserted.trim(), "target is empty");
   assert.equal(result.inserted, result.latest.text, "target differs from history text");
-  shortContent(result.latest.raw);
-  shortContent(result.latest.text, { rewritten });
+  keepsAnchors(result.latest.raw, dictation);
+  keepsAnchors(result.latest.text, dictation, rewrites);
 }
 
 export const scenarios = {
   "short-dictation": {
+    languages: Object.keys(dictations),
     settings: {},
-    assert: insertedSession,
+    assert(result, previousIds, _probe, language = "en") {
+      insertedSession(result, previousIds, language);
+    },
   },
   "cleanup-failure": {
+    languages: ["en"],
     settings: {},
     assert(result, previousIds, probe) {
-      insertedSession(result, previousIds);
+      insertedSession(result, previousIds, "en");
       assert.deepEqual(
         probe,
         { failures: 1, successes: 0 },
@@ -44,22 +74,24 @@ export const scenarios = {
       assert.equal(result.inserted, result.latest.raw, "cleanup failure lost the raw transcript");
     },
     assertRecovery(result, previousIds, probe) {
-      insertedSession(result, previousIds);
+      insertedSession(result, previousIds, "en");
       assert.deepEqual(probe, { failures: 1, successes: 1 }, "subsequent cleanup did not succeed");
     },
   },
   "dictionary-word": {
+    languages: ["en"],
     settings: {
       dictionary: [{ id: "synthetic-word", phrase: "THURSDAY", replacement: null }],
     },
     assert(result, previousIds) {
-      insertedSession(result, previousIds, { rewritten: true });
+      insertedSession(result, previousIds, "en", { rewrites: "Thursday" });
       assert.match(result.inserted, /\bTHURSDAY\b/, "saved dictionary spelling was not inserted");
       assert.match(result.latest.raw, /\bThursday\b/, "raw lost the original spelling");
       assert.doesNotMatch(result.latest.raw, /\bTHURSDAY\b/, "raw contains the dictionary rewrite");
     },
   },
   "snippet-expansion": {
+    languages: ["en"],
     settings: {
       snippets: [
         {
@@ -72,7 +104,7 @@ export const scenarios = {
       ],
     },
     assert(result, previousIds) {
-      insertedSession(result, previousIds, { rewritten: true });
+      insertedSession(result, previousIds, "en", { rewrites: "Thursday" });
       assert.ok(
         result.inserted.includes("Friday at noon"),
         "saved snippet expansion was not inserted",
@@ -83,25 +115,30 @@ export const scenarios = {
   },
 };
 
-export function scenarioNamed(name) {
+export function scenarioNamed(name, language = "en") {
   assert.ok(
     Object.hasOwn(scenarios, name),
     `choose a scenario: ${Object.keys(scenarios).join(" | ")}`,
   );
-  return scenarios[name];
+  const scenario = scenarios[name];
+  assert.ok(
+    scenario.languages.includes(language),
+    `${name} supports --language=${scenario.languages.join(" | ")}`,
+  );
+  return scenario;
 }
 
-export function scenarioSettings(name) {
+export function scenarioSettings(name, language = "en") {
   return {
     hotkey: "fn",
     toggleHotkey: "rightOption",
-    dictationLanguage: "en",
+    dictationLanguage: language,
     copyToClipboard: false,
     lowerAudioWhileDictating: false,
     cleanup: { enabled: true },
     dictionary: [],
     snippets: [],
-    ...scenarioNamed(name).settings,
+    ...scenarioNamed(name, language).settings,
   };
 }
 

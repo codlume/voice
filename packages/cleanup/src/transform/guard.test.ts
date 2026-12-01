@@ -127,6 +127,17 @@ describe("after dictation", () => {
     },
   );
 
+  test("Polish hesitations count as opening words only outside the Polish profile", () => {
+    const hesitant = "yyy no eee jakby wiesz no więc chciałem zapytać czy raport jest już gotowy";
+    const output = "Chciałem zapytać, czy raport jest już gotowy?";
+
+    expect(guard(hesitant, output, afterDictation)).toEqual({ ok: false, reason: "lostOpening" });
+    expect(guard(hesitant, output, { ...afterDictation, language: "pl" })).toEqual({
+      ok: true,
+      text: output,
+    });
+  });
+
   test("a translation outside dictation is accepted", () => {
     const german = dictations.find((d) => d.name === "instruction-translate-german");
 
