@@ -107,7 +107,7 @@ try {
   await page.evaluate('window.voice.updateSettings({ dictationLanguage: "pl" })');
   await untilModels((m) => m.cleanup.state === "installed", "a non-English language unloads");
   await untilPage(
-    `${settingsText}.includes("Loads when you dictate in English")`,
+    `${settingsText}.includes("Loads when the dictation language is English or Auto-detect")`,
     "non-English row text",
   );
   await page.evaluate('window.voice.updateSettings({ dictationLanguage: "en" })');
