@@ -10,6 +10,7 @@ import type {
   PillState,
 } from "../shared/api.ts";
 import type { BundleId, Category } from "../shared/app-categories.ts";
+import type { DictationLanguage } from "../shared/dictation-language.ts";
 import type { Transcript } from "../shared/history.ts";
 import type { CaptureFailure } from "./protocol.ts";
 import type { TransformId } from "../shared/transforms.ts";
@@ -26,7 +27,8 @@ type DictationMode = "hold" | "toggle";
 export type Destination = { bundleId: BundleId; category: Category };
 
 export type CleanupWork =
-  | { kind: "style"; style: CleanupStyle; language: Language }
+  | { kind: "style"; style: CleanupStyle; engine: "s1Mini"; language: Language }
+  | { kind: "style"; style: CleanupStyle; engine: "rules"; language: DictationLanguage }
   | { kind: "transform"; transformId: TransformId };
 
 export type Session =
