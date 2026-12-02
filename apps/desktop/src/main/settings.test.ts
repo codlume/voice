@@ -129,9 +129,9 @@ describe("parseSettings", () => {
     expect(parseSettings({ alwaysShowPill: false }).alwaysShowPill).toBe(false);
   });
   test.each([undefined, null, "", "xx", "English", 42, {}, ["pl"]])(
-    "defaults missing or invalid dictation language %j to English",
+    "defaults missing or invalid dictation language %j to Auto-detect",
     (dictationLanguage) => {
-      expect(parseSettings({ dictationLanguage }).dictationLanguage).toBe("en");
+      expect(parseSettings({ dictationLanguage }).dictationLanguage).toBe("auto");
     },
   );
   test.each([undefined, null, "", "xx", "PL", "pl-PL", "System", 42, {}, ["pl"]])(
@@ -166,7 +166,7 @@ describe("parseSettings", () => {
       copyToClipboard: false,
       showInDock: true,
       alwaysShowPill: true,
-      dictationLanguage: "en",
+      dictationLanguage: "auto",
       uiLanguage: "system",
       cleanup: { enabled: false, styles: PERSONAL_CASUAL_REST_FORMAL, assignments: [] },
       diagnostics: "off",
@@ -550,7 +550,7 @@ describe("applyPatch", () => {
     const polish = applyPatch(DEFAULT_SETTINGS, { dictationLanguage: "pl" });
     expect(polish).toEqual({ ...DEFAULT_SETTINGS, dictationLanguage: "pl" });
     expect(applyPatch(polish, { theme: "dark" })).toEqual({ ...polish, theme: "dark" });
-    expect(applyPatch(polish, { dictationLanguage: "en" })).toEqual(DEFAULT_SETTINGS);
+    expect(applyPatch(polish, { dictationLanguage: "auto" })).toEqual(DEFAULT_SETTINGS);
   });
   test("merges a partial cleanup patch and keeps other fields", () => {
     const veryCasual = applyPatch(DEFAULT_SETTINGS, {
@@ -569,7 +569,7 @@ describe("applyPatch", () => {
       copyToClipboard: false,
       showInDock: true,
       alwaysShowPill: true,
-      dictationLanguage: "en",
+      dictationLanguage: "auto",
       uiLanguage: "system",
       cleanup: {
         enabled: false,
@@ -827,11 +827,11 @@ describe("load and save", () => {
     expect((await stat(file)).mode & 0o777).toBe(0o600);
   });
 
-  test("migrates a saved settings file without a language to English", async () => {
+  test("migrates a saved settings file without a language to Auto-detect", async () => {
     const file = NodePath.join(dir, "settings.json");
     await writeFile(file, JSON.stringify({ cleanup: { enabled: false, styling: "casual" } }));
-    expect(openSettings(file, { systemLanguages: ["pl-PL"] }).settings).toMatchObject({
-      dictationLanguage: "en",
+    expect(openSettings(file).settings).toMatchObject({
+      dictationLanguage: "auto",
       cleanup: { enabled: false, styles: everywhere("veryCasual"), assignments: [] },
     });
   });
@@ -855,39 +855,22 @@ describe("load and save", () => {
     expect(openSettings(NodePath.join(dir, "settings.json")).settings).toEqual(DEFAULT_SETTINGS);
   });
 
-  test.each([
-    [["pl-PL", "en-US"], "pl"],
-    [["en-GB", "pl-PL"], "en"],
-    [["ja-JP"], "en"],
-    [["not a tag", "de-AT"], "de"],
-    [[], "en"],
-  ] as const)(
-    "a first run with system languages %j dictates in %j",
-    (systemLanguages, language) => {
-      const store = openSettings(NodePath.join(dir, "settings.json"), { systemLanguages });
-      expect(store.firstRun).toBe(true);
-      expect(store.settings).toEqual({ ...DEFAULT_SETTINGS, dictationLanguage: language });
-    },
-  );
-
-  test("the first run's language stays once saved, whatever the system says later", async () => {
-    const file = NodePath.join(dir, "settings.json");
-    const first = openSettings(file, { systemLanguages: ["pl-PL"] });
-    await first.save(first.settings);
-    const later = openSettings(file, { systemLanguages: ["de-DE"] });
-    expect(later.firstRun).toBe(false);
-    expect(later.settings.dictationLanguage).toBe("pl");
+  test("a first run dictates with Auto-detect", () => {
+    const store = openSettings(NodePath.join(dir, "settings.json"));
+    expect(store.firstRun).toBe(true);
+    expect(store.settings.dictationLanguage).toBe("auto");
   });
 
   test.each([
-    ["a saved language", JSON.stringify({ dictationLanguage: "de" }), "de"],
-    ["an invalid language", JSON.stringify({ dictationLanguage: "xx" }), "en"],
-    ["no language", "{}", "en"],
-    ["a file that is not JSON", "{", "en"],
-  ])("an existing file with %s ignores the system languages", async (_, text, language) => {
+    ["a saved English", JSON.stringify({ dictationLanguage: "en" }), "en"],
+    ["a saved German", JSON.stringify({ dictationLanguage: "de" }), "de"],
+    ["an invalid language", JSON.stringify({ dictationLanguage: "xx" }), "auto"],
+    ["no language", "{}", "auto"],
+    ["a file that is not JSON", "{", "auto"],
+  ])("an existing file with %s dictates in %j", async (_, text, language) => {
     const file = NodePath.join(dir, "settings.json");
     await writeFile(file, text);
-    const store = openSettings(file, { systemLanguages: ["pl-PL"] });
+    const store = openSettings(file);
     expect(store.firstRun).toBe(false);
     expect(store.settings.dictationLanguage).toBe(language);
   });

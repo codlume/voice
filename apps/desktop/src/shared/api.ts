@@ -262,7 +262,7 @@ export const DEFAULT_SETTINGS: Settings = {
   copyToClipboard: false,
   showInDock: true,
   alwaysShowPill: true,
-  dictationLanguage: "en",
+  dictationLanguage: "auto",
   uiLanguage: "system",
   updateChannel: "stable",
   theme: "system",

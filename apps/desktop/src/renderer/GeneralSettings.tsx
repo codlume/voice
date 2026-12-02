@@ -9,11 +9,7 @@ import type {
   UpdatesSnapshot,
 } from "../shared/api.ts";
 import { DEFAULT_SETTINGS, UPDATE_CHANNELS } from "../shared/api.ts";
-import {
-  dictationLanguageOptions,
-  systemDictationLanguage,
-  type DictationLanguage,
-} from "../shared/dictation-language.ts";
+import { dictationLanguageOptions, type DictationLanguage } from "../shared/dictation-language.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import { endonym } from "../shared/i18n/format.ts";
 import { UI_LANGUAGES, uiLanguage, type UiLanguageSetting } from "../shared/i18n/locale.ts";
@@ -170,7 +166,7 @@ export function GeneralSettings({
             detail={t(locale, "general.dictationLanguageDetail")}
             onReset={resetTo(
               settings.dictationLanguage,
-              systemDictationLanguage(systemLanguages),
+              DEFAULT_SETTINGS.dictationLanguage,
               changeLanguage,
             )}
           >

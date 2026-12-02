@@ -25,7 +25,7 @@ import {
   UPDATE_CHANNELS,
 } from "../shared/api.ts";
 import { parseDictionary } from "../shared/dictionary.ts";
-import { parseDictationLanguage, systemDictationLanguage } from "../shared/dictation-language.ts";
+import { parseDictationLanguage } from "../shared/dictation-language.ts";
 import { UI_LANGUAGE_SETTINGS } from "../shared/i18n/locale.ts";
 import { parseSnippets } from "../shared/snippets.ts";
 import { DEFAULT_MEETING_SHORTCUT } from "../shared/meetings.ts";
@@ -183,11 +183,7 @@ type SettingsFile = {
 // Synchronous because launch reads the diagnostics choice before Electron's ready event.
 export function openSettings(
   file: string,
-  {
-    defaultChannel = "stable",
-    systemLanguages = [],
-    log,
-  }: { defaultChannel?: UpdateChannel; systemLanguages?: readonly string[]; log?: Log } = {},
+  { defaultChannel = "stable", log }: { defaultChannel?: UpdateChannel; log?: Log } = {},
 ): SettingsFile {
   let raw: unknown = null;
   let firstRun = false;
@@ -198,10 +194,7 @@ export function openSettings(
     firstRun = (error as NodeJS.ErrnoException).code === "ENOENT";
     launchIgnoredFile = !firstRun;
   }
-  const parsed = parseSettings(raw, defaultChannel);
-  const settings = firstRun
-    ? { ...parsed, dictationLanguage: systemDictationLanguage(systemLanguages) }
-    : parsed;
+  const settings = parseSettings(raw, defaultChannel);
   let saved: Record<string, unknown> = settings;
   return {
     settings,

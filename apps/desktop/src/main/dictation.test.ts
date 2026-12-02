@@ -134,7 +134,7 @@ function harness(opts: Options = {}) {
     systemLanguages: [],
     settings: {
       ...DEFAULT_SETTINGS,
-      dictationLanguage: opts.dictationLanguage ?? DEFAULT_SETTINGS.dictationLanguage,
+      dictationLanguage: opts.dictationLanguage ?? "en",
       copyToClipboard: opts.copyToClipboard ?? DEFAULT_SETTINGS.copyToClipboard,
       snippets: opts.snippets ?? DEFAULT_SETTINGS.snippets,
       dictionary: opts.dictionary ?? DEFAULT_SETTINGS.dictionary,
