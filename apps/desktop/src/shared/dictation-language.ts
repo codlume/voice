@@ -2,7 +2,6 @@ import { s1MiniLanguage } from "@voice/cleanup/language";
 
 import { t } from "./i18n/catalog.ts";
 import { languageName, perLocale } from "./i18n/format.ts";
-import { preferredLanguage } from "./i18n/locale.ts";
 
 export const dictationLanguages = [
   "en",
@@ -52,12 +51,8 @@ export const dictationLanguageOptions = perLocale(
   },
 );
 
-export function systemDictationLanguage(systemLanguages: readonly string[]): DictationLanguage {
-  return preferredLanguage(systemLanguages, spokenLanguages) ?? "en";
-}
-
 export function parseDictationLanguage(value: unknown): DictationLanguage {
-  return dictationLanguages.find((language) => language === value) ?? "en";
+  return dictationLanguages.find((language) => language === value) ?? "auto";
 }
 
 export function wantsS1Mini(settings: {

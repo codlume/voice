@@ -285,7 +285,6 @@ async function main() {
   const systemLanguages = app.getPreferredSystemLanguages();
   const settingsFile = openSettings(NodePath.join(userData, "settings.json"), {
     defaultChannel: installedChannel,
-    systemLanguages,
     log: (message, entry) => log(message, entry),
   });
   const { settings } = settingsFile;

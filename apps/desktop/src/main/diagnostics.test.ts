@@ -454,7 +454,7 @@ describe("startDiagnostics consent", () => {
                 outcome: { value: "inserted", type: "string" },
                 "insert.method": { value: "paste", type: "string" },
                 "insert.route": { value: "html", type: "string" },
-                "dictation.language": { value: "en", type: "string" },
+                "dictation.language": { value: "auto", type: "string" },
                 "asr.state": { value: "warm", type: "string" },
                 startMs: { value: 40, type: "integer" },
                 audioMs: { value: 800, type: "integer" },
