@@ -1,5 +1,5 @@
 import { t } from "./i18n/catalog.ts";
-import { samePhrase } from "./phrase.ts";
+import { matchKey, samePhrase } from "./phrase.ts";
 import type { Snippet } from "./snippets.ts";
 
 // replacement null is a word: Voice rewrites the phrase with its saved spelling.
@@ -59,4 +59,20 @@ export function parseDictionary(raw: unknown): DictionaryEntry[] {
     kept.push(entry);
   }
   return kept;
+}
+
+export function addsDuplicatePhrase(
+  saved: readonly DictionaryEntry[],
+  next: readonly DictionaryEntry[],
+): boolean {
+  const counts = (entries: readonly DictionaryEntry[]) => {
+    const byKey = new Map<string, number>();
+    for (const { phrase } of entries) {
+      const key = matchKey(phrase);
+      byKey.set(key, (byKey.get(key) ?? 0) + 1);
+    }
+    return byKey;
+  };
+  const before = counts(saved);
+  return [...counts(next)].some(([key, count]) => count > Math.max(1, before.get(key) ?? 0));
 }
