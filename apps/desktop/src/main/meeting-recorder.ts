@@ -389,7 +389,6 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         clearSilence(id);
         unwatch(id);
         legStart.delete(id);
-        lastStart.delete(id);
         forgetLive(id);
         deps.send({ type: "meeting.cancel", id });
         return;
@@ -399,8 +398,10 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     }
   }
 
-  /** The helper made a folder for a start whose meeting was deleted before it answered. */
-  const removeAgain = (id: MeetingId) => background("delete", store.remove(id));
+  /** Any start the helper answers after its meeting was deleted may have made the folder again. */
+  function removeAgain(id: MeetingId) {
+    if (lastStart.has(id)) background("delete", store.remove(id));
+  }
 
   function forgetLive(id: MeetingId) {
     linesSaved.delete(id);
@@ -704,10 +705,10 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           const id = event.id as MeetingId;
           const meeting = store.get(id);
           if (meeting && !answersLastStart(event)) return;
-          const asked = starts.delete(id);
+          starts.delete(id);
           if (!meeting) {
             deps.send({ type: "meeting.cancel", id });
-            if (asked) removeAgain(id);
+            removeAgain(id);
             return;
           }
           legStart.set(id, event.atMs);
@@ -722,9 +723,9 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           const id = event.id as MeetingId;
           const meeting = store.get(id);
           if (meeting && !answersLastStart(event)) return;
-          const asked = starts.delete(id);
+          starts.delete(id);
           if (!meeting) {
-            if (asked) removeAgain(id);
+            removeAgain(id);
             return;
           }
           log(`meetings: ${id} capture failed (${event.message})`);

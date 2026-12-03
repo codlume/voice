@@ -1194,6 +1194,28 @@ describe("meeting recorder", () => {
     },
   );
 
+  test("a folder the last start makes after a delete goes, even when an older start answered first", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+    await h.recorder.remove(id);
+    await h.settle();
+    h.emit({ type: "meeting.failed", id, start: first, message: "no microphone" });
+    await h.settle();
+
+    await mkdir(h.folder(id));
+    await h.audio(id);
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: second,
+      atMs: 0,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    expect(existsSync(h.folder(id))).toBe(false);
+  });
+
   test("a delete that fails part way still takes the meeting out, and the next launch deletes the rest", async () => {
     const h = harness();
     const id = await h.start();
