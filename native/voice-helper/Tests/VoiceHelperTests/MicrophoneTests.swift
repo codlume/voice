@@ -14,12 +14,12 @@ struct MicrophoneHardwareTests {
         let devices = try AudioInputDevices.readDevices()
         #expect(!devices.isEmpty)
         for device in devices {
-            let engine = AVAudioEngine()
             var invalidations = 0
-            let source = try MicSource(device: device, preference: device.microphone, engine: engine) { _ in
+            let source = try MicSource(device: device, preference: device.microphone) { _ in
                 invalidations += 1
             }
             defer { source.dispose() }
+            let engine = source.engine
             NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: engine)
             await drainMainQueue()
             #expect(invalidations == 0)
@@ -27,7 +27,6 @@ struct MicrophoneHardwareTests {
         }
     }
 
-    // AVFAudio can still run a device-change listener on an engine after its release (VOICE-9).
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
     @MainActor func aClosedMicrophoneHandsItsEngineToTheNextOneInsteadOfReleasingIt() throws {
         let device = try defaultMicrophone()
@@ -44,6 +43,16 @@ struct MicrophoneHardwareTests {
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
+    @MainActor func aMicrophoneThatFailedToOpenLeavesTheNextOneWorking() throws {
+        let missing = AudioInputDevices.Device(id: AudioDeviceID.max, microphone: Microphone(uid: "missing", name: "Missing microphone"))
+        #expect(throws: CaptureError.self) { _ = try MicSource(device: missing, preference: missing.microphone) { _ in } }
+        let device = try defaultMicrophone()
+        let source = try MicSource(device: device, preference: device.microphone) { _ in }
+        defer { source.dispose() }
+        #expect(source.device.id == device.id)
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
     @MainActor func unknownMicrophoneCannotSilentlyUseTheDefault() throws {
         let device = AudioInputDevices.Device(id: AudioDeviceID.max, microphone: Microphone(uid: "missing", name: "Missing microphone"))
         #expect(throws: CaptureError.self) {
@@ -56,12 +65,12 @@ struct MicrophoneHardwareTests {
     @MainActor func configurationNotificationPreservesWorkingCaptureButInvalidatesStoppedEngine() async throws {
         try #require(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)
         let device = try defaultMicrophone()
-        let engine = AVAudioEngine()
         var invalidations = 0
-        let source = try MicSource(device: device, preference: device.microphone, engine: engine) { _ in
+        let source = try MicSource(device: device, preference: device.microphone) { _ in
             invalidations += 1
         }
         defer { source.dispose() }
+        let engine = source.engine
         let receivedAudio = XCTestExpectation(description: "audio arrives after the configuration notification")
         let observeAudio = OSAllocatedUnfairLock(initialState: false)
         try source.start { chunk in
@@ -93,12 +102,12 @@ struct MicrophoneHardwareTests {
     @MainActor func stoppingBeforeQueuedConfigurationNotificationDoesNotRestartCapture() async throws {
         try #require(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)
         let device = try defaultMicrophone()
-        let engine = AVAudioEngine()
         var invalidations = 0
-        let source = try MicSource(device: device, preference: device.microphone, engine: engine) { _ in
+        let source = try MicSource(device: device, preference: device.microphone) { _ in
             invalidations += 1
         }
         defer { source.dispose() }
+        let engine = source.engine
         try source.start { _ in }
         NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: engine)
         source.stop()
@@ -111,9 +120,9 @@ struct MicrophoneHardwareTests {
     @MainActor func startingARunningSourceHandsAudioToTheNewSinkWithoutRestarting() async throws {
         try #require(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)
         let device = try defaultMicrophone()
-        let engine = AVAudioEngine()
-        let source = try MicSource(device: device, preference: device.microphone, engine: engine) { _ in }
+        let source = try MicSource(device: device, preference: device.microphone) { _ in }
         defer { source.dispose() }
+        let engine = source.engine
         let firstAudio = XCTestExpectation(description: "the test sink hears audio")
         firstAudio.assertForOverFulfill = false
         let handedOver = OSAllocatedUnfairLock(initialState: false)
@@ -136,9 +145,9 @@ struct MicrophoneHardwareTests {
     @MainActor func finishKeepsTheEngineRunningUntilStop() async throws {
         try #require(AVCaptureDevice.authorizationStatus(for: .audio) == .authorized)
         let device = try defaultMicrophone()
-        let engine = AVAudioEngine()
-        let source = try MicSource(device: device, preference: device.microphone, engine: engine) { _ in }
+        let source = try MicSource(device: device, preference: device.microphone) { _ in }
         defer { source.dispose() }
+        let engine = source.engine
         let firstChunk = XCTestExpectation(description: "the sink node delivers audio")
         firstChunk.assertForOverFulfill = false
         var finished = false
