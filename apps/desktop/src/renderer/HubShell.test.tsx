@@ -206,6 +206,7 @@ describe("a meeting main asks the Voice window to show", () => {
   test("waits while a new account name is being typed in Settings", async () => {
     const account = {
       kind: "signedIn",
+      id: "ada",
       name: "Ada Lovelace",
       firstName: "Ada",
       lastName: "Lovelace",

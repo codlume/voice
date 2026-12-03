@@ -11,7 +11,6 @@ import {
   createAccount,
   type AuthClient,
   type AuthSessionCheck,
-  type Identity,
   type DeleteAccountResult,
   type ServerSignOut,
   type UpdateNameResult,
@@ -61,7 +60,7 @@ export function fakeClient() {
   const signOuts: { answer: (value: ServerSignOut) => void }[] = [];
   let serverSignOuts = 0;
   let stored = false;
-  let user: Identity = USER;
+  let user: AccountIdentity = USER;
   let cached: AccountIdentity | null = USER;
   let forgotten = 0;
   const client: AuthClient = {
@@ -151,10 +150,10 @@ export function fakeClient() {
     get forgotten() {
       return forgotten;
     },
-    setUser: (next: Identity) => {
+    setUser: (next: AccountIdentity) => {
       user = next;
     },
-    setCached: (next: Identity | null) => {
+    setCached: (next: AccountIdentity | null) => {
       cached = next;
     },
   };

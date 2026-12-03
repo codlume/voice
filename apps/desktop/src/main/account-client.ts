@@ -16,7 +16,6 @@ import {
 import type {
   AuthClient,
   AuthSessionCheck,
-  Identity,
   RedeemResult,
   ServerSignOut,
   UpdateNameResult,
@@ -45,6 +44,8 @@ function cachedIdentityOf(user: unknown): AccountIdentity | null {
   if (
     typeof user !== "object" ||
     user === null ||
+    !("id" in user) ||
+    typeof user.id !== "string" ||
     !("name" in user) ||
     typeof user.name !== "string" ||
     !("email" in user) ||
@@ -60,23 +61,21 @@ function cachedIdentityOf(user: unknown): AccountIdentity | null {
     typeof user.lastName === "string"
       ? { firstName: user.firstName, lastName: user.lastName }
       : splitLegacyName(user.name);
-  const identity: AccountIdentity = { name: user.name, firstName, lastName, email: user.email };
-  if ("id" in user) {
-    if (typeof user.id !== "string") return null;
-    identity.id = user.id;
-  }
+  const identity: AccountIdentity = {
+    id: user.id,
+    name: user.name,
+    firstName,
+    lastName,
+    email: user.email,
+  };
   if ("image" in user && typeof user.image === "string" && isGooglePicture(user.image)) {
     identity.image = user.image;
   }
   return identity;
 }
 
-function userOf(body: unknown): Identity | null {
-  const user = cachedIdentityOf(
-    typeof body === "object" && body !== null && "user" in body ? body.user : null,
-  );
-  return user?.id === undefined ? null : { ...user, id: user.id };
-}
+const userOf = (body: unknown) =>
+  cachedIdentityOf(typeof body === "object" && body !== null && "user" in body ? body.user : null);
 
 // The Cookie header the plugin sends for these cookies, as its own `getCookie` builds it.
 function cookieHeader(cookies: Iterable<[string, { value: string }]>): string {
@@ -304,7 +303,7 @@ export function createVoiceAuthClient({
       const started = generation;
       signal.addEventListener("abort", forget, { once: true });
       let setCookie = null as string | null;
-      let user: Identity | null = null;
+      let user: AccountIdentity | null = null;
       let error: unknown = null;
       try {
         // With `throw: true` the plugin resolves to the token endpoint's body, not the
