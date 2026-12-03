@@ -15,7 +15,7 @@ import type { Target } from "../shared/style.ts";
 import type { HelperShortcut, Shortcut } from "../shared/transforms.ts";
 
 // Bump together with the helper's `ready` version whenever a line's shape changes.
-export const HELPER_PROTOCOL_VERSION = 23;
+export const HELPER_PROTOCOL_VERSION = 24;
 
 export type HelperCommand =
   | {
@@ -60,10 +60,12 @@ export type HelperCommand =
   | { type: "icons.render"; id: string; paths: string[] }
   // Records one leg into `dir`, appending to its mic.pcm and system.pcm, and transcribes them as
   // they grow. `baseMs` is the meeting time at the files' first byte; `fromMs` is how far each
-  // source's transcript already reaches.
+  // source's transcript already reaches. `start` numbers this command: meeting.started,
+  // meeting.failed and meeting.lost each carry the `start` they answer.
   | {
       type: "meeting.start";
       id: string;
+      start: number;
       dir: string;
       baseMs: number;
       fromMs: MeetingCursor;
@@ -325,6 +327,7 @@ const HelperEventSchema = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("meeting.started"),
     id: Schema.String,
+    start: Schema.Int,
     atMs: Schema.Finite,
     mic: meetingSourceState,
     system: meetingSourceState,
@@ -332,12 +335,14 @@ const HelperEventSchema = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("meeting.failed"),
     id: Schema.String,
+    start: Schema.Int,
     message: Schema.String,
   }),
   // A source stopped mid-leg, which ended the leg.
   Schema.Struct({
     type: Schema.Literal("meeting.lost"),
     id: Schema.String,
+    start: Schema.Int,
     source: Schema.Literals(["mic", "system"]),
     reason: Schema.Literals(["permission", "device"]),
   }),

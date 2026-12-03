@@ -1,5 +1,5 @@
 {
-  "protocolVersion": 23,
+  "protocolVersion": 24,
   "selectionReadMaxMs": 4400,
   "insertMaxMs": 6150,
   "languages": [
@@ -32,19 +32,19 @@
   ],
   "versions": [
     {
-      "version": 21,
-      "compatible": false
-    },
-    {
       "version": 22,
       "compatible": false
     },
     {
       "version": 23,
-      "compatible": true
+      "compatible": false
     },
     {
       "version": 24,
+      "compatible": true
+    },
+    {
+      "version": 25,
       "compatible": false
     }
   ],
@@ -383,6 +383,7 @@
       "wire": {
         "type": "meeting.start",
         "id": "m1",
+        "start": 1,
         "dir": "/tmp/synthetic/meetings/m1",
         "baseMs": 0,
         "fromMs": {
@@ -392,13 +393,14 @@
         "language": "pl",
         "microphone": null
       },
-      "required": ["type", "id", "dir", "baseMs", "fromMs", "language", "microphone"]
+      "required": ["type", "id", "start", "dir", "baseMs", "fromMs", "language", "microphone"]
     },
     {
       "name": "meeting.start.pinned",
       "wire": {
         "type": "meeting.start",
         "id": "m1",
+        "start": 2,
         "dir": "/tmp/synthetic/meetings/m1",
         "baseMs": 600000,
         "fromMs": {
@@ -411,7 +413,7 @@
           "name": "Synthetic USB"
         }
       },
-      "required": ["type", "id", "dir", "baseMs", "fromMs", "language", "microphone"]
+      "required": ["type", "id", "start", "dir", "baseMs", "fromMs", "language", "microphone"]
     },
     {
       "name": "meeting.stop",
@@ -590,6 +592,10 @@
       "line": "{\"type\":\"microphone.configure\",\"microphone\":{\"uid\":\"\",\"name\":\"Synthetic USB\"}}"
     },
     {
+      "name": "fractional-meeting-start",
+      "line": "{\"type\":\"meeting.start\",\"id\":\"m1\",\"start\":1.5,\"dir\":\"/tmp/synthetic/meetings/m1\",\"baseMs\":0,\"fromMs\":{\"mic\":0,\"system\":0},\"language\":\"en\",\"microphone\":null}"
+    },
+    {
       "name": "missing-target-host",
       "line": "{\"type\":\"test.target\",\"target\":{\"bundleId\":\"com.apple.safari\"}}"
     },
@@ -691,11 +697,11 @@
       "name": "ready",
       "wire": {
         "type": "ready",
-        "version": 23
+        "version": 24
       },
       "parsed": {
         "type": "ready",
-        "version": 23
+        "version": 24
       },
       "required": ["type", "version"]
     },
@@ -1412,6 +1418,7 @@
       "wire": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 1,
         "atMs": 0,
         "mic": "active",
         "system": "active"
@@ -1419,17 +1426,19 @@
       "parsed": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 1,
         "atMs": 0,
         "mic": "active",
         "system": "active"
       },
-      "required": ["type", "id", "atMs", "mic", "system"]
+      "required": ["type", "id", "start", "atMs", "mic", "system"]
     },
     {
       "name": "meeting.started.micOnly",
       "wire": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 1,
         "atMs": 0,
         "mic": "active",
         "system": "unavailable"
@@ -1437,17 +1446,19 @@
       "parsed": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 1,
         "atMs": 0,
         "mic": "active",
         "system": "unavailable"
       },
-      "required": ["type", "id", "atMs", "mic", "system"]
+      "required": ["type", "id", "start", "atMs", "mic", "system"]
     },
     {
       "name": "meeting.started.denied",
       "wire": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 2,
         "atMs": 612250.5,
         "mic": "active",
         "system": "denied"
@@ -1455,25 +1466,28 @@
       "parsed": {
         "type": "meeting.started",
         "id": "m1",
+        "start": 2,
         "atMs": 612250.5,
         "mic": "active",
         "system": "denied"
       },
-      "required": ["type", "id", "atMs", "mic", "system"]
+      "required": ["type", "id", "start", "atMs", "mic", "system"]
     },
     {
       "name": "meeting.failed",
       "wire": {
         "type": "meeting.failed",
         "id": "m1",
+        "start": 1,
         "message": "Synthetic microphone failure"
       },
       "parsed": {
         "type": "meeting.failed",
         "id": "m1",
+        "start": 1,
         "message": "Synthetic microphone failure"
       },
-      "required": ["type", "id", "message"]
+      "required": ["type", "id", "start", "message"]
     },
     {
       "name": "meeting.segment",
@@ -1548,32 +1562,36 @@
       "wire": {
         "type": "meeting.lost",
         "id": "m1",
+        "start": 1,
         "source": "mic",
         "reason": "permission"
       },
       "parsed": {
         "type": "meeting.lost",
         "id": "m1",
+        "start": 1,
         "source": "mic",
         "reason": "permission"
       },
-      "required": ["type", "id", "source", "reason"]
+      "required": ["type", "id", "start", "source", "reason"]
     },
     {
       "name": "meeting.lost.system",
       "wire": {
         "type": "meeting.lost",
         "id": "m1",
+        "start": 2,
         "source": "system",
         "reason": "device"
       },
       "parsed": {
         "type": "meeting.lost",
         "id": "m1",
+        "start": 2,
         "source": "system",
         "reason": "device"
       },
-      "required": ["type", "id", "source", "reason"]
+      "required": ["type", "id", "start", "source", "reason"]
     },
     {
       "name": "meeting.partial",

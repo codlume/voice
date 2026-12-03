@@ -156,8 +156,10 @@ public enum HelperCommand: Equatable, Sendable {
     case iconsRender(id: String, paths: [String])
     /// Records one leg into `dir`, appending to the meeting's `mic.pcm` and `system.pcm`, and
     /// transcribes them as they grow. `baseMs` is the meeting time at the files' first byte;
-    /// `fromMs` is how far each source's transcript already reaches, in meeting time.
-    case meetingStart(id: String, dir: String, baseMs: Double, fromMs: MeetingCursor, language: DictationLanguage, microphone: Microphone?)
+    /// `fromMs` is how far each source's transcript already reaches, in meeting time. `start` names
+    /// this request; `meeting.started`, `meeting.failed` and `meeting.lost` echo it, so main can
+    /// tell this leg's answers from those of an earlier start of the same meeting.
+    case meetingStart(id: String, start: Int, dir: String, baseMs: Double, fromMs: MeetingCursor, language: DictationLanguage, microphone: Microphone?)
     /// Ends the leg and keeps transcribing what was recorded; `meeting.drained` follows. Idempotent.
     case meetingStop(id: String)
     /// Ends the leg and drops the transcription, for a meeting being deleted. Idempotent.
@@ -204,7 +206,7 @@ public struct TranscriptTarget: Equatable, Sendable {
 
 /// Wire version the helper announces in `ready`. The desktop rejects any other value, and
 /// `test-fixtures/helper-protocol.json` pins it for both sides' contract tests.
-public let helperProtocolVersion = 23
+public let helperProtocolVersion = 24
 
 public enum HelperEvent: Equatable, Sendable {
     case microphonesChanged(devices: [Microphone], defaultUid: String?)
@@ -238,12 +240,13 @@ public enum HelperEvent: Equatable, Sendable {
     case log(level: LogLevel, message: String)
     case appsListed(apps: [InstalledApp])
     case iconsRendered(id: String, icons: [RenderedIcon])
-    /// `atMs` is the meeting time where this leg's audio starts.
-    case meetingStarted(id: String, atMs: Double, mic: MeetingSourceState, system: MeetingSourceState)
+    /// `atMs` is the meeting time where this leg's audio starts. `start` is the `meeting.start`
+    /// this leg answers, here and in `meeting.failed` and `meeting.lost`.
+    case meetingStarted(id: String, start: Int, atMs: Double, mic: MeetingSourceState, system: MeetingSourceState)
     /// The leg could not start, or capture died mid-leg; what was recorded stays on disk.
-    case meetingFailed(id: String, message: String)
+    case meetingFailed(id: String, start: Int, message: String)
     /// A source stopped mid-leg, so the leg ended; what was recorded stays on disk.
-    case meetingLost(id: String, source: MeetingSource, reason: MeetingLossReason)
+    case meetingLost(id: String, start: Int, source: MeetingSource, reason: MeetingLossReason)
     /// A final transcript segment, in meeting time.
     case meetingSegment(id: String, source: MeetingSource, startMs: Double, endMs: Double, text: String)
     /// Capture is stopped and everything recorded is transcribed, or `failure` says why the rest
@@ -273,7 +276,7 @@ private enum Key: String, CodingKey {
     case transforms, transformId, keycode, modifiers, outcome, via, route, clipboardSaveMs
     case uptimeMs, hotkeyUptimeMs, asrState
     case systemAudio, dir, baseMs, fromMs, mic, system, source, endMs, failure, meeting, segments
-    case speaker, atMs, keepOnClipboard, ms
+    case speaker, atMs, keepOnClipboard, ms, start
     case optionCharacters, character
 }
 
@@ -329,7 +332,8 @@ extension HelperCommand: Decodable {
             self = .iconsRender(id: try c.decode(String.self, forKey: .id),
                                 paths: try c.decode([String].self, forKey: .paths))
         case "meeting.start":
-            self = .meetingStart(id: try c.decode(String.self, forKey: .id), dir: try c.decode(String.self, forKey: .dir),
+            self = .meetingStart(id: try c.decode(String.self, forKey: .id), start: try c.decode(Int.self, forKey: .start),
+                                 dir: try c.decode(String.self, forKey: .dir),
                                  baseMs: try c.decode(Double.self, forKey: .baseMs), fromMs: try c.decode(MeetingCursor.self, forKey: .fromMs),
                                  language: try c.decode(DictationLanguage.self, forKey: .language),
                                  microphone: try c.decode(Microphone?.self, forKey: .microphone))
@@ -503,19 +507,22 @@ extension HelperEvent: Encodable {
             try c.encode("icons.rendered", forKey: .type)
             try c.encode(id, forKey: .id)
             try c.encode(icons, forKey: .icons)
-        case .meetingStarted(let id, let atMs, let mic, let system):
+        case .meetingStarted(let id, let start, let atMs, let mic, let system):
             try c.encode("meeting.started", forKey: .type)
             try c.encode(id, forKey: .id)
+            try c.encode(start, forKey: .start)
             try c.encode(finite(atMs), forKey: .atMs)
             try c.encode(mic, forKey: .mic)
             try c.encode(system, forKey: .system)
-        case .meetingFailed(let id, let message):
+        case .meetingFailed(let id, let start, let message):
             try c.encode("meeting.failed", forKey: .type)
             try c.encode(id, forKey: .id)
+            try c.encode(start, forKey: .start)
             try c.encode(message, forKey: .message)
-        case .meetingLost(let id, let source, let reason):
+        case .meetingLost(let id, let start, let source, let reason):
             try c.encode("meeting.lost", forKey: .type)
             try c.encode(id, forKey: .id)
+            try c.encode(start, forKey: .start)
             try c.encode(source, forKey: .source)
             try c.encode(reason, forKey: .reason)
         case .meetingSegment(let id, let source, let startMs, let endMs, let text):

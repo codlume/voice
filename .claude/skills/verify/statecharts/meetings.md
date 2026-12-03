@@ -109,7 +109,8 @@ stateDiagram-v2
 - `RecordsOnlyWhenAsked` holds. The helper records only after you press Start meeting or Resume, and not after you stop or pause. A relaunch never records. It finishes an unfinished meeting from its files and sends no `meeting.start`.
 - `TrayStopExactlyWhileLive` holds. The tray item reads "Stop meeting" exactly while a meeting is recording or paused. It also reads "Stop meeting" while paused, because Stop then ends the paused meeting (`meetingToggle` in `shared/meetings.ts`). While a meeting starts or resumes, it reads "Starting meeting…" and does nothing.
 - `TrayNeverOffersStartWhileRecording` holds. While the helper records, the tray never offers Start meeting.
-- `RecordingMeansCapturing` holds. A meeting reads Recording only while the helper records.
+- `RecordingMeansCapturing` holds. A meeting reads Recording only while the helper records. A `meeting.started` that answers an older start does not show Recording while the helper still opens the devices for the last start.
+- `OldAnswerNeverEndsNewStart` holds. An answer to an older `meeting.start` never ends a start you still want. After Resume, Pause and Resume again, a `meeting.failed` or a `meeting.lost` for the first Resume leaves the second Resume starting.
 - `AudioDeletedOnlyAfterFinal` breaks, by design. Audio starts going only after its final transcript is saved, except when you press Delete audio on the "final pass failed" notice. That keeps the live transcript only.
 - `VoiceKeepsUnfinishedAudio` holds. A quit, a crash, a relaunch or a failure never throws away audio that has no final transcript. Voice deletes such audio only after you press Delete audio, or after you end a resume of a finished meeting before it records. Each of those saves `deleting`, so a relaunch that finishes the delete finishes your request.
 - `AudioGoneOnceFinal` holds. Once the final transcript is saved, any audio file still on disk is being deleted, or the next launch deletes it.
@@ -147,11 +148,19 @@ Resume on a finished meeting whose audio is `deleting` finishes the delete befor
 
 A resume that never records leaves files too. Resume on a finished meeting whose audio is gone saves `present` and writes a new `audio.json`, and the helper makes `mic.pcm` before it opens the microphone. That resume ends before it records when the start fails or times out, when the helper exits, and when you press Pause or Stop. The meeting then goes back to `ready`, saves `deleting` and deletes those files (`resumeEnded` in `meeting-lifecycle.ts`). Audio kept for Try again stays, and so does the audio of a paused meeting. `meeting-recorder.test.ts` checks this in "a resume that fails to start leaves the finished meeting without audio files" and "a resume that fails to start keeps the audio a failed final pass kept" (#456).
 
-The helper can make files after that delete, because it makes `system.pcm` only after the microphone opens. So while a `meeting.start` is unanswered, the delete removes the files but does not save `gone`. The helper always answers a start with `meeting.started` or `meeting.failed`, or exits. Each answer runs the delete again, and that delete saves `gone`. The chart keeps the meeting in "Ready, deleting audio" until then. `meeting-recorder.test.ts` checks this in "a resume stopped before it records leaves no audio files, also when the helper opens the devices late" and "a resume stopped before it records ends gone even when the helper fails after opening a file late".
+The helper can make files after that delete, because it makes `system.pcm` only after the microphone opens. So while a `meeting.start` is unanswered, the delete removes the files but does not save `gone`. The helper always answers a start with `meeting.started` or `meeting.failed`, or exits. Each answer to the last start runs the delete again, and that delete saves `gone`. The chart keeps the meeting in "Ready, deleting audio" until then. `meeting-recorder.test.ts` checks this in "a resume stopped before it records leaves no audio files, also when the helper opens the devices late" and "a resume stopped before it records ends gone even when the helper fails after opening a file late".
 
 A Resume pressed in that moment is refused with "Voice could not clear this meeting's old audio. Try again.", because the audio is still `deleting`. Nothing failed, and Resume works once the helper answers. No watchdog bounds that wait, because the start watchdog ends with the resume. No test in the repository checks this refusal.
 
 On the next launch, `recover()` finishes each unfinished meeting from its files. It then sends `audioFound` to each meeting whose audio is `deleting`, and to each meeting whose audio is `gone` but whose folder still holds an audio file. An empty file counts, and so does an `audio.json` alone. Each of those meetings deletes its audio again, unless a failed final pass keeps it `present`. Running the delete again changes nothing once the files are gone. `meeting-recorder.test.ts` checks this in the tests whose names start with "a relaunch deletes the audio of", in "a relaunch after the audio was deleted but meeting.json could not say so saves gone and says nothing", in "a relaunch deletes the empty audio files a resume that never recorded left on a finished meeting", and in "a relaunch after Voice quit while a finished meeting resumed leaves no audio files".
+
+## Answers to an older start
+
+Each `meeting.start` carries a `start` number, and `meeting.started`, `meeting.failed` and `meeting.lost` repeat it. Main takes an answer only when its number is the number of the last `meeting.start` that main sent for the meeting. An older start is a `meeting.start` sent before the last one.
+
+An older start is unanswered when you press Resume, press Pause before the helper answers, and press Resume again. It is also unanswered when a resume times out and you press Resume again. The answer to the first Resume then arrives while the second Resume starts. Main drops that answer, so the meeting stays in "Resuming" until the helper answers the second start. An answer without the number cannot be told from the answer to the second start. A `meeting.started` would then show Recording while the helper still opens the devices, and a `meeting.failed` would put the meeting back to Paused and stop the second start. `meeting-recorder.test.ts` checks this in "a quick pause and resume waits for its own start, not the one the pause ended" and "a start that fails after a quick pause and resume does not end the resume".
+
+The delete of a finished meeting's audio waits for the answer to the last start only. An answer to an older start does not run the delete again. `meeting-recorder.test.ts` checks this in "an answer to a start a quick pause ended does not count as the answer the audio delete waits for".
 
 ## What the model leaves out
 
@@ -164,7 +173,10 @@ On the next launch, `recover()` finishes each unfinished meeting from its files.
 - A `meeting.started` that arrives after you paused. Main answers with `meeting.stop`. The model leaves out the audio the helper appends until then.
 - A `meeting.json` write that fails. The model saves every write. In the code, a write that must land first (the start of a leg, and the `deleting` write before a delete, except the one that ends a resume) refuses the step. A `gone` write that fails is finished by the next launch.
 - Meetings saved by older builds. They get the audio field once, at load, from their status and files. `meetings-store.test.ts` checks this in "a meeting saved before audio was a field reads it once from its status and files".
-- One flag stands for every unanswered `meeting.start`. A helper exit answers it at once. The model lets that answer come as its own step.
+- One flag stands for the last `meeting.start` while it is unanswered and unwanted, and one flag stands for every older start. A helper exit answers them all at once. The model lets each answer come as its own step.
+- The files an older start makes. They are on disk before the helper answers the last start, and the model makes them with that answer.
+- An answer to an older start that arrives after the `meeting.started` of the last start. The helper answers each start before it reads the next. `meeting-recorder.test.ts` checks the other order in "audio lost by a start a quick pause ended does not pause the resume that records".
+- A `meeting.lost` that the helper sends just before you press Pause and then Resume. It arrives while the new start is unanswered, and main drops it like every answer to an older start.
 - The model lets a delete fail even when no file is left.
 - Resume pressed while a delete runs. The code waits for that delete. The model lets you press Resume only after it ends.
 - The moment between Resume and the new `audio.json`. The model writes that file in the Resume step, and the `startCapture` effect writes it moments later.
@@ -183,6 +195,7 @@ The chart does not draw steps that stay in one state. These are:
 - A quit or crash while deleting the audio. The next launch deletes it again.
 - A delete that ends while a cancelled start is unanswered, and a Resume refused for that reason. Both stay in "Ready, deleting audio".
 - The helper answering a cancelled start on a paused meeting, or on audio kept for Try again. The audio stays, and main stops a capture that started.
+- The helper answering an older start. Main drops the answer.
 
 ## Regenerate
 

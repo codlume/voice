@@ -362,6 +362,10 @@ describe("parseHelperEvent", () => {
     ["an app list that is not a list", line({ type: "apps.listed", apps: "Mail" })],
     ["icons without their request id", line({ type: "icons.rendered", icons: [] })],
     [
+      "a meeting answer whose start is not a whole number",
+      line({ type: "meeting.failed", id: "m1", start: 1.5, message: "busy" }),
+    ],
+    [
       "an unknown permission state",
       line({
         type: "permissions",
@@ -513,6 +517,7 @@ const commandCases = {
   "meeting.start": {
     type: "meeting.start",
     id: "m1",
+    start: 1,
     dir: "/tmp/synthetic/meetings/m1",
     baseMs: 0,
     fromMs: { mic: 1250.5, system: 0 },
@@ -522,6 +527,7 @@ const commandCases = {
   "meeting.start.pinned": {
     type: "meeting.start",
     id: "m1",
+    start: 2,
     dir: "/tmp/synthetic/meetings/m1",
     baseMs: 600_000,
     fromMs: { mic: 600_000, system: 600_000 },
