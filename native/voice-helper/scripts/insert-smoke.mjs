@@ -1,33 +1,19 @@
-import { createHash, randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 
-import { textEditTarget } from "../../../scripts/targets.mjs";
+import { clipboardSha256, textEditTarget } from "../../../scripts/targets.mjs";
 import {
   assert,
   dictateFixture,
+  insert,
   prepareAsr,
   refuseIfVoiceIsRunning,
+  settle,
   withHelper,
 } from "./helper.mjs";
 
 const mode = process.argv[2];
 assert(mode === "ax" || mode === "paste", `usage: insert-smoke.mjs ax|paste (got ${mode})`);
 refuseIfVoiceIsRunning();
-
-function clipboardSha256() {
-  const content = execFileSync("pbpaste", { encoding: "utf8" });
-  return createHash("sha256").update(content).digest("hex");
-}
-
-async function settle(read, expected, timeoutMs = 3_000) {
-  const deadline = Date.now() + timeoutMs;
-  let value = await read();
-  while (value !== expected && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    value = await read();
-  }
-  return value;
-}
 
 const clipboardBefore = clipboardSha256();
 const textEdit = textEditTarget(`insert-${mode}`);
@@ -41,13 +27,7 @@ try {
       const expected = `Voice ${mode} insert ${randomUUID()}`;
       const capture = await dictateFixture(helper, "short.wav", id);
       assert(capture.transcript.text.trim() !== "", "capture returned an empty transcript");
-      helper.send({ type: "insert", id, text: expected, html: null, keepOnClipboard: false });
-      const result = await helper.waitFor(
-        (event) => event.type === "insert.result" && event.id === id,
-        {
-          label: "insert.result",
-        },
-      );
+      const result = await insert(helper, id, expected);
       const expectedMethod = mode === "ax" ? "accessibility" : "paste";
       assert(
         result.method === expectedMethod,

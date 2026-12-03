@@ -1,11 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 
+import { osascript } from "../../../scripts/targets.mjs";
 import {
   assert,
   dictateFixture,
+  median,
   prepareAsr,
   refuseIfVoiceIsRunning,
+  settle,
   withHelper,
 } from "./helper.mjs";
 
@@ -23,10 +26,6 @@ assert(
 );
 assert(!options.url || options.app, "--url needs --app");
 refuseIfVoiceIsRunning();
-
-function osascript(script) {
-  return execFileSync("osascript", ["-e", script], { encoding: "utf8" }).trim();
-}
 
 const quoted = (value) => JSON.stringify(value);
 
@@ -69,16 +68,6 @@ if (app) {
   await new Promise((resolve) => setTimeout(resolve, 3_000));
 }
 
-async function settle(read, expected, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  let value = read();
-  while (value !== expected && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    value = read();
-  }
-  return value;
-}
-
 const isHostReadLog = (event) =>
   event.type === "log" && event.message.startsWith("target host read:");
 
@@ -90,8 +79,6 @@ async function hostReadLog(helper, since) {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }
-
-const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 
 try {
   await withHelper({}, async (helper) => {
