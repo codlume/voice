@@ -402,10 +402,10 @@ DeletedMeetingFilesGo == ~orphan
 
 StartEnds == status \in Opening ~> status \notin Opening
 
-\* A stopped meeting always reaches ready or Started by mistake?, unless Voice keeps quitting.
+\* A stopped meeting always reaches ready or Started by mistake?, or you delete it, unless Voice keeps quitting.
 StoppedMeetingFinishes ==
     <>[][~VoiceRestarts]_vars =>
-        (status \in {"finishing", "draining", "finalizing"} ~> status \in {"ready", "confirming"})
+        (status \in {"finishing", "draining", "finalizing"} ~> status \in {"ready", "confirming", "gone"})
 
 \* Recovery as a function of what is on disk, then its delete succeeding or failing.
 Saved == [s |-> status, a |-> audio, f |-> files, fl |-> failed]
