@@ -420,10 +420,20 @@ describe("applyPatch", () => {
     const taken = applyPatch(DEFAULT_SETTINGS, parseSettingsPatch({ transforms: { items } }));
     expect(taken.transforms.items.at(-1)?.shortcut).toEqual(onOptionM.shortcut);
     expect(taken.meetingShortcut).toBeNull();
-    expect(
-      applyPatch(DEFAULT_SETTINGS, parseSettingsPatch({ meetingShortcut: OPTION_1 }))
-        .meetingShortcut,
-    ).toBeNull();
+  });
+
+  test.each([
+    ["a built-in transform", { meetingShortcut: OPTION_1 }],
+    [
+      "a transform in the same patch",
+      {
+        meetingShortcut: bullets.shortcut,
+        transforms: { items: [...BUILT_IN_TRANSFORMS, bullets] },
+      },
+    ],
+  ])("refuses a meeting shortcut patch that %s already uses", (_holder, raw) => {
+    const patch = parseSettingsPatch(raw);
+    expect(() => applyPatch(DEFAULT_SETTINGS, patch)).toThrow("Could not save these settings.");
   });
 
   test.each([
