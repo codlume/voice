@@ -247,7 +247,11 @@ Next ==
     \/ HelperRestoresClipboard
     \/ PillHides
 
-Spec == Init /\ [][Next]_vars
+\* Main's read, rewrite, insert, and pill timers and the helper's copy and paste timers always fire.
+Spec ==
+    /\ Init /\ [][Next]_vars
+    /\ WF_vars(ReadTimesOut) /\ WF_vars(RewriteFails) /\ WF_vars(WriteTimesOut)
+    /\ WF_vars(PillHides) /\ WF_vars(HelperGetsCopy) /\ WF_vars(HelperRestoresClipboard)
 
 \* The selection only ever holds your text or a finished rewrite.
 OnlyFinishedRewrite == text \in {"original", "finished"}
@@ -271,5 +275,13 @@ EscapeLeavesText == escaped => text = "original"
 
 \* "Result is in Voice" means the Last transform panel holds this run's result.
 ResultIsInVoice == outcome = "notReplaced" => kept
+
+RunEnds == phase \in Running ~> phase = "done"
+
+\* The outcome pill always hides.
+PillClears == phase = "done" ~> phase = "idle"
+
+\* A copy or paste that borrowed the clipboard always gives it back.
+ClipboardReturns == clip # "yours" ~> clip = "yours"
 
 ====

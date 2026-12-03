@@ -90,7 +90,8 @@ function tlc(jar, work, { flow, name, cfg }) {
   const run = join(work, `${flow}-${name ?? "deadlock"}`);
   mkdirSync(run);
   writeFileSync(join(run, "run.cfg"), `${cfg}\n`);
-  const args = ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-fp", "0"];
+  const args = ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${run}`, "-cp", jar, "tlc2.TLC"];
+  args.push("-workers", "1", "-fp", "0");
   args.push("-lncheck", "final", "-cleanup", "-metadir", join(run, "meta"));
   if (name) args.push("-deadlock");
   args.push("-config", join(run, "run.cfg"), `${flow}.tla`);

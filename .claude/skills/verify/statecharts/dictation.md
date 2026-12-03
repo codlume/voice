@@ -13,95 +13,86 @@ stateDiagram-v2
     lg2: says inserted
     lg3: says nothing inserted
     lg4: says not confirmed
-    lg5: Breaks MicOnlyWhileYouAsk
-    lg6: Path to the MicOnlyWhileYouAsk bug
   }
   class lg0 orange
   class lg1 blue
   class lg2 teal
   class lg3 tan
   class lg4 yellow
-  class lg5 breaks
-  class lg6 bugPath
   s0: Idle
   state "Mic open, Flow Bar idle until Listening" as s1 {
     s2: Mic starting
     s3: Listening
-    s4: Mic starting, you already let go
   }
-  state "Flow Bar shows the result" as s5 {
-    s6: Too short, Nothing heard, or an error
-    s7: Microphone is off. Click to allow
-    s8: Inserted or Pasted
-    s9: Not inserted
-    s10: Not confirmed
+  state "Flow Bar shows the result" as s4 {
+    s5: Too short, Nothing heard, or an error
+    s6: Microphone is off. Click to allow
+    s7: Inserted or Pasted
+    s8: Not inserted
+    s9: Not confirmed
   }
-  state "Flow Bar shows processing" as s11 {
-    s12: Transcribing
-    s13: Cleaning up
-    s14: Inserting
+  state "Flow Bar shows processing" as s10 {
+    s11: Transcribing
+    s12: Cleaning up
+    s13: Inserting
   }
   [*] --> s0
   s0 --> s2: you press the key
-  s2 --> s6: the mic fails or takes 3 s
-  s2 --> s7: macOS refuses the microphone
+  s2 --> s5: you let go or the mic fails or takes 3 s
+  s2 --> s6: macOS refuses the microphone
   s2 --> s3: the mic delivers audio
-  s2 --> s4: you let go
-  s3 --> s6: you let go within 250 ms
-  s3 --> s12: you let go or the mic changes or 10 min pass
-  s4 --> s6: the mic fails or takes 3 s or the mic delivers audio [you held under 250 ms]
-  s4 --> s7: macOS refuses the microphone
-  s4 --> s12: the mic delivers audio [you held 250 ms or more]
-  s12 --> s0: you press Escape
-  s12 --> s6: the helper crashes or transcription fails or Voice hears nothing or transcription takes too long
-  s12 --> s13: Voice hears words [cleanup on]
-  s12 --> s14: Voice hears words [cleanup off]
-  s13 --> s14: cleanup returns text, or fails and the raw text goes in
-  s13 --> s6: cleanup returns nothing
-  s13 --> s9: the helper crashes
-  s14 --> s8: the app takes the text
-  s14 --> s9: the app refuses the text or the helper crashes or 6.5 s pass with no answer
-  s14 --> s10: the app does not answer the write in time
+  s3 --> s5: you let go within 250 ms
+  s3 --> s11: you let go or the mic changes or 10 min pass
+  s11 --> s0: you press Escape
+  s11 --> s5: Voice hears nothing or the helper crashes or transcription fails or transcription takes too long
+  s11 --> s12: Voice hears words [cleanup on]
+  s11 --> s13: Voice hears words [cleanup off]
+  s12 --> s13: cleanup returns text, or fails and the raw text goes in
+  s12 --> s5: cleanup returns nothing
+  s12 --> s8: the helper crashes
+  s13 --> s7: the app takes the text
+  s13 --> s8: the app refuses the text or the helper crashes or 6.5 s pass with no answer
+  s13 --> s9: the app does not answer the write in time
   s1 --> s0: you press Escape
-  s1 --> s6: the helper crashes
-  s5 --> s0: the Flow Bar clears
-  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
-  class s0 bugPath
+  s1 --> s5: the helper crashes
+  s4 --> s0: the Flow Bar clears
   class s2 orange
-  class s2 bugPath
   class s3 orange
-  class s4 orange
-  class s4 breaks
-  class s4 bugPath
+  class s5 tan
   class s6 tan
-  class s7 tan
-  class s8 teal
-  class s9 tan
-  class s10 yellow
+  class s7 teal
+  class s8 tan
+  class s9 yellow
+  class s11 blue
   class s12 blue
   class s13 blue
-  class s14 blue
 ```
 
 The Flow Bar's `data-view` is `idle` while the mic starts, `listening` in Listening, and `processing` while Voice transcribes, cleans up, or inserts. After 30 s of transcribing, or 60 s while the speech model loads, it reads "Still transcribing". Escape in Transcribing, "Still transcribing" included, discards the session as it does in Listening. Inserted or Pasted shows `inserted`, and "Pasted" after a paste. When macOS refuses the microphone, the Flow Bar shows `allow`, a button that reads "Microphone is off. Click to allow", for 6 s instead of 2.5 s. A click shows the system prompt, or the Privacy & Security › Microphone pane once you have said no. Every other result shows `message`. After a focus change, Not inserted reads "Not inserted. Focus changed" with Copy to clipboard off, or "Focus changed. Copied to clipboard" once the copy worked. Not confirmed reads "Not confirmed. Check the app" with Copy to clipboard off, or "Not confirmed. Check before pasting" with it on. The last result reads "Too short. Hold to talk", "Nothing heard", or an error such as "Voice helper stopped".
 
 ## Rules
 
-- `MicOnlyWhileYouAsk` breaks. The microphone is open only while you hold the key, or between your two taps, and Escape closes it.
+- `MicOnlyWhileYouAsk` holds. The microphone is open only while you hold the key, or between your two taps, and Escape closes it. A release before the mic starts closes it at once, as [Letting go before the mic starts](#letting-go-before-the-mic-starts) says.
 - `ListeningMeansRecording` holds. The Flow Bar shows listening only while the microphone records.
 - `InsertedMeansInApp` holds. The Flow Bar and history say inserted only after the helper reports that the text reached the app.
 - `NotInsertedMeansNotInApp` holds. The Flow Bar and history say not inserted only when the text is not in the app. The helper starts no write later than 4 s after it received the insert, and main waits 6.5 s before it says not inserted. A write that the app does not answer in time says Not confirmed instead.
 - `TranscriptKept` holds. A final transcript with words always ends up in the app, on the clipboard, or in history. A failed cleanup inserts the raw text. A failed insert, a helper crash, or a cleanup that returns nothing keeps the transcript in history as `notInserted`. A write the app does not answer in time keeps it as `unconfirmed`. A transcript that arrives after Voice stopped waiting goes into history as `notInserted`, as [Giving up on a transcription](#giving-up-on-a-transcription) says.
+- `HistorySettled` holds. Once the Flow Bar shows a result or goes idle, the session's history entry is no longer pending. Every ending settles it to inserted, `notInserted`, or `unconfirmed`.
+- `MicCloses` holds. The microphone never stays open for good, even while you hold the key. The 3 s start watchdog closes a mic that never delivers audio, and the helper's 10 minute cap ends a recording.
+- `ProcessingEnds` holds. Transcribing, cleaning up, and inserting always end. The transcription watchdog, the cleanup budget, and the 6.5 s insert watchdog end their phase when the helper or the cleanup model does not answer.
+- `ResultClears` holds. The Flow Bar never shows a result for good. It clears 1.3 s after an insert, 6 s after a refused microphone, and 2.5 s after anything else.
 
-## The `MicOnlyWhileYouAsk` break
+TLC checks the last three with weak fairness on the steps those timers take, and on nothing else. So you may hold the key forever, and the helper or the cleanup model may never answer. Without the timers each of the three breaks.
+
+## Letting go before the mic starts
 
 0. Idle
 1. you press the key: Mic starting
-2. you let go: Mic starting, you already let go
+2. you let go: Too short, Nothing heard, or an error
 
-When you let go before the mic delivers its first audio, main notes the release and sends the helper nothing. The helper keeps the mic open until audio arrives and records it. Only then does main send `capture.stop`, or `capture.cancel` if you held under 250 ms. So the helper transcribes audio from after your release. A mic that never delivers stays open until the 3 s start watchdog sends `capture.cancel`. The Flow Bar shows `idle` the whole time. The code does this on purpose, as the test "release before capture.started stops as soon as capture starts" in `session.test.ts` shows. The open question is whether that overrun is acceptable.
+When you let go before the mic delivers its first audio, main sends `capture.cancel` at once, so the mic closes without waiting for audio or the 3 s start watchdog. The helper ignores `capture.stop` until its first audio, so only a cancel frees the mic. The session ends Too short under 250 ms and Nothing heard otherwise. The second tap of the toggle key does the same.
 
-To check it, press, release at 400 ms, and send `capture.started` at 1500 ms through `createDictation`. Main sends `capture.start` at 0 ms and `capture.stop` at 1500 ms, with nothing at the release. Without `capture.started`, main sends `capture.cancel` at 3000 ms.
+To check it, run `pnpm --filter @voice/desktop exec vp test run src/main/session.test.ts` and look for "release before capture.started cancels capture at once with nothing heard" and "a tap released before capture.started is tooShort and cancels capture at once".
 
 ## The insert deadline (`NotInsertedMeansNotInApp`)
 
@@ -155,6 +146,7 @@ To check it, run `pnpm --filter @voice/desktop exec vp test run src/main/session
 
 ## What the model leaves out
 
+- `capture.failed` and a transcript while Listening. `session.ts` handles both, but the helper sends `capture.failed` only before the first audio and sends `capture.stopped` before any transcript.
 - Hold and toggle as separate modes. When the helper ends a toggle capture on its own, through a mic change, the 10 minute cap, or a crash, a tap you meant as stop does nothing while Voice processes and starts a new session once the result shows.
 - The speech model missing, failed, or downloading. A press then ends at once with a message and opens no mic.
 - Delays between main and the helper. Each command and each event is one step, except an insert and a transcription main gave up on. So the model never has a transcript in flight when you press Escape in Transcribing. In the code, a transcript the helper sent before `capture.cancel` reached it arrives after main went idle, and main keeps it in history as `notInserted`.

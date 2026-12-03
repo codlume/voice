@@ -326,6 +326,11 @@ Next ==
     \/ FinalSaved \/ FinalFails \/ YouTryAgain \/ YouDeleteAudio
     \/ VoiceRestarts \/ Done
 
+Spec ==
+    /\ Init /\ [][Next]_vars
+    /\ WF_vars(StartFails) /\ WF_vars(ResumeFails) /\ WF_vars(RecordingBegins)
+    /\ WF_vars(OldAnswer) /\ WF_vars(CaughtUp) /\ WF_vars(FinalFails)
+
 \* The helper records only after you press Start meeting or Resume.
 RecordsOnlyWhenAsked == capturing => intent
 
@@ -372,6 +377,13 @@ ReadyPresentOnlyForRetry == (status = "ready" /\ audio = "present") => failed
 
 \* Audio files are on disk only while meeting.json says present or deleting, or a delete runs.
 FilesOnlyWhenPresent == files # "none" => (audio \in {"present", "deleting"} \/ removing = "running")
+
+StartEnds == status \in Opening ~> status \notin Opening
+
+\* A stopped meeting always reaches ready or Started by mistake?, unless Voice keeps quitting.
+StoppedMeetingFinishes ==
+    <>[][~VoiceRestarts]_vars =>
+        (status \in {"finishing", "draining", "finalizing"} ~> status \in {"ready", "confirming"})
 
 \* Recovery as a function of what is on disk, then its delete succeeding or failing.
 Saved == [s |-> status, a |-> audio, f |-> files, fl |-> failed]

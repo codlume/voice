@@ -9,7 +9,7 @@ export function state(v) {
     case "idle":
       return ["Idle"];
     case "starting":
-      return [MIC_OPEN, v.released ? "Mic starting, you already let go" : "Mic starting"];
+      return [MIC_OPEN, "Mic starting"];
     case "recording":
       return [MIC_OPEN, "Listening"];
     case "transcribing":
@@ -63,10 +63,6 @@ export function step(action, from) {
       return "you press Escape";
     case "MicRecords":
       return "the mic delivers audio";
-    case "MicRecordsAfterYouLetGo":
-      return "the mic delivers audio [you held 250 ms or more]";
-    case "MicRecordsAfterATap":
-      return "the mic delivers audio [you held under 250 ms]";
     case "MicDoesNotStart":
       return "the mic fails or takes 3 s";
     case "MicIsRefused":

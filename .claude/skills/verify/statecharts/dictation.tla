@@ -11,8 +11,6 @@
 
 VARIABLES
     phase,            \* main's session phase
-    released,         \* in "starting": you let go before the mic delivered audio
-    short,            \* in "starting" after an early release: you held under 250 ms
     intent,           \* you hold the key, or toggle is on, and have not pressed Escape
     mic,              \* the helper's capture for this session: "off", "opening", "on"
     helperInserting,  \* the helper still works on an insert command
@@ -25,13 +23,11 @@ VARIABLES
     lateTranscript    \* the helper still transcribes a session main gave up on; a new session
                       \* does not forget it
 
-vars == <<phase, released, short, intent, mic, helperInserting, inApp, onClipboard, history,
-          heard, outcome, lateTranscript>>
+vars == <<phase, intent, mic, helperInserting, inApp, onClipboard, history, heard, outcome,
+          lateTranscript>>
 
 Init ==
     /\ phase = "idle"
-    /\ released = FALSE
-    /\ short = FALSE
     /\ intent = FALSE
     /\ mic = "off"
     /\ helperInserting = FALSE
@@ -55,8 +51,6 @@ Pill ==
 
 \* A new session forgets the last one, including an insertion the helper may still run.
 Fresh ==
-    /\ released' = FALSE
-    /\ short' = FALSE
     /\ helperInserting' = FALSE
     /\ inApp' = FALSE
     /\ onClipboard' = FALSE
@@ -71,7 +65,7 @@ Finish(o) ==
     /\ outcome' = o
     /\ mic' = "off"
     /\ history' = IF history = "pending" THEN "notInserted" ELSE history
-    /\ UNCHANGED <<released, short, helperInserting, inApp, onClipboard, heard>>
+    /\ UNCHANGED <<helperInserting, inApp, onClipboard, heard>>
 
 EndWith(o) == Finish(o) /\ UNCHANGED lateTranscript
 
@@ -86,15 +80,12 @@ YouPress ==
     /\ Fresh
     /\ UNCHANGED lateTranscript
 
-\* endCapture in "starting": main records the release and sends the helper nothing.
+\* endCapture in "starting": capture.cancel at once, tooShort under 250 ms and empty otherwise.
 YouLetGoEarly ==
     /\ phase = "starting"
     /\ intent
     /\ intent' = FALSE
-    /\ released' = TRUE
-    /\ short' \in BOOLEAN
-    /\ UNCHANGED <<phase, mic, helperInserting, inApp, onClipboard, history, heard, outcome,
-                   lateTranscript>>
+    /\ \E o \in {"tooShort", "empty"} : EndWith(o)
 
 \* stopOrCancel after 250 ms or more: capture.stop, and the helper transcribes.
 YouLetGo ==
@@ -103,8 +94,7 @@ YouLetGo ==
     /\ phase' = "transcribing"
     /\ intent' = FALSE
     /\ mic' = "off"
-    /\ UNCHANGED <<released, short, helperInserting, inApp, onClipboard, history, heard, outcome,
-                   lateTranscript>>
+    /\ UNCHANGED <<helperInserting, inApp, onClipboard, history, heard, outcome, lateTranscript>>
 
 \* stopOrCancel under 250 ms: capture.cancel, tooShort.
 YouLetGoTooSoon ==
@@ -118,8 +108,8 @@ YouLetGoAfterTheMicStopped ==
     /\ phase \notin {"starting", "recording"}
     /\ intent
     /\ intent' = FALSE
-    /\ UNCHANGED <<phase, released, short, mic, helperInserting, inApp, onClipboard, history,
-                   heard, outcome, lateTranscript>>
+    /\ UNCHANGED <<phase, mic, helperInserting, inApp, onClipboard, history, heard, outcome,
+                   lateTranscript>>
 
 \* cancel (Escape, in either mode) or hotkeyChord (another key while holding): capture.cancel.
 \* While transcribing, also once the transcription is overdue, the helper drops the transcript.
@@ -128,37 +118,15 @@ YouPressEscape ==
     /\ phase' = "idle"
     /\ intent' = FALSE
     /\ mic' = "off"
-    /\ released' = FALSE
-    /\ short' = FALSE
     /\ UNCHANGED <<helperInserting, inApp, onClipboard, history, heard, outcome, lateTranscript>>
 
 \* capture.started: the helper's first audio chunk.
 MicRecords ==
     /\ phase = "starting"
-    /\ ~released
     /\ phase' = "recording"
     /\ mic' = "on"
-    /\ UNCHANGED <<released, short, intent, helperInserting, inApp, onClipboard, history, heard,
-                   outcome, lateTranscript>>
-
-\* capture.started after an early release of 250 ms or more: capture.stop.
-MicRecordsAfterYouLetGo ==
-    /\ phase = "starting"
-    /\ released
-    /\ ~short
-    /\ phase' = "transcribing"
-    /\ mic' = "off"
-    /\ released' = FALSE
-    /\ UNCHANGED <<short, intent, helperInserting, inApp, onClipboard, history, heard, outcome,
+    /\ UNCHANGED <<intent, helperInserting, inApp, onClipboard, history, heard, outcome,
                    lateTranscript>>
-
-\* capture.started after an early release under 250 ms: capture.cancel, tooShort.
-MicRecordsAfterATap ==
-    /\ phase = "starting"
-    /\ released
-    /\ short
-    /\ EndWith("tooShort")
-    /\ UNCHANGED intent
 
 \* capture.failed (no device, the device changed while opening) or the 3 s start watchdog,
 \* which also sends capture.cancel.
@@ -180,8 +148,8 @@ MicStopsOnItsOwn ==
     /\ phase = "recording"
     /\ phase' = "transcribing"
     /\ mic' = "off"
-    /\ UNCHANGED <<released, short, intent, helperInserting, inApp, onClipboard, history, heard,
-                   outcome, lateTranscript>>
+    /\ UNCHANGED <<intent, helperInserting, inApp, onClipboard, history, heard, outcome,
+                   lateTranscript>>
 
 \* transcript with words, cleanup (or an auto-applied transform) on: remember pending, clean.
 HearsWordsCleanupOn ==
@@ -189,8 +157,7 @@ HearsWordsCleanupOn ==
     /\ phase' = "cleaning"
     /\ heard' = TRUE
     /\ history' = "pending"
-    /\ UNCHANGED <<released, short, intent, mic, helperInserting, inApp, onClipboard, outcome,
-                   lateTranscript>>
+    /\ UNCHANGED <<intent, mic, helperInserting, inApp, onClipboard, outcome, lateTranscript>>
 
 \* transcript with words, cleanup off or the whole dictation is a snippet: remember, insert.
 HearsWordsCleanupOff ==
@@ -199,7 +166,7 @@ HearsWordsCleanupOff ==
     /\ heard' = TRUE
     /\ history' = "pending"
     /\ helperInserting' = TRUE
-    /\ UNCHANGED <<released, short, intent, mic, inApp, onClipboard, outcome, lateTranscript>>
+    /\ UNCHANGED <<intent, mic, inApp, onClipboard, outcome, lateTranscript>>
 
 \* transcript with no words: empty, "Nothing heard".
 HearsNothing ==
@@ -227,24 +194,22 @@ MainGivesUp ==
 LateTranscriptArrives ==
     /\ lateTranscript
     /\ lateTranscript' = FALSE
-    /\ UNCHANGED <<phase, released, short, intent, mic, helperInserting, inApp, onClipboard,
-                   history, heard, outcome>>
+    /\ UNCHANGED <<phase, intent, mic, helperInserting, inApp, onClipboard, history, heard,
+                   outcome>>
 
 \* cleaned with text: the cleaned text goes to insert.
 CleanupReturnsText ==
     /\ phase = "cleaning"
     /\ phase' = "inserting"
     /\ helperInserting' = TRUE
-    /\ UNCHANGED <<released, short, intent, mic, inApp, onClipboard, history, heard, outcome,
-                   lateTranscript>>
+    /\ UNCHANGED <<intent, mic, inApp, onClipboard, history, heard, outcome, lateTranscript>>
 
 \* cleanupFailed or the cleanup budget runs out: the raw text goes to insert.
 CleanupFails ==
     /\ phase = "cleaning"
     /\ phase' = "inserting"
     /\ helperInserting' = TRUE
-    /\ UNCHANGED <<released, short, intent, mic, inApp, onClipboard, history, heard, outcome,
-                   lateTranscript>>
+    /\ UNCHANGED <<intent, mic, inApp, onClipboard, history, heard, outcome, lateTranscript>>
 
 \* cleaned with no text (filler only): empty, and the raw text stays in history.
 CleanupReturnsNothing ==
@@ -261,7 +226,7 @@ AppTakesText ==
     /\ inApp' = TRUE
     /\ history' = "inserted"
     /\ helperInserting' = FALSE
-    /\ UNCHANGED <<released, short, intent, mic, onClipboard, heard, lateTranscript>>
+    /\ UNCHANGED <<intent, mic, onClipboard, heard, lateTranscript>>
 
 \* insert.result none (focus changed, no text field, secure input, failed). With Copy to
 \* clipboard on, main copies the text; the copy can fail.
@@ -273,7 +238,7 @@ AppRefusesText ==
     /\ history' = "notInserted"
     /\ helperInserting' = FALSE
     /\ onClipboard' \in BOOLEAN
-    /\ UNCHANGED <<released, short, intent, mic, inApp, heard, lateTranscript>>
+    /\ UNCHANGED <<intent, mic, inApp, heard, lateTranscript>>
 
 \* insert.result none unconfirmed: the accessibility write ran out its 0.3 s timeout and nothing
 \* shows it landed. The app may apply the queued write or drop it. Main ends notInserted with
@@ -287,7 +252,7 @@ AppDoesNotAnswer ==
     /\ helperInserting' = FALSE
     /\ inApp' \in BOOLEAN
     /\ onClipboard' \in BOOLEAN
-    /\ UNCHANGED <<released, short, intent, mic, heard, lateTranscript>>
+    /\ UNCHANGED <<intent, mic, heard, lateTranscript>>
 
 \* The 6.5 s insert watchdog. The helper's write deadline passed before it, so the helper
 \* writes nothing from here on.
@@ -297,7 +262,7 @@ InsertTimesOut ==
     /\ outcome' = "notInserted"
     /\ history' = "notInserted"
     /\ onClipboard' \in BOOLEAN
-    /\ UNCHANGED <<released, short, intent, mic, helperInserting, inApp, heard, lateTranscript>>
+    /\ UNCHANGED <<intent, mic, helperInserting, inApp, heard, lateTranscript>>
 
 \* A late insert.result is a refusal, for example after a clipboard save that outlasted the
 \* write deadline. Main logs it and changes nothing.
@@ -305,8 +270,7 @@ LateInsertRefused ==
     /\ phase # "inserting"
     /\ helperInserting
     /\ helperInserting' = FALSE
-    /\ UNCHANGED <<phase, released, short, intent, mic, inApp, onClipboard, history, heard,
-                   outcome, lateTranscript>>
+    /\ UNCHANGED <<phase, intent, mic, inApp, onClipboard, history, heard, outcome, lateTranscript>>
 
 \* helperExited. Before a transcript: failed "Voice helper stopped". After one: notInserted
 \* with the uncleaned text, copied when Copy to clipboard is on. Idle or showing a result, main
@@ -322,11 +286,11 @@ HelperCrashes ==
           /\ history' = "notInserted"
           /\ helperInserting' = FALSE
           /\ onClipboard' \in BOOLEAN
-          /\ UNCHANGED <<released, short, intent, mic, inApp, heard>>
+          /\ UNCHANGED <<intent, mic, inApp, heard>>
        \/ /\ phase \in {"idle", "done"}
           /\ lateTranscript
-          /\ UNCHANGED <<phase, released, short, intent, mic, helperInserting, inApp, onClipboard,
-                         history, heard, outcome>>
+          /\ UNCHANGED <<phase, intent, mic, helperInserting, inApp, onClipboard, history, heard,
+                         outcome>>
 
 \* idleTimeout, 1.3 s after an insert and 2.5 s after anything else.
 FlowBarClears ==
@@ -344,8 +308,6 @@ Next ==
     \/ YouLetGoAfterTheMicStopped
     \/ YouPressEscape
     \/ MicRecords
-    \/ MicRecordsAfterYouLetGo
-    \/ MicRecordsAfterATap
     \/ MicDoesNotStart
     \/ MicIsRefused
     \/ MicStopsOnItsOwn
@@ -366,7 +328,11 @@ Next ==
     \/ HelperCrashes
     \/ FlowBarClears
 
-Spec == Init /\ [][Next]_vars
+\* The timers in session.ts and dictation.ts, and the helper's 10 minute cap.
+Spec ==
+    /\ Init /\ [][Next]_vars
+    /\ WF_vars(MicDoesNotStart) /\ WF_vars(MicStopsOnItsOwn) /\ WF_vars(MainGivesUp)
+    /\ WF_vars(CleanupFails) /\ WF_vars(InsertTimesOut) /\ WF_vars(FlowBarClears)
 
 \* The microphone is open only while you hold the key (or toggle is on) and have not pressed
 \* Escape.
@@ -384,5 +350,16 @@ NotInsertedMeansNotInApp == (Pill = "notInserted" \/ history = "notInserted") =>
 \* A final transcript with words always ends up in the app, on the clipboard, or in history,
 \* including an unconfirmed entry.
 TranscriptKept == heard => (inApp \/ onClipboard \/ history # "none")
+
+HistorySettled == phase \in {"idle", "done"} => history # "pending"
+
+\* The microphone never stays open for good, even while you hold the key.
+MicCloses == mic # "off" ~> mic = "off"
+
+\* Processing always ends with a result or, after Escape, in Idle.
+ProcessingEnds == phase \in {"transcribing", "cleaning", "inserting"} ~> phase \in {"done", "idle"}
+
+\* The Flow Bar never shows a result for good.
+ResultClears == phase = "done" ~> phase # "done"
 
 ====
