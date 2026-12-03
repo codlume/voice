@@ -8,7 +8,7 @@ import {
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 
 import type { TranscriptVersion } from "../shared/api.ts";
 import type {
@@ -25,9 +25,8 @@ import { Card } from "./Card.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { excerpt, historyPage, timeLabel } from "./historyView.ts";
 import { useLocale } from "./locale.tsx";
-import { SearchField } from "./Input.tsx";
+import { PageSearch } from "./Input.tsx";
 import { pageStyles } from "./pageStyles.ts";
-import { shortcuts, useShortcuts, withShortcut } from "./shortcuts.ts";
 import { color, elevation, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";
@@ -258,39 +257,6 @@ const Row = memo(function Row({
   );
 });
 
-function Search({ query, onChange }: { query: string; onChange: (query: string) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  const locale = useLocale();
-  useShortcuts([
-    {
-      shortcut: shortcuts.searchHistory,
-      run: () => {
-        input.current?.focus();
-        input.current?.select();
-      },
-    },
-  ]);
-  return (
-    <span {...stylex.props(styles.search)}>
-      <SearchField
-        ref={input}
-        aria-label={t(locale, "historySearchLabel")}
-        autoComplete="off"
-        spellCheck={false}
-        placeholder={withShortcut(t(locale, "historySearch"), shortcuts.searchHistory)}
-        value={query}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          onChange("");
-          event.currentTarget.blur();
-        }}
-      />
-    </span>
-  );
-}
-
 export const History = memo(function History({
   history: { entries, retention, saveFailed },
   today,
@@ -346,7 +312,16 @@ export const History = memo(function History({
             {saveFailed ? t(locale, "historySaveFailed") : t(locale, storageLabels[retention])}
           </p>
         </div>
-        {entries.length > 0 && <Search query={query} onChange={setQuery} />}
+        {entries.length > 0 && (
+          <span {...stylex.props(styles.search)}>
+            <PageSearch
+              label={t(locale, "historySearchLabel")}
+              placeholder={t(locale, "historySearch")}
+              query={query}
+              onChange={setQuery}
+            />
+          </span>
+        )}
       </div>
       {entries.length === 0 ? (
         <Card>

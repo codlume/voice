@@ -1,8 +1,9 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import * as stylex from "@stylexjs/stylex";
 import { SearchIcon } from "lucide-react";
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 
+import { shortcuts, useShortcuts, withShortcut } from "./shortcuts.ts";
 import { surfaces } from "./surfaces.ts";
 import { color, font, leading, space, text } from "./tokens.stylex.ts";
 
@@ -79,5 +80,45 @@ export function SearchField(props: Omit<InputProps, "type" | "invalid">) {
         {...stylex.props(styles.input, styles.searchInput)}
       />
     </span>
+  );
+}
+
+export function PageSearch({
+  label,
+  placeholder,
+  query,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  query: string;
+  onChange: (query: string) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  useShortcuts([
+    {
+      shortcut: shortcuts.searchHistory,
+      run: () => {
+        input.current?.focus();
+        input.current?.select();
+      },
+    },
+  ]);
+  return (
+    <SearchField
+      ref={input}
+      aria-label={label}
+      autoComplete="off"
+      spellCheck={false}
+      placeholder={withShortcut(placeholder, shortcuts.searchHistory)}
+      value={query}
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onChange("");
+        event.currentTarget.blur();
+      }}
+    />
   );
 }
