@@ -51,11 +51,8 @@ test("the menu scene opens on its items", async () => {
   expect(items).toEqual(["Edit profile", "Upgrade", "Sign out"]);
 });
 
-test("the toggles scene switches segments and switches", () => {
+test("the toggles scene flips its switch", () => {
   show("toggles");
-  const work = [...host.querySelectorAll("button")].find((b) => b.textContent === "Work messages");
-  act(() => work?.click());
-  expect(work?.getAttribute("aria-pressed")).toBe("true");
   const toggle = host.querySelector<HTMLElement>("#preview-switch");
   expect(toggle?.getAttribute("aria-checked")).toBe("true");
   act(() => toggle?.click());

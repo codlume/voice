@@ -20,7 +20,7 @@ import { pageStyles } from "./pageStyles.ts";
 import { AddToCategory, AssignmentChip } from "./StyleAssignments.tsx";
 import { bannerApps, categoryLabel, chips } from "./styleView.ts";
 import { Switch } from "./Switch.tsx";
-import { segmentStyles } from "./ToggleGroup.tsx";
+import { segmentStyles } from "./segmentStyles.ts";
 import { color, elevation, leading, motion, radius, space, text } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 import { useAction } from "./useAction.ts";
