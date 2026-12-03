@@ -24,7 +24,7 @@ import {
   THEMES,
   UPDATE_CHANNELS,
 } from "../shared/api.ts";
-import { parseDictionary } from "../shared/dictionary.ts";
+import { addsDuplicatePhrase, parseDictionary } from "../shared/dictionary.ts";
 import { parseDictationLanguage } from "../shared/dictation-language.ts";
 import { UI_LANGUAGE_SETTINGS } from "../shared/i18n/locale.ts";
 import { parseSnippets } from "../shared/snippets.ts";
@@ -172,7 +172,10 @@ export function applyPatch(
     transforms: { ...settings.transforms, ...transforms },
   };
   const applied = parseSettings(next);
-  if (patch.meetingShortcut && applied.meetingShortcut === null) {
+  if (
+    (patch.meetingShortcut && applied.meetingShortcut === null) ||
+    (patch.dictionary && addsDuplicatePhrase(settings.dictionary, applied.dictionary))
+  ) {
     throw new Error(uiText("settingsSaveRejected"));
   }
   return applied;

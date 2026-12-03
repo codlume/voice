@@ -141,6 +141,37 @@ describe("parseDictionary", () => {
     expect(parseDictionary(raw).map((entry) => entry.id)).toEqual(["1", "2", "3", "4"]);
   });
 
+  test("a repeated id keeps the first entry", () => {
+    const raw = [
+      { id: "1", phrase: "Wispr Flow", replacement: null },
+      { id: "1", phrase: "btw", replacement: "by the way" },
+    ];
+    expect(parseDictionary(raw)).toEqual([{ id: "1", phrase: "Wispr Flow", replacement: null }]);
+  });
+
+  test("an id held only by a dropped entry stays free for a later valid one", () => {
+    const raw = [
+      { id: "1", phrase: "?!", replacement: null },
+      { id: "1", phrase: "Wispr Flow", replacement: null },
+    ];
+    expect(parseDictionary(raw)).toEqual([{ id: "1", phrase: "Wispr Flow", replacement: null }]);
+  });
+
+  test("ids that name object members, or differ only in case, are ordinary distinct ids", () => {
+    const distinct = ["__proto__", "constructor", "toString", "a", "A"];
+    const raw = distinct.map((id, i) => ({ id, phrase: `word ${i}`, replacement: null }));
+    expect(parseDictionary(raw).map((entry) => entry.id)).toEqual(distinct);
+  });
+
+  test("a long list keeps every entry in order", () => {
+    const raw = Array.from({ length: 5000 }, (_, i) => ({
+      id: `id-${i}`,
+      phrase: `word ${i}`,
+      replacement: null,
+    }));
+    expect(parseDictionary(raw)).toEqual(raw);
+  });
+
   test("returns nothing for a value that is not a list", () => {
     expect(parseDictionary({ 0: { id: "1", phrase: "x", replacement: null } })).toEqual([]);
     expect(parseDictionary(undefined)).toEqual([]);

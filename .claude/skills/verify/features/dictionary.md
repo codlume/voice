@@ -40,5 +40,6 @@ Preconditions: baseline. No dictionary entries or snippets are saved. With the s
 - Problems show only after a save attempt, then update as you type.
 - A phrase in a script written without spaces, such as Chinese or Japanese, matches only when the dictation separates it with spaces or punctuation; `東京` inside `東京都` is left alone.
 - A settings file edited by hand can hold a dictionary phrase and a snippet trigger that are the same phrase. The snippet wins during dictation, and the pair never blocks saving anything else.
+- A settings file edited by hand can hold two entries with the same phrase. Both load and the later one wins during dictation. They never block other saves, but a save that adds another copy fails with the generic save error.
 - While the Voice window sits behind other windows, it reports `document.visibilityState === "hidden"`, so a closed dialog can stay in the DOM with `data-closed` for up to a minute. Wait on `s.settings` for a save, not on the dialog leaving the DOM, and scope selectors to `[role=dialog][data-open]`. `vv front` repaints the window and lets the dialog leave. Snippets behaves the same.
 - The renderer preview harness has a `dictionary` scene (`preview.html?hub=dictionary`) with four entries and one snippet. It runs on a fake `window.voice`, so it proves layout and dialog flow, not storage or dictation.

@@ -1,5 +1,5 @@
 import { t } from "./i18n/catalog.ts";
-import { samePhrase } from "./phrase.ts";
+import { matchKey, samePhrase } from "./phrase.ts";
 import type { Snippet } from "./snippets.ts";
 
 // replacement null is a word: Voice rewrites the phrase with its saved spelling.
@@ -47,14 +47,32 @@ export function dictionaryProblem(
 export function parseDictionary(raw: unknown): DictionaryEntry[] {
   if (!Array.isArray(raw)) return [];
   const kept: DictionaryEntry[] = [];
+  const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item !== "object" || item === null) continue;
     const { id, phrase, replacement } = item as Record<string, unknown>;
     if (typeof id !== "string" || typeof phrase !== "string") continue;
     if (replacement != null && typeof replacement !== "string") continue;
     const entry = dictionaryEntry({ id, phrase, replacement: replacement ?? null });
-    if (kept.some((other) => other.id === id) || dictionaryProblem(entry, [], [])) continue;
+    if (seen.has(id) || dictionaryProblem(entry, [], [])) continue;
+    seen.add(id);
     kept.push(entry);
   }
   return kept;
+}
+
+export function addsDuplicatePhrase(
+  saved: readonly DictionaryEntry[],
+  next: readonly DictionaryEntry[],
+): boolean {
+  const counts = (entries: readonly DictionaryEntry[]) => {
+    const byKey = new Map<string, number>();
+    for (const { phrase } of entries) {
+      const key = matchKey(phrase);
+      byKey.set(key, (byKey.get(key) ?? 0) + 1);
+    }
+    return byKey;
+  };
+  const before = counts(saved);
+  return [...counts(next)].some(([key, count]) => count > Math.max(1, before.get(key) ?? 0));
 }
