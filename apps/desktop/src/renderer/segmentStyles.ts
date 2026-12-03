@@ -1,5 +1,3 @@
-import { Toggle } from "@base-ui/react/toggle";
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import * as stylex from "@stylexjs/stylex";
 
 import { color, leading, motion, radius, text } from "./tokens.stylex.ts";
@@ -43,38 +41,3 @@ export const segmentStyles = stylex.create({
     boxShadow: "0 1px 2px 0 rgb(0 0 0 / 10%)",
   },
 });
-
-/** One choice of several, such as a tab bar. Name the group with `label`. */
-export function ToggleGroup<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <ToggleGroupPrimitive
-      aria-label={label}
-      value={[value]}
-      onValueChange={(next) => {
-        const [picked] = next as T[];
-        if (picked !== undefined) onChange(picked);
-      }}
-      {...stylex.props(segmentStyles.track)}
-    >
-      {options.map((option) => (
-        <Toggle
-          key={option.value}
-          value={option.value}
-          {...stylex.props(segmentStyles.segment, option.value === value && segmentStyles.on)}
-        >
-          {option.label}
-        </Toggle>
-      ))}
-    </ToggleGroupPrimitive>
-  );
-}
