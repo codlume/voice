@@ -78,7 +78,11 @@ type Rules = (typeof RULES)[Language];
 const isNumber = (rules: Rules, word: string) =>
   rules.numberWords.has(word) || /^\p{N}+$/u.test(word);
 
-function spokenNumbersAsDigits(rules: Rules, words: string[]): string[] {
+function spokenNumbersAsDigits(rules: Rules, said: string[]): string[] {
+  const words = said.filter(
+    (word) =>
+      !rules.fillers.has(word) || rules.corrections.has(word) || rules.betweenDigits.has(word),
+  );
   const found: string[] = [];
   let total = 0;
   let group = 0;
@@ -170,10 +174,10 @@ function outputNumbersSpellInputDigits(input: string[], output: string[]): boole
   return reached.has(target.length);
 }
 
-// A dropped or added negation flips the meaning while keeping almost every word. A false start
-// such as "i don't i don't think" says it once.
 const negations = (rules: Rules, words: string[]) =>
-  withoutFalseStarts(words).filter((word) => rules.negations.has(word)).length;
+  withoutFalseStarts(words.filter((word) => !rules.fillers.has(word))).filter((word) =>
+    rules.negations.has(word),
+  ).length;
 
 function expandContraction(rules: Rules, word: string): string | undefined {
   for (const { stems, suffix, written } of rules.contractions) {
