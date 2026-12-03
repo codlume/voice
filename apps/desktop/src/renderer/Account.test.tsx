@@ -11,6 +11,7 @@ import { AccountSettings } from "./Account.tsx";
 let root: Root | null = null;
 
 const ada = {
+  id: "ada",
   name: "Ada Lovelace",
   firstName: "Ada",
   lastName: "Lovelace",
