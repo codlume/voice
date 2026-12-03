@@ -10,7 +10,7 @@ const segmenter = (granularity: "sentence" | "word" | "grapheme") => {
 };
 const sentences = segmenter("sentence");
 
-const charClass = (chars: string) => `[${chars.replaceAll(/[\\\]^-]/g, "\\$&")}]`;
+const charClass = (chars: string) => `[${RegExp.escape(chars)}]`;
 
 const RULES = perLanguage((profile) => {
   const closers = `${charClass(profile.sentenceClosers)}*`;

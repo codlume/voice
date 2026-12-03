@@ -9,8 +9,7 @@ const fold = (text: string) =>
     .replaceAll(/\p{M}/gu, "")
     .replaceAll(/['’]/g, "");
 
-const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const charClass = (chars: string) => `[${chars.replaceAll(/[\\\]^-]/g, "\\$&")}]`;
+const charClass = (chars: string) => `[${RegExp.escape(chars)}]`;
 
 const RULES = perLanguage((profile) => {
   const { numbers } = profile;
@@ -60,7 +59,7 @@ const RULES = perLanguage((profile) => {
     phrase: new RegExp(` (?:${Object.keys(phrases).join("|")})(?= )`, "g"),
     ordinalSuffix: numbers.ordinalSuffixes.length
       ? new RegExp(
-          String.raw`(?<=\p{N})(?:${numbers.ordinalSuffixes.map(escape).join("|")})(?!\p{L})`,
+          String.raw`(?<=\p{N})(?:${numbers.ordinalSuffixes.map((suffix) => RegExp.escape(suffix)).join("|")})(?!\p{L})`,
           "gu",
         )
       : undefined,

@@ -9,7 +9,7 @@ import {
   SettingsIcon,
   SparklesIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import type { DayKey } from "../shared/insights.ts";
@@ -30,7 +30,7 @@ import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { meetingsChecklist, summaryModelRow, type ChecklistRow } from "./checklist.ts";
 import { EmptyState } from "./EmptyState.tsx";
-import { SearchField } from "./Input.tsx";
+import { PageSearch } from "./Input.tsx";
 import { runSetupCommand } from "./SetupChecklist.tsx";
 import { MeetingDetail } from "./MeetingDetail.tsx";
 import { MeetingFolders } from "./MeetingFolders.tsx";
@@ -52,7 +52,6 @@ import { helpAnchor } from "./help.ts";
 import { HelpTitle } from "./HelpPopover.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { shortcutLabel } from "./shortcutCapture.ts";
-import { shortcuts, useShortcuts, withShortcut } from "./shortcuts.ts";
 import { ProgressBar, Skeleton } from "./Skeleton.tsx";
 import {
   color,
@@ -254,39 +253,6 @@ function useSearch(query: string): SearchAnswer | null {
     };
   }, [trimmed]);
   return answer;
-}
-
-function Search({ query, onChange }: { query: string; onChange: (query: string) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  const locale = useLocale();
-  useShortcuts([
-    {
-      shortcut: shortcuts.searchHistory,
-      run: () => {
-        input.current?.focus();
-        input.current?.select();
-      },
-    },
-  ]);
-  return (
-    <span {...helpAnchor("meetings.search")} {...stylex.props(styles.search)}>
-      <SearchField
-        ref={input}
-        aria-label={t(locale, "meetingsSearchLabel")}
-        autoComplete="off"
-        spellCheck={false}
-        placeholder={withShortcut(t(locale, "meetingsSearch"), shortcuts.searchHistory)}
-        value={query}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          onChange("");
-          event.currentTarget.blur();
-        }}
-      />
-    </span>
-  );
 }
 
 function Header({ actions }: { actions?: ReactNode }) {
@@ -710,7 +676,17 @@ function MeetingsPage({
             look="page"
             help="meetings.tabs"
             end={
-              tab === "notes" && meetings.length > 0 && <Search query={query} onChange={setQuery} />
+              tab === "notes" &&
+              meetings.length > 0 && (
+                <span {...helpAnchor("meetings.search")} {...stylex.props(styles.search)}>
+                  <PageSearch
+                    label={t(locale, "meetingsSearchLabel")}
+                    placeholder={t(locale, "meetingsSearch")}
+                    query={query}
+                    onChange={setQuery}
+                  />
+                </span>
+              )
             }
             style={styles.tabs}
           >
