@@ -129,6 +129,8 @@ describe("assertPlausibleCleanup", () => {
     ["half past three and half past four", "3:30 and 4:30."],
     ["meet me at nine oh five", "Meet me at 9:05."],
     ["it costs two point five million dollars", "It costs $2.5 million."],
+    ["we need twenty um five chairs", "We need 25 chairs."],
+    ["it costs two hundred uh fifty dollars", "It costs $250."],
     [
       "we have two goals this quarter the first one is to reduce onboarding time from twelve minutes to under five minutes and the second one is to ship windows support by the end of november",
       "We have two goals this quarter:\n- reduce onboarding time from 12 minutes to under 5 minutes\n- ship Windows support by the end of November",
@@ -139,6 +141,10 @@ describe("assertPlausibleCleanup", () => {
     ],
     [
       "i don't i don't think we should ship this on friday",
+      "I don't think we should ship this on Friday.",
+    ],
+    [
+      "i don't um i don't think we should ship this on friday",
       "I don't think we should ship this on Friday.",
     ],
     [
@@ -201,6 +207,8 @@ describe("assertPlausibleCleanup", () => {
     ["see you at a quarter to five", "See you at 3:45."],
     ["the rate is one point five percent", "The rate is 15%."],
     ["twenty five", ""],
+    ["we need twenty um five chairs", "We need 205 chairs."],
+    ["we need twenty um five chairs", "We need 26 chairs."],
     ["ten a m", ""],
   ])("rejects an output that changed the numbers in %j", (input, output) => {
     expect(() => assertPlausibleCleanup(input, output, false)).toThrow("number");
