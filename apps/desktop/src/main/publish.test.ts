@@ -237,6 +237,12 @@ describe("the hub's snapshot", () => {
     }
   });
 
+  test("an update that lands before hydration waits for getSnapshot unless it carries settings", () => {
+    const { settings, ...update } = toSnapshot(initialState());
+    expect(applySnapshotUpdate(null, update)).toBeNull();
+    expect(applySnapshotUpdate(null, { ...update, settings })).toEqual({ ...update, settings });
+  });
+
   test("a hub reopened after missing a settings change renders the current settings", () => {
     const { store, open, close, update, updates, rendered } = hubHarness();
     open();

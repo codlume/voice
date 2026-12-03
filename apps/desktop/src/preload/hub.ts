@@ -2,7 +2,7 @@
 import "@sentry/electron/preload";
 import { contextBridge, ipcRenderer } from "electron";
 
-import { Channel, DIAGNOSTICS_ARGUMENT, type HubApi, type Snapshot } from "../shared/api.ts";
+import { Channel, DIAGNOSTICS_ARGUMENT, type HubApi, type SnapshotUpdate } from "../shared/api.ts";
 import type { HistoryChange } from "../shared/history.ts";
 import type { Insights } from "../shared/insights.ts";
 import type {
@@ -43,7 +43,7 @@ const voice: HubApi = {
   },
   openRelease: () => ipcRenderer.invoke(Channel.openRelease),
   getSnapshot: () => ipcRenderer.invoke(Channel.getSnapshot),
-  onSnapshot: (listener) => subscribe<Snapshot>(Channel.snapshot, listener),
+  onSnapshot: (listener) => subscribe<SnapshotUpdate>(Channel.snapshot, listener),
   onLevel: (listener) => subscribe<number>(Channel.level, listener),
   updateSettings: (patch) => ipcRenderer.invoke(Channel.updateSettings, patch),
   requestPermission: (kind) => ipcRenderer.invoke(Channel.requestPermission, kind),
