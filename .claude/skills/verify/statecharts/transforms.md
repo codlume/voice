@@ -84,6 +84,9 @@ stateDiagram-v2
 - `NoOverlap` holds. While a run works, no earlier run can still write to the text. A second press during a run is dropped, and the helper starts no write after main gave up on it.
 - `EscapeLeavesText` breaks. Escape during a run leaves the text unchanged.
 - `ResultIsInVoice` breaks. When the pill says "Result is in Voice", the Last transform panel holds this run's result.
+- `RunEnds` holds. A run never stays working, even when the helper or the model never answers. Main gives up on the read after 5.5 s, on the model load after 90 s, on the rewrite after its budget plus 2 s, and on the write after 6.5 s.
+- `PillClears` holds. The outcome pill always hides, after 1.3 s for Replaced or Cancelled and 2.5 s otherwise.
+- `ClipboardReturns` holds. A Cmd+C or paste that borrowed the clipboard always gives it back. The helper settles a Cmd+C within 1 s, and a paste restores the clipboard 1 s after Cmd+V.
 
 "Replacing the selection", "Replaced", and "Not confirmed. Check the text" break `EscapeLeavesText` in some cases. "Not replaced. Result is in Voice" breaks `ResultIsInVoice` in some cases.
 
