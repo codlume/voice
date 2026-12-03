@@ -29,10 +29,8 @@ export const SIGN_IN_ERRORS: Record<
 };
 export const AUTH_SESSION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
-export type Identity = AccountIdentity & { id: string };
-
 export type RedeemResult =
-  | { kind: "signedIn"; user: Identity }
+  | { kind: "signedIn"; user: AccountIdentity }
   | { kind: "offline" | "rejected"; error: unknown }
   | { kind: "abandoned" };
 
@@ -42,7 +40,7 @@ export type UpdateNameResult =
   | { kind: "updated" | "offline" | "failed" }
   | { kind: "ended"; status: number };
 
-type DeletionOutcome = DeleteAccountResult | { kind: "otherAccount"; user: Identity };
+type DeletionOutcome = DeleteAccountResult | { kind: "otherAccount"; user: AccountIdentity };
 
 export type AuthClient = {
   openBrowser(): Promise<{ state: string }>;
@@ -60,7 +58,7 @@ export type AuthClient = {
 };
 
 export type AuthSessionCheck =
-  | { kind: "active"; user: Identity }
+  | { kind: "active"; user: AccountIdentity }
   | { kind: "ended"; status: number }
   | { kind: "unknown"; status: number }
   | { kind: "unreachable"; error: unknown };
@@ -69,10 +67,7 @@ export type ServerSignOut = Exclude<AuthSessionCheck, { kind: "active" }>;
 
 type SignInCode = { code: string; state: string };
 
-const sameAccount = (confirmed: AccountIdentity, live: Identity) =>
-  confirmed.id === undefined ? confirmed.email === live.email : confirmed.id === live.id;
-
-const sameIdentity = (a: Identity, b: AccountIdentity) =>
+const sameIdentity = (a: AccountIdentity, b: AccountIdentity) =>
   a.id === b.id &&
   a.name === b.name &&
   a.firstName === b.firstName &&
@@ -202,7 +197,7 @@ type Attempt = {
   timer: NodeJS.Timeout;
   oauthState: string | null;
   exchange: AbortController | null;
-  resumeAs: Identity | null;
+  resumeAs: AccountIdentity | null;
 };
 type SignedInState = Extract<AccountState, { kind: "signedIn" }>;
 type State = Exclude<AccountState, { kind: "signingIn" }> | Attempt;
@@ -377,16 +372,17 @@ export function createAccount({
       if (current.resumeAs === null) {
         leave(current.attempt, { kind: "signedIn", ...user });
       } else {
-        const next: SignedInState = sameAccount(current.resumeAs, user)
-          ? { kind: "signedIn", ...user, deletion: { kind: "revoking" } }
-          : {
-              kind: "signedIn",
-              ...user,
-              notice: uiText("accountSignedInAsOther", {
-                email: user.email,
-                otherEmail: current.resumeAs.email,
-              }),
-            };
+        const next: SignedInState =
+          current.resumeAs.id === user.id
+            ? { kind: "signedIn", ...user, deletion: { kind: "revoking" } }
+            : {
+                kind: "signedIn",
+                ...user,
+                notice: uiText("accountSignedInAsOther", {
+                  email: user.email,
+                  otherEmail: current.resumeAs.email,
+                }),
+              };
         leave(current.attempt, next);
         if (state === next) await revokeOlderAuthSession(next);
       }
@@ -495,9 +491,8 @@ export function createAccount({
     async signIn() {
       const resumeAs =
         state.kind === "signedIn" &&
-        state.id !== undefined &&
         (state.deletion?.kind === "reauthRequired" || state.deletion?.kind === "reauthFailed")
-          ? { ...identityOf(state), id: state.id }
+          ? identityOf(state)
           : null;
       if (
         apiUrl === null ||
@@ -630,7 +625,7 @@ export function createAccount({
         }
         if (answer.kind !== "active") {
           outcome = { kind: answer.kind === "unreachable" ? "offline" : "failed" };
-        } else if (!sameAccount(user, answer.user)) {
+        } else if (user.id !== answer.user.id) {
           outcome = { kind: "otherAccount", user: answer.user };
         } else {
           user = answer.user;

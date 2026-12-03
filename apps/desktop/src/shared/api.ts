@@ -124,7 +124,7 @@ export type AccountState =
   | { kind: "error"; message: string };
 
 export type AccountIdentity = {
-  id?: string;
+  id: string;
   name: string;
   firstName: string;
   lastName: string;

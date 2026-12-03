@@ -46,7 +46,7 @@ describe("account view", () => {
   });
 
   test("the account name falls back to Google account when the name is blank", () => {
-    const ada = { firstName: "Ada", lastName: "Lovelace", email: "ada@example.com" };
+    const ada = { id: "ada", firstName: "Ada", lastName: "Lovelace", email: "ada@example.com" };
     expect(accountName({ ...ada, name: " Ada Lovelace " })).toBe("Ada Lovelace");
     expect(accountName({ ...ada, name: "  " })).toBe("Google account");
   });

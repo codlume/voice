@@ -67,6 +67,7 @@ let snapshot = {
   optionCharacters: {},
   account: {
     kind: "signedIn",
+    id: "ada",
     name: "Ada Lovelace",
     firstName: "Ada",
     lastName: "Lovelace",
