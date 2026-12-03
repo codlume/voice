@@ -3,6 +3,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import { fixturesDir } from "../../../scripts/fixtures.mjs";
@@ -42,6 +43,18 @@ export function fixture(name) {
 
 export function assert(condition, message) {
   if (!condition) throw new Error(`assertion failed: ${message}`);
+}
+
+export const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+
+export async function settle(read, expected, timeoutMs = 3_000) {
+  const deadline = Date.now() + timeoutMs;
+  let value = await read();
+  while (value !== expected && Date.now() < deadline) {
+    await sleep(50);
+    value = await read();
+  }
+  return value;
 }
 
 export function runningVoiceProcesses() {
@@ -246,6 +259,54 @@ export async function prepareSpeakerModels(helper) {
   return status.state;
 }
 
+/**
+ * @param {Helper} helper
+ * @param {string} id
+ * @param {{
+ *   language?: import("../../../apps/desktop/src/shared/dictation-language.ts").DictationLanguage,
+ *   outputVolumeScale?: number | null,
+ *   detectHost?: boolean,
+ * }} options
+ */
+export function startCapture(
+  helper,
+  id,
+  { language = "en", outputVolumeScale = null, detectHost = false } = {},
+) {
+  helper.send({
+    type: "capture.start",
+    microphone: null,
+    id,
+    language,
+    outputVolumeScale,
+    detectHost,
+  });
+}
+
+/**
+ * @param {Helper} helper
+ * @param {string} id
+ * @param {string} text
+ * @param {{ timeoutMs?: number }} [options]
+ */
+export function insert(helper, id, text, { timeoutMs } = {}) {
+  helper.send({ type: "insert", id, text, html: null, keepOnClipboard: false });
+  return helper.waitFor((event) => event.type === "insert.result" && event.id === id, {
+    timeoutMs,
+    label: "insert.result",
+  });
+}
+
+/**
+ * @param {Helper} helper
+ * @param {number} from
+ */
+export function focusBaselineCaptured(helper, from) {
+  return helper
+    .eventsSince(from)
+    .some((event) => event.type === "log" && /^target focus \S+: captured /.test(event.message));
+}
+
 export async function dictateFixture(
   /** @type {Helper} */ helper,
   name,
@@ -256,14 +317,7 @@ export async function dictateFixture(
 ) {
   helper.send({ type: "test.audioFile", path: fixture(name) });
   const levelsBefore = helper.events.length;
-  helper.send({
-    type: "capture.start",
-    microphone: null,
-    id,
-    language,
-    outputVolumeScale: null,
-    detectHost: true,
-  });
+  startCapture(helper, id, { language, detectHost: true });
   const started = await helper.waitFor(
     (event) => event.type === "capture.started" && event.id === id,
     {

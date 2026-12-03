@@ -1,4 +1,4 @@
-import { assert, fixture, withHelper } from "./helper.mjs";
+import { assert, fixture, startCapture, withHelper } from "./helper.mjs";
 
 const short = fixture("short.wav");
 const silence = fixture("silence.wav");
@@ -58,14 +58,7 @@ await withHelper({ env: { VOICE_HELPER_TEST_AUDIO: short } }, async (helper) => 
 
   helper.send({ type: "microphone.test.start", id: "t3", microphone: null });
   await helper.waitFor(forId("microphone.test.started", "t3"), { label: "t3 started" });
-  helper.send({
-    type: "capture.start",
-    id: "s1",
-    microphone: null,
-    language: "en",
-    outputVolumeScale: null,
-    detectHost: false,
-  });
+  startCapture(helper, "s1");
   await helper.waitFor(forId("capture.started", "s1"), { label: "s1 capture.started" });
   const preempted = indexOf(helper, "microphone.test.ended", "t3");
   const captured = indexOf(helper, "capture.started", "s1");

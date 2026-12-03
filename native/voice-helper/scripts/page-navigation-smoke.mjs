@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 
 import { stopChildrenOnSignal } from "../../../scripts/voice-app.mjs";
 
@@ -10,23 +9,16 @@ import { chromeTarget } from "../../../scripts/targets.mjs";
 import {
   assert,
   dictateFixture,
+  focusBaselineCaptured,
+  insert,
   prepareAsr,
   refuseIfVoiceIsRunning,
+  settle,
   withHelper,
 } from "./helper.mjs";
 
 refuseIfVoiceIsRunning();
 stopChildrenOnSignal();
-
-async function settle(read, expected, timeoutMs = 3_000) {
-  const deadline = Date.now() + timeoutMs;
-  let value = await read();
-  while (value !== expected && Date.now() < deadline) {
-    await sleep(50);
-    value = await read();
-  }
-  return value;
-}
 
 const userData = mkdtempSync(join(tmpdir(), "voice-page-navigation-"));
 const target = await chromeTarget(userData);
@@ -40,15 +32,12 @@ try {
     const id = "page-navigation";
     const text = `Voice page navigation ${randomUUID()}`;
     const from = helper.events.length;
-    const baselineCaptured = () =>
-      helper
-        .eventsSince(from)
-        .some(
-          (event) => event.type === "log" && /^target focus \S+: captured /.test(event.message),
-        );
     const capture = await dictateFixture(helper, "short.wav", id, "en", {
       onStarted: async () => {
-        assert(await settle(baselineCaptured, true), "the focus baseline was not captured");
+        assert(
+          await settle(() => focusBaselineCaptured(helper, from), true),
+          "the focus baseline was not captured",
+        );
         // A two-finger swipe back arrives as scroll events, so the page changes with no counted
         // press. history.back() stands in for the swipe.
         await target.navigate("history.back()");
@@ -57,11 +46,7 @@ try {
       },
     });
     assert(capture.transcript.text.trim() !== "", "capture returned an empty transcript");
-    helper.send({ type: "insert", id, text, html: null, keepOnClipboard: false });
-    const result = await helper.waitFor(
-      (event) => event.type === "insert.result" && event.id === id,
-      { label: "insert.result" },
-    );
+    const result = await insert(helper, id, text);
     assert(
       result.method === "none" && result.reason === "focusChanged",
       `insert.result method ${result.method} reason ${result.reason ?? ""}`,
