@@ -32,19 +32,19 @@ Restore ==
   /\ UNCHANGED <<cookie, online, attempted>>
 
 \* signIn() from signedOut, or from error through Retry. restoring offers no button and signIn()
-\* ignores it. A fresh sign-in retires any stored cookie.
+\* ignores it.
 SignInStarts ==
   /\ page' = "waiting"
   /\ attempted' = TRUE
-  /\ cookie' = "none"
-  /\ queue' = IF cookie = "none" /\ queue = "empty" THEN "empty" ELSE "ending"
-  /\ UNCHANGED online
+  /\ UNCHANGED <<cookie, queue, online>>
 
 \* A pasted code, a callback URL, or a second instance's argv, all with this attempt's state.
 YourCodeArrives ==
   /\ page = "waiting"
   /\ page' = "finishing"
-  /\ UNCHANGED <<cookie, queue, online, attempted>>
+  /\ cookie' = "none"
+  /\ queue' = IF cookie = "none" /\ queue = "empty" THEN "empty" ELSE "ending"
+  /\ UNCHANGED <<online, attempted>>
 
 ServerAcceptsCode ==
   /\ page = "finishing"
