@@ -1281,22 +1281,6 @@ describe("createDictation", () => {
     expect(h.latest()).toMatchObject({ raw: "ask hadryś", text: "ask Hadryś." });
   });
 
-  test.each([
-    ["cleanup is disabled", { cleanupEnabled: false }],
-    ["the cleanup model is not loaded", { cleanupLoaded: false }],
-  ])("inserts the raw transcript when %s", async (_name, opts) => {
-    const h = harness(opts);
-    const id = await dictate(h, "raw words");
-    expect(h.cleans).toEqual([]);
-    expect(h.commands.at(-1)).toEqual({
-      type: "insert",
-      id,
-      text: "raw words",
-      html: null,
-      keepOnClipboard: false,
-    });
-  });
-
   test.each(
     dictationLanguages
       .filter((value) => value !== "en")

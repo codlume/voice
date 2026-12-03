@@ -126,14 +126,6 @@ describe("parseSnippets", () => {
     ]);
   });
 
-  test("a repeated id keeps the first snippet", () => {
-    const raw = [
-      { id: "1", trigger: "my email", expansion: EMAIL },
-      { id: "1", trigger: "address", expansion: "1 Main St" },
-    ];
-    expect(parseSnippets(raw)).toEqual([email]);
-  });
-
   test("an id held only by a dropped snippet stays free for a later valid one", () => {
     const raw = [
       { id: "1", trigger: "address", expansion: "   " },

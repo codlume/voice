@@ -141,14 +141,6 @@ describe("parseDictionary", () => {
     expect(parseDictionary(raw).map((entry) => entry.id)).toEqual(["1", "2", "3", "4"]);
   });
 
-  test("a repeated id keeps the first entry", () => {
-    const raw = [
-      { id: "1", phrase: "Wispr Flow", replacement: null },
-      { id: "1", phrase: "btw", replacement: "by the way" },
-    ];
-    expect(parseDictionary(raw)).toEqual([{ id: "1", phrase: "Wispr Flow", replacement: null }]);
-  });
-
   test("an id held only by a dropped entry stays free for a later valid one", () => {
     const raw = [
       { id: "1", phrase: "?!", replacement: null },

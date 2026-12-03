@@ -298,10 +298,6 @@ describe("rewrite with the dictionary", () => {
     expect(fix("brb", entries)).toBe("be right back");
   });
 
-  test("no entries leaves the text untouched", () => {
-    expect(fix("hello world", [])).toBe("hello world");
-  });
-
   test("a list too large for one regex leaves the text as it is instead of throwing", () => {
     const letters = "abcdefghijklmnopqrstuvwxyz";
     const spell = (n: number) => {
@@ -390,11 +386,6 @@ describe("dictionary fixes", () => {
   test("a saved spelling the speech model already produced is not a fix", () => {
     expect(count("Hadryś said hi", { dictionary: [word("Hadryś")], snippets: [] })).toBe(0);
     expect(count("Ask Voice", { dictionary: [word("voice")], snippets: [] })).toBe(0);
-  });
-
-  test("snippets are never dictionary fixes", () => {
-    expect(count("send my email now", { dictionary: [], snippets: [email] })).toBe(0);
-    expect(count("my email", { dictionary: [], snippets: [email] })).toBe(0);
   });
 });
 

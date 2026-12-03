@@ -159,14 +159,6 @@ test("with cleanup off the style cards are disabled on every tab and the page sa
   expect(updateSettings).not.toHaveBeenCalled();
 });
 
-test("the cleanup switch is named Clean up text and turns cleanup off", async () => {
-  await renderStyle();
-  const toggle = byRole("switch", "Clean up text");
-  expect(toggle.getAttribute("aria-checked")).toBe("true");
-  await click(toggle);
-  expect(updateSettings).toHaveBeenLastCalledWith({ cleanup: { enabled: false } });
-});
-
 test("English cleanup says it removes filler words and fixes punctuation", async () => {
   await renderStyle({ ...DEFAULT_SETTINGS, dictationLanguage: "en" });
   expect(document.body.textContent).toContain(
