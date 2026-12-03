@@ -298,6 +298,18 @@ export type Snapshot = {
   restartNotice: MeetingBanner | null;
 };
 
+/** A snapshot pushed to the hub. It carries settings only when they changed, since the dictionary
+ * can make them hundreds of KiB. The hub starts from a full `getSnapshot`. */
+export type SnapshotUpdate = Omit<Snapshot, "settings"> & { settings?: Settings };
+
+export const applySnapshotUpdate = (
+  current: Snapshot | null,
+  { settings, ...update }: SnapshotUpdate,
+): Snapshot | null => {
+  const next = settings ?? current?.settings;
+  return next ? { ...update, settings: next } : current;
+};
+
 export type PillSnapshot = Pick<Snapshot, "session"> &
   Pick<Settings, "alwaysShowPill"> & { meeting: PillMeeting | null };
 
@@ -381,7 +393,7 @@ export type HubApi = WindowApi & {
   onRestartRequest(listener: () => void): () => void;
   openRelease(): Promise<void>;
   getSnapshot(): Promise<Snapshot>;
-  onSnapshot(listener: (snapshot: Snapshot) => void): () => void;
+  onSnapshot(listener: (update: SnapshotUpdate) => void): () => void;
   updateSettings(patch: SettingsPatch): Promise<void>;
   requestPermission(kind: PermissionKind): Promise<void>;
   downloadSpeakerModel(): Promise<void>;

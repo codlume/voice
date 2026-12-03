@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 
-import type { HtmlLang, PillSnapshot, Snapshot } from "../shared/api.ts";
+import {
+  applySnapshotUpdate,
+  type HtmlLang,
+  type PillSnapshot,
+  type Snapshot,
+} from "../shared/api.ts";
 import { hubApi, pillApi } from "./voice.ts";
 
 export function useSnapshot(): Snapshot | null {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   useEffect(() => {
     void hubApi().getSnapshot().then(setSnapshot);
-    return hubApi().onSnapshot(setSnapshot);
+    return hubApi().onSnapshot((update) =>
+      setSnapshot((current) => applySnapshotUpdate(current, update)),
+    );
   }, []);
   return snapshot;
 }

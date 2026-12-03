@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { Channel } from "../shared/api.ts";
+import { Channel, type SnapshotUpdate } from "../shared/api.ts";
 import { pillSnapshot, toSnapshot, type AppState } from "./store.ts";
 
 type SnapshotTarget = {
@@ -13,8 +13,11 @@ export function publish(
   state: AppState,
   previous: AppState,
 ) {
-  const snapshot = toSnapshot(state);
-  if (hub && !hub.isDestroyed()) hub.webContents.send(Channel.snapshot, snapshot);
+  if (hub && !hub.isDestroyed()) {
+    const { settings, ...rest } = toSnapshot(state);
+    const update: SnapshotUpdate = settings === previous.settings ? rest : { ...rest, settings };
+    hub.webContents.send(Channel.snapshot, update);
+  }
   const next = pillSnapshot(state);
   if (pill.isDestroyed() || isDeepStrictEqual(next, pillSnapshot(previous))) return;
   pill.webContents.send(Channel.pillSnapshot, next);
