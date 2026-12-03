@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Voice gebruikt je microfoon alleen terwijl je dicteert of tijdens een vergadering die je zelf start.";
+"NSAudioCaptureUsageDescription" = "Voice neemt geluid van andere apps alleen op tijdens een vergadering die je zelf start, om uit te schrijven wat andere deelnemers zeggen. Het geluid blijft op je Mac.";

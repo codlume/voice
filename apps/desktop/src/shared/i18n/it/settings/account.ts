@@ -1,0 +1,51 @@
+import type { Messages } from "../../catalog.ts";
+import type { account as source } from "../../settings/account.ts";
+
+export const account = {
+  "account.unavailable": "Gli account non sono disponibili",
+  "account.restoringTitle": "Verifica dell'accesso",
+  "account.restoringDetail":
+    "Voice sta ripristinando l'account Google con cui hai effettuato l'accesso.",
+  "account.signedOutTitle": "Account Google",
+  "account.signedOutDetail":
+    "Accedi per usare il tuo account Voice. Si apre il browser per scegliere un account Google.",
+  "account.signInToDelete": "Accedi di nuovo per eliminare l'account",
+  "account.finishSigningIn": "Completa l'accesso nel browser",
+  "account.signingInDetail": "Scegli il tuo account Google, poi fai clic su Apri Voice.",
+  "account.errorDetail": "Riprova per accedere di nuovo.",
+  "account.signInFailed": "Impossibile avviare l'accesso.",
+  "account.signInWithGoogle": "Accedi con Google",
+  "account.checkCodeFailed": "Impossibile verificare il codice.",
+  "account.pasteCodeInstead": "Incolla invece un codice",
+  "account.cancelSignInFailed": "Impossibile annullare l'accesso.",
+  "account.cancelSignIn": "Annulla accesso",
+  "account.signInCode": "Codice di accesso",
+  "account.signInCodePlaceholder": "Incolla il codice dal browser",
+  "account.continue": "Continua",
+  "account.saveNameFailed": "Impossibile salvare il tuo nome.",
+  "account.cancelDeletionFailed": "Impossibile annullare l'eliminazione.",
+  "account.signedInAs": "Accesso effettuato come",
+  "account.signOutFailed": "Impossibile uscire.",
+  "account.signOut": "Esci",
+  "account.profile": "Profilo",
+  "account.firstName": "Nome",
+  "account.lastName": "Cognome",
+  "account.save": "Salva",
+  "account.danger": "Zona pericolosa",
+  "account.deleteAccount": "Elimina account",
+  "account.deleteAccountDetail":
+    "Elimina definitivamente il tuo account Voice ed esegue la disconnessione. Puoi creare un nuovo account vuoto accedendo di nuovo.",
+  "account.startDeletionFailed": "Impossibile avviare l'eliminazione dell'account.",
+  "account.deleting": "Eliminazione…",
+  "account.retry": "Riprova",
+  "account.signInAgain": "Accedi di nuovo",
+  "account.cancelDeletion": "Annulla eliminazione",
+  "account.endingPreviousSignIn": "Chiusura dell'accesso precedente…",
+  "account.retryDeletionFailed": "Impossibile riprovare l'eliminazione.",
+  "account.deleteDialogTitle": "Eliminare il tuo account Voice?",
+  "account.deleteDialogDescription":
+    "Questa azione elimina definitivamente l'account Voice di {email} ed esegue la disconnessione. Puoi creare un nuovo account vuoto accedendo di nuovo.",
+  "account.deleteFailed": "Impossibile eliminare il tuo account.",
+  "account.dismissErrorFailed": "Impossibile ignorare l'errore.",
+  "account.dismiss": "Ignora",
+} as const satisfies Messages<typeof source>;

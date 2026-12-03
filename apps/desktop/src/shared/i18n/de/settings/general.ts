@@ -1,0 +1,47 @@
+import type { Messages } from "../../catalog.ts";
+import type { general as source } from "../../settings/general.ts";
+
+export const general = {
+  "general.inputSection": "Eingabe",
+  "general.microphoneTitle": "Mikrofon",
+  "general.microphoneSystemDefault": "Systemstandard",
+  "general.microphoneUnavailable": "{name} (nicht verfügbar)",
+  "general.microphoneSaved": "{name} (gespeichert)",
+  "general.microphoneDetail": "Änderungen gelten ab deinem nächsten Diktat.",
+  "general.microphoneLoading": "Suche nach Mikrofonen …",
+  "general.microphoneMissing":
+    "Schließe dieses Mikrofon wieder an oder wähle ein anderes, bevor du diktierst.",
+  "general.microphoneNone": "Keine Mikrofone gefunden. Schließe ein Mikrofon an, um zu diktieren.",
+  "general.microphoneCurrent": "Aktuell {name}. Änderungen gelten ab deinem nächsten Diktat.",
+  "general.microphoneSaveFailed": "Mikrofon konnte nicht gespeichert werden.",
+  "general.microphoneTest": "Testen",
+  "general.microphoneTestStop": "Stoppen",
+  "general.microphoneTestLabel": "Mikrofon testen",
+  "general.microphoneTestStopLabel": "Mikrofontest stoppen",
+  "general.microphoneTestStarting": "Mikrofon wird gestartet …",
+  "general.microphoneTestHeard": "Voice kann dich hören.",
+  "general.microphoneTestQuiet": "Noch kein Ton. Sprich lauter oder wähle ein anderes Mikrofon.",
+  "general.microphoneTestListening": "Hört zu. Sag etwas.",
+  "general.microphoneTestNeedsAccess": "Voice braucht für den Test Zugriff auf das Mikrofon.",
+  "general.microphoneTestStopFailed": "Der Mikrofontest konnte nicht gestoppt werden.",
+  "general.microphoneAccessFailed": "Mikrofonzugriff konnte nicht angefordert werden.",
+  "general.microphoneTestStartFailed": "Der Mikrofontest konnte nicht gestartet werden.",
+  "general.dictationLanguageSection": "Diktiersprache",
+  "general.dictationLanguageTitle": "Gesprochene Sprache",
+  "general.dictationLanguageDetail":
+    "Deine Auswahl steuert die Spracherkennung ab deinem nächsten Diktat. Wähle „Automatisch“ für mehrere Sprachen. Die Textbereinigung ist auf Englisch am gründlichsten.",
+  "general.dictationLanguageAuto": "Automatisch",
+  "general.dictationLanguageSaveFailed": "Diktiersprache konnte nicht gespeichert werden.",
+  "general.afterDictationSection": "Nach dem Diktat",
+  "general.clipboardTitle": "Transkript in die Zwischenablage kopieren",
+  "general.clipboardDetail":
+    "Legt jedes Transkript zusätzlich in deine Zwischenablage und ersetzt, was du vorher kopiert hast.",
+  "general.aboutSection": "Info",
+  "general.updateChannelTitle": "Update-Kanal",
+  "general.updateChannelDetail": "„Stabil“ erhält reguläre Versionen, „Nightly“ frühe Builds.",
+  "general.updateChannelStable": "Stabil",
+  "general.updateChannelNightly": "Nightly",
+  "general.updateChannelSaveFailed": "Update-Kanal konnte nicht geändert werden.",
+  "general.installedVersionTitle": "Installierte Version",
+  "general.updateStatusTitle": "Update-Status",
+} as const satisfies Messages<typeof source>;

@@ -37,7 +37,17 @@ describe("the UI language", () => {
   test.each([
     ["system", ["pl-PL", "en-GB"], "pl", "pl-PL"],
     ["system", ["pl"], "pl", "pl"],
-    ["system", ["de-DE", "pl-PL", "en-US"], "pl", "pl-PL"],
+    ["system", ["ja-JP", "pl-PL", "en-US"], "pl", "pl-PL"],
+    ["system", ["de-AT", "pl-PL"], "de", "de-AT"],
+    ["system", ["es-MX", "en-US"], "es", "es-MX"],
+    ["system", ["fr-CA"], "fr", "fr-CA"],
+    ["system", ["it-CH", "de-CH"], "it", "it-CH"],
+    ["system", ["nl-BE", "fr-BE"], "nl", "nl-BE"],
+    ["system", ["pt-BR"], "pt", "pt-BR"],
+    ["system", ["pt-PT", "en-GB"], "pt", "pt-PT"],
+    ["system", ["zh-Hans-CN", "nl"], "nl", "nl"],
+    ["de", ["en-US"], "de", "de-US"],
+    ["pt", ["en-GB", "pt-PT"], "pt", "pt-PT"],
     ["system", ["ja-JP", "en-GB"], "en", "en-GB"],
     ["system", ["ja-JP"], "en", "en-JP"],
     ["system", ["ja"], "en", "en"],
@@ -72,6 +82,18 @@ describe("messages", () => {
       "112 słów",
       "0 słów",
     ]);
+  });
+  test.each([
+    ["de-DE", "0 Wörter", "1 Wort", "2 Wörter", "1.000.000 Wörter"],
+    ["es-ES", "0 palabras", "1 palabra", "2 palabras", "1.000.000 de palabras"],
+    ["fr-FR", "0 mot", "1 mot", "2 mots", "1\u202F000\u202F000 de mots"],
+    ["it-IT", "0 parole", "1 parola", "2 parole", "1.000.000 di parole"],
+    ["nl-NL", "0 woorden", "1 woord", "2 woorden", "1.000.000 woorden"],
+    ["pt-BR", "0 palavra", "1 palavra", "2 palavras", "1.000.000 de palavras"],
+  ])("pick %s plural forms by the locale's rules", (locale, ...expected) => {
+    expect([0, 1, 2, 1_000_000].map((count) => t(locale, "wordCount", { count }))).toEqual(
+      expected,
+    );
   });
   test("need a count for a plural message", () => {
     // @ts-expect-error a plural message needs its count

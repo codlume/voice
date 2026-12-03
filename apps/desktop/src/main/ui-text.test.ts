@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import type { Permissions, UpdateStatus } from "../shared/api.ts";
 import { catalogs, type MessageKey } from "../shared/i18n/catalog.ts";
 import { en } from "../shared/i18n/en.ts";
+import { UI_LANGUAGES } from "../shared/i18n/locale.ts";
 import { mainApp } from "../shared/i18n/en/main-app.ts";
 import { mainHub } from "../shared/i18n/en/main-hub.ts";
 import { mainMeetings } from "../shared/i18n/en/main-meetings.ts";
@@ -84,19 +85,21 @@ describe("main-process menus", () => {
   });
 });
 
-describe("main-process menus in Polish", () => {
+const translated = UI_LANGUAGES.filter((language) => language !== "en");
+
+describe.each(translated)("main-process menus in %s", (language) => {
   afterEach(() => setUiLocale("en"));
 
-  test("show the Polish message for every label, with nothing left to fill in", () => {
+  test("show the translated message for every label, with nothing left to fill in", () => {
     vi.mocked(uiText).mockImplementation((key) => key);
     const keys = menus() as MessageKey[];
     vi.mocked(uiText).mockImplementation(catalogText);
-    setUiLocale("pl-PL");
-    const polish = menus();
-    expect(polish).toEqual(keys.map((key) => catalogs.pl[key]));
-    expect(polish.filter((label) => /\{\w+\}/u.test(label))).toEqual([]);
-    expect(polish).toContain(catalogs.pl.trayQuit);
-    expect(polish).not.toContain(en.trayQuit);
+    setUiLocale(language);
+    const localized = menus();
+    expect(localized).toEqual(keys.map((key) => catalogs[language][key]));
+    expect(localized.filter((label) => /\{\w+\}/u.test(label))).toEqual([]);
+    expect(localized).toContain(catalogs[language].trayQuit);
+    expect(localized).not.toContain(en.trayQuit);
   });
 });
 

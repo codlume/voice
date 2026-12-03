@@ -1,5 +1,11 @@
+import { de } from "./de.ts";
 import { en } from "./en.ts";
+import { es } from "./es.ts";
+import { fr } from "./fr.ts";
+import { it } from "./it.ts";
+import { nl } from "./nl.ts";
 import { pl } from "./pl.ts";
+import { pt } from "./pt.ts";
 import { numberFormat, perLocale, pluralRules } from "./format.ts";
 import { preferredLanguage, UI_LANGUAGES, type UiLanguage } from "./locale.ts";
 
@@ -16,7 +22,7 @@ export type Messages<S> = {
 
 export type Catalog = Messages<Source>;
 
-export const catalogs = { en, pl } satisfies Record<UiLanguage, Catalog>;
+export const catalogs = { de, en, es, fr, it, nl, pl, pt } satisfies Record<UiLanguage, Catalog>;
 
 export type Placeholders<S> = S extends `${string}{${infer Name}}${infer Rest}`
   ? Name | Placeholders<Rest>

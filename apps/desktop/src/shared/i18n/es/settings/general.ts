@@ -1,0 +1,47 @@
+import type { Messages } from "../../catalog.ts";
+import type { general as source } from "../../settings/general.ts";
+
+export const general = {
+  "general.inputSection": "Entrada",
+  "general.microphoneTitle": "Micrófono",
+  "general.microphoneSystemDefault": "Predeterminado",
+  "general.microphoneUnavailable": "{name} (no disponible)",
+  "general.microphoneSaved": "{name} (guardado)",
+  "general.microphoneDetail": "Los cambios se aplican en tu próximo dictado.",
+  "general.microphoneLoading": "Buscando micrófonos…",
+  "general.microphoneMissing": "Vuelve a conectar este micrófono o elige otro antes de dictar.",
+  "general.microphoneNone": "No se encontraron micrófonos. Conecta uno para dictar.",
+  "general.microphoneCurrent": "Ahora: {name}. Los cambios se aplican en tu próximo dictado.",
+  "general.microphoneSaveFailed": "No se pudo guardar el micrófono.",
+  "general.microphoneTest": "Probar",
+  "general.microphoneTestStop": "Detener",
+  "general.microphoneTestLabel": "Probar el micrófono",
+  "general.microphoneTestStopLabel": "Detener la prueba del micrófono",
+  "general.microphoneTestStarting": "Iniciando el micrófono…",
+  "general.microphoneTestHeard": "Voice te oye.",
+  "general.microphoneTestQuiet": "Aún no hay sonido. Habla más alto o elige otro micrófono.",
+  "general.microphoneTestListening": "Escuchando. Di algo.",
+  "general.microphoneTestNeedsAccess": "Voice necesita acceso al micrófono para la prueba.",
+  "general.microphoneTestStopFailed": "No se pudo detener la prueba del micrófono.",
+  "general.microphoneAccessFailed": "No se pudo solicitar acceso al micrófono.",
+  "general.microphoneTestStartFailed": "No se pudo iniciar la prueba del micrófono.",
+  "general.dictationLanguageSection": "Idioma de dictado",
+  "general.dictationLanguageTitle": "Idioma hablado",
+  "general.dictationLanguageDetail":
+    "Tu elección orienta el reconocimiento de voz en tu próximo dictado. Elige Automático si hablas varios idiomas. La limpieza de texto es más completa en inglés.",
+  "general.dictationLanguageAuto": "Automático",
+  "general.dictationLanguageSaveFailed": "No se pudo guardar el idioma de dictado.",
+  "general.afterDictationSection": "Después del dictado",
+  "general.clipboardTitle": "Copiar la transcripción al portapapeles",
+  "general.clipboardDetail":
+    "Deja también cada transcripción en el portapapeles, en lugar de lo que copiaste antes.",
+  "general.aboutSection": "Acerca de",
+  "general.updateChannelTitle": "Canal de actualizaciones",
+  "general.updateChannelDetail":
+    "Estable recibe las versiones habituales. Nightly recibe compilaciones anticipadas.",
+  "general.updateChannelStable": "Estable",
+  "general.updateChannelNightly": "Nightly",
+  "general.updateChannelSaveFailed": "No se pudo cambiar el canal de actualizaciones.",
+  "general.installedVersionTitle": "Versión instalada",
+  "general.updateStatusTitle": "Estado de la actualización",
+} as const satisfies Messages<typeof source>;

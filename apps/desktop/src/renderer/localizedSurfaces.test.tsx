@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { DEFAULT_SETTINGS, type PillApi, type PillState, type Snapshot } from "../shared/api.ts";
 import type { HistoryState } from "../shared/history.ts";
 import { catalogs } from "../shared/i18n/catalog.ts";
+import type { UiLanguage } from "../shared/i18n/locale.ts";
 import { dayKey, EMPTY_INSIGHTS } from "../shared/insights.ts";
 import { GeneralSettings } from "./GeneralSettings.tsx";
 import { History } from "./History.tsx";
@@ -18,9 +19,17 @@ import { Transforms } from "./Transforms.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const pl = catalogs.pl;
+const languages: [Exclude<UiLanguage, "en">, string, string][] = [
+  ["de", "de-DE", "Deutsch"],
+  ["es", "es-ES", "Español"],
+  ["fr", "fr-FR", "Français"],
+  ["it", "it-IT", "Italiano"],
+  ["nl", "nl-NL", "Nederlands"],
+  ["pl", "pl-PL", "Polski"],
+  ["pt", "pt-BR", "Português"],
+];
 
-const snapshot: Snapshot = {
+const baseSnapshot: Snapshot = {
   microphones: { kind: "ready", devices: [], defaultUid: null },
   microphoneTest: { kind: "off" },
   optionCharacters: {},
@@ -39,8 +48,8 @@ const snapshot: Snapshot = {
     cleanup: { state: "ready" },
     transform: { state: "installed" },
   },
-  settings: { ...DEFAULT_SETTINGS, uiLanguage: "pl" },
-  systemLanguages: ["pl-PL", "en-US"],
+  settings: DEFAULT_SETTINGS,
+  systemLanguages: ["en-US"],
   account: { kind: "signedOut" },
   meetingNotices: [],
   restartNotice: null,
@@ -97,9 +106,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const inPolish = (node: ReactNode) =>
-  act(async () => root.render(<LocaleProvider snapshot={snapshot}>{node}</LocaleProvider>));
-
 const textAttributes = ["aria-label", "aria-description", "title", "placeholder"];
 
 function surfaceText(): string[] {
@@ -119,31 +125,40 @@ const keyPattern = new RegExp(
   "u",
 );
 
-function expectClean(...polish: string[]) {
+function expectClean(...messages: string[]) {
   const text = surfaceText();
   expect(text.filter((part) => /\{\w+\}/u.test(part))).toEqual([]);
   expect(text.flatMap((part) => part.match(keyPattern)?.[0] ?? [])).toEqual([]);
   const readable = [document.body.textContent, ...text].join("\n");
-  for (const message of polish) expect(readable).toContain(message);
+  for (const message of messages) expect(readable).toContain(message);
 }
 
-const expectPolishDocument = () => expect(document.documentElement.lang).toMatch(/^pl\b/u);
+describe.each(languages)("with %s as the UI language", (language, locale, endonym) => {
+  const messages = catalogs[language];
+  const snapshot: Snapshot = {
+    ...baseSnapshot,
+    settings: { ...DEFAULT_SETTINGS, uiLanguage: language },
+    systemLanguages: [locale, "en-US"],
+  };
+  const render = (node: ReactNode) =>
+    act(async () => root.render(<LocaleProvider snapshot={snapshot}>{node}</LocaleProvider>));
+  const expectDocumentLanguage = () =>
+    expect(document.documentElement.lang).toMatch(new RegExp(`^${language}\\b`, "u"));
 
-describe("with Polish as the UI language", () => {
-  test("Home is in Polish", async () => {
-    await inPolish(<Home snapshot={snapshot} history={history} onOpenInsights={() => {}} />);
-    expectPolishDocument();
-    expectClean(pl.homeTryIt, pl.historyTitle);
+  test("Home is translated", async () => {
+    await render(<Home snapshot={snapshot} history={history} onOpenInsights={() => {}} />);
+    expectDocumentLanguage();
+    expectClean(messages.homeTryIt, messages.historyTitle);
   });
 
-  test("History is in Polish", async () => {
-    await inPolish(<History history={history} today={dayKey(new Date(now))} />);
-    expectPolishDocument();
-    expectClean(pl.historySearchLabel, pl.historyCopy);
+  test("History is translated", async () => {
+    await render(<History history={history} today={dayKey(new Date(now))} />);
+    expectDocumentLanguage();
+    expectClean(messages.historySearchLabel, messages.historyCopy);
   });
 
-  test("Settings General shows the App language row with Polski chosen", async () => {
-    await inPolish(
+  test("Settings General shows the App language row with the language chosen", async () => {
+    await render(
       <GeneralSettings
         settings={snapshot.settings}
         microphones={snapshot.microphones}
@@ -153,13 +168,13 @@ describe("with Polish as the UI language", () => {
         systemLanguages={snapshot.systemLanguages}
       />,
     );
-    expectPolishDocument();
-    expectClean(pl.uiLanguageSection, pl.uiLanguageTitle);
-    expect(document.getElementById("setting-ui-language")?.textContent).toBe("Polski");
+    expectDocumentLanguage();
+    expectClean(messages.uiLanguageSection, messages.uiLanguageTitle);
+    expect(document.getElementById("setting-ui-language")?.textContent).toBe(endonym);
   });
 
-  test("Transforms is in Polish", async () => {
-    await inPolish(
+  test("Transforms is translated", async () => {
+    await render(
       <Transforms
         settings={snapshot.settings}
         model={snapshot.models.transform}
@@ -167,27 +182,27 @@ describe("with Polish as the UI language", () => {
         onOpenModels={() => {}}
       />,
     );
-    expectPolishDocument();
-    expectClean(pl.transformsTitle, pl.transformsSubtitle);
+    expectDocumentLanguage();
+    expectClean(messages.transformsTitle, messages.transformsSubtitle);
   });
 
-  test("Style is in Polish", async () => {
-    await inPolish(<Style settings={snapshot.settings} />);
-    expectPolishDocument();
-    expectClean(pl.styleTitle, pl.styleSubtitle);
+  test("Style is translated", async () => {
+    await render(<Style settings={snapshot.settings} />);
+    expectDocumentLanguage();
+    expectClean(messages.styleTitle, messages.styleSubtitle);
   });
 
-  test("Insights is in Polish", async () => {
-    await inPolish(<Insights assignments={[]} />);
-    expectPolishDocument();
-    expectClean(pl.insightsWhere, pl.insightsLess);
+  test("Insights is translated", async () => {
+    await render(<Insights assignments={[]} />);
+    expectDocumentLanguage();
+    expectClean(messages.insightsWhere, messages.insightsLess);
   });
 
   test.each<[PillState, "flowBarListening" | "flowBarTranscribing" | "flowBarTransforming"]>([
     [{ kind: "listening" }, "flowBarListening"],
     [{ kind: "processing", overdue: false }, "flowBarTranscribing"],
     [{ kind: "transforming", loading: false }, "flowBarTransforming"],
-  ])("the Flow Bar pill in %j is in Polish", async (session, key) => {
+  ])("the Flow Bar pill in %j is translated", async (session, key) => {
     (window as { voice?: PillApi }).voice = {
       getPillSnapshot: vi.fn(),
       onLevel: () => () => {},
@@ -196,8 +211,8 @@ describe("with Polish as the UI language", () => {
       allowPermission: vi.fn(async () => {}),
     } as Partial<PillApi> as PillApi;
     await act(async () =>
-      root.render(<PillCapsule session={session} alwaysShowPill meeting={null} lang="pl-PL" />),
+      root.render(<PillCapsule session={session} alwaysShowPill meeting={null} lang={locale} />),
     );
-    expectClean(pl[key]);
+    expectClean(messages[key]);
   });
 });
