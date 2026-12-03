@@ -1,0 +1,72 @@
+import type { Messages } from "../catalog.ts";
+import type { transforms as source } from "../en/transforms.ts";
+
+export const transforms = {
+  transformsTitle: "Transformations",
+  transformsSubtitle:
+    "Sélectionnez du texte dans n’importe quelle app, appuyez sur un raccourci, et Voice le réécrit sur place.",
+  transformsSwitch: "Transformations",
+  transformsOpenModels: "Ouvrir Modèles",
+  transformsTurnFailed: "Impossible de modifier les transformations. Réessayez.",
+  transformsModelOff: "Réécrivez le texte sélectionné dans n’importe quelle app avec un raccourci.",
+  transformsModelMissing: "Le modèle de transformation n’est pas installé.",
+  transformsModelDownloading: "Téléchargement du modèle de transformation.",
+  transformsModelDownloadingPercent: "Téléchargement du modèle de transformation, {percent} %.",
+  transformsModelFailed: "Le modèle de transformation n’a pas pu être configuré.",
+  transformsModelReady:
+    "Sélectionnez du texte dans n’importe quelle app et appuyez sur un raccourci.",
+  transformsDownloadTitle: "Télécharger le modèle de transformation ({size}) ?",
+  transformsDownloadDescription:
+    "Les transformations s’exécutent sur ce Mac avec un modèle de {size}. Voice le télécharge une seule fois, quand vous activez les transformations.",
+  transformsDownloadAndTurnOn: "Télécharger et activer",
+  transformsAfterDictation: "Après la dictée",
+  transformsAfterDictationDetail:
+    "S’applique à chaque dictée à la place du nettoyage. Peut raccourcir ce que vous avez dit. Vos mots d’origine restent dans l’Historique lorsqu’il est activé, et dans Dernière transformation jusqu’à la fermeture de Voice.",
+  transformsAutoApplyNone: "Aucune",
+  transformsAutoApplyFailed: "Impossible d’enregistrer votre choix. Réessayez.",
+  transformsList: "Vos transformations",
+  transformsRestoreDefaults: "Rétablir par défaut",
+  transformsCreate: "Créer",
+  transformsEmpty:
+    "Aucune transformation. Créez-en une, ou restaurez « Polish » et « Prompt Engineer ».",
+  transformsEditNamed: "Modifier {name}",
+  transformsPrivacy:
+    "Les transformations s’exécutent sur ce Mac. Voice ne conserve rien, à part la dernière exécution, en mémoire, jusqu’à sa fermeture. Lorsqu’une app ne prend pas en charge l’accessibilité, Voice copie brièvement la sélection via le presse-papiers, ce que les gestionnaires de presse-papiers peuvent enregistrer. La mise en forme, comme le gras et les liens, n’est pas conservée.",
+  transformsCreateTitle: "Créer une transformation",
+  transformsCreateSave: "Créer la transformation",
+  transformsEditTitle: "Modifier la transformation",
+  transformsEditSave: "Enregistrer les modifications",
+  transformsSaveFailed: "Impossible d’enregistrer cette transformation. Réessayez.",
+  transformsName: "Nom",
+  transformsNamePlaceholder: "Liste à puces",
+  transformsInstruction: "Consigne",
+  transformsInstructionPlaceholder: "Transformez ce texte en une courte liste à puces.",
+  transformsEnterName: "Saisissez un nom.",
+  transformsEnterInstruction: "Indiquez ce que doit faire la transformation.",
+  transformsTooLong: "Utilisez {max} caractères au maximum.",
+  transformsShortcutModifier: "Maintenez Contrôle, Option ou Commande avec une autre touche.",
+  transformsShortcutTaken: "{name} utilise déjà ce raccourci.",
+  transformsDeleteTransform: "Supprimer la transformation",
+  transformsDeleteTitle: "Supprimer la transformation ?",
+  transformsDeleteDescription: "« {name} » sera définitivement supprimée.",
+  transformsDelete: "Supprimer",
+  transformsDeleteFailed: "Impossible de supprimer cette transformation. Réessayez.",
+  transformsRestoreTitle: "Restaurer les transformations par défaut ?",
+  transformsRestoreDescription:
+    "Le nom, la consigne et le raccourci d’origine de {names} sont rétablis. Les transformations que vous avez créées restent inchangées.",
+  transformsRestoreWithheld: "{name} revient sans {shortcut}, déjà utilisé par {holder}.",
+  transformsRestore: "Restaurer",
+  transformsRestoreFailed: "Impossible de restaurer les valeurs par défaut. Réessayez.",
+  transformsLast: "Dernière transformation",
+  transformsLastEmpty:
+    "Votre dernière transformation s’affiche ici pour que vous puissiez recopier l’original. Voice l’oublie à sa fermeture.",
+  transformsBefore: "Avant",
+  transformsAfterNamed: "Après {name}",
+  transformsCopyOriginal: "Copier l’original",
+  transformsCopyOriginalFailed: "Impossible de copier l’original. Réessayez.",
+  transformsCopyResult: "Copier le résultat",
+  transformsCopyResultFailed: "Impossible de copier le résultat. Réessayez.",
+  transformsHintNone: "Vous n’avez aucune transformation.",
+  transformsHintNoShortcut: "Aucune de vos transformations n’a de raccourci.",
+  transformsHintOff: "Les transformations sont désactivées, ces raccourcis sont donc sans effet.",
+} as const satisfies Messages<typeof source>;

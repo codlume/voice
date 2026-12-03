@@ -1,0 +1,51 @@
+import type { Messages } from "../../catalog.ts";
+import type { account as source } from "../../settings/account.ts";
+
+export const account = {
+  "account.unavailable": "Las cuentas no están disponibles",
+  "account.restoringTitle": "Comprobando tu inicio de sesión",
+  "account.restoringDetail":
+    "Voice está restaurando la cuenta de Google con la que iniciaste sesión.",
+  "account.signedOutTitle": "Cuenta de Google",
+  "account.signedOutDetail":
+    "Inicia sesión para usar tu cuenta de Voice. Se abrirá tu navegador para que elijas una cuenta de Google.",
+  "account.signInToDelete": "Vuelve a iniciar sesión para eliminar tu cuenta",
+  "account.finishSigningIn": "Termina de iniciar sesión en tu navegador",
+  "account.signingInDetail": "Elige tu cuenta de Google y luego haz clic en Abrir Voice.",
+  "account.errorDetail": "Reintenta para volver a iniciar sesión.",
+  "account.signInFailed": "No se pudo empezar a iniciar sesión.",
+  "account.signInWithGoogle": "Iniciar sesión con Google",
+  "account.checkCodeFailed": "No se pudo comprobar el código.",
+  "account.pasteCodeInstead": "Pegar un código en su lugar",
+  "account.cancelSignInFailed": "No se pudo cancelar el inicio de sesión.",
+  "account.cancelSignIn": "Cancelar inicio de sesión",
+  "account.signInCode": "Código de inicio de sesión",
+  "account.signInCodePlaceholder": "Pega el código del navegador",
+  "account.continue": "Continuar",
+  "account.saveNameFailed": "No se pudo guardar tu nombre.",
+  "account.cancelDeletionFailed": "No se pudo cancelar la eliminación.",
+  "account.signedInAs": "Sesión iniciada como",
+  "account.signOutFailed": "No se pudo cerrar sesión.",
+  "account.signOut": "Cerrar sesión",
+  "account.profile": "Perfil",
+  "account.firstName": "Nombre",
+  "account.lastName": "Apellidos",
+  "account.save": "Guardar",
+  "account.danger": "Zona de peligro",
+  "account.deleteAccount": "Eliminar cuenta",
+  "account.deleteAccountDetail":
+    "Elimina de forma permanente tu cuenta de Voice y cierra tu sesión. Puedes crear una cuenta nueva y vacía volviendo a iniciar sesión.",
+  "account.startDeletionFailed": "No se pudo empezar a eliminar tu cuenta.",
+  "account.deleting": "Eliminando…",
+  "account.retry": "Reintentar",
+  "account.signInAgain": "Volver a iniciar sesión",
+  "account.cancelDeletion": "Cancelar eliminación",
+  "account.endingPreviousSignIn": "Cerrando tu sesión anterior…",
+  "account.retryDeletionFailed": "No se pudo reintentar la eliminación.",
+  "account.deleteDialogTitle": "¿Eliminar tu cuenta de Voice?",
+  "account.deleteDialogDescription":
+    "Se eliminará de forma permanente la cuenta de Voice de {email} y se cerrará tu sesión. Puedes crear una cuenta nueva y vacía volviendo a iniciar sesión.",
+  "account.deleteFailed": "No se pudo eliminar tu cuenta.",
+  "account.dismissErrorFailed": "No se pudo descartar el error.",
+  "account.dismiss": "Descartar",
+} as const satisfies Messages<typeof source>;

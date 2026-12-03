@@ -1,0 +1,47 @@
+import type { Messages } from "../../catalog.ts";
+import type { general as source } from "../../settings/general.ts";
+
+export const general = {
+  "general.inputSection": "Invoer",
+  "general.microphoneTitle": "Microfoon",
+  "general.microphoneSystemDefault": "Standaard",
+  "general.microphoneUnavailable": "{name} (niet beschikbaar)",
+  "general.microphoneSaved": "{name} (bewaard)",
+  "general.microphoneDetail": "Wijzigingen gelden vanaf je volgende dictaat.",
+  "general.microphoneLoading": "Microfoons zoeken…",
+  "general.microphoneMissing":
+    "Sluit deze microfoon opnieuw aan of kies een andere voordat je dicteert.",
+  "general.microphoneNone": "Geen microfoons gevonden. Sluit een microfoon aan om te dicteren.",
+  "general.microphoneCurrent": "Nu {name}. Wijzigingen gelden vanaf je volgende dictaat.",
+  "general.microphoneSaveFailed": "Kan microfoon niet bewaren.",
+  "general.microphoneTest": "Test",
+  "general.microphoneTestStop": "Stop",
+  "general.microphoneTestLabel": "Test microfoon",
+  "general.microphoneTestStopLabel": "Stop microfoontest",
+  "general.microphoneTestStarting": "Microfoon starten…",
+  "general.microphoneTestHeard": "Voice kan je horen.",
+  "general.microphoneTestQuiet": "Nog geen geluid. Spreek luider of kies een andere microfoon.",
+  "general.microphoneTestListening": "Luistert. Zeg iets.",
+  "general.microphoneTestNeedsAccess": "Voice heeft toegang tot de microfoon nodig om te testen.",
+  "general.microphoneTestStopFailed": "Kan de microfoontest niet stoppen.",
+  "general.microphoneAccessFailed": "Kan geen toegang tot de microfoon vragen.",
+  "general.microphoneTestStartFailed": "Kan de microfoontest niet starten.",
+  "general.dictationLanguageSection": "Dicteertaal",
+  "general.dictationLanguageTitle": "Gesproken taal",
+  "general.dictationLanguageDetail":
+    "Je keuze stuurt de spraakherkenning bij je volgende dictaat. Kies Automatisch voor meerdere talen. Tekst opschonen werkt het grondigst in het Engels.",
+  "general.dictationLanguageAuto": "Automatisch",
+  "general.dictationLanguageSaveFailed": "Kan dicteertaal niet bewaren.",
+  "general.afterDictationSection": "Na het dicteren",
+  "general.clipboardTitle": "Kopieer transcriptie naar klembord",
+  "general.clipboardDetail":
+    "Zet elke transcriptie ook op je klembord, in plaats van wat je eerder had gekopieerd.",
+  "general.aboutSection": "Over",
+  "general.updateChannelTitle": "Updatekanaal",
+  "general.updateChannelDetail": "Stabiel krijgt gewone releases. Nightly krijgt vroege builds.",
+  "general.updateChannelStable": "Stabiel",
+  "general.updateChannelNightly": "Nightly",
+  "general.updateChannelSaveFailed": "Kan updatekanaal niet wijzigen.",
+  "general.installedVersionTitle": "Geïnstalleerde versie",
+  "general.updateStatusTitle": "Updatestatus",
+} as const satisfies Messages<typeof source>;

@@ -1,0 +1,51 @@
+import type { Messages } from "../../catalog.ts";
+import type { account as source } from "../../settings/account.ts";
+
+export const account = {
+  "account.unavailable": "Konten sind nicht verfügbar",
+  "account.restoringTitle": "Anmeldung wird geprüft",
+  "account.restoringDetail":
+    "Voice stellt das Google-Konto wieder her, mit dem du dich angemeldet hast.",
+  "account.signedOutTitle": "Google-Konto",
+  "account.signedOutDetail":
+    "Melde dich an, um dein Voice-Konto zu nutzen. Dein Browser öffnet sich, damit du ein Google-Konto auswählen kannst.",
+  "account.signInToDelete": "Melde dich erneut an, um dein Konto zu löschen",
+  "account.finishSigningIn": "Schließe die Anmeldung in deinem Browser ab",
+  "account.signingInDetail": "Wähle dein Google-Konto und klicke dann auf „Open Voice“.",
+  "account.errorDetail": "Wähle „Wiederholen“, um dich erneut anzumelden.",
+  "account.signInFailed": "Die Anmeldung konnte nicht gestartet werden.",
+  "account.signInWithGoogle": "Mit Google anmelden",
+  "account.checkCodeFailed": "Der Code konnte nicht geprüft werden.",
+  "account.pasteCodeInstead": "Stattdessen Code einfügen",
+  "account.cancelSignInFailed": "Die Anmeldung konnte nicht abgebrochen werden.",
+  "account.cancelSignIn": "Anmeldung abbrechen",
+  "account.signInCode": "Anmeldecode",
+  "account.signInCodePlaceholder": "Code aus dem Browser einfügen",
+  "account.continue": "Weiter",
+  "account.saveNameFailed": "Dein Name konnte nicht gespeichert werden.",
+  "account.cancelDeletionFailed": "Das Löschen konnte nicht abgebrochen werden.",
+  "account.signedInAs": "Angemeldet als",
+  "account.signOutFailed": "Abmelden fehlgeschlagen.",
+  "account.signOut": "Abmelden",
+  "account.profile": "Profil",
+  "account.firstName": "Vorname",
+  "account.lastName": "Nachname",
+  "account.save": "Speichern",
+  "account.danger": "Gefahrenzone",
+  "account.deleteAccount": "Konto löschen",
+  "account.deleteAccountDetail":
+    "Löscht dein Voice-Konto endgültig und meldet dich ab. Wenn du dich erneut anmeldest, kannst du ein neues, leeres Konto erstellen.",
+  "account.startDeletionFailed": "Das Löschen deines Kontos konnte nicht gestartet werden.",
+  "account.deleting": "Wird gelöscht …",
+  "account.retry": "Wiederholen",
+  "account.signInAgain": "Erneut anmelden",
+  "account.cancelDeletion": "Löschen abbrechen",
+  "account.endingPreviousSignIn": "Vorherige Anmeldung wird beendet …",
+  "account.retryDeletionFailed": "Das Löschen konnte nicht wiederholt werden.",
+  "account.deleteDialogTitle": "Dein Voice-Konto löschen?",
+  "account.deleteDialogDescription":
+    "Dadurch wird das Voice-Konto für {email} endgültig gelöscht und du wirst abgemeldet. Wenn du dich erneut anmeldest, kannst du ein neues, leeres Konto erstellen.",
+  "account.deleteFailed": "Dein Konto konnte nicht gelöscht werden.",
+  "account.dismissErrorFailed": "Der Fehler konnte nicht ausgeblendet werden.",
+  "account.dismiss": "Ausblenden",
+} as const satisfies Messages<typeof source>;

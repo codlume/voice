@@ -1,0 +1,58 @@
+import type { Messages } from "../catalog.ts";
+import type { onboarding as source } from "../en/onboarding.ts";
+
+export const onboarding = {
+  setupGrant: "Autoriser",
+  setupOpen: "Ouvrir",
+  setupDownload: "Télécharger",
+  setupRetry: "Réessayer",
+  setupCancel: "Annuler",
+  setupGrantFailed: "Impossible d’accorder l’accès : {title}.",
+  setupOpenFailed: "Impossible d’ouvrir : {title}.",
+  setupDownloadFailed: "Impossible de télécharger : {title}.",
+  setupRetryFailed: "Impossible de réessayer : {title}.",
+  setupCancelFailed: "Impossible d’annuler : {title}.",
+  setupActionLabel: "{action} : {title}",
+  setupGranted: "Autorisé",
+  setupNeedsAccess: "Accès requis",
+  setupAllowInSystemSettings: "Autorisez Voice dans Réglages Système",
+  setupReady: "Prêt",
+  setupDownloaded: "Téléchargé",
+  setupNotDownloaded: "Non téléchargé",
+  setupDownloading: "Téléchargement",
+  setupDownloadingPercent: "Téléchargement : {percent} %",
+  setupLoading: "Chargement",
+  setupDownloadError: "Échec du téléchargement",
+  setupNeedsMacos144: "Nécessite macOS 14.4 ou version ultérieure",
+  setupNeedsMacos15: "Nécessite macOS 15 ou version ultérieure",
+  setupDone: "Terminé",
+  setupNotYet: "Pas encore",
+  setupMicrophoneTitle: "Micro",
+  setupMicrophoneSubtitle:
+    "Vous entend uniquement pendant une dictée ou l’enregistrement d’une réunion",
+  setupMeetingMicrophoneSubtitle: "Vous entend pendant une réunion",
+  setupAccessibilityTitle: "Accessibilité",
+  setupAccessibilitySubtitle: "Saisit le texte dans l’app que vous utilisez",
+  setupModelSubtitle: "{name} de {vendor}",
+  setupSystemAudioTitle: "Enregistrement de l’audio du système",
+  setupSystemAudioSubtitle: "Entend les autres participants via le son de votre Mac",
+  setupSystemAudioUnavailableSubtitle: "Sur ce Mac, les réunions n’enregistrent que votre micro",
+  setupSpeakerModelTitle: "Détection des intervenants",
+  setupSpeakerModelSubtitle:
+    "Distingue les autres participants après une réunion (21 Mo, sur ce Mac)",
+  setupSpeakerModelUnavailableSubtitle: "Sur ce Mac, les autres restent une seule voix",
+  setupTryMeetingsTitle: "Essayer les réunions",
+  setupTryMeetingsSubtitle: "Cliquez sur Démarrer la réunion, parlez un peu, puis arrêtez",
+  setupTryMeetingsShortcutSubtitle:
+    "Cliquez sur Démarrer la réunion ou appuyez sur {shortcut}, parlez un peu, puis arrêtez",
+  setupSummaryModelTitle: "Modèle de résumé",
+  setupSummaryModelSubtitle:
+    "Les résumés utilisent {name} de {vendor} ({size}). Les transcriptions fonctionnent sans.",
+  setupCrashReportsTitle: "Rapports de plantage",
+  setupCrashReportsSubtitle:
+    "Plantages, durées et événements de l’app. Jamais vos mots ni votre audio.",
+  setupSaveSettingsFailed: "Impossible d’enregistrer les réglages.",
+  setupProgress: "Étapes terminées : {done} sur {total}",
+  setupProgressLabel: "Progression : {title}",
+  setupDownloadLabel: "Téléchargement : {title}",
+} as const satisfies Messages<typeof source>;

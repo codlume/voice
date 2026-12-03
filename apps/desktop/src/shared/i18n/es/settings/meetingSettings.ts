@@ -1,0 +1,28 @@
+import type { Messages } from "../../catalog.ts";
+import type { meetingSettings as source } from "../../settings/meetingSettings.ts";
+
+export const meetingSettings = {
+  "meetingSettings.title": "Ajustes de reuniones",
+  "meetingSettings.close": "Cerrar ajustes de reuniones",
+  "meetingSettings.saveFailed": "No se pudieron guardar los ajustes de reuniones.",
+  "meetingSettings.maxLengthTitle": "Duración máxima",
+  "meetingSettings.maxLengthDetail":
+    "La grabación se detiene al llegar a esta duración. Recibirás un aviso 5 minutos antes.",
+  "meetingSettings.silencePromptTitle": "Preguntar tras 10 minutos de silencio",
+  "meetingSettings.silencePromptDetail":
+    "Comprueba si la reunión ha terminado cuando nadie ha hablado en 10 minutos.",
+  "meetingSettings.openSummaryTitle": "Abrir el resumen cuando esté listo",
+  "meetingSettings.openSummaryDetail": "Muestra aquí la reunión en cuanto su resumen esté escrito.",
+  "meetingSettings.retentionTitle": "Conservar reuniones",
+  "meetingSettings.autoFoldersTitle": "Carpetas automáticas",
+  "meetingSettings.autoFoldersDetail":
+    "Añade una reunión a cada carpeta automática cuya palabra aparezca en su título.",
+  "meetingSettings.shortenTitle": "¿Conservar reuniones durante {period}?",
+  "meetingSettings.shortenDescription": {
+    one: "Se eliminará {count} reunión más antigua con su transcripción, sus resúmenes y tus ideas. No se puede deshacer.",
+    many: "Se eliminarán {count} de reuniones más antiguas con sus transcripciones, sus resúmenes y tus ideas. No se puede deshacer.",
+    other:
+      "Se eliminarán {count} reuniones más antiguas con sus transcripciones, sus resúmenes y tus ideas. No se puede deshacer.",
+  },
+  "meetingSettings.shortenConfirm": "Eliminar las antiguas",
+} as const satisfies Messages<typeof source>;
