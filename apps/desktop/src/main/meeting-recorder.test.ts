@@ -48,7 +48,14 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     disk.nextAudioDelete = "works";
     return fault === "hangs" ? new Promise(() => {}) : Promise.reject(new Error("EBUSY"));
   };
-  return { ...real, rm: faultyRm };
+  // Durability is not under test here, and an fsync per store write is most of this file's runtime.
+  const unflushedWriteFile: typeof real.writeFile = (file, data, options) =>
+    real.writeFile(
+      file,
+      data,
+      typeof options === "object" ? { ...options, flush: false } : options,
+    );
+  return { ...real, rm: faultyRm, writeFile: unflushedWriteFile };
 });
 
 const START = Date.UTC(2026, 9, 31, 9, 0);
