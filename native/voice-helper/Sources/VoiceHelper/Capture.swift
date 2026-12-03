@@ -622,7 +622,9 @@ final class MicSource {
             throw CaptureError(reason: .device, message: "Could not use \(device.microphone.name). Choose another microphone in Settings.")
         }
         try checkRoute(audioUnit, expected: device.id)
-        return try MicPipeline(hardware: input.outputFormat(forBus: 0))
+        // After the device switch, outputFormat can still describe the previous device. Connecting
+        // with a rate the new device doesn't run at raises an NSException, which aborts the helper.
+        return try MicPipeline(hardware: input.inputFormat(forBus: 0))
     }
 
     private func configurationIsUsable() -> Bool {

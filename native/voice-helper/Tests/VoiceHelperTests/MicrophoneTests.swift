@@ -27,6 +27,24 @@ struct MicrophoneHardwareTests {
         }
     }
 
+    /// Fails only on a Mac with an input at a sample rate other than the default input's, such as
+    /// a microphone set to 44.1 kHz in Audio MIDI Setup.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
+    @MainActor func eachMicrophoneOpensAtItsOwnSampleRate() throws {
+        for device in try AudioInputDevices.readDevices() {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyNominalSampleRate, mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            var rate = Float64(0)
+            var size = UInt32(MemoryLayout.size(ofValue: rate))
+            try #require(AudioObjectGetPropertyData(device.id, &address, 0, nil, &size, &rate) == noErr)
+            let source = try MicSource(device: device, preference: device.microphone) { _ in }
+            defer { source.dispose() }
+            let engine = source.engine
+            #expect(engine.inputNode.outputFormat(forBus: 0).sampleRate == rate, "\(device.microphone.name)")
+        }
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
     @MainActor func aClosedMicrophoneHandsItsEngineToTheNextOneInsteadOfReleasingIt() throws {
         let device = try defaultMicrophone()
