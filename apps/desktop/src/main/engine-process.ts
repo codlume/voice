@@ -48,13 +48,11 @@ export function serveEngine<E extends Loadable, Work extends { id: number }, Res
     create,
     decodeWork,
     work,
-    notify,
   }: {
     name: string;
     create: (options: { modelPath: string }) => E;
     decodeWork: (data: unknown) => Option.Option<Work>;
     work: (engine: E, request: Work, signal: AbortSignal) => Promise<Result>;
-    notify?: (engine: E | undefined, data: unknown) => void;
   },
 ): void {
   let engine: E | undefined;
@@ -112,7 +110,6 @@ export function serveEngine<E extends Loadable, Work extends { id: number }, Res
     const job = request ? undefined : Option.getOrUndefined(decodeWork(data));
     if (request) lifecycle(request);
     else if (job) start(job);
-    else notify?.(engine, data);
   });
 }
 
@@ -148,10 +145,9 @@ export function forkUtility(
   };
 }
 
-type EngineProcess<Work, Result, Notice> = {
+type EngineProcess<Work, Result> = {
   load(): Promise<void>;
   run(request: (id: number) => Work, signal?: AbortSignal): Promise<Result>;
-  post(notice: Notice): void;
   dispose(): Promise<void>;
 };
 
@@ -163,7 +159,7 @@ type Call = {
 
 const anyResult = () => Option.some(undefined);
 
-export function createEngineProcess<Work, Result, Notice = never>({
+export function createEngineProcess<Work, Result>({
   name,
   stoppedMessage,
   modelPath,
@@ -177,7 +173,7 @@ export function createEngineProcess<Work, Result, Notice = never>({
   fork: ForkEngine;
   decodeResult: (result: unknown) => Option.Option<Result>;
   onLost: (message: string) => void;
-}): EngineProcess<Work, Result, Notice> {
+}): EngineProcess<Work, Result> {
   const calls = new Map<number, Call>();
   let nextId = 0;
   let lost: Error | undefined;
@@ -200,7 +196,7 @@ export function createEngineProcess<Work, Result, Notice = never>({
     port.kill();
   }
 
-  function post(message: Lifecycle | Work | Notice) {
+  function post(message: Lifecycle | Work) {
     try {
       port.postMessage(message);
     } catch {
@@ -269,9 +265,6 @@ export function createEngineProcess<Work, Result, Notice = never>({
   return {
     load: () => request((id) => ({ type: "load", id, modelPath }), anyResult),
     run: (build, signal) => request(build, decodeResult, signal),
-    post: (notice) => {
-      if (!lost && !disposal) post(notice);
-    },
     dispose: () =>
       (disposal ??= Promise.resolve().then(async () => {
         let timer: NodeJS.Timeout | undefined;

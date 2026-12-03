@@ -27,20 +27,14 @@ function fakeEngine() {
     modelPaths: [] as string[],
     loads: 0,
     disposes: 0,
-    busy: [] as number[],
     cleans: [] as Clean[],
   };
   const cleanStarted = deferred<Clean>();
-  const busied = deferred<number>();
   const create = ({ modelPath: path }: { modelPath: string }): CleanupEngine => {
     calls.modelPaths.push(path);
     return {
       async load() {
         calls.loads += 1;
-      },
-      keepGpuBusy(ms) {
-        calls.busy.push(ms);
-        busied.resolve(ms);
       },
       clean: (raw, cleanStyle, request) =>
         new Promise((resolve) => {
@@ -56,7 +50,6 @@ function fakeEngine() {
     calls,
     create,
     cleanStarted: cleanStarted.promise,
-    busied: busied.promise,
   };
 }
 
@@ -137,24 +130,6 @@ describe("cleanup engine process", () => {
       generateMs: 0,
     });
     expect(clean.request).not.toHaveProperty("budgetMs");
-  });
-
-  test("keepGpuBusy crosses to the engine, needs no reply, and is not sent once dispose starts", async () => {
-    const { proxy, engine, received } = connect();
-    await proxy.load();
-
-    proxy.keepGpuBusy(1000);
-    await expect(engine.busied).resolves.toBe(1000);
-    const disposing = proxy.dispose();
-    proxy.keepGpuBusy(1000);
-    await disposing;
-
-    expect(received.map((message) => (message as { type: string }).type)).toEqual([
-      "load",
-      "keepGpuBusy",
-      "dispose",
-    ]);
-    expect(engine.calls.busy).toEqual([1000]);
   });
 
   test("malformed messages are ignored at both ends", async () => {

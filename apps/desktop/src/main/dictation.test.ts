@@ -164,7 +164,6 @@ function harness(opts: Options = {}) {
   let transcribing: string | null = null;
   const detached = new Set<string>();
   const cleans: string[] = [];
-  const gpu: ("busy" | "idle")[] = [];
   const styles: CleanupStyle[] = [];
   const signals: AbortSignal[] = [];
   const budgets: number[] = [];
@@ -207,8 +206,6 @@ function harness(opts: Options = {}) {
     },
     cleanup: {
       loaded: () => opts.cleanupLoaded ?? true,
-      keepGpuBusy: () => gpu.push("busy"),
-      letGpuIdle: () => gpu.push("idle"),
       clean: (raw, style, { language, budgetMs, signal }) => {
         cleans.push(raw);
         languages.push(language);
@@ -287,7 +284,6 @@ function harness(opts: Options = {}) {
     commands,
     trace,
     cleans,
-    gpu,
     styles,
     signals,
     budgets,
@@ -1127,85 +1123,23 @@ describe("createDictation", () => {
     expect(h.styles).toStrictEqual([expected]);
   });
 
-  test("a release after the minimum hold keeps the GPU busy until the clean starts", async () => {
-    const h = harness();
-    const id = release(h, 800);
-    expect(h.gpu).toEqual(["busy"]);
-    expect(h.cleans).toEqual([]);
-    h.helper.transcript(id, "hey");
-    await flush();
-    expect(h.cleans).toEqual(["hey"]);
-    expect(h.gpu).toEqual(["busy"]);
-  });
-
-  test("a capture the helper stops on its own keeps the GPU busy", () => {
-    const h = harness();
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "capture.stopped", id, reason: "maxDuration" });
-    expect(h.gpu).toEqual(["busy"]);
-  });
-
-  test("a tap too short to transcribe leaves the GPU alone", () => {
-    const h = harness();
-    release(h, 100);
-    expect(h.gpu).toEqual([]);
-  });
-
-  test("an empty transcript lets the GPU idle at once", async () => {
-    const h = harness();
-    const id = release(h, 800);
-    h.helper.transcript(id, "  ");
-    await flush();
-    expect(h.cleans).toEqual([]);
-    expect(h.gpu).toEqual(["busy", "idle"]);
-    expect(h.latest()).toBeNull();
-  });
-
-  test("a failed transcription lets the GPU idle at once", () => {
-    const h = harness();
-    const id = release(h, 800);
-    h.dictation.onHelperEvent({ type: "transcript.failed", id, message: "decoder crashed" });
-    expect(h.gpu).toEqual(["busy", "idle"]);
-  });
-
-  test("an overdue transcription keeps the GPU busy", () => {
-    const h = harness();
-    const id = release(h, 800);
-    vi.advanceTimersByTime(TRANSCRIBE_TIMEOUT_MS);
-    expect(h.store.state.session).toEqual({ phase: "transcribing", id, overdue: true });
-    expect(h.gpu).toEqual(["busy"]);
-  });
-
   test.each<[string, Options]>([
     ["cleanup is off", { cleanupEnabled: false }],
     ["the model is not loaded", { cleanupLoaded: false }],
-  ])(
-    "a release leaves the GPU idle when %s, and the transcript is inserted raw",
-    async (_, opts) => {
-      const h = harness(opts);
-      const id = release(h, 800);
-      expect(h.gpu).toEqual([]);
-      h.helper.transcript(id, "hey");
-      await flush();
-      expect(h.cleans).toEqual([]);
-      expect(h.commands.at(-1)).toEqual({
-        type: "insert",
-        id,
-        text: "hey",
-        html: null,
-        keepOnClipboard: false,
-      });
-    },
-  );
+  ])("the transcript is inserted raw when %s", async (_, opts) => {
+    const h = harness(opts);
+    const id = release(h, 800);
+    h.helper.transcript(id, "hey");
+    await flush();
+    expect(h.cleans).toEqual([]);
+    expect(h.commands.at(-1)).toEqual({
+      type: "insert",
+      id,
+      text: "hey",
+      html: null,
+      keepOnClipboard: false,
+    });
+  });
 
   test("a dictation of only a trigger inserts the saved expansion without running cleanup", async () => {
     const expansion = "Best,\nAlex";
@@ -1410,7 +1344,6 @@ describe("createDictation", () => {
       detectLanguage.mockReturnValue("en");
       const h = harness({ dictationLanguage: "auto" });
       const id = release(h, 800);
-      expect(h.gpu).toEqual(["busy"]);
       h.helper.transcript(id, "send the report by friday");
       await flush();
       expect(detectLanguage.mock.calls).toEqual([["send the report by friday"]]);
@@ -1437,7 +1370,6 @@ describe("createDictation", () => {
         h.helper.transcript(id, raw);
         await flush();
         expect(h.cleans).toEqual([]);
-        expect(h.gpu).toEqual(["busy", "idle"]);
         expect(vi.mocked(cleanWithRules)).toHaveBeenLastCalledWith(
           raw,
           expect.anything(),
@@ -1533,7 +1465,6 @@ describe("createDictation", () => {
         styles: { personal: style },
       });
       const id = release(h, 800);
-      expect(h.gpu).toEqual([]);
       h.dictation.onHelperEvent(transcriptEvent(id, raw, target("com.apple.MobileSMS")));
       await flush();
       expect(h.cleans).toEqual([]);
@@ -1991,7 +1922,6 @@ describe("createDictation", () => {
     h.dictation.onHelperEvent({ type: "hotkey", action: "cancel", uptimeMs: null });
     expect(h.store.state.session).toEqual(idle);
     expect(h.commands.at(-1)).toEqual({ type: "capture.cancel", id });
-    expect(h.gpu.at(-1)).toBe("idle");
     h.helper.transcript(id, "never mind");
     expect(h.commands.filter((c) => c.type === "insert")).toEqual([]);
     expect(h.latest()).toBeNull();
@@ -2406,7 +2336,6 @@ describe("auto-apply after dictation", () => {
   ])("S1-mini cleans as before when %s", async (_, opts) => {
     const h = harness(opts);
     const id = release(h, 800);
-    expect(h.gpu).toEqual(["busy"]);
     h.helper.transcript(id, "hey");
     await flush();
     expect(h.transformRuns).toEqual([]);
@@ -2418,12 +2347,6 @@ describe("auto-apply after dictation", () => {
     const h = harness({ autoApply: POLISH_ID });
     await dictate(h, "hello");
     expect(h.warms()).toBe(1);
-  });
-
-  test("the GPU is not held for S1-mini while a transform will run", () => {
-    const h = harness({ autoApply: POLISH_ID });
-    release(h, 800);
-    expect(h.gpu).toEqual([]);
   });
 
   test("the auto-apply budget grows with the input and is capped", () => {

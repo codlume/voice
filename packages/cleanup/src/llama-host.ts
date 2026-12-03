@@ -26,7 +26,6 @@ export function llamaHost<E extends Opened>(open: () => Promise<E>, disposedMess
   return {
     load,
     serialize,
-    current: () => engine,
     withdrawal: (signal?: AbortSignal) =>
       signal ? AbortSignal.any([signal, disposal.signal]) : disposal.signal,
     dispose: () => {

@@ -43,7 +43,7 @@ import { uiText } from "./ui-text.ts";
 export type DictationOptions = {
   store: Store;
   send: (command: HelperCommand) => void;
-  cleanup: Pick<Cleanup, "clean" | "loaded" | "keepGpuBusy" | "letGpuIdle">;
+  cleanup: Pick<Cleanup, "clean" | "loaded">;
   transform: {
     model: Pick<TransformModel, "run" | "warm" | "onDisk">;
     remember: (value: Omit<LastTransform, "finishedAt">) => void;
@@ -172,9 +172,6 @@ function spokenLanguage({ language, detected }: Started): DictationLanguage {
   return detected ? (detected.language ?? "auto") : ASSUMED_UNTIL_DETECTED;
 }
 
-const cleansWithS1Mini = (state: Session) =>
-  state.phase === "cleaning" && state.work.kind === "style" && state.work.engine === "s1Mini";
-
 function insertDecision(outcome: Outcome) {
   if (outcome.kind === "inserted") return { method: outcome.method };
   if (outcome.kind !== "notInserted") return {};
@@ -228,14 +225,6 @@ export function createDictation(options: DictationOptions): Dictation {
       const overdue =
         state.phase === "transcribing" && before.phase === "transcribing" && state.overdue;
       if (state.phase !== before.phase || overdue) armWatchdog(state);
-      if (state.phase !== before.phase) {
-        const work = state.phase === "transcribing" ? workFor(state.id) : null;
-        if (work?.kind === "style" && work.engine === "s1Mini") {
-          cleanup.keepGpuBusy();
-        } else if (before.phase === "transcribing" && !cleansWithS1Mini(state)) {
-          cleanup.letGpuIdle();
-        }
-      }
     }
     for (const effect of effects) if (effect.type !== "send") run(effect);
     if (state.phase === "done" && (before.phase !== "done" || before.id !== state.id)) {
