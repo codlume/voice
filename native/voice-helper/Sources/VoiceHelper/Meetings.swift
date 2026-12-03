@@ -35,7 +35,6 @@ final class Meetings {
                microphone: Microphone?) {
         guard legs[id] == nil else { return output.log(.error, "meeting.start \(id) ignored: already recording") }
         let folder = URL(fileURLWithPath: dir)
-        // The app owns the folder. A start whose meeting was deleted before it arrived must not bring it back.
         guard (try? folder.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else {
             return output.emit(.meetingFailed(id: id, start: start, message: "the meeting folder is gone"))
         }

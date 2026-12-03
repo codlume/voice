@@ -147,7 +147,6 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   const lastStart = new Map<MeetingId, number>();
   let startsSent = 0;
   let recognizing = false;
-  /** The work queued for each meeting, so a slow effect on one never holds up another. */
   const lanes = new Map<MeetingId, Promise<unknown>>();
   let decisions: Promise<unknown> = Promise.resolve();
   function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
@@ -223,7 +222,6 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       return { meeting: stepped.meeting, mustPersist };
     });
     const { meeting, effects } = stepped;
-    // A delete ends the timers itself once the meeting is gone, so one that fails ends nothing.
     if (meeting !== null && meeting.status !== before?.status) statusChanged(id, before, meeting);
     let applied: Applied = meeting !== before || effects.length > 0 ? "changed" : "unchanged";
     for (const effect of effects) {
@@ -232,9 +230,9 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     return applied;
   }
 
-  function statusChanged(id: MeetingId, before: Meeting | null, after: Meeting | null) {
+  function statusChanged(id: MeetingId, before: Meeting | null, after: Meeting) {
     unwatch(id);
-    const recording = after?.status.kind === "recording";
+    const recording = after.status.kind === "recording";
     if (before?.status.kind === "recording" && !recording) {
       clearTimers(id);
       clearSilence(id);
@@ -398,8 +396,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     }
   }
 
-  /** Any start the helper answers after its meeting was deleted may have made the folder again. */
-  function removeAgain(id: MeetingId) {
+  function removeFolderOfDeleted(id: MeetingId) {
     if (lastStart.has(id)) background("delete", store.remove(id));
   }
 
@@ -708,7 +705,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           starts.delete(id);
           if (!meeting) {
             deps.send({ type: "meeting.cancel", id });
-            removeAgain(id);
+            removeFolderOfDeleted(id);
             return;
           }
           legStart.set(id, event.atMs);
@@ -725,7 +722,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           if (meeting && !answersLastStart(event)) return;
           starts.delete(id);
           if (!meeting) {
-            removeAgain(id);
+            removeFolderOfDeleted(id);
             return;
           }
           log(`meetings: ${id} capture failed (${event.message})`);

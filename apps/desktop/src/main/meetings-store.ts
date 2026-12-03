@@ -167,7 +167,7 @@ export function createMeetingsStore(options: {
     try {
       const found = await readJson(meetingFile(id));
       if (found === null) {
-        clearDir(id);
+        removeLeftovers(id);
         return;
       }
       const meeting = parseMeeting(found.meeting);
@@ -267,10 +267,6 @@ export function createMeetingsStore(options: {
     expiry.unref();
   }
 
-  /**
-   * Removing meeting.json is the delete. A folder without it is a delete still owed, finished here
-   * or by the next launch, off the queue so a slow or failed removal holds up nothing else.
-   */
   async function removeNow(id: MeetingId) {
     tombstones.add(id);
     try {
@@ -280,10 +276,10 @@ export function createMeetingsStore(options: {
       throw error;
     }
     if (meetings.delete(id)) publish([], [id]);
-    clearDir(id);
+    removeLeftovers(id);
   }
 
-  function clearDir(id: MeetingId) {
+  function removeLeftovers(id: MeetingId) {
     const cleared = rm(meetingDir(id), { recursive: true, force: true, maxRetries: 3 })
       .catch((error) => log(`meetings: ${id} left files behind (${String(error)})`))
       .finally(() => clearing.delete(cleared));

@@ -25,8 +25,7 @@ import type { HelperCommand, HelperEvent } from "./protocol.ts";
 
 const disk = vi.hoisted(() => ({
   nextAudioDelete: "works" as "works" | "throws" | "hangs",
-  /** The next removal of a whole meeting folder: removes only mic.pcm and throws, or never ends. */
-  nextFolderDelete: "works" as "works" | "partial" | "hangs",
+  nextFolderDelete: "works" as "works" | "removesMicThenThrows" | "hangs",
   onHang: () => {},
 }));
 
@@ -1219,7 +1218,7 @@ describe("meeting recorder", () => {
   test("a delete that fails part way still takes the meeting out, and the next launch deletes the rest", async () => {
     const h = harness();
     const id = await h.start();
-    disk.nextFolderDelete = "partial";
+    disk.nextFolderDelete = "removesMicThenThrows";
     await h.recorder.remove(id);
     await h.settle();
     expect(h.store.get(id)).toBeNull();
