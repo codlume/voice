@@ -48,6 +48,9 @@ export function step(action, from, to) {
   switch (action) {
     case "YouStart":
       return "you press Start meeting (tray, shortcut or hub)";
+    // Delete in the hub leads from every state to Removed, so the chart leaves it out.
+    case "YouDelete":
+      return null;
     case "HelperStarts":
       return "the helper opens the microphone and system audio";
     case "RecordingBegins":

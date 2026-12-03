@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import * as NodePath from "node:path";
 
@@ -23,11 +23,26 @@ import {
 import { createMeetingsStore } from "./meetings-store.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 
-const disk = vi.hoisted(() => ({ nextAudioDelete: "works" as "works" | "throws" | "hangs" }));
+const disk = vi.hoisted(() => ({
+  nextAudioDelete: "works" as "works" | "throws" | "hangs",
+  nextFolderDelete: "works" as "works" | "removesMicThenThrows" | "hangs",
+  onHang: () => {},
+}));
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs/promises")>();
-  const faultyRm: typeof real.rm = (path, options) => {
+  const meetingFolder = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const faultyRm: typeof real.rm = async (path, options) => {
+    const folderFault = disk.nextFolderDelete;
+    if (folderFault !== "works" && options?.recursive && meetingFolder.test(String(path))) {
+      disk.nextFolderDelete = "works";
+      if (folderFault === "hangs") {
+        disk.onHang();
+        return new Promise(() => {});
+      }
+      await real.rm(`${String(path)}/mic.pcm`, { force: true });
+      throw new Error("EBUSY");
+    }
     const fault = disk.nextAudioDelete;
     if (fault === "works" || !String(path).endsWith("mic.pcm")) return real.rm(path, options);
     disk.nextAudioDelete = "works";
@@ -60,6 +75,8 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.useRealTimers();
   disk.nextAudioDelete = "works";
+  disk.nextFolderDelete = "works";
+  disk.onHang = () => {};
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -1149,6 +1166,158 @@ describe("meeting recorder", () => {
     expect(h.sent.at(-1)).toEqual({ type: "meeting.cancel", id });
     await h.finalized(id, []);
     expect(h.store.get(id)).toBeNull();
+  });
+
+  test.each(["meeting.started", "meeting.failed"] as const)(
+    "a folder the helper makes for a start Stop ended goes when it answers with %s",
+    async (answer) => {
+      const h = harness();
+      const started = await h.recorder.start();
+      if (started.kind !== "ok") throw new Error("start refused");
+      const { id } = started;
+      await h.recorder.stop(id);
+      await h.settle();
+      expect(h.store.get(id)).toBeNull();
+      expect(existsSync(h.folder(id))).toBe(false);
+
+      await mkdir(h.folder(id));
+      await h.audio(id);
+      h.emit(
+        answer === "meeting.started"
+          ? { type: answer, id, atMs: 0, mic: "active", system: "active" }
+          : { type: answer, id, message: "no microphone" },
+      );
+      await h.settle();
+      expect(h.store.get(id)).toBeNull();
+      expect(existsSync(h.folder(id))).toBe(false);
+    },
+  );
+
+  test("a folder the last start makes after a delete goes, even when an older start answered first", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+    await h.recorder.remove(id);
+    await h.settle();
+    h.emit({ type: "meeting.failed", id, start: first, message: "no microphone" });
+    await h.settle();
+
+    await mkdir(h.folder(id));
+    await h.audio(id);
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: second,
+      atMs: 0,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    expect(existsSync(h.folder(id))).toBe(false);
+  });
+
+  test("a delete that fails part way still takes the meeting out, and the next launch deletes the rest", async () => {
+    const h = harness();
+    const id = await h.start();
+    disk.nextFolderDelete = "removesMicThenThrows";
+    await h.recorder.remove(id);
+    await h.settle();
+    expect(h.store.get(id)).toBeNull();
+    expect(h.sent.at(-1)).toEqual({ type: "meeting.cancel", id });
+
+    const next = harness();
+    await next.recorder.recover();
+    await next.settle();
+    expect(next.store.state().meetings).toEqual([]);
+    expect(existsSync(h.folder(id))).toBe(false);
+  });
+
+  test("a delete that cannot begin says so and leaves the meeting recording", async () => {
+    const h = harness();
+    const id = await h.start();
+    await readOnly(h.folder(id), async () => {
+      await expect(h.recorder.remove(id)).rejects.toThrow();
+    });
+    await h.settle();
+    expect(h.store.get(id)?.status.kind).toBe("recording");
+    expect(h.sentTypes()).not.toContain("meeting.cancel");
+    expect(await h.recorder.pause(id)).toEqual({ kind: "ok", id });
+
+    await h.recorder.remove(id);
+    await h.settle();
+    expect(h.store.get(id)).toBeNull();
+    expect(existsSync(h.folder(id))).toBe(false);
+  });
+
+  test("a discard that cannot delete says so and keeps asking", async () => {
+    const h = harness();
+    const id = await h.start();
+    await h.segment(id, "mic", 0, "Oops");
+    await h.recorder.stop(id);
+    await h.drained(id);
+    await readOnly(h.folder(id), async () => {
+      expect(await h.recorder.discard(id)).toEqual({
+        kind: "refused",
+        message: "Could not delete this meeting. Try again.",
+      });
+    });
+    expect(h.store.get(id)?.status).toEqual({ kind: "confirmingShort" });
+  });
+
+  test.each(["Delete", "Delete audio"] as const)(
+    "%s that hangs on one meeting does not hold up Pause on another",
+    async (what) => {
+      const h = harness();
+      const first = await h.start();
+      await h.segment(first, "mic", 0, TEN_WORDS);
+      await h.recorder.stop(first);
+      await h.drained(first);
+      h.emit({
+        type: "meeting.finalizeFailed",
+        id: first,
+        reason: "transcript",
+        message: "no model",
+      });
+      await h.settle();
+      const second = await h.start();
+
+      if (what === "Delete") {
+        disk.nextFolderDelete = "hangs";
+        void h.recorder.remove(first);
+      } else {
+        disk.nextAudioDelete = "hangs";
+        void h.recorder.deleteAudio(first);
+      }
+      expect(await h.recorder.pause(second)).toEqual({ kind: "ok", id: second });
+      expect(h.store.get(second)?.status).toEqual({ kind: "paused" });
+    },
+    2_000,
+  );
+
+  test("deletes a quit cuts off leave no folder without its meeting after the next launch", async () => {
+    const h = harness();
+    const kept = await finishedMeeting(h);
+    const started = await h.recorder.start();
+    if (started.kind !== "ok") throw new Error("start refused");
+    await h.recorder.stop(started.id);
+    await h.settle();
+    await mkdir(h.folder(started.id));
+    await h.audio(started.id);
+    const deleted = await finishedMeeting(h);
+    const hung = new Promise<void>((resolve) => {
+      disk.onHang = resolve;
+    });
+    disk.nextFolderDelete = "hangs";
+    void h.recorder.remove(deleted);
+    await hung;
+
+    const next = harness();
+    await next.recorder.recover();
+    await next.settle();
+    const folders = (await readdir(dir, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    expect(folders).toEqual([kept]);
+    expect(next.store.state().meetings.map(({ id }) => id)).toEqual([kept]);
   });
 
   test("a resume whose start times out stops the capture it asked for, even when it starts late", async () => {

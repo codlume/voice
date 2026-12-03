@@ -112,18 +112,19 @@ stateDiagram-v2
 - `RecordingMeansCapturing` holds. A meeting reads Recording only while the helper records. A `meeting.started` that answers an older start does not show Recording while the helper still opens the devices for the last start.
 - `OldAnswerNeverEndsNewStart` holds. An answer to an older `meeting.start` never ends a start you still want. After Resume, Pause and Resume again, a `meeting.failed` or a `meeting.lost` for the first Resume leaves the second Resume starting.
 - `AudioDeletedOnlyAfterFinal` breaks, by design. Audio starts going only after its final transcript is saved, except when you press Delete audio on the "final pass failed" notice. That keeps the live transcript only.
-- `VoiceKeepsUnfinishedAudio` holds. A quit, a crash, a relaunch or a failure never throws away audio that has no final transcript. Voice deletes such audio only after you press Delete audio, or after you end a resume of a finished meeting before it records. Each of those saves `deleting`, so a relaunch that finishes the delete finishes your request.
+- `VoiceKeepsUnfinishedAudio` holds. A quit, a crash, a relaunch or a failure never throws away audio that has no final transcript. Voice deletes such audio only after you delete the meeting (Delete, Discard, or Stop while it starts) or press Delete audio, or after you end a resume of a finished meeting before it records. Delete audio and the ended resume save `deleting`, so a relaunch that finishes the delete finishes your request.
 - `AudioGoneOnceFinal` holds. Once the final transcript is saved, any audio file still on disk is being deleted, or the next launch deletes it.
 - `EndedResumeDeletesItsFiles` holds. A resume of a finished meeting that ends before it records deletes the files that its start made, unless they hold audio kept for Try again (#456).
 - `NoStaleAppend` holds. A resume never adds to audio that already has its final transcript, unless the final pass failed and the audio is kept for Try again.
-- `PartialAudioIsOnlyDeleted` holds. Audio that a failed delete left part of is `deleting`, so Voice only deletes it.
+- `PartialAudioIsOnlyDeleted` holds. Audio that a failed delete left part of is `deleting`, or belongs to a deleted meeting, so Voice only deletes it.
 - `NoFinalPassOnPartialAudio` holds. No final pass runs over audio that a failed delete left part of, also after a quit while Resume deletes it (#451).
 - `RecordsOnlyIntoPresentAudio` holds. The helper records only while `meeting.json` says the audio is `present`.
 - `ReadyPresentOnlyForRetry` holds. A finished meeting keeps `present` audio only after a failed final pass, for Try again.
-- `FilesOnlyWhenPresent` holds. Audio files are on disk only while the audio is `present` or `deleting`, or while a delete runs.
+- `FilesOnlyWhenPresent` holds. A meeting's audio files are on disk only while its audio is `present` or `deleting`, or while a delete runs. `DeletedMeetingFilesGo` covers the files of a deleted meeting.
+- `DeletedMeetingFilesGo` holds. Files a deleted meeting leaves on disk are only ever being removed. Delete, Discard, Stop while a new meeting starts, and a start that fails each remove `meeting.json` first, which is the delete, then remove the folder on their own. Every launch removes a meeting folder that has no `meeting.json`. So the files outlive a delete or a launch only while their removal runs, and after a removal fails or a quit cuts it off, the next launch removes them. The helper can still make the folder for a start that Stop or Delete cancelled while that removal runs. Its answer removes the folder again, and if the helper exits instead, the next launch does. A removal of `meeting.json` that fails changes nothing, so the meeting stays as it was.
 - `RecoveryIdempotent` holds. Recovery run twice ends where recovery run once ends. A recovery whose delete fails or is cut off ends there on the next launch.
 - `StartEnds` holds. Voice never stays starting or resuming a meeting forever. The helper answers the start, or the 10 s start watchdog ends it. The helper answers each start before it reads the next, so an answer to an older start arrives first.
-- `StoppedMeetingFinishes` holds. A stopped meeting always reaches Ready or `Started by mistake?`, unless Voice keeps quitting. A live transcript that stops catching up moves on after 60 s, and a final pass that hangs fails after 20 min and offers Try again. Both watchdogs wait while the speech model loads.
+- `StoppedMeetingFinishes` holds. A stopped meeting always reaches Ready or `Started by mistake?`, or you delete it, unless Voice keeps quitting. A live transcript that stops catching up moves on after 60 s, and a final pass that hangs fails after 20 min and offers Try again. Both watchdogs wait while the speech model loads.
 - No state is a dead end. Every state has a way out, or is a finished or removed meeting. TLC's deadlock check proves it, so it has no rule in `meetings.cfg`.
 
 ## The `AudioDeletedOnlyAfterFinal` break
@@ -167,7 +168,7 @@ The delete of a finished meeting's audio waits for the answer to the last start 
 ## What the model leaves out
 
 - The summary and the title after the final pass, and resuming a meeting while it writes its summary.
-- Deleting a meeting from the list, retention expiry, and Discard sent by the API outside `Started by mistake?`.
+- Retention expiry, and Discard sent by the API outside `Started by mistake?`.
 - The silence prompt. Its 30 s stop is part of "the time limit ends it".
 - A meeting that records the microphone only, because system audio is denied or unavailable.
 - The echo gate and the voice detector. They decide which words reach the transcript, not which state the meeting is in. The `vv meeting` fixtures check them.
@@ -190,6 +191,7 @@ The delete of a finished meeting's audio waits for the answer to the last start 
 ## What the chart hides
 
 - A quit or crash in `Started by mistake?` or in Final pass. Both lead to "Catching up the live transcript", as from Paused.
+- Delete in the hub. It leads from every state to "Removed".
 
 The chart does not draw steps that stay in one state. These are:
 
@@ -198,6 +200,7 @@ The chart does not draw steps that stay in one state. These are:
 - A delete that ends while a cancelled start is unanswered, and a Resume refused for that reason. Both stay in "Ready, deleting audio".
 - The helper answering a cancelled start on a paused meeting, or on audio kept for Try again. The audio stays, and main stops a capture that started.
 - The helper answering an older start. Main drops the answer.
+- Removing a deleted meeting's folder, a removal that fails, the helper making the folder again for a start it had not answered, and a relaunch that removes what is left. All stay in "Removed".
 
 ## Regenerate
 

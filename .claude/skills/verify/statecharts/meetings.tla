@@ -3,6 +3,8 @@
 \* steps it, meeting-recorder.ts runs its effects, and the helper records into mic.pcm and system.pcm.
 \* meeting.json saves the meeting's audio state as one field: present, deleting or gone. Every delete
 \* saves deleting first, removes every audio file, then saves gone, and recovery runs that delete again.
+\* Deleting the whole meeting removes meeting.json first, then removes its folder on its own, and
+\* every launch removes a meeting folder that has no meeting.json.
 
 VARIABLES
     status,    \* the meeting's status; "resuming" and "reopening" are the code's starting from paused and from ready
@@ -10,9 +12,9 @@ VARIABLES
     late,      \* the last meeting.start is unanswered, the meeting no longer wants it, and it can make mic.pcm
     old,       \* an answer to an older meeting.start, one sent before the last, is still on its way
     intent,    \* you pressed Start or Resume and have not stopped or paused since
-    audio,     \* meeting.json's audio field: none (no meeting), present, deleting or gone
+    audio,     \* meeting.json's audio field: none (no meeting.json), present, deleting or gone
     files,     \* the audio files on disk: none, empty, audio, or part (a failed delete removed some)
-    removing,  \* a delete of every audio file is running (memory only)
+    removing,  \* a delete of every audio file, or the removal of a deleted meeting's folder, runs (memory only)
     after,     \* none, or resume: Resume waits for this delete, then starts new files
     final,     \* everything recorded has a final transcript saved
     failed,    \* finalPassFailed: the notice offers Try again and Delete audio
@@ -20,9 +22,10 @@ VARIABLES
     tray,      \* the tray item's label
     stale,     \* the helper began appending to audio that has its final transcript and no Try again
     stray,     \* a resume of a finished meeting ended and did not start deleting its files
-    cut        \* an answer to an older meeting.start ended a start you still wanted
+    cut,       \* an answer to an older meeting.start ended a start you still wanted
+    orphan     \* a delete or a launch left files without meeting.json and nothing removing them
 
-vars == <<status, helper, late, old, intent, audio, files, removing, after, final, failed, lost, tray, stale, stray, cut>>
+vars == <<status, helper, late, old, intent, audio, files, removing, after, final, failed, lost, tray, stale, stray, cut, orphan>>
 
 Live == {"recording", "paused"}
 Opening == {"starting", "resuming", "reopening"}
@@ -35,19 +38,22 @@ TrayFor(s) ==
     ELSE IF s \in Opening THEN "Starting meeting..."
     ELSE "Start meeting"
 
-\* Every step ends with this, after status', audio' and files' are set. byYou marks your own deletions.
-Seen(byYou) ==
+\* Every step ends with this, after status', audio', files' and removing' are set. byYou marks your
+\* own deletions, and launch marks a relaunch.
+Seen(byYou, launch) ==
     /\ tray' = TrayFor(status')
     /\ lost' = (lost \/ (files = "audio" /\ ~final' /\ ~byYou /\
                   ((audio = "present" /\ audio' \in {"deleting", "gone", "none"})
                    \/ (audio \in {"present", "gone"} /\ files' # "audio"))))
     /\ stale' = (stale \/ (~capturing /\ helper' = "capturing" /\ files = "audio" /\ final /\ ~failed))
     /\ stray' = (stray \/ (status = "reopening" /\ status' = "ready" /\ ~failed /\ audio' # "deleting"))
+    /\ orphan' = (orphan \/ ((launch \/ audio # "none") /\ audio' = "none" /\ files' # "none"
+                                /\ removing' # "running"))
 
 \* Every step except a relaunch ends with this. Main takes an answer to an older start in the
 \* step that makes old FALSE.
 Moved(byYou) ==
-    /\ Seen(byYou)
+    /\ Seen(byYou, FALSE)
     /\ cut' = (cut \/ (old /\ ~old' /\ status \in Opening /\ status' \in {"paused", "ready"}))
 
 \* Each meeting.start carries a new number, and the helper's answers to it repeat that number.
@@ -58,7 +64,7 @@ Init ==
     /\ status = "none" /\ helper = "idle" /\ late = FALSE /\ old = FALSE /\ intent = FALSE
     /\ audio = "none" /\ files = "none" /\ removing = "idle" /\ after = "none"
     /\ final = TRUE /\ failed = FALSE /\ lost = FALSE /\ tray = "Start meeting"
-    /\ stale = FALSE /\ stray = FALSE /\ cut = FALSE
+    /\ stale = FALSE /\ stray = FALSE /\ cut = FALSE /\ orphan = FALSE
 
 \* Tray Start meeting, the meeting shortcut, or the hub's Start meeting button.
 YouStart ==
@@ -82,20 +88,29 @@ RecordingBegins ==
     /\ UNCHANGED <<helper, late, old, intent, audio, files, removing, after, final, failed>>
     /\ Moved(FALSE)
 
-\* A new meeting that fails or is stopped before any audio is removed with its folder.
-StartFails ==
-    /\ status = "starting" /\ helper = "opening"
-    /\ status' = "gone" /\ helper' = "idle" /\ intent' = FALSE /\ audio' = "none" /\ files' = "none"
-    /\ final' = TRUE
-    /\ UNCHANGED <<late, old, removing, after, failed>>
+\* Deleting a whole meeting removes meeting.json, which is the delete, then removes its folder on its
+\* own. A removal of meeting.json that fails changes nothing, so the model has no step for it. The
+\* helper stops, and a start it has not answered stays late, so it can still make the folder.
+Delete(unanswered) ==
+    /\ status' = "gone" /\ audio' = "none" /\ final' = TRUE /\ removing' = "running" /\ after' = "none"
+    /\ helper' = "idle" /\ intent' = FALSE /\ late' = (late \/ unanswered)
+    /\ UNCHANGED <<old, files, failed>>
     /\ Moved(TRUE)
 
+\* A new meeting whose start fails is deleted. The helper answered the start.
+StartFails ==
+    /\ status = "starting" /\ helper = "opening"
+    /\ Delete(FALSE)
+
+\* Stop on a new meeting that is starting deletes it. A start watchdog that fires does the same.
 YouStopWhileStarting ==
     /\ status = "starting"
-    /\ status' = "gone" /\ helper' = "idle" /\ intent' = FALSE /\ audio' = "none" /\ files' = "none"
-    /\ final' = TRUE
-    /\ UNCHANGED <<late, old, removing, after, failed>>
-    /\ Moved(TRUE)
+    /\ Delete(helper = "opening")
+
+\* Delete in the hub, in any state.
+YouDelete ==
+    /\ status \notin {"none", "gone"}
+    /\ Delete(helper = "opening")
 
 \* You press Pause, or the helper loses the microphone or system audio.
 PauseOrLoss ==
@@ -177,23 +192,26 @@ YouPauseWhileResuming ==
     /\ status \in {"resuming", "reopening"}
     /\ Back(status, TRUE)
 
-\* The unwanted meeting.start makes its empty mic.pcm after all. The helper always answers a start,
-\* with meeting.started or meeting.failed, or exits; main answers each on a meeting it deletes with
-\* the delete again.
+\* The unwanted meeting.start makes its empty mic.pcm after all, also in the folder of a deleted
+\* meeting while its removal runs. The helper always answers a start, with meeting.started or
+\* meeting.failed, or exits; main answers each on a meeting it deletes with the delete again, and
+\* each on a deleted meeting with another removal of its folder. A helper that exits after it makes
+\* the file leaves it without another removal, and so does the answer to the last start when an
+\* answer to an older start came first and took that removal. Both end as a failed removal ends.
 LateFile ==
-    /\ late /\ audio # "none"
+    /\ late
     /\ late' = FALSE
     /\ files' = IF files = "none" THEN "empty" ELSE files
-    /\ removing' = IF audio = "deleting" THEN "running" ELSE removing
+    /\ removing' = IF audio \in {"deleting", "none"} THEN "running" ELSE removing
     /\ UNCHANGED <<status, helper, old, intent, audio, after, final, failed>>
     /\ Moved(FALSE)
 
 \* The unwanted start is answered without a file. A meeting still deleting deletes again, now that no
-\* start can make a file, so it can save gone.
+\* start can make a file, so it can save gone. A deleted meeting's folder is removed again.
 LateAnswer ==
     /\ late
     /\ late' = FALSE
-    /\ removing' = IF audio = "deleting" THEN "running" ELSE removing
+    /\ removing' = IF audio \in {"deleting", "none"} THEN "running" ELSE removing
     /\ UNCHANGED <<status, helper, old, intent, audio, files, after, final, failed>>
     /\ Moved(FALSE)
 
@@ -240,9 +258,7 @@ YouKeep ==
 
 YouDiscard ==
     /\ status = "confirming"
-    /\ status' = "gone" /\ audio' = "none" /\ files' = "none" /\ final' = TRUE
-    /\ UNCHANGED <<helper, late, old, intent, removing, after, failed>>
-    /\ Moved(TRUE)
+    /\ Delete(FALSE)
 
 \* One write saves the final transcript, ready, finalPassFailed null and audio deleting. Then the delete.
 FinalSaved ==
@@ -289,10 +305,11 @@ RecStatus(s, f) ==
       [] OTHER -> s
 
 \* Then it sends audioFound to each meeting whose audio is deleting, or gone with files on disk, and
-\* each deletes again. Returns <<audio, removing>>.
+\* each deletes again. A meeting recover() deletes, and a folder without meeting.json that the launch
+\* finds, are removed on their own. Returns <<audio, removing>>.
 RecAudio(s, a, f, fl) ==
     LET st == RecStatus(s, f) IN
-    IF st = "gone" THEN <<"none", "idle">>
+    IF st = "gone" THEN <<"none", IF f = "none" THEN "idle" ELSE "running">>
     ELSE IF s = "reopening" /\ st = "ready" /\ ~fl THEN <<"deleting", "running">>
     ELSE IF a = "deleting" \/ (a = "gone" /\ f # "none") THEN <<"deleting", "running">>
     ELSE <<a, "idle">>
@@ -300,25 +317,25 @@ RecAudio(s, a, f, fl) ==
 \* Voice quits or crashes, opens again, and runs recover().
 VoiceRestarts ==
     /\ \/ status \in Opening \cup Live \cup Finishing
-       \/ audio = "deleting" \/ (audio = "gone" /\ files # "none")
+       \/ audio = "deleting" \/ (audio \in {"gone", "none"} /\ files # "none")
        \/ removing = "running" \/ late
     /\ \E f \in (IF removing = "running" THEN CutOff(files) ELSE {files}) :
          LET st == RecStatus(status, f)
              ra == RecAudio(status, audio, f, failed) IN
          /\ status' = st
          /\ audio' = ra[1] /\ removing' = ra[2]
-         /\ files' = IF st = "gone" THEN "none" ELSE f
+         /\ files' = f
          /\ final' = IF st = "gone" THEN TRUE ELSE final
     /\ helper' = "idle" /\ late' = FALSE /\ old' = FALSE /\ intent' = FALSE /\ after' = "none"
     /\ UNCHANGED <<failed, cut>>
-    /\ Seen(FALSE)
+    /\ Seen(FALSE, TRUE)
 
 Done ==
     /\ status \in {"ready", "gone"}
     /\ UNCHANGED vars
 
 Next ==
-    \/ YouStart \/ HelperStarts \/ RecordingBegins \/ StartFails \/ YouStopWhileStarting
+    \/ YouStart \/ HelperStarts \/ RecordingBegins \/ StartFails \/ YouStopWhileStarting \/ YouDelete
     \/ PauseOrLoss \/ YouResumeAppend \/ YouResumeFresh \/ YouResumeAfterDelete
     \/ AudioDeleted \/ DeleteFails \/ ResumeFails \/ YouPauseWhileResuming \/ LateFile \/ LateAnswer
     \/ OldAnswer
@@ -364,7 +381,7 @@ EndedResumeDeletesItsFiles == ~stray
 NoStaleAppend == ~stale
 
 \* Audio that a failed delete left part of only waits to be deleted.
-PartialAudioIsOnlyDeleted == files = "part" => audio = "deleting"
+PartialAudioIsOnlyDeleted == files = "part" => audio \in {"deleting", "none"}
 
 \* No final pass runs over audio that a failed delete left part of.
 NoFinalPassOnPartialAudio == status \in {"finalizing", "draining"} => files # "part"
@@ -375,21 +392,26 @@ RecordsOnlyIntoPresentAudio == helper # "idle" => audio = "present"
 \* A finished meeting keeps present audio only for Try again.
 ReadyPresentOnlyForRetry == (status = "ready" /\ audio = "present") => failed
 
-\* Audio files are on disk only while meeting.json says present or deleting, or a delete runs.
-FilesOnlyWhenPresent == files # "none" => (audio \in {"present", "deleting"} \/ removing = "running")
+\* A meeting's audio files are on disk only while meeting.json says present or deleting, or a delete runs.
+FilesOnlyWhenPresent ==
+    (files # "none" /\ audio # "none") => (audio \in {"present", "deleting"} \/ removing = "running")
+
+\* Files a deleted meeting leaves on disk are only ever being removed. Each delete and each launch
+\* that leaves them starts removing them, so they wait for the next launch only after a removal fails.
+DeletedMeetingFilesGo == ~orphan
 
 StartEnds == status \in Opening ~> status \notin Opening
 
-\* A stopped meeting always reaches ready or Started by mistake?, unless Voice keeps quitting.
+\* A stopped meeting always reaches ready or Started by mistake?, or you delete it, unless Voice keeps quitting.
 StoppedMeetingFinishes ==
     <>[][~VoiceRestarts]_vars =>
-        (status \in {"finishing", "draining", "finalizing"} ~> status \in {"ready", "confirming"})
+        (status \in {"finishing", "draining", "finalizing"} ~> status \in {"ready", "confirming", "gone"})
 
 \* Recovery as a function of what is on disk, then its delete succeeding or failing.
 Saved == [s |-> status, a |-> audio, f |-> files, fl |-> failed]
 RecOnce(p) ==
     LET st == RecStatus(p.s, p.f) ra == RecAudio(p.s, p.a, p.f, p.fl) IN
-    [s |-> st, a |-> ra[1], f |-> IF st = "gone" THEN "none" ELSE p.f, fl |-> p.fl, r |-> ra[2]]
+    [s |-> st, a |-> ra[1], f |-> p.f, fl |-> p.fl, r |-> ra[2]]
 Deleted(q) ==
     IF q.r = "running"
       THEN [s |-> q.s, a |-> IF q.a = "deleting" THEN "gone" ELSE q.a, f |-> "none", fl |-> q.fl]
