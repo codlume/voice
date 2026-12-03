@@ -2,7 +2,7 @@ import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import * as NodePath from "node:path";
 
-import { WRITING_STYLES, type WritingStyle } from "@voice/cleanup/style";
+import type { WritingStyle } from "@voice/cleanup/style";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { DEFAULT_SETTINGS, type Settings } from "../shared/api.ts";
@@ -192,12 +192,12 @@ describe("parseSettings", () => {
     );
   });
 
-  test.each(WRITING_STYLES)("seeds every category from a saved %j style", (style) => {
-    expect(parseSettings({ cleanup: { enabled: false, style } }).cleanup).toEqual({
+  test("ignores the unreleased cleanup.style key and keeps migrating the legacy styling", () => {
+    expect(parseSettings({ cleanup: { enabled: false, style: "casual" } }).cleanup).toEqual({
+      ...DEFAULT_SETTINGS.cleanup,
       enabled: false,
-      styles: everywhere(style),
-      assignments: [],
     });
+    expect(stylesOf({ style: "formal", styling: "casual" })).toEqual(everywhere("veryCasual"));
   });
 
   test.each([
@@ -213,19 +213,17 @@ describe("parseSettings", () => {
     });
   });
 
-  test("a saved style wins over the legacy styling, which fills in for an invalid one", () => {
-    expect(stylesOf({ style: "casual", styling: "casual" })).toEqual(everywhere("casual"));
-    expect(stylesOf({ style: "shouty", styling: "semi-casual" })).toEqual(everywhere("casual"));
-    expect(stylesOf({ style: "shouty", styling: "shouty" })).toEqual(PERSONAL_CASUAL_REST_FORMAL);
+  test("an invalid legacy styling falls back to each category's default", () => {
+    expect(stylesOf({ styling: "shouty" })).toEqual(PERSONAL_CASUAL_REST_FORMAL);
   });
 
-  test("saved styles win over style and styling, and an invalid one takes its own default", () => {
+  test("saved styles win over styling, and an invalid one takes its own default", () => {
     const saved = { personal: "formal", work: "veryCasual", email: "casual", other: "casual" };
-    expect(stylesOf({ styles: saved, style: "formal", styling: "casual" })).toEqual(saved);
+    expect(stylesOf({ styles: saved, styling: "casual" })).toEqual(saved);
     expect(
       stylesOf({
         styles: { personal: "shouty", work: 3, email: "veryCasual" },
-        style: "veryCasual",
+        styling: "casual",
       }),
     ).toEqual({ personal: "casual", work: "formal", email: "veryCasual", other: "formal" });
   });
@@ -834,7 +832,7 @@ describe("load and save", () => {
 
   test.each([
     [{ styling: "casual" }, "veryCasual"],
-    [{ style: "casual" }, "casual"],
+    [{ style: "formal", styling: "casual" }, "veryCasual"],
   ] as const)("a file with %j saves %j styles and no legacy key", async (legacy, style) => {
     const file = NodePath.join(dir, "settings.json");
     await writeFile(file, JSON.stringify({ cleanup: { enabled: true, ...legacy } }));
@@ -1077,7 +1075,7 @@ describe("load and save", () => {
 
   test("a save of another setting leaves a legacy cleanup shape for the save that changes it", async () => {
     const file = NodePath.join(dir, "settings.json");
-    const legacy = { enabled: true, style: "casual" };
+    const legacy = { enabled: true, styling: "semi-casual" };
     await writeFile(file, JSON.stringify({ cleanup: legacy }));
     const store = openSettings(file);
     const next = applyPatch(store.settings, { theme: "dark" });

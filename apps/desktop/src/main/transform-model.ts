@@ -45,7 +45,6 @@ export type TransformModule = Pick<
 
 type TransformModelOptions = {
   modelsDir: string;
-  baseUrl?: string | undefined;
   keepLoaded: () => boolean;
   onStatus: (status: ModelStatus) => void;
   log: (message: string) => void;
@@ -203,7 +202,6 @@ export function createTransformModel(options: TransformModelOptions): TransformM
       const path = await downloadModel({
         dir: options.modelsDir,
         source,
-        baseUrl: options.baseUrl,
         onProgress: (progress) => {
           if (state.phase === "downloading" && state.controller === controller) {
             void set({ ...state, progress });
