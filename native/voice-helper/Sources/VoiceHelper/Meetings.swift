@@ -6,6 +6,7 @@ final class Meetings {
     private let output: Output
     private let devices: AudioInputDevices
     private let source: MeetingAudioSource
+    private let hardware: MeetingHardware
     private let decode: MeetingTranscription.Decode
     private let newDetector: MeetingTranscription.NewDetector
     private let isDictating: () -> Bool
@@ -18,10 +19,11 @@ final class Meetings {
 
     init(output: Output, devices: AudioInputDevices, source: MeetingAudioSource, decode: @escaping MeetingTranscription.Decode,
          newDetector: @escaping MeetingTranscription.NewDetector, finalPass: MeetingFinalPass, isDictating: @escaping () -> Bool,
-         isCapturingDictation: @escaping () -> Bool) {
+         isCapturingDictation: @escaping () -> Bool, hardware: MeetingHardware = .mac) {
         self.output = output
         self.devices = devices
         self.source = source
+        self.hardware = hardware
         self.decode = decode
         self.newDetector = newDetector
         self.finalPass = finalPass
@@ -29,7 +31,8 @@ final class Meetings {
         self.isCapturingDictation = isCapturingDictation
     }
 
-    func start(id: String, dir: String, baseMs: Double, fromMs: MeetingCursor, language: DictationLanguage, microphone: Microphone?) {
+    func start(id: String, start: Int, dir: String, baseMs: Double, fromMs: MeetingCursor, language: DictationLanguage,
+               microphone: Microphone?) {
         guard legs[id] == nil else { return output.log(.error, "meeting.start \(id) ignored: already recording") }
         let folder = URL(fileURLWithPath: dir)
         let job = job(id: id, dir: folder, baseMs: baseMs, fromMs: fromMs, language: language)
@@ -37,22 +40,24 @@ final class Meetings {
                                  isCapturingDictation: isCapturingDictation, onFailed: { [weak self, output] message in
             self?.legs[id] = nil
             job.drain()
-            output.emit(.meetingFailed(id: id, message: message))
+            output.emit(.meetingFailed(id: id, start: start, message: message))
         }, onLost: { [weak self, output] loss in
             self?.legs[id] = nil
             job.drain()
-            output.emit(.meetingLost(id: id, source: loss.source, reason: loss.reason))
-        })
+            output.emit(.meetingLost(id: id, start: start, source: loss.source, reason: loss.reason))
+        }, hardware: hardware)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let states = try leg.start()
             legs[id] = leg
             job.record(states.system == .active ? [.mic, .system] : [.mic])
-            output.emit(.meetingStarted(id: id, atMs: baseMs + PcmFile.milliseconds(leg.startFrames), mic: states.mic, system: states.system))
+            output.emit(.meetingStarted(id: id, start: start, atMs: baseMs + PcmFile.milliseconds(leg.startFrames), mic: states.mic,
+                                        system: states.system))
         } catch {
             leg.stop()
             job.drain()
-            output.emit(.meetingFailed(id: id, message: (error as? CaptureError)?.message ?? error.localizedDescription))
+            let message = (error as? CaptureError)?.message ?? error.localizedDescription
+            output.emit(.meetingFailed(id: id, start: start, message: message))
         }
     }
 

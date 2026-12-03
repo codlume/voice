@@ -82,6 +82,13 @@ async function meetingWritesFail(folder: string, work: () => Promise<void>) {
   }
 }
 
+type StartAnswer = Extract<HelperEvent, { start: number }>;
+type Unnumbered<Answer> = Answer extends unknown ? Omit<Answer, "start"> : never;
+/** An answer to a `meeting.start` is for the last one sent for its meeting unless it names one. */
+type Emitted =
+  | Exclude<HelperEvent, StartAnswer>
+  | (Unnumbered<StartAnswer> & { start?: number | undefined });
+
 function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
   let clock = START;
   const store = createMeetingsStore({ dir, log: () => {}, onChange: () => {}, now: () => clock });
@@ -128,8 +135,17 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
     setHelperRunning(running: boolean) {
       helperRunning = running;
     },
-    emit(event: HelperEvent) {
-      recorder.onHelperEvent(event);
+    emit(event: Emitted) {
+      if (
+        event.type !== "meeting.started" &&
+        event.type !== "meeting.failed" &&
+        event.type !== "meeting.lost"
+      ) {
+        recorder.onHelperEvent(event);
+        return;
+      }
+      const last = h.starts().findLast(({ id }) => id === event.id);
+      recorder.onHelperEvent({ ...event, start: event.start ?? last?.start ?? 0 });
     },
     async restartHelper() {
       helperRunning = false;
@@ -147,6 +163,7 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
       }
     },
     sentTypes: () => sent.map(({ type }) => type),
+    starts: () => sent.filter((command) => command.type === "meeting.start"),
     folder: (id: MeetingId) => NodePath.join(dir, id),
     async onDisk(id: MeetingId): Promise<Meeting> {
       const text = await readFile(NodePath.join(dir, id, "meeting.json"), "utf8");
@@ -195,6 +212,24 @@ async function finishedMeeting(h: ReturnType<typeof harness>) {
   return id;
 }
 
+/** A paused meeting after Resume, Pause, Resume: the helper has answered neither start. */
+async function resumedTwice(h: ReturnType<typeof harness>) {
+  const id = await h.start();
+  await h.segment(id, "mic", 0, TEN_WORDS);
+  await h.recorder.pause(id);
+  await h.drained(id);
+  await h.recorder.resume(id);
+  await h.settle();
+  await h.recorder.pause(id);
+  await h.settle();
+  await h.recorder.resume(id);
+  await h.settle();
+  const [, first, second] = h.starts();
+  if (!first || !second) throw new Error("expected a meeting.start for each resume");
+  expect(h.store.get(id)?.status).toEqual({ kind: "starting", from: "paused" });
+  return { id, first: first.start, second: second.start };
+}
+
 const audioFilesIn = (folder: string) =>
   AUDIO.filter((name) => existsSync(NodePath.join(folder, name)));
 
@@ -237,6 +272,7 @@ describe("meeting recorder", () => {
     expect(h.sent[0]).toEqual({
       type: "meeting.start",
       id,
+      start: 1,
       dir: h.folder(id),
       baseMs: 0,
       fromMs: { mic: 0, system: 0 },
@@ -1138,6 +1174,130 @@ describe("meeting recorder", () => {
     await h.settle();
     expect(h.store.get(id)?.status).toEqual({ kind: "paused" });
     expect(h.sent.at(-1)).toEqual({ type: "meeting.stop", id });
+  });
+
+  test("a quick pause and resume waits for its own start, not the one the pause ended", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+    const sent = h.sentTypes();
+
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: first,
+      atMs: 100,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    expect(h.store.get(id)?.status).toEqual({ kind: "starting", from: "paused" });
+    expect(h.sentTypes()).toEqual(sent);
+
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: second,
+      atMs: 100,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    expect(h.store.get(id)?.status.kind).toBe("recording");
+    expect(h.sentTypes()).toEqual(sent);
+  });
+
+  test("a start that fails after a quick pause and resume does not end the resume", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+
+    h.emit({ type: "meeting.failed", id, start: first, message: "the microphone was busy" });
+    await h.settle();
+    expect(h.store.get(id)?.status).toEqual({ kind: "starting", from: "paused" });
+    expect(h.sent.at(-1)).toMatchObject({ type: "meeting.start", id });
+    expect(h.notices).not.toContain("resumeFailed");
+
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: second,
+      atMs: 100,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    expect(h.store.get(id)?.status.kind).toBe("recording");
+    expect(h.sent.at(-1)).toMatchObject({ type: "meeting.start", id });
+  });
+
+  test("audio lost by a start a quick pause ended does not pause the resume that records", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+    h.emit({
+      type: "meeting.started",
+      id,
+      start: second,
+      atMs: 100,
+      mic: "active",
+      system: "active",
+    });
+    await h.settle();
+    const transcript = await h.store.transcript(id);
+
+    h.emit({ type: "meeting.lost", id, start: first, source: "mic", reason: "device" });
+    await h.settle();
+    expect(h.store.get(id)?.status.kind).toBe("recording");
+    expect(h.notices).not.toContain("captureLost");
+    expect(await h.store.transcript(id)).toEqual(transcript);
+  });
+
+  test("an answer that lands while the next resume is still being sent is not taken for that resume's", async () => {
+    let whileSending: (() => void) | null = null;
+    const h = harness({
+      capture: () => {
+        whileSending?.();
+        whileSending = null;
+        return { language: "en", microphone: null };
+      },
+    });
+    const id = await h.start();
+    await h.recorder.pause(id);
+    await h.drained(id);
+    await h.recorder.resume(id);
+    await h.settle();
+    await h.recorder.pause(id);
+    await h.settle();
+    const first = h.starts().at(-1)?.start;
+    whileSending = () =>
+      h.emit({ type: "meeting.failed", id, start: first, message: "the microphone was busy" });
+
+    await h.recorder.resume(id);
+    await h.settle();
+    expect(h.starts()).toHaveLength(3);
+    expect(h.store.get(id)?.status).toEqual({ kind: "starting", from: "paused" });
+    expect(h.sent.at(-1)).toMatchObject({ type: "meeting.start", id });
+    expect(h.notices).not.toContain("resumeFailed");
+  });
+
+  test("an answer to a start a quick pause ended does not count as the answer the audio delete waits for", async () => {
+    const h = harness();
+    const { id, first, second } = await resumedTwice(h);
+    expect(await h.recorder.stop(id)).toEqual({ kind: "ok", id });
+    await h.settle();
+    h.emit({ type: "meeting.failed", id, start: first, message: "the microphone was busy" });
+    await h.finish(id);
+    expect(h.store.get(id)).toMatchObject({
+      status: { kind: "ready" },
+      audio: { kind: "deleting" },
+    });
+
+    await writeFile(NodePath.join(h.folder(id), "mic.pcm"), "");
+    h.emit({ type: "meeting.failed", id, start: second, message: "the microphone was busy" });
+    await h.settle();
+    expect(audioFilesIn(h.folder(id))).toEqual([]);
+    expect(await h.onDisk(id)).toMatchObject({
+      status: { kind: "ready" },
+      audio: { kind: "gone" },
+    });
   });
 
   test("a start whose meeting was given up on is cancelled when it comes back", async () => {

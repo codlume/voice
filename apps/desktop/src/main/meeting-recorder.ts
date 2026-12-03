@@ -127,6 +127,9 @@ type Watchdog = { watch: Watch; timer: NodeJS.Timeout | null };
 
 type Applied = "unchanged" | "changed" | "failed";
 
+/** A helper event that answers one `meeting.start`. */
+type StartAnswer = Extract<HelperEvent, { start: number }>;
+
 export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorder {
   const { store, log } = deps;
   const now = deps.now ?? Date.now;
@@ -139,6 +142,9 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   const heardWhole = new Set<MeetingId>();
   /** Meetings with a `meeting.start` the helper has not answered, which can still make files. */
   const starts = new Set<MeetingId>();
+  /** The `start` of the last `meeting.start` sent for each meeting. */
+  const lastStart = new Map<MeetingId, number>();
+  let startsSent = 0;
   let recognizing = false;
   let queue: Promise<unknown> = Promise.resolve();
   let decisions: Promise<unknown> = Promise.resolve();
@@ -171,10 +177,26 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   const folder = (id: MeetingId) => NodePath.join(deps.dir, id);
   const config = () => store.state().settings;
 
-  function dispatch(id: MeetingId, event: MeetingEvent): Promise<Applied> {
-    const next = queue.then(() => apply(id, event));
+  function dispatch(
+    id: MeetingId,
+    event: MeetingEvent,
+    wanted: () => boolean = () => true,
+  ): Promise<Applied> {
+    const next = queue.then(() => (wanted() ? apply(id, event) : "unchanged"));
     queue = next.catch((error) => log(`meetings: ${event.type} failed (${String(error)})`));
     return next;
+  }
+
+  const answersLastStart = (answer: StartAnswer) =>
+    lastStart.get(answer.id as MeetingId) === answer.start;
+
+  /**
+   * Passes on what a helper answer means for its meeting. A resume queued before the answer came
+   * sends its start first, so the answer is checked again when its turn comes.
+   */
+  function answered(answer: StartAnswer, event: MeetingEvent) {
+    const still = () => answersLastStart(answer);
+    background(answer.type, dispatch(answer.id as MeetingId, event, still));
   }
 
   async function apply(id: MeetingId, event: MeetingEvent): Promise<Applied> {
@@ -242,17 +264,21 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
             { mode: 0o600 },
           );
         }
+        const fromMs = await cursor(id);
+        startsSent += 1;
         const sent = deps.send({
           type: "meeting.start",
           id,
+          start: startsSent,
           dir: folder(id),
           baseMs,
-          fromMs: await cursor(id),
+          fromMs,
           language,
           microphone,
         });
         if (sent) {
           starts.add(id);
+          lastStart.set(id, startsSent);
         } else {
           const message = uiText("meetingReconnecting");
           background("start", dispatch(id, { type: "captureFailed", leg: effect.leg, message }));
@@ -353,6 +379,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         clearSilence(id);
         unwatch(id);
         legStart.delete(id);
+        lastStart.delete(id);
         forgetLive(id);
         deps.send({ type: "meeting.cancel", id });
         await store.remove(id);
@@ -654,19 +681,17 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         case "meeting.lost": {
           const id = event.id as MeetingId;
           const meeting = store.get(id);
-          if (!meeting) return;
+          if (!meeting || !answersLastStart(event)) return;
           const loss = { source: event.source, reason: event.reason };
           log(`meetings: ${id} lost ${loss.source} audio (${loss.reason})`);
-          background(
-            event.type,
-            dispatch(id, { type: "captureLost", leg: meeting.spans.length, loss }),
-          );
+          answered(event, { type: "captureLost", leg: meeting.spans.length, loss });
           return;
         }
         case "meeting.started": {
           const id = event.id as MeetingId;
-          starts.delete(id);
           const meeting = store.get(id);
+          if (meeting && !answersLastStart(event)) return;
+          starts.delete(id);
           if (!meeting) {
             deps.send({ type: "meeting.cancel", id });
             return;
@@ -674,24 +699,20 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           legStart.set(id, event.atMs);
           heardWhole.delete(id);
           const leg = meeting.spans.length;
-          background(event.type, dispatch(id, { type: "captureStarted", leg }));
+          answered(event, { type: "captureStarted", leg });
           const reason = systemAudioMissing(event.system);
-          if (reason !== null) {
-            background(event.type, dispatch(id, { type: "systemAudioMissing", leg, reason }));
-          }
+          if (reason !== null) answered(event, { type: "systemAudioMissing", leg, reason });
           return;
         }
         case "meeting.failed": {
           const id = event.id as MeetingId;
-          starts.delete(id);
           const meeting = store.get(id);
+          if (meeting && !answersLastStart(event)) return;
+          starts.delete(id);
           if (!meeting) return;
           log(`meetings: ${id} capture failed (${event.message})`);
-          const failed = { type: "captureFailed", leg: meeting.spans.length } as const;
-          background(
-            event.type,
-            dispatch(id, { ...failed, message: uiText("meetingStartFailed") }),
-          );
+          const message = uiText("meetingStartFailed");
+          answered(event, { type: "captureFailed", leg: meeting.spans.length, message });
           return;
         }
         case "meeting.segment": {

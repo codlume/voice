@@ -82,6 +82,8 @@ export function step(action, from, to) {
     case "LateFile":
     case "LateAnswer":
       return "the helper answers the cancelled start, so Voice deletes again";
+    case "OldAnswer":
+      return "the helper answers an older start, and Voice ignores it";
     case "YouStop":
       return from.status === "recording" ? stopOrLimit : `you press Stop, or ${restart}`;
     case "TimeLimit":

@@ -4,7 +4,7 @@ import VoiceHelperCore
 import os
 @testable import VoiceHelper
 
-private final class FakeMic: MeetingMic {
+final class FakeMic: MeetingMic {
     private var sink: ((AudioChunk) -> Void)?
     private(set) var running = false
 
@@ -21,7 +21,7 @@ private final class FakeMic: MeetingMic {
     func dispose() { running = false }
 }
 
-private final class FakeTap: MeetingTap {
+final class FakeTap: MeetingTap {
     private var sink: ((AudioChunk) -> Void)?
     private var heldFrom = DispatchTime.now()
     private(set) var formatChanged: () -> Void = {}
@@ -48,7 +48,7 @@ private final class FakeTap: MeetingTap {
     }
 }
 
-private final class FakeWriter: MeetingAudioWriter {
+final class FakeWriter: MeetingAudioWriter {
     private(set) var samples: [Float] = []
     private(set) var flushedFrames = 0
     var diskIsFull = false
@@ -139,6 +139,22 @@ private final class Leg {
         #expect(leg.taps.count == 1, "a leg that ended opens no new tap")
         #expect(leg.runningTaps == 0)
         #expect(!leg.mic.running)
+    }
+
+    @Test func aStoppedLegReportsNoFailureOrLoss() throws {
+        let leg = Leg()
+        defer { leg.end() }
+        _ = try leg.capture.start()
+        leg.writers.values.forEach { $0.diskIsFull = true }
+
+        leg.capture.stop()
+        leg.mic.deliver(.marked, at: .now())
+        leg.taps[0].formatChanged()
+        leg.changeMicDevice()
+
+        #expect(leg.failures.isEmpty, "the tap's last chunk met a full disk after the stop")
+        #expect(leg.losses.isEmpty)
+        #expect(leg.taps.count == 1)
     }
 
     @Test func aTapRecreatedFourTimesInARowEndsTheLeg() throws {
