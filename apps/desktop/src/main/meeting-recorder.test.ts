@@ -82,6 +82,13 @@ async function meetingWritesFail(folder: string, work: () => Promise<void>) {
   }
 }
 
+type StartAnswer = Extract<HelperEvent, { start: number }>;
+type Unnumbered<Answer> = Answer extends unknown ? Omit<Answer, "start"> : never;
+/** An answer to a `meeting.start` is for the last one sent for its meeting unless it names one. */
+type Emitted =
+  | Exclude<HelperEvent, StartAnswer>
+  | (Unnumbered<StartAnswer> & { start?: number | undefined });
+
 function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
   let clock = START;
   const store = createMeetingsStore({ dir, log: () => {}, onChange: () => {}, now: () => clock });
@@ -128,8 +135,17 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
     setHelperRunning(running: boolean) {
       helperRunning = running;
     },
-    emit(event: HelperEvent) {
-      recorder.onHelperEvent(event);
+    emit(event: Emitted) {
+      if (
+        event.type !== "meeting.started" &&
+        event.type !== "meeting.failed" &&
+        event.type !== "meeting.lost"
+      ) {
+        recorder.onHelperEvent(event);
+        return;
+      }
+      const last = h.starts().findLast(({ id }) => id === event.id);
+      recorder.onHelperEvent({ ...event, start: event.start ?? last?.start ?? 0 });
     },
     async restartHelper() {
       helperRunning = false;
@@ -256,6 +272,7 @@ describe("meeting recorder", () => {
     expect(h.sent[0]).toEqual({
       type: "meeting.start",
       id,
+      start: 1,
       dir: h.folder(id),
       baseMs: 0,
       fromMs: { mic: 0, system: 0 },
@@ -1234,10 +1251,11 @@ describe("meeting recorder", () => {
   });
 
   test("an answer that lands while the next resume is still being sent is not taken for that resume's", async () => {
-    let beforeStart = () => {};
+    let whileSending: (() => void) | null = null;
     const h = harness({
       capture: () => {
-        beforeStart();
+        whileSending?.();
+        whileSending = null;
         return { language: "en", microphone: null };
       },
     });
@@ -1249,10 +1267,8 @@ describe("meeting recorder", () => {
     await h.recorder.pause(id);
     await h.settle();
     const first = h.starts().at(-1)?.start;
-    beforeStart = () => {
-      beforeStart = () => {};
+    whileSending = () =>
       h.emit({ type: "meeting.failed", id, start: first, message: "the microphone was busy" });
-    };
 
     await h.recorder.resume(id);
     await h.settle();

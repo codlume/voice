@@ -147,8 +147,8 @@ final class Helper {
             installedApps.list()
         case .iconsRender(let id, let paths):
             installedApps.renderIcons(id: id, paths: paths)
-        case .meetingStart(let id, let dir, let baseMs, let fromMs, let language, let microphone):
-            meetings.start(id: id, dir: dir, baseMs: baseMs, fromMs: fromMs, language: language, microphone: microphone)
+        case .meetingStart(let id, let start, let dir, let baseMs, let fromMs, let language, let microphone):
+            meetings.start(id: id, start: start, dir: dir, baseMs: baseMs, fromMs: fromMs, language: language, microphone: microphone)
         case .meetingStop(let id):
             meetings.stop(id: id)
         case .meetingCancel(let id):

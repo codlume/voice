@@ -67,8 +67,8 @@ private final class Harness {
 
     var dir: URL { root.appendingPathComponent("m1") }
 
-    func start(baseMs: Double = 0, from: MeetingCursor = MeetingCursor(mic: 0, system: 0)) {
-        meetings.start(id: "m1", dir: dir.path, baseMs: baseMs, fromMs: from, language: .en, microphone: nil)
+    func start(_ start: Int = 1, baseMs: Double = 0, from: MeetingCursor = MeetingCursor(mic: 0, system: 0)) {
+        meetings.start(id: "m1", start: start, dir: dir.path, baseMs: baseMs, fromMs: from, language: .en, microphone: nil)
     }
 
     func events(_ type: String) -> [[String: Any]] {
@@ -117,6 +117,60 @@ private final class Harness {
     }
 
     deinit {
+        try? FileManager.default.removeItem(at: root)
+    }
+}
+
+/// Meetings over fake hardware, so a test can end a leg the way a full disk or a lost device does.
+@MainActor
+private final class LiveHarness {
+    let lines = EmittedLines()
+    let devices: AudioInputDevices
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("voice-meetings-\(UUID().uuidString)")
+    private(set) var mics: [FakeMic] = []
+    private(set) var taps: [FakeTap] = []
+    private(set) var writers: [FakeWriter] = []
+    var meetings: Meetings!
+
+    init() {
+        let output = lines.output()
+        devices = AudioInputDevices(output: output)
+        let hardware = MeetingHardware(
+            micAllowed: { true }, systemAllowed: { true },
+            openMic: { [unowned self] _, _, _ in
+                mics.append(FakeMic())
+                return mics[mics.count - 1]
+            },
+            openTap: { [unowned self] in
+                taps.append(FakeTap())
+                return taps[taps.count - 1]
+            },
+            openWriter: { [unowned self] _ in
+                writers.append(FakeWriter())
+                return writers[writers.count - 1]
+            })
+        meetings = Meetings(
+            output: output, devices: devices, source: .live, decode: { _, _ in [] }, newDetector: { nil },
+            finalPass: MeetingFinalPass(output: output, decode: { _, _ in [] }, diarize: { _ in nil }, newDetector: { nil }, isDictating: { false }),
+            isDictating: { false }, isCapturingDictation: { false }, hardware: hardware)
+    }
+
+    func start(_ start: Int) {
+        meetings.start(id: "m1", start: start, dir: root.path, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en,
+                       microphone: nil)
+    }
+
+    func fillTheDisk() {
+        writers.forEach { $0.diskIsFull = true }
+    }
+
+    func events(_ type: String) async throws -> [[String: Any]] {
+        try await lines.wait(for: type).filter { $0["type"] as? String == type }
+    }
+
+    func end() {
+        meetings.shutdown()
+        devices.shutdown()
         try? FileManager.default.removeItem(at: root)
     }
 }
@@ -270,7 +324,50 @@ struct MeetingsTests {
         #expect(mic.compactMap { $0["startMs"] as? Double } == [3500])
     }
 
-    @Test func testModeWithoutAFixtureRefusesToRecord() throws {
+    @Test func aResumedLegAnswersWithItsOwnStart() async throws {
+        let h = try Harness()
+        defer { h.meetings.shutdown(); h.devices.shutdown() }
+        h.start(1)
+        h.meetings.stop(id: "m1")
+        h.start(2)
+        let deadline = ContinuousClock.now + .seconds(5)
+        while h.events("meeting.started").count < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(h.events("meeting.started").map { $0["start"] as? Int } == [1, 2])
+    }
+
+    @Test func aLegThatCannotSaveItsAudioFailsUnderItsOwnStart() async throws {
+        let h = LiveHarness()
+        defer { h.end() }
+        h.start(1)
+        let paused = try #require(h.mics.last)
+        h.meetings.stop(id: "m1")
+        h.start(2)
+        let recording = try #require(h.mics.last)
+        h.fillTheDisk()
+
+        paused.deliver([Float](repeating: 0.5, count: 1600), at: .now())
+        recording.deliver([Float](repeating: 0.5, count: 1600), at: .now())
+
+        let failed = try await h.events("meeting.failed")
+        #expect(failed.map { $0["start"] as? Int } == [2], "the paused leg is over, so only the one recording can fail")
+        #expect(try await h.events("meeting.started").map { $0["start"] as? Int } == [1, 2])
+    }
+
+    @Test func aLegThatLosesASourceReportsTheLossUnderItsOwnStart() async throws {
+        let h = LiveHarness()
+        defer { h.end() }
+        h.start(1)
+        h.meetings.stop(id: "m1")
+        h.start(2)
+
+        for _ in 0...TapRestarts.limit { h.taps.last?.formatChanged() }
+
+        let lost = try await h.events("meeting.lost")
+        #expect(lost.map { $0["start"] as? Int } == [2])
+        #expect(lost.first?["source"] as? String == "system")
+    }
+
+    @Test func testModeWithoutAFixtureRefusesToRecord() async throws {
         let lines = EmittedLines()
         let output = lines.output()
         let devices = AudioInputDevices(output: output)
@@ -281,7 +378,9 @@ struct MeetingsTests {
                                 isDictating: { false }, isCapturingDictation: { false })
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-meetings-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
-        meetings.start(id: "m1", dir: dir.path, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en, microphone: nil)
+        meetings.start(id: "m1", start: 7, dir: dir.path, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en, microphone: nil)
+        let failed = try await lines.wait(for: "meeting.failed").filter { $0["type"] as? String == "meeting.failed" }
+        #expect(failed.map { $0["start"] as? Int } == [7], "a start that never records still answers the start that asked")
         #expect(MeetingAudioSource.resolve(environment: ["VOICE_HELPER_TEST": "1"]) == .disabled)
         #expect(MeetingAudioSource.resolve(environment: ["VOICE_HELPER_TEST_MEETING_MIC": "/m.wav"]) == .live)
         #expect(MeetingAudioSource.resolve(environment: ["VOICE_HELPER_TEST": "1", "VOICE_HELPER_TEST_MEETING_MIC": "/m.wav",
