@@ -329,7 +329,7 @@ Next ==
 Spec ==
     /\ Init /\ [][Next]_vars
     /\ WF_vars(StartFails) /\ WF_vars(ResumeFails) /\ WF_vars(RecordingBegins)
-    /\ WF_vars(CaughtUp) /\ WF_vars(FinalFails)
+    /\ WF_vars(OldAnswer) /\ WF_vars(CaughtUp) /\ WF_vars(FinalFails)
 
 \* The helper records only after you press Start meeting or Resume.
 RecordsOnlyWhenAsked == capturing => intent

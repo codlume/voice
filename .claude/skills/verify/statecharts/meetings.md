@@ -122,7 +122,7 @@ stateDiagram-v2
 - `ReadyPresentOnlyForRetry` holds. A finished meeting keeps `present` audio only after a failed final pass, for Try again.
 - `FilesOnlyWhenPresent` holds. Audio files are on disk only while the audio is `present` or `deleting`, or while a delete runs.
 - `RecoveryIdempotent` holds. Recovery run twice ends where recovery run once ends. A recovery whose delete fails or is cut off ends there on the next launch.
-- `StartEnds` holds. Voice never stays starting or resuming a meeting forever. The helper answers the start, or the 10 s start watchdog ends it.
+- `StartEnds` holds. Voice never stays starting or resuming a meeting forever. The helper answers the start, or the 10 s start watchdog ends it. The helper answers each start before it reads the next, so an answer to an older start arrives first.
 - `StoppedMeetingFinishes` holds. A stopped meeting always reaches Ready or `Started by mistake?`, unless Voice keeps quitting. A live transcript that stops catching up moves on after 60 s, and a final pass that hangs fails after 20 min and offers Try again. Both watchdogs wait while the speech model loads.
 - No state is a dead end. Every state has a way out, or is a finished or removed meeting. TLC's deadlock check proves it, so it has no rule in `meetings.cfg`.
 
