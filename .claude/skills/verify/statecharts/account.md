@@ -114,7 +114,7 @@ If the server already set a session cookie when you cancel, Voice queues it for 
 ## What the model leaves out
 
 - The deletion confirmation dialog and its Cancel, the stale-session Sign in again flow, revoking the older session, and deleting while signed in as a different account. The model folds each into "the deletion fails".
-- A stored auth session with no cached identity, from older builds or with safeStorage unavailable, and a restore whose auth client fails to load. Restore then reads Signed out until the server answers, and offline it stays Signed out.
+- A stored auth session with no cached identity, from older builds or with safeStorage unavailable, and a restore whose auth client fails to load. Restore then reads Signed out until the server answers, and offline it stays Signed out. Sign in keeps that session until a code is redeemed, so a sign-in that fails, is cancelled, or times out leaves it for the next launch.
 - Malformed and stale codes, which leave the attempt waiting with an alert, and a second code while one is redeemed.
 - Name edits, except a save the server answers with 401, which counts as "Voice learns the sign-in ended".
 - Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how a callback brings the hub forward.

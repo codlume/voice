@@ -180,12 +180,13 @@ describe("sign out", () => {
     expect(fake.stored).toBe(true);
 
     await startSignIn(h);
-    expect(fake.stored).toBe(false);
-    expect(fake.serverSignOuts).toBe(1);
-    fake.signOuts[0]?.answer({ kind: "unreachable", error: new TypeError("offline") });
+    expect(fake.stored).toBe(true);
     fake.setUser(GRACE);
     const submitted = h.account.submitSignInCode(CODE);
     await flush();
+    expect(fake.stored).toBe(false);
+    expect(fake.serverSignOuts).toBe(1);
+    fake.signOuts[0]?.answer({ kind: "unreachable", error: new TypeError("offline") });
     fake.exchanges[0]?.resolve();
     await submitted;
     expect(h.state).toEqual({ kind: "signedIn", ...GRACE });
