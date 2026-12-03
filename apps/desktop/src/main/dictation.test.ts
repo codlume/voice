@@ -416,19 +416,7 @@ describe("createDictation", () => {
   test("capture.start, capture.stop, and insert reach the helper before subscribers hear the phase", async () => {
     const h = harness();
 
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent(transcriptEvent(id, "hello", null));
-    await flush();
+    await dictate(h, "hello");
 
     expect(h.trace).toEqual([
       "send capture.start",
@@ -650,12 +638,7 @@ describe("createDictation", () => {
       text: "hello world.",
       status: "pending",
     });
-    h.dictation.onHelperEvent({
-      type: "insert.result",
-      id,
-      method: "accessibility",
-      route: "direct",
-    });
+    confirmInsert(h, id);
     expect(h.latest()).toMatchObject({ id, status: "inserted" });
     expect(h.store.state.session).toEqual({
       phase: "done",
@@ -793,12 +776,7 @@ describe("createDictation", () => {
         html: null,
         keepOnClipboard: false,
       });
-      h.dictation.onHelperEvent({
-        type: "insert.result",
-        id,
-        method: "accessibility",
-        route: "direct",
-      });
+      confirmInsert(h, id);
       vi.advanceTimersByTime(IDLE_AFTER_INSERTED_MS);
     }
     expect(h.styles.map(({ layout }) => layout)).toEqual(["email", "email"]);
@@ -977,16 +955,7 @@ describe("createDictation", () => {
     h.dictation.onHelperEvent({ type: "transcript.failed", id: failed, message: "decoder broke" });
     const superseded = release(h, 800);
     h.dictation.dispatch({ type: "helperExited" });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id: superseded,
-      text: "late words",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    h.dictation.onHelperEvent(transcriptEvent(superseded, "late words", null));
     await flush();
     expect(h.reports.map((report) => report.outcome.kind)).toEqual([
       "empty",
@@ -1317,28 +1286,7 @@ describe("createDictation", () => {
     ["the cleanup model is not loaded", { cleanupLoaded: false }],
   ])("inserts the raw transcript when %s", async (_name, opts) => {
     const h = harness(opts);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "raw words",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
-    await flush();
+    const id = await dictate(h, "raw words");
     expect(h.cleans).toEqual([]);
     expect(h.commands.at(-1)).toEqual({
       type: "insert",
@@ -1382,16 +1330,7 @@ describe("createDictation", () => {
       });
       vi.advanceTimersByTime(800);
       h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-      h.dictation.onHelperEvent({
-        type: "transcript",
-        id,
-        text: raw,
-        audioMs: 800,
-        asrMs: 100,
-        speechMs: 600,
-        relayMs: null,
-        target: null,
-      });
+      h.dictation.onHelperEvent(transcriptEvent(id, raw, null));
       await flush();
       expect(h.cleans).toEqual([]);
       expect(h.commands.at(-1)).toEqual({
@@ -1402,12 +1341,7 @@ describe("createDictation", () => {
         keepOnClipboard: false,
       });
       expect(h.latest()).toMatchObject({ raw, text: raw });
-      h.dictation.onHelperEvent({
-        type: "insert.result",
-        id,
-        method: "accessibility",
-        route: "direct",
-      });
+      confirmInsert(h, id);
       expect(toSnapshot(h.store.state).session).toEqual({
         kind: "done",
         outcome: { kind: "inserted", method: "accessibility" },
@@ -1441,16 +1375,7 @@ describe("createDictation", () => {
       h.store.update((s) => ({ ...s, settings: { ...s.settings, dictationLanguage: after } }));
       vi.advanceTimersByTime(800);
       h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-      h.dictation.onHelperEvent({
-        type: "transcript",
-        id: first,
-        text: "first",
-        audioMs: 800,
-        asrMs: 100,
-        speechMs: 600,
-        relayMs: null,
-        target: null,
-      });
+      h.dictation.onHelperEvent(transcriptEvent(first, "first", null));
       await flush();
       expect(h.commands.at(-1)).toEqual({
         type: "insert",
@@ -1482,16 +1407,7 @@ describe("createDictation", () => {
       });
       vi.advanceTimersByTime(800);
       h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-      h.dictation.onHelperEvent({
-        type: "transcript",
-        id: second,
-        text: "second",
-        audioMs: 800,
-        asrMs: 100,
-        speechMs: 600,
-        relayMs: null,
-        target: null,
-      });
+      h.dictation.onHelperEvent(transcriptEvent(second, "second", null));
       await flush();
       expect(h.commands.at(-1)).toEqual({
         type: "insert",
@@ -1586,28 +1502,7 @@ describe("createDictation", () => {
   test("a transcript during the cleanup warm-up is cleaned, not inserted raw", async () => {
     const h = harness();
     h.store.update((s) => ({ ...s, models: { ...s.models, cleanup: { state: "loading" } } }));
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "hi",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
-    await flush();
+    const id = await dictate(h, "hi");
     expect(h.cleans).toEqual(["hi"]);
     expect(h.commands.at(-1)).toEqual({
       type: "insert",
@@ -1625,28 +1520,7 @@ describe("createDictation", () => {
         cleanFails,
         dictionary: [{ id: "1", phrase: "Hadryś", replacement: null }],
       });
-      h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-      const id = h.id();
-      h.dictation.onHelperEvent({
-        type: "capture.started",
-        id,
-        startMs: 40,
-        relayMs: null,
-        asrState: null,
-      });
-      vi.advanceTimersByTime(800);
-      h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-      h.dictation.onHelperEvent({
-        type: "transcript",
-        id,
-        text: "keep hadryś",
-        audioMs: 800,
-        asrMs: 100,
-        speechMs: 600,
-        relayMs: null,
-        target: null,
-      });
-      await flush();
+      const id = await dictate(h, "keep hadryś");
       expect(h.commands.at(-1)).toEqual({
         type: "insert",
         id,
@@ -1724,28 +1598,7 @@ describe("createDictation", () => {
 
   test("a cleanup that never settles is aborted after the budget and a grace, inserts the raw text, and ignores the late result", async () => {
     const h = harness({ cleanHangs: true });
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "one two three",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
-    await flush();
+    const id = await dictate(h, "one two three");
     const budgetMs = cleanupBudgetMs("one two three");
     expect(h.cleans).toEqual(["one two three"]);
     expect(h.budgets).toEqual([budgetMs]);
@@ -1807,27 +1660,8 @@ describe("createDictation", () => {
 
   test("the next session is cleaned even when the earlier aborted cleanup has not settled yet", async () => {
     const h = harness({ cleanHangs: true });
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const first = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id: first,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id: first,
-      text: "one",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    const first = release(h, 800);
+    h.dictation.onHelperEvent(transcriptEvent(first, "one", null));
     await vi.advanceTimersByTimeAsync(cleanupBudgetMs("one") + CLEANUP_GRACE_MS);
     h.dictation.onHelperEvent({
       type: "insert.result",
@@ -1838,28 +1672,7 @@ describe("createDictation", () => {
     });
     await vi.advanceTimersByTimeAsync(IDLE_AFTER_INSERTED_MS);
 
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const second = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id: second,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id: second,
-      text: "two",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
-    await flush();
+    await dictate(h, "two");
     expect(h.cleans).toEqual(["one", "two"]);
     expect(h.signals.map((s) => s.aborted)).toEqual([true, false]);
 
@@ -1884,12 +1697,7 @@ describe("createDictation", () => {
         keepOnClipboard: true,
       });
       expect(h.copies).toEqual([]);
-      h.dictation.onHelperEvent({
-        type: "insert.result",
-        id,
-        method: "accessibility",
-        route: "direct",
-      });
+      confirmInsert(h, id);
       expect(h.copies).toEqual([{ text: "hello world.", html: null }]);
       vi.advanceTimersByTime(IDLE_AFTER_INSERTED_MS);
       expect(h.store.state.session).toEqual(idle);
@@ -1923,12 +1731,7 @@ describe("createDictation", () => {
       ];
       const h = harness({ copyToClipboard: true, snippets });
       const id = await dictate(h, "send it to my email");
-      h.dictation.onHelperEvent({
-        type: "insert.result",
-        id,
-        method: "accessibility",
-        route: "direct",
-      });
+      confirmInsert(h, id);
       expect(h.copies).toEqual([{ text: "send it to name@example.com.", html: null }]);
     });
 
@@ -2103,27 +1906,8 @@ describe("createDictation", () => {
 
   test("an insert the helper never answers ends notInserted after the watchdog", () => {
     const h = harness({ cleanupEnabled: false });
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "stuck",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    const id = release(h, 800);
+    h.dictation.onHelperEvent(transcriptEvent(id, "stuck", null));
     vi.advanceTimersByTime(INSERT_TIMEOUT_MS - 1);
     expect(h.store.state.session.phase).toBe("inserting");
     vi.advanceTimersByTime(1);
@@ -2250,16 +2034,7 @@ describe("createDictation", () => {
       TRANSCRIBE_TIMEOUT_MS + TRANSCRIBE_OVERDUE_MIN_MS + IDLE_AFTER_OTHER_MS + 1,
     );
     expect(h.store.state.session).toEqual(idle);
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "late",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    h.dictation.onHelperEvent(transcriptEvent(id, "late", null));
     expect(h.latest()).toMatchObject({ raw: "late", text: "late" });
     expect(h.commands.filter((c) => c.type === "insert")).toEqual([]);
     expect(h.store.state.session).toEqual(idle);
@@ -2310,16 +2085,7 @@ describe("createDictation", () => {
     });
     vi.advanceTimersByTime(800);
     h.dictation.onHelperEvent({ type: "capture.stopped", id, reason: "deviceChanged" });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id,
-      text: "so far",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    h.dictation.onHelperEvent(transcriptEvent(id, "so far", null));
     h.dictation.onHelperEvent({
       type: "insert.result",
       id,
@@ -2386,17 +2152,7 @@ describe("createDictation", () => {
 
   test("the transcription watchdog waits longer while the speech model is still loading", () => {
     const h = harness({ asrModel: { state: "loading" } });
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const id = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
+    const id = release(h, 800);
     vi.advanceTimersByTime(TRANSCRIBE_TIMEOUT_MS);
     expect(h.store.state.session).toEqual({ phase: "transcribing", id, overdue: false });
     vi.advanceTimersByTime(TRANSCRIBE_WHILE_LOADING_TIMEOUT_MS - TRANSCRIBE_TIMEOUT_MS);
@@ -2427,27 +2183,8 @@ describe("createDictation", () => {
 
   test("a new session cancels the pending idle timer of the previous one", () => {
     const h = harness({ cleanupEnabled: false });
-    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
-    const first = h.id();
-    h.dictation.onHelperEvent({
-      type: "capture.started",
-      id: first,
-      startMs: 40,
-      relayMs: null,
-      asrState: null,
-    });
-    vi.advanceTimersByTime(800);
-    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({
-      type: "transcript",
-      id: first,
-      text: "one",
-      audioMs: 800,
-      asrMs: 100,
-      speechMs: 600,
-      relayMs: null,
-      target: null,
-    });
+    const first = release(h, 800);
+    h.dictation.onHelperEvent(transcriptEvent(first, "one", null));
     h.dictation.onHelperEvent({
       type: "insert.result",
       id: first,
