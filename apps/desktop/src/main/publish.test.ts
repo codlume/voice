@@ -1,10 +1,16 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { Channel, DEFAULT_SETTINGS } from "../shared/api.ts";
+import {
+  applySnapshotUpdate,
+  Channel,
+  DEFAULT_SETTINGS,
+  type Snapshot,
+  type SnapshotUpdate,
+} from "../shared/api.ts";
 import type { Meeting, MeetingId } from "../shared/meetings.ts";
 import { follow, noMeetingFocus } from "./meeting-focus.ts";
 import { publish } from "./publish.ts";
-import { createStore, type AppState } from "./store.ts";
+import { createStore, toSnapshot, type AppState } from "./store.ts";
 import { idleRun } from "./transform-run.ts";
 
 const identity = {
@@ -24,8 +30,8 @@ function fakeWindow() {
   };
 }
 
-function harness() {
-  const store = createStore({
+function initialState(): AppState {
+  return {
     updates: {
       version: "0.0.1",
       installedChannel: "stable",
@@ -49,7 +55,11 @@ function harness() {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedIn", ...identity },
-  });
+  };
+}
+
+function harness() {
+  const store = createStore(initialState());
   const hub = fakeWindow();
   const pill = fakeWindow();
   store.subscribe((state, previous) => publish({ hub, pill }, state, previous));
@@ -149,5 +159,95 @@ describe("publish", () => {
       },
     ]);
     expect(JSON.stringify(pill.sent)).not.toContain("Pricing review");
+  });
+});
+
+const dictionary = Array.from({ length: 1000 }, (_, i) => ({
+  id: `entry-${i}`,
+  phrase: `Phrase ${i}`,
+  replacement: i % 2 === 0 ? `Replacement ${i}` : null,
+}));
+
+// A hub window hydrates from getSnapshot when it opens, then folds every pushed update.
+function hubHarness() {
+  const store = createStore({
+    ...initialState(),
+    settings: { ...DEFAULT_SETTINGS, dictionary },
+  });
+  const pill = fakeWindow();
+  let hub: (ReturnType<typeof fakeWindow> & { hydrated: Snapshot }) | undefined;
+  store.subscribe((state, previous) => publish({ hub, pill }, state, previous));
+  const updates = () => (hub?.sent ?? []).map(({ value }) => value as SnapshotUpdate);
+  return {
+    store,
+    updates,
+    rendered: () =>
+      updates().reduce<Snapshot | null>(applySnapshotUpdate, hub ? hub.hydrated : null),
+    open: () => (hub = { ...fakeWindow(), hydrated: toSnapshot(store.state) }),
+    close: () => (hub = undefined),
+    update: (change: (state: AppState) => Partial<AppState>) =>
+      store.update((state) => ({ ...state, ...change(state) })),
+  };
+}
+
+describe("the hub's snapshot", () => {
+  test("a freshly opened hub renders the full current settings", () => {
+    const { store, open, rendered } = hubHarness();
+    open();
+    expect(rendered()).toEqual(toSnapshot(store.state));
+    expect(rendered()?.settings.dictionary).toHaveLength(1000);
+  });
+
+  test("updates that leave settings alone omit them", () => {
+    const { store, open, update, updates, rendered } = hubHarness();
+    open();
+    update(() => ({ session: { phase: "recording", id: "s1", mode: "hold", pressedAt: 0 } }));
+    update(() => ({ microphoneTest: { kind: "starting" } }));
+    update(() => ({ account: { kind: "signedOut" } }));
+
+    expect(updates()).toHaveLength(3);
+    for (const sent of updates()) expect(sent).not.toHaveProperty("settings");
+    expect(rendered()).toEqual(toSnapshot(store.state));
+  });
+
+  test("settings, dictionary, snippet, and transform edits reach the hub at once", () => {
+    const { store, open, update, updates, rendered } = hubHarness();
+    open();
+    const edits: ((settings: AppState["settings"]) => Partial<AppState["settings"]>)[] = [
+      () => ({ alwaysShowPill: !DEFAULT_SETTINGS.alwaysShowPill }),
+      (settings) => ({
+        dictionary: [
+          ...settings.dictionary,
+          { id: "new", phrase: "Kubernetes", replacement: null },
+        ],
+      }),
+      () => ({
+        snippets: [
+          { id: "s", trigger: "sig", expansion: "Best, Ada", expansionHtml: null, enabled: true },
+        ],
+      }),
+      (settings) => ({
+        transforms: { ...settings.transforms, enabled: !settings.transforms.enabled },
+      }),
+    ];
+    for (const edit of edits) {
+      update(({ settings }) => ({ settings: { ...settings, ...edit(settings) } }));
+      expect(updates().at(-1)?.settings).toEqual(store.state.settings);
+      expect(rendered()).toEqual(toSnapshot(store.state));
+    }
+  });
+
+  test("a hub reopened after missing a settings change renders the current settings", () => {
+    const { store, open, close, update, updates, rendered } = hubHarness();
+    open();
+    close();
+    update(({ settings }) => ({ settings: { ...settings, dictionary: [] } }));
+    open();
+    update(() => ({ loginItem: "on" }));
+
+    expect(updates()).toHaveLength(1);
+    expect(updates()[0]).not.toHaveProperty("settings");
+    expect(rendered()).toEqual(toSnapshot(store.state));
+    expect(rendered()?.settings.dictionary).toEqual([]);
   });
 });
