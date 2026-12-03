@@ -122,6 +122,7 @@ export function createMeetingsStore(options: {
   let settings = DEFAULT_MEETINGS_SETTINGS;
   const leftAlone = new Set<"folders" | "settings">();
   const tombstones = new Set<MeetingId>();
+  const clearing = new Set<Promise<void>>();
   const appendChecked = new Set<MeetingId>();
   const recovered = new Set<MeetingId>();
   let ready = false;
@@ -165,7 +166,10 @@ export function createMeetingsStore(options: {
   async function loadMeeting(id: MeetingId) {
     try {
       const found = await readJson(meetingFile(id));
-      if (found === null) return;
+      if (found === null) {
+        clearDir(id);
+        return;
+      }
       const meeting = parseMeeting(found.meeting);
       if (meeting === null || meeting.id !== id) throw new LeftAlone("meeting.json is malformed");
       meetings.set(
@@ -263,15 +267,27 @@ export function createMeetingsStore(options: {
     expiry.unref();
   }
 
+  /**
+   * Removing meeting.json is the delete. A folder without it is a delete still owed, finished here
+   * or by the next launch, off the queue so a slow or failed removal holds up nothing else.
+   */
   async function removeNow(id: MeetingId) {
     tombstones.add(id);
     try {
-      await rm(meetingDir(id), { recursive: true, force: true });
+      await rm(meetingFile(id), { force: true });
     } catch (error) {
       tombstones.delete(id);
       throw error;
     }
     if (meetings.delete(id)) publish([], [id]);
+    clearDir(id);
+  }
+
+  function clearDir(id: MeetingId) {
+    const cleared = rm(meetingDir(id), { recursive: true, force: true, maxRetries: 3 })
+      .catch((error) => log(`meetings: ${id} left files behind (${String(error)})`))
+      .finally(() => clearing.delete(cleared));
+    clearing.add(cleared);
   }
 
   const expire = () =>
@@ -494,8 +510,8 @@ export function createMeetingsStore(options: {
       let step: Promise<void>;
       do {
         step = queue;
-        await step;
-      } while (step !== queue);
+        await Promise.all([step, ...clearing]);
+      } while (step !== queue || clearing.size > 0);
     },
   };
 

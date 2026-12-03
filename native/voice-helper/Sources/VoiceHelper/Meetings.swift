@@ -35,6 +35,10 @@ final class Meetings {
                microphone: Microphone?) {
         guard legs[id] == nil else { return output.log(.error, "meeting.start \(id) ignored: already recording") }
         let folder = URL(fileURLWithPath: dir)
+        // The app owns the folder. A start whose meeting was deleted before it arrived must not bring it back.
+        guard (try? folder.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true else {
+            return output.emit(.meetingFailed(id: id, start: start, message: "the meeting folder is gone"))
+        }
         let job = job(id: id, dir: folder, baseMs: baseMs, fromMs: fromMs, language: language)
         let leg = MeetingCapture(dir: folder, microphone: microphone, source: source, output: output, devices: devices,
                                  isCapturingDictation: isCapturingDictation, onFailed: { [weak self, output] message in
@@ -47,7 +51,6 @@ final class Meetings {
             output.emit(.meetingLost(id: id, start: start, source: loss.source, reason: loss.reason))
         }, hardware: hardware)
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let states = try leg.start()
             legs[id] = leg
             job.record(states.system == .active ? [.mic, .system] : [.mic])
@@ -56,8 +59,7 @@ final class Meetings {
         } catch {
             leg.stop()
             job.drain()
-            let message = (error as? CaptureError)?.message ?? error.localizedDescription
-            output.emit(.meetingFailed(id: id, start: start, message: message))
+            output.emit(.meetingFailed(id: id, start: start, message: error.message))
         }
     }
 

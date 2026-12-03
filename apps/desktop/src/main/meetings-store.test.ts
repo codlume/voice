@@ -92,6 +92,7 @@ function harness(options: { now?: number } = {}) {
 async function relaunch(options: { now?: number } = {}) {
   const next = harness(options);
   await next.loaded;
+  await next.store.settled();
   return next;
 }
 

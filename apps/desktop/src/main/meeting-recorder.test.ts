@@ -1210,6 +1210,38 @@ describe("meeting recorder", () => {
     expect(existsSync(h.folder(id))).toBe(false);
   });
 
+  test("a delete that cannot begin says so and leaves the meeting recording", async () => {
+    const h = harness();
+    const id = await h.start();
+    await readOnly(h.folder(id), async () => {
+      await expect(h.recorder.remove(id)).rejects.toThrow();
+    });
+    await h.settle();
+    expect(h.store.get(id)?.status.kind).toBe("recording");
+    expect(h.sentTypes()).not.toContain("meeting.cancel");
+    expect(await h.recorder.pause(id)).toEqual({ kind: "ok", id });
+
+    await h.recorder.remove(id);
+    await h.settle();
+    expect(h.store.get(id)).toBeNull();
+    expect(existsSync(h.folder(id))).toBe(false);
+  });
+
+  test("a discard that cannot delete says so and keeps asking", async () => {
+    const h = harness();
+    const id = await h.start();
+    await h.segment(id, "mic", 0, "Oops");
+    await h.recorder.stop(id);
+    await h.drained(id);
+    await readOnly(h.folder(id), async () => {
+      expect(await h.recorder.discard(id)).toEqual({
+        kind: "refused",
+        message: "Could not delete this meeting. Try again.",
+      });
+    });
+    expect(h.store.get(id)?.status).toEqual({ kind: "confirmingShort" });
+  });
+
   test.each(["Delete", "Delete audio"] as const)(
     "%s that hangs on one meeting does not hold up Pause on another",
     async (what) => {

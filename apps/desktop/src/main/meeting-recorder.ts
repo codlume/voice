@@ -101,6 +101,7 @@ const REFUSALS: Partial<Record<MeetingEvent["type"], PlainMessageKey>> = {
 /** What a command tells the user when one of its effects fails. Commands not listed report ok. */
 const FAILURES: Partial<Record<MeetingEvent["type"], PlainMessageKey>> = {
   deleteAudio: "meetingAudioDeleteFailed",
+  discard: "meetingDeleteFailed",
 };
 
 const takesLiveLines = (meeting: Meeting) =>
@@ -146,7 +147,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   const lastStart = new Map<MeetingId, number>();
   let startsSent = 0;
   let recognizing = false;
-  let queue: Promise<unknown> = Promise.resolve();
+  /** The work queued for each meeting, so a slow effect on one never holds up another. */
+  const lanes = new Map<MeetingId, Promise<unknown>>();
   let decisions: Promise<unknown> = Promise.resolve();
   function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
     const decided = decisions.then(work);
@@ -182,8 +184,14 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     event: MeetingEvent,
     wanted: () => boolean = () => true,
   ): Promise<Applied> {
-    const next = queue.then(() => (wanted() ? apply(id, event) : "unchanged"));
-    queue = next.catch((error) => log(`meetings: ${event.type} failed (${String(error)})`));
+    const next = (lanes.get(id) ?? Promise.resolve()).then(() =>
+      wanted() ? apply(id, event) : "unchanged",
+    );
+    const lane = next.catch((error) => log(`meetings: ${event.type} failed (${String(error)})`));
+    lanes.set(id, lane);
+    void lane.then(() => {
+      if (lanes.get(id) === lane) lanes.delete(id);
+    });
     return next;
   }
 
@@ -215,7 +223,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       return { meeting: stepped.meeting, mustPersist };
     });
     const { meeting, effects } = stepped;
-    if (meeting?.status !== before?.status) statusChanged(id, before, meeting);
+    // A delete ends the timers itself once the meeting is gone, so one that fails ends nothing.
+    if (meeting !== null && meeting.status !== before?.status) statusChanged(id, before, meeting);
     let applied: Applied = meeting !== before || effects.length > 0 ? "changed" : "unchanged";
     for (const effect of effects) {
       if (!(await runOrFail(id, meeting ?? before, effect))) applied = "failed";
@@ -374,6 +383,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         );
         return;
       case "delete":
+        await store.remove(id);
         summaries.get(id)?.abort(new Error("Meeting deleted"));
         clearTimers(id);
         clearSilence(id);
@@ -382,13 +392,15 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         lastStart.delete(id);
         forgetLive(id);
         deps.send({ type: "meeting.cancel", id });
-        await store.remove(id);
         return;
       case "notify":
         deps.onNotice(id, effect.notice);
         return;
     }
   }
+
+  /** The helper made a folder for a start whose meeting was deleted before it answered. */
+  const removeAgain = (id: MeetingId) => background("delete", store.remove(id));
 
   function forgetLive(id: MeetingId) {
     linesSaved.delete(id);
@@ -526,10 +538,10 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
    * new leg starts new files and a relaunch never transcribes the old audio with it.
    */
   async function finishDelete(id: MeetingId): Promise<boolean> {
-    await queue;
+    await lanes.get(id);
     if (store.get(id)?.audio.kind !== "deleting") return true;
     await dispatch(id, { type: "deleteAudio" });
-    await queue;
+    await lanes.get(id);
     return store.get(id)?.audio.kind !== "deleting";
   }
 
@@ -628,7 +640,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
     }
     const id = randomUUID() as MeetingId;
     await dispatch(id, { type: "start", id });
-    await queue;
+    await lanes.get(id);
     return store.get(id)
       ? { kind: "ok", id }
       : { kind: "refused", message: uiText("meetingDidNotStart") };
@@ -661,7 +673,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       if (silence.has(id)) heard(id);
     },
     async remove(id) {
-      await dispatch(id, { type: "delete" });
+      const applied = await dispatch(id, { type: "delete" });
+      if (applied === "failed") throw new Error("The meeting was not deleted.");
     },
     onHelperEvent(event) {
       switch (event.type) {
@@ -691,9 +704,10 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           const id = event.id as MeetingId;
           const meeting = store.get(id);
           if (meeting && !answersLastStart(event)) return;
-          starts.delete(id);
+          const asked = starts.delete(id);
           if (!meeting) {
             deps.send({ type: "meeting.cancel", id });
+            if (asked) removeAgain(id);
             return;
           }
           legStart.set(id, event.atMs);
@@ -708,8 +722,11 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           const id = event.id as MeetingId;
           const meeting = store.get(id);
           if (meeting && !answersLastStart(event)) return;
-          starts.delete(id);
-          if (!meeting) return;
+          const asked = starts.delete(id);
+          if (!meeting) {
+            if (asked) removeAgain(id);
+            return;
+          }
           log(`meetings: ${id} capture failed (${event.message})`);
           const message = uiText("meetingStartFailed");
           answered(event, { type: "captureFailed", leg: meeting.spans.length, message });
@@ -796,11 +813,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         }
       }),
     async settled() {
-      while (true) {
-        const current = queue;
-        const pending = [...inflight];
-        await Promise.all([current, ...pending]);
-        if (current === queue && inflight.size === 0) return;
+      while (lanes.size > 0 || inflight.size > 0) {
+        await Promise.all([...lanes.values(), ...inflight]);
       }
     },
     dispose() {

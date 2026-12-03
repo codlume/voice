@@ -44,7 +44,7 @@ private final class Harness {
          newDetector: @escaping MeetingTranscription.NewDetector = { nil }) throws {
         output = lines.output()
         devices = AudioInputDevices(output: output)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("m1"), withIntermediateDirectories: true)
         let mic = root.appendingPathComponent("mic.wav")
         try writeTone(to: mic, segments: [(2.5, mine), (1, nil), (2.5, micHearsTheSpeakers ? theirEcho : mine), (1, nil)])
         let systemPath = root.appendingPathComponent("system.wav")
@@ -132,9 +132,10 @@ private final class LiveHarness {
     private(set) var writers: [FakeWriter] = []
     var meetings: Meetings!
 
-    init() {
+    init() throws {
         let output = lines.output()
         devices = AudioInputDevices(output: output)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let hardware = MeetingHardware(
             micAllowed: { true }, systemAllowed: { true },
             openMic: { [unowned self] _, _, _ in
@@ -336,7 +337,7 @@ struct MeetingsTests {
     }
 
     @Test func aLegThatCannotSaveItsAudioFailsUnderItsOwnStart() async throws {
-        let h = LiveHarness()
+        let h = try LiveHarness()
         defer { h.end() }
         h.start(1)
         let paused = try #require(h.mics.last)
@@ -354,7 +355,7 @@ struct MeetingsTests {
     }
 
     @Test func aLegThatLosesASourceReportsTheLossUnderItsOwnStart() async throws {
-        let h = LiveHarness()
+        let h = try LiveHarness()
         defer { h.end() }
         h.start(1)
         h.meetings.stop(id: "m1")
@@ -365,6 +366,21 @@ struct MeetingsTests {
         let lost = try await h.events("meeting.lost")
         #expect(lost.map { $0["start"] as? Int } == [2])
         #expect(lost.first?["source"] as? String == "system")
+    }
+
+    @Test func aStartIntoAFolderThatIsGoneFailsWithoutRecordingOrBringingTheFolderBack() async throws {
+        let h = try LiveHarness()
+        defer { h.end() }
+        try FileManager.default.removeItem(at: h.root)
+
+        h.start(3)
+
+        #expect(h.mics.isEmpty && h.taps.isEmpty, "no device opens for a meeting that is gone")
+        #expect(h.writers.isEmpty, "no audio file is made for it")
+        #expect(!FileManager.default.fileExists(atPath: h.root.path), "the app removed the folder; the helper never brings it back")
+        let failed = try await h.events("meeting.failed")
+        #expect(failed.map { $0["start"] as? Int } == [3], "the start that asked still gets its answer")
+        #expect(h.lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.started" })
     }
 
     @Test func testModeWithoutAFixtureRefusesToRecord() async throws {
@@ -378,6 +394,7 @@ struct MeetingsTests {
                                 isDictating: { false }, isCapturingDictation: { false })
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-meetings-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         meetings.start(id: "m1", start: 7, dir: dir.path, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en, microphone: nil)
         let failed = try await lines.wait(for: "meeting.failed").filter { $0["type"] as? String == "meeting.failed" }
         #expect(failed.map { $0["start"] as? Int } == [7], "a start that never records still answers the start that asked")
