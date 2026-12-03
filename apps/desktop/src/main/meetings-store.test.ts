@@ -270,6 +270,7 @@ describe("meetings store", () => {
     await seed(store, meeting(A));
     await writeFile(NodePath.join(meetingDir(A), "mic.pcm"), "audio");
     await store.remove(A);
+    await store.settled();
     expect(existsSync(meetingDir(A))).toBe(false);
     await store.append(A, [segment("s1", "late")]);
     await seed(store, meeting(A));
@@ -277,18 +278,38 @@ describe("meetings store", () => {
     expect(hub()?.meetings).toEqual([]);
   });
 
-  test("a meeting whose delete failed stays listed and keeps taking edits", async () => {
-    const { store, loaded } = harness();
+  test("a delete that fails part way still deletes the meeting, and the next launch removes the rest", async () => {
+    const { store, loaded, hub } = harness();
     await loaded;
-    await seed(store, meeting(A));
+    await seed(store, meeting(A, { status: { kind: "recording", since: START }, spans: [] }));
     const locked = NodePath.join(meetingDir(A), "audio");
     await mkdir(locked);
     await writeFile(NodePath.join(locked, "mic.pcm"), "audio");
     await chmod(locked, 0o500);
     try {
-      await expect(store.remove(A)).rejects.toThrow();
+      await store.remove(A);
+      await store.settled();
     } finally {
       await chmod(locked, 0o700);
+    }
+    expect(store.get(A)).toBeNull();
+    expect(hub()?.meetings).toEqual([]);
+    await store.append(A, [segment("s1", "late")]);
+
+    const second = await relaunch();
+    expect(second.store.get(A)).toBeNull();
+    expect(existsSync(meetingDir(A))).toBe(false);
+  });
+
+  test("a meeting whose delete cannot begin stays listed and keeps taking edits", async () => {
+    const { store, loaded } = harness();
+    await loaded;
+    await seed(store, meeting(A));
+    await chmod(meetingDir(A), 0o500);
+    try {
+      await expect(store.remove(A)).rejects.toThrow();
+    } finally {
+      await chmod(meetingDir(A), 0o700);
     }
     expect(store.get(A)).not.toBeNull();
 
