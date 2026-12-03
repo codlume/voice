@@ -82,11 +82,7 @@ const record = (v: unknown): Record<string, unknown> => (isRecord(v) ? v : {});
 
 function parseStyles(c: Record<string, unknown>): CategoryStyles {
   const { styles } = c;
-  const legacyGlobalStyle = pick(
-    WRITING_STYLES,
-    c.style,
-    STYLE_BY_LEGACY_STYLING.get(c.styling) ?? null,
-  );
+  const legacyGlobalStyle = STYLE_BY_LEGACY_STYLING.get(c.styling) ?? null;
   const style = (category: Category): WritingStyle =>
     isRecord(styles)
       ? pick(WRITING_STYLES, styles[category], DEFAULT_STYLES[category])

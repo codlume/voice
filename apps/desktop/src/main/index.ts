@@ -379,7 +379,6 @@ async function main() {
   });
   const transformModel = createTransformModel({
     modelsDir,
-    baseUrl: testMode ? process.env.VOICE_TRANSFORM_MODEL_URL : undefined,
     keepLoaded: () => runsAfterDictation(store.state.settings.transforms),
     onStatus: (status) =>
       store.update((s) => ({ ...s, models: { ...s.models, transform: status } })),
