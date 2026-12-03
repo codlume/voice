@@ -54,6 +54,7 @@ export function snippetProblem(
 export function parseSnippets(raw: unknown): Snippet[] {
   if (!Array.isArray(raw)) return [];
   const kept: Snippet[] = [];
+  const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item !== "object" || item === null) continue;
     const { id, trigger, expansion, expansionHtml, enabled } = item as Record<string, unknown>;
@@ -73,7 +74,8 @@ export function parseSnippets(raw: unknown): Snippet[] {
           : null,
       enabled: enabled !== false,
     };
-    if (kept.some((other) => other.id === id) || snippetProblem(snippet, [], [])) continue;
+    if (seen.has(id) || snippetProblem(snippet, [], [])) continue;
+    seen.add(id);
     kept.push(snippet);
   }
   return kept;

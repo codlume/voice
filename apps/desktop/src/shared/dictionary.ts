@@ -47,13 +47,15 @@ export function dictionaryProblem(
 export function parseDictionary(raw: unknown): DictionaryEntry[] {
   if (!Array.isArray(raw)) return [];
   const kept: DictionaryEntry[] = [];
+  const seen = new Set<string>();
   for (const item of raw) {
     if (typeof item !== "object" || item === null) continue;
     const { id, phrase, replacement } = item as Record<string, unknown>;
     if (typeof id !== "string" || typeof phrase !== "string") continue;
     if (replacement != null && typeof replacement !== "string") continue;
     const entry = dictionaryEntry({ id, phrase, replacement: replacement ?? null });
-    if (kept.some((other) => other.id === id) || dictionaryProblem(entry, [], [])) continue;
+    if (seen.has(id) || dictionaryProblem(entry, [], [])) continue;
+    seen.add(id);
     kept.push(entry);
   }
   return kept;
