@@ -746,21 +746,6 @@ describe("restore", () => {
     expect(h.states).toEqual([]);
   });
 
-  test("a sign-in after a failed restore clears the stored auth session, so a quit reads as interrupted", async () => {
-    const before = harness({ hasStoredAuthSession: withStoredAuthSession });
-    before.fake.setCached(null);
-    const restored = await restore(before);
-    before.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
-    await restored.done;
-    expect(before.state).toEqual({ kind: "signedOut" });
-    await startSignIn(before);
-    expect(before.fake.forgotten).toBe(1);
-
-    const after = harness({ hasStoredAuthSession: () => before.fake.forgotten === 0 });
-    expect(after.account.handleCallbackUrl(callbackUrl(CODE))).toBe("interrupted");
-    expect(after.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
-  });
-
   test.each(["the browser cannot open", "Cancel", "the sign-in times out"] as const)(
     "an offline sign-in that ends when %s keeps the stored auth session for the next launch",
     async (ending) => {
@@ -792,7 +777,7 @@ describe("restore", () => {
       h.account.dispose();
       const relaunched = harness({ fake });
       const back = await restore(relaunched);
-      relaunched.checks[0]?.answer({ kind: "active", user: USER });
+      relaunched.checks.at(-1)?.answer({ kind: "active", user: USER });
       await back.done;
       expect(relaunched.state).toEqual({ kind: "signedIn", ...USER });
     },
@@ -942,23 +927,26 @@ describe("restore", () => {
     expect(h.states.filter((state) => state.kind === "signedIn")).toEqual([]);
   });
 
-  test("a sign-in forgets the stored auth session once, after aborting its check", async () => {
+  test("a sign-in aborts its check and retires the stored auth session once, when its code is redeemed", async () => {
     const h = harness({ hasStoredAuthSession: withStoredAuthSession });
     h.fake.setCached(null);
     const restored = await restore(h);
     const signIn = h.account.signIn();
     expect(h.checks[0]?.signal.aborted).toBe(true);
     await flush();
-    expect(h.fake.forgotten).toBe(1);
     h.checks[0]?.answer({ kind: "ended", status: 401 });
     await restored.done;
     h.requests[0]?.resolve();
     await signIn;
+    expect(h.fake.forgotten).toBe(0);
+    const submitted = h.account.submitSignInCode(CODE);
+    await flush();
     expect(h.fake.forgotten).toBe(1);
-    expect(h.states).toEqual([
-      { kind: "signedOut" },
-      { kind: "signingIn", purpose: "signIn", phase: "browser" },
-    ]);
+    expect(h.fake.serverSignOuts).toBe(1);
+    h.exchanges[0]?.resolve();
+    await submitted;
+    expect(h.fake.forgotten).toBe(1);
+    expect(h.state).toEqual({ kind: "signedIn", ...USER });
   });
 
   test("quitting aborts a check still in flight", async () => {
