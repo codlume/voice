@@ -73,7 +73,7 @@ async function readOnly(folder: string, work: () => Promise<void>) {
 }
 
 async function meetingWritesFail(folder: string, work: () => Promise<void>) {
-  const temp = NodePath.join(folder, `meeting.json.${process.pid}.tmp`);
+  const temp = NodePath.join(folder, "meeting.json.tmp");
   await mkdir(temp);
   try {
     await work();

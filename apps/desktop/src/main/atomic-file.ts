@@ -19,7 +19,7 @@ export function writeFileAtomic(
 
 async function replace(file: string, text: string, options: { mode?: number }) {
   await mkdir(NodePath.dirname(file), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
+  const temp = `${file}.tmp`;
   try {
     // Without the flush, a power loss can land the rename before the data and leave an empty file.
     await writeFile(temp, text, { flush: true, ...options });
