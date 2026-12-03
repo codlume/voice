@@ -171,7 +171,11 @@ export function applyPatch(
     },
     transforms: { ...settings.transforms, ...transforms },
   };
-  return parseSettings(next);
+  const applied = parseSettings(next);
+  if (patch.meetingShortcut && applied.meetingShortcut === null) {
+    throw new Error(uiText("settingsSaveRejected"));
+  }
+  return applied;
 }
 
 type SettingsFile = {
