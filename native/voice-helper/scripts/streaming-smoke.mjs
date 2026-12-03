@@ -1,5 +1,12 @@
 import { ensureFixtures } from "../../../scripts/fixtures.mjs";
-import { assert, dictateFixture, fixture, prepareAsr, withHelper } from "./helper.mjs";
+import {
+  assert,
+  dictateFixture,
+  fixture,
+  prepareAsr,
+  startCapture,
+  withHelper,
+} from "./helper.mjs";
 
 ensureFixtures();
 await withHelper({}, async (helper) => {
@@ -10,14 +17,7 @@ await withHelper({}, async (helper) => {
     { id: "cancel-pause-decode", name: "pauses.wav", levels: 17, stopFirst: false },
   ]) {
     helper.send({ type: "test.audioFile", path: fixture(name) });
-    helper.send({
-      type: "capture.start",
-      microphone: null,
-      id,
-      language: "en",
-      outputVolumeScale: null,
-      detectHost: false,
-    });
+    startCapture(helper, id);
     await helper.waitFor((event) => event.type === "capture.started" && event.id === id);
     await helper.waitFor(
       (event) =>

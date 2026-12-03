@@ -1,4 +1,6 @@
-import { assert, Helper } from "./helper.mjs";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import { assert, Helper, median, startCapture } from "./helper.mjs";
 
 // A terminal or IDE usually cannot get microphone access, so run it the way
 // `pnpm dev` runs Electron, which answers for its own permission:
@@ -6,9 +8,6 @@ import { assert, Helper } from "./helper.mjs";
 //     "$(cd apps/desktop && node -p 'require("electron")')" native/voice-helper/scripts/start-latency.mjs
 const sessions = Number(process.env.SESSIONS ?? 10);
 const userIdleGapMs = 1500;
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 
 const helper = new Helper({ env: { VOICE_HELPER_TEST: "0" } });
 try {
@@ -29,14 +28,7 @@ try {
     await sleep(userIdleGapMs);
     const id = `latency-${index}`;
     const sentAt = performance.now();
-    helper.send({
-      type: "capture.start",
-      microphone: null,
-      language: "en",
-      id,
-      outputVolumeScale: null,
-      detectHost: false,
-    });
+    startCapture(helper, id);
     const started = await helper.waitFor(
       (event) => ["capture.started", "capture.failed"].includes(event.type) && event.id === id,
       { label: "capture.started" },

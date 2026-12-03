@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { assert, withHelper } from "./helper.mjs";
+import { assert, startCapture, withHelper } from "./helper.mjs";
 
 function audioState() {
   const state = execFileSync("osascript", ["-e", "get volume settings"], { encoding: "utf8" });
@@ -74,14 +74,7 @@ async function session(mode, { outputVolumeScale = 0, initiallyMuted = false, du
   const lowered = expected(before);
   let during;
   await withHelper({ env: { VOICE_HELPER_TEST_AUDIO: path } }, async (helper) => {
-    helper.send({
-      type: "capture.start",
-      microphone: null,
-      language: "en",
-      id,
-      outputVolumeScale,
-      detectHost: false,
-    });
+    startCapture(helper, id, { outputVolumeScale });
     await helper.waitFor((event) => event.type === "capture.started" && event.id === id);
     during = expectState(lowered, `${mode} during capture`, 1);
     if (mode === "stop") {
@@ -95,14 +88,7 @@ async function session(mode, { outputVolumeScale = 0, initiallyMuted = false, du
       await helper.waitFor(
         (event) => event.type === "log" && event.message.includes("capture.cancel stale ignored"),
       );
-      helper.send({
-        type: "capture.start",
-        microphone: null,
-        language: "en",
-        id: "busy",
-        outputVolumeScale: null,
-        detectHost: false,
-      });
+      startCapture(helper, "busy");
       await helper.waitFor((event) => event.type === "capture.failed" && event.id === "busy");
       expectState(lowered, "stale and busy commands preserve active suppression", 1);
       helper.send({ type: "capture.cancel", id });
@@ -134,14 +120,7 @@ try {
   await withHelper(
     { env: { VOICE_HELPER_TEST_AUDIO: join(dir, "missing.wav") } },
     async (helper) => {
-      helper.send({
-        type: "capture.start",
-        microphone: null,
-        language: "en",
-        id: "failure",
-        outputVolumeScale: 0,
-        detectHost: false,
-      });
+      startCapture(helper, "failure", { outputVolumeScale: 0 });
       await helper.waitFor((event) => event.type === "capture.failed" && event.id === "failure");
       expectState(before, "failed start leaves audio unchanged");
     },

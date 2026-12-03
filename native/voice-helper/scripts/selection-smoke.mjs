@@ -1,18 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { stopChildrenOnSignal } from "../../../scripts/voice-app.mjs";
 import {
+  clipboardChangeCount,
   clipboardKept,
   electronTarget,
+  osascript,
   restoreClipboard,
   saveClipboard,
   textEditTarget,
 } from "../../../scripts/targets.mjs";
-import { assert, helperBinary, refuseIfVoiceIsRunning, withHelper } from "./helper.mjs";
+import {
+  assert,
+  helperBinary,
+  insert,
+  refuseIfVoiceIsRunning,
+  settle,
+  withHelper,
+} from "./helper.mjs";
 
 const COPY_WAIT_LATE_CHECK_MS = 1000;
 
@@ -28,35 +37,6 @@ const transformId =
 const oneKeycode = 18;
 const rightArrowKeycode = 124;
 const paragraph = `Synthetic paragraph ${randomUUID()}: Ada met Grace on Thursday, 2024-05-02, at https://example.test/voice and said 42 words.`;
-
-function osascript(script) {
-  return execFileSync("osascript", ["-e", script], { encoding: "utf8" }).trim();
-}
-
-function clipboardChangeCount() {
-  return Number(
-    execFileSync(
-      "osascript",
-      [
-        "-l",
-        "JavaScript",
-        "-e",
-        "ObjC.import('AppKit'); $.NSPasteboard.generalPasteboard.changeCount",
-      ],
-      { encoding: "utf8" },
-    ).trim(),
-  );
-}
-
-async function settle(read, expected, timeoutMs = 3_000) {
-  const deadline = Date.now() + timeoutMs;
-  let value = await read();
-  while (value !== expected && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    value = await read();
-  }
-  return value;
-}
 
 function pressRightArrow() {
   osascript(`tell application "System Events" to key code ${rightArrowKeycode}`);
@@ -103,13 +83,9 @@ async function readSelection(helper, id) {
   return { result, readMs: performance.now() - sentAt };
 }
 
-async function insert(helper, id, text) {
+async function timedInsert(helper, id, text) {
   const sentAt = performance.now();
-  helper.send({ type: "insert", id, text, html: null, keepOnClipboard: false });
-  const result = await helper.waitFor((e) => e.type === "insert.result" && e.id === id, {
-    timeoutMs: 5_000,
-    label: "insert.result",
-  });
+  const result = await insert(helper, id, text, { timeoutMs: 5_000 });
   return { result, insertMs: performance.now() - sentAt };
 }
 
@@ -174,7 +150,7 @@ try {
     );
     const countAfterRead = clipboardChangeCount();
     const marker = `Voice transform result ${randomUUID()}`;
-    const written = await insert(helper, "run-1", marker);
+    const written = await timedInsert(helper, "run-1", marker);
     assert(written.result.method !== "none", `insert.result ${JSON.stringify(written.result)}`);
     const landed = await settle(() => app.read(), marker);
     assert(landed === marker, `target text ${JSON.stringify(landed)} != ${JSON.stringify(marker)}`);
@@ -226,7 +202,7 @@ try {
       `third read ${JSON.stringify(moved.result)}`,
     );
     pressRightArrow();
-    const refused = await insert(helper, "run-3", "must not land");
+    const refused = await timedInsert(helper, "run-3", "must not land");
     assert(
       refused.result.method === "none" && refused.result.reason === "selectionChanged",
       `insert after a press gave ${JSON.stringify(refused.result)}`,

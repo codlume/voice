@@ -19,7 +19,7 @@ import {
 const execFileAsync = promisify(execFile);
 const show = (value) => JSON.stringify(value);
 
-function osascript(script) {
+export function osascript(script) {
   return execFileSync("osascript", ["-e", script], { encoding: "utf8" }).trim();
 }
 
@@ -272,6 +272,26 @@ export function saveClipboard({ pasteboard = "" } = {}) {
     items: JSON.parse(json),
     digest: createHash("sha256").update(json).digest("hex"),
   };
+}
+
+export function clipboardChangeCount() {
+  return Number(
+    execFileSync(
+      "osascript",
+      [
+        "-l",
+        "JavaScript",
+        "-e",
+        "ObjC.import('AppKit'); $.NSPasteboard.generalPasteboard.changeCount",
+      ],
+      { encoding: "utf8" },
+    ).trim(),
+  );
+}
+
+export function clipboardSha256() {
+  const content = execFileSync("pbpaste", { encoding: "utf8" });
+  return createHash("sha256").update(content).digest("hex");
 }
 
 export async function clipboardKept(saved, timeoutMs = 3000) {
