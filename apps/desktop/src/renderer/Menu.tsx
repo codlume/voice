@@ -77,13 +77,3 @@ export function MenuItem({
 export function MenuSeparator() {
   return <MenuPrimitive.Separator {...stylex.props(surfaces.separator)} />;
 }
-
-export function MenuGroupLabel({ children }: { children: ReactNode }) {
-  return (
-    <MenuPrimitive.Group>
-      <MenuPrimitive.GroupLabel {...stylex.props(surfaces.groupLabel)}>
-        {children}
-      </MenuPrimitive.GroupLabel>
-    </MenuPrimitive.Group>
-  );
-}

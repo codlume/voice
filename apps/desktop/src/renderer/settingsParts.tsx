@@ -8,7 +8,7 @@ import type { SettingsPatch } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import { useLocale } from "./locale.tsx";
 import { SettingTitle } from "./SettingTitle.tsx";
-import { segmentStyles } from "./ToggleGroup.tsx";
+import { segmentStyles } from "./segmentStyles.ts";
 import { color, leading, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";

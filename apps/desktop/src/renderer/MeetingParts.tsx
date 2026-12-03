@@ -17,7 +17,7 @@ import {
 } from "./meetingsView.ts";
 import type { HelpAnchor } from "./help.ts";
 import { useLocale } from "./locale.tsx";
-import { segmentStyles } from "./ToggleGroup.tsx";
+import { segmentStyles } from "./segmentStyles.ts";
 import { color, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 import { useMeetingPartials, useMeetingTranscript, type Read } from "./useMeetings.ts";
