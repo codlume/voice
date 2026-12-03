@@ -742,6 +742,53 @@ describe("applyPatch", () => {
     const toggled = [twins[0]!, twins[1]!, { ...VALID_SNIPPET, enabled: false }];
     expect(applyPatch(saved, { snippets: toggled }).snippets).toEqual(toggled);
   });
+
+  test("refuses a dictionary save that adds a phrase already saved, up to case and spacing", () => {
+    const saved = applyPatch(DEFAULT_SETTINGS, {
+      dictionary: [{ id: "1", phrase: "I can", replacement: null }],
+    });
+    const patch = parseSettingsPatch({
+      dictionary: [...saved.dictionary, { id: "2", phrase: "  i   CAN ", replacement: "I SECOND" }],
+    });
+    expect(() => applyPatch(saved, patch)).toThrow("Could not save these settings.");
+  });
+
+  test("refuses a dictionary save that adds two entries with the same phrase", () => {
+    const dictionary = [
+      { id: "1", phrase: "Wispr Flow", replacement: null },
+      { id: "2", phrase: "wispr flow", replacement: "Whisper Flow" },
+    ];
+    expect(() => applyPatch(DEFAULT_SETTINGS, { dictionary })).toThrow(
+      "Could not save these settings.",
+    );
+  });
+
+  test("saves phrases that differ only in accents or punctuation", () => {
+    const dictionary = [
+      { id: "1", phrase: "sad", replacement: null },
+      { id: "2", phrase: "sąd", replacement: null },
+      { id: "3", phrase: "e-mail", replacement: "email" },
+      { id: "4", phrase: "email", replacement: null },
+    ];
+    expect(applyPatch(DEFAULT_SETTINGS, { dictionary }).dictionary).toEqual(dictionary);
+  });
+
+  test("two loaded entries with the same phrase never block a later save, but a third copy does", () => {
+    const twins = [
+      { id: "a", phrase: "can", replacement: null },
+      { id: "b", phrase: "CAN", replacement: "SECOND" },
+    ];
+    const loaded = parseSettings({ dictionary: twins });
+    expect(loaded.dictionary).toEqual(twins);
+    const added = [...twins, REPLACEMENT];
+    expect(applyPatch(loaded, { dictionary: added }).dictionary).toEqual(added);
+    expect(applyPatch(loaded, { dictionary: [twins[0]!] }).dictionary).toEqual([twins[0]]);
+    expect(() =>
+      applyPatch(loaded, {
+        dictionary: [...twins, { id: "c", phrase: "Can", replacement: null }],
+      }),
+    ).toThrow("Could not save these settings.");
+  });
 });
 
 describe("load and save", () => {
@@ -893,6 +940,17 @@ describe("load and save", () => {
     const snippets = [{ id: "s", trigger: "my email", expansion: "name@example.com" }];
     const dictionary = [{ id: "1", phrase: "My Email", replacement: null }];
     await writeFile(file, JSON.stringify({ snippets, dictionary }));
+    expect(openSettings(file).settings.dictionary).toEqual(dictionary);
+  });
+
+  test("a hand-edited dictionary with the same phrase twice loads every entry in order", async () => {
+    const file = NodePath.join(dir, "settings.json");
+    const dictionary = [
+      { id: "1", phrase: "I can", replacement: null },
+      { id: "2", phrase: "btw", replacement: "by the way" },
+      { id: "3", phrase: "i  CAN", replacement: "I SECOND" },
+    ];
+    await writeFile(file, JSON.stringify({ dictionary }));
     expect(openSettings(file).settings.dictionary).toEqual(dictionary);
   });
 
