@@ -28,6 +28,15 @@ const line = (value: unknown) => JSON.stringify(value);
 
 describe("parseHelperEvent", () => {
   test("accepts every event variant with exactly the typed fields", () => {
+    const transcript = {
+      type: "transcript",
+      id: "a",
+      text: "hi",
+      audioMs: 1200,
+      asrMs: 300,
+      speechMs: 900,
+      relayMs: null,
+    };
     const events = [
       { type: "ready", version: 18 },
       { type: "hotkey", action: "down", uptimeMs: 1234.5 },
@@ -55,49 +64,12 @@ describe("parseHelperEvent", () => {
       { type: "microphone.test.failed", id: "t", reason: "device" },
       { type: "microphone.test.failed", id: "t", reason: "busy" },
       { type: "microphone.test.failed", id: "t", reason: "unknown" },
-      {
-        type: "transcript",
-        id: "a",
-        text: "hi",
-        audioMs: 1200,
-        asrMs: 300,
-        speechMs: 900,
-        relayMs: null,
-        target: { bundleId: "com.google.chrome", host: "mail.google.com" },
-      },
-      {
-        type: "transcript",
-        id: "a",
-        text: "hi",
-        audioMs: 1200,
-        asrMs: 300,
-        speechMs: 900,
-        relayMs: null,
-        target: { bundleId: "com.apple.mobilesms", host: null },
-      },
-      {
-        type: "transcript",
-        id: "a",
-        text: "",
-        audioMs: 40,
-        asrMs: 0,
-        speechMs: null,
-        relayMs: null,
-        target: null,
-      },
+      { ...transcript, target: { bundleId: "com.google.chrome", host: "mail.google.com" } },
+      { ...transcript, target: { bundleId: "com.apple.mobilesms", host: null } },
+      { ...transcript, text: "", audioMs: 40, asrMs: 0, speechMs: null, target: null },
       { type: "transcript.failed", id: "a", message: "no model" },
-      {
-        type: "insert.result",
-        id: "a",
-        method: "accessibility",
-        route: "direct",
-      },
-      {
-        type: "insert.result",
-        id: "a",
-        method: "accessibility",
-        route: "late",
-      },
+      { type: "insert.result", id: "a", method: "accessibility", route: "direct" },
+      { type: "insert.result", id: "a", method: "accessibility", route: "late" },
       {
         type: "insert.result",
         id: "a",
@@ -105,24 +77,9 @@ describe("parseHelperEvent", () => {
         route: "pasteOnlyApp",
         clipboardSaveMs: 1.5,
       },
-      {
-        type: "insert.result",
-        id: "a",
-        method: "none",
-        reason: "focusChanged",
-      },
-      {
-        type: "insert.result",
-        id: "a",
-        method: "none",
-        reason: "selectionChanged",
-      },
-      {
-        type: "insert.result",
-        id: "a",
-        method: "none",
-        reason: "unconfirmed",
-      },
+      { type: "insert.result", id: "a", method: "none", reason: "focusChanged" },
+      { type: "insert.result", id: "a", method: "none", reason: "selectionChanged" },
+      { type: "insert.result", id: "a", method: "none", reason: "unconfirmed" },
       {
         type: "permissions",
         microphone: "granted",
@@ -181,67 +138,60 @@ describe("parseHelperEvent", () => {
     ]);
   });
 
-  test("drops unknown fields and fills optional ones", () => {
-    expect(
-      parseHelperEvent(line({ type: "insert.result", id: "a", method: "paste", extra: 1 })),
-    ).toEqual({
-      type: "insert.result",
-      id: "a",
-      method: "paste",
-      route: null,
-      clipboardSaveMs: null,
-    });
-    expect(
-      parseHelperEvent(line({ type: "asr.status", state: "failed", message: "boom" })),
-    ).toEqual({
-      type: "asr.status",
-      state: "failed",
-      message: "boom",
-    });
-  });
-
-  test("accepts method none without a reason, as the spec marks reason optional", () => {
-    expect(parseHelperEvent(line({ type: "insert.result", id: "a", method: "none" }))).toEqual({
-      type: "insert.result",
-      id: "a",
-      method: "none",
-      reason: null,
-    });
-    expect(
-      parseHelperEvent(line({ type: "capture.failed", id: "a", reason: "novel", message: "m" })),
-    ).toEqual({ type: "capture.failed", id: "a", reason: "unknown", message: "m" });
-    expect(parseHelperEvent(line({ type: "capture.failed", id: "a", message: "m" }))).toEqual({
-      type: "capture.failed",
-      id: "a",
-      reason: "unknown",
-      message: "m",
-    });
-  });
-
-  test("accepts a busy capture failure, which the helper reports while it still holds a capture", () => {
-    expect(
-      parseHelperEvent(
-        line({ type: "capture.failed", id: "a", reason: "busy", message: "still capturing" }),
-      ),
-    ).toEqual({ type: "capture.failed", id: "a", reason: "busy", message: "still capturing" });
-  });
-
-  test("clamps levels into 0..1", () => {
-    expect(parseHelperEvent(line({ type: "capture.level", id: "a", level: 3 }))).toEqual({
-      type: "capture.level",
-      id: "a",
-      level: 1,
-    });
-    expect(parseHelperEvent(line({ type: "capture.level", id: "a", level: -3 }))).toEqual({
-      type: "capture.level",
-      id: "a",
-      level: 0,
-    });
-    expect(parseHelperEvent(line({ type: "microphone.test.level", id: "t", level: 2 }))).toEqual({
-      type: "microphone.test.level",
-      id: "t",
-      level: 1,
-    });
+  test.each([
+    {
+      name: "drops unknown fields and fills optional paste fields",
+      input: { type: "insert.result", id: "a", method: "paste", extra: 1 },
+      parsed: {
+        type: "insert.result",
+        id: "a",
+        method: "paste",
+        route: null,
+        clipboardSaveMs: null,
+      },
+    },
+    {
+      name: "keeps the message of a failed ASR status",
+      input: { type: "asr.status", state: "failed", message: "boom" },
+      parsed: { type: "asr.status", state: "failed", message: "boom" },
+    },
+    {
+      name: "accepts method none without a reason, as the spec marks reason optional",
+      input: { type: "insert.result", id: "a", method: "none" },
+      parsed: { type: "insert.result", id: "a", method: "none", reason: null },
+    },
+    {
+      name: "maps an unknown capture failure reason to unknown",
+      input: { type: "capture.failed", id: "a", reason: "novel", message: "m" },
+      parsed: { type: "capture.failed", id: "a", reason: "unknown", message: "m" },
+    },
+    {
+      name: "maps a missing capture failure reason to unknown",
+      input: { type: "capture.failed", id: "a", message: "m" },
+      parsed: { type: "capture.failed", id: "a", reason: "unknown", message: "m" },
+    },
+    {
+      name: "accepts a busy capture failure, which the helper reports while it still holds a capture",
+      input: { type: "capture.failed", id: "a", reason: "busy", message: "still capturing" },
+      parsed: { type: "capture.failed", id: "a", reason: "busy", message: "still capturing" },
+    },
+    {
+      name: "clamps a capture level above 1",
+      input: { type: "capture.level", id: "a", level: 3 },
+      parsed: { type: "capture.level", id: "a", level: 1 },
+    },
+    {
+      name: "clamps a capture level below 0",
+      input: { type: "capture.level", id: "a", level: -3 },
+      parsed: { type: "capture.level", id: "a", level: 0 },
+    },
+    {
+      name: "clamps a microphone test level above 1",
+      input: { type: "microphone.test.level", id: "t", level: 2 },
+      parsed: { type: "microphone.test.level", id: "t", level: 1 },
+    },
+  ])("$name", ({ input, parsed }) => {
+    expect(parseHelperEvent(line(input))).toEqual(parsed);
   });
 
   test.each([undefined, null, 42, {}, [], "unknown"])(
@@ -346,40 +296,31 @@ describe("parseHelperEvent", () => {
       modifiedMs: 1,
       browser: false,
     };
-    expect(
-      parseHelperEvent(
-        line({
-          type: "apps.listed",
-          apps: [
-            mail,
-            {
-              bundleId: 7,
-              name: "Seven",
-              path: "/Applications/Seven.app",
-              modifiedMs: 1,
-              browser: false,
-            },
-            {
-              bundleId: "a.c",
-              name: "C",
-              path: "/Applications/C.app",
-              modifiedMs: "new",
-              browser: false,
-            },
-            {
-              bundleId: "a.d",
-              name: "D",
-              path: "/Applications/D.app",
-              modifiedMs: 1,
-              browser: "yes",
-            },
-            { bundleId: "a.b", name: "B" },
-            null,
-            slack,
-          ],
-        }),
-      ),
-    ).toEqual({ type: "apps.listed", apps: [mail, slack] });
+    const apps = [
+      mail,
+      {
+        bundleId: 7,
+        name: "Seven",
+        path: "/Applications/Seven.app",
+        modifiedMs: 1,
+        browser: false,
+      },
+      {
+        bundleId: "a.c",
+        name: "C",
+        path: "/Applications/C.app",
+        modifiedMs: "new",
+        browser: false,
+      },
+      { bundleId: "a.d", name: "D", path: "/Applications/D.app", modifiedMs: 1, browser: "yes" },
+      { bundleId: "a.b", name: "B" },
+      null,
+      slack,
+    ];
+    expect(parseHelperEvent(line({ type: "apps.listed", apps }))).toEqual({
+      type: "apps.listed",
+      apps: [mail, slack],
+    });
   });
 
   test("keeps the rest of the icons when one entry is malformed", () => {
@@ -435,18 +376,16 @@ describe("parseHelperEvent", () => {
 });
 
 describe("microphone catalog", () => {
-  test("decodes input devices and the system default", () => {
-    const event = {
+  test.each([
+    {
       type: "microphones.changed",
       devices: [{ uid: "usb", name: "USB Microphone" }],
       defaultUid: "usb",
-    };
-    expect(parseHelperEvent(JSON.stringify(event))).toEqual(event);
-    expect(parseHelperEvent(JSON.stringify({ ...event, devices: [], defaultUid: null }))).toEqual({
-      ...event,
-      devices: [],
-      defaultUid: null,
-    });
+    },
+    { type: "microphones.changed", devices: [], defaultUid: null },
+    { type: "microphones.unavailable", message: "Unavailable" },
+  ])("decodes %j", (event) => {
+    expect(parseHelperEvent(line(event))).toEqual(event);
   });
 
   test.each([
@@ -457,11 +396,6 @@ describe("microphone catalog", () => {
   ])("rejects a malformed catalog %j", (fields) =>
     expect(parseHelperEvent(JSON.stringify({ type: "microphones.changed", ...fields }))).toBeNull(),
   );
-
-  test("decodes enumeration failure", () => {
-    const event = { type: "microphones.unavailable", message: "Unavailable" };
-    expect(parseHelperEvent(JSON.stringify(event))).toEqual(event);
-  });
 });
 
 const WireSchema = Schema.Record(Schema.String, Schema.Unknown);
@@ -502,36 +436,33 @@ const captureStart: Extract<HelperCommand, { type: "capture.start" }> = {
   detectHost: true,
   hotkeyUptimeMs: 1234.5,
 };
+const hotkeyConfigure: Extract<HelperCommand, { type: "hotkey.configure" }> = {
+  type: "hotkey.configure",
+  key: "fn",
+  toggleKey: null,
+  transforms: [],
+  meeting: null,
+};
+const insertCommand: Extract<HelperCommand, { type: "insert" }> = {
+  type: "insert",
+  id: "s1",
+  text: "Zażółć /tmp/synthetic\nAda 42",
+  html: null,
+  keepOnClipboard: false,
+};
 const commandCases = {
-  "hotkey.configure": {
-    type: "hotkey.configure",
-    key: "fn",
-    toggleKey: null,
-    transforms: [],
-    meeting: null,
-  },
-  "hotkey.configure.toggle": {
-    type: "hotkey.configure",
-    key: "rightOption",
-    toggleKey: "rightCommand",
-    transforms: [],
-    meeting: null,
-  },
+  "hotkey.configure": hotkeyConfigure,
+  "hotkey.configure.toggle": { ...hotkeyConfigure, key: "rightOption", toggleKey: "rightCommand" },
   "hotkey.configure.transforms": {
-    type: "hotkey.configure",
+    ...hotkeyConfigure,
     key: "rightOption",
-    toggleKey: null,
     transforms: [
       { id: "polish" as TransformId, keycode: 18, modifiers: ["option"] },
       { id: "c1" as TransformId, keycode: 40, modifiers: ["control", "option", "command"] },
     ],
-    meeting: null,
   },
   "hotkey.configure.meeting": {
-    type: "hotkey.configure",
-    key: "fn",
-    toggleKey: null,
-    transforms: [],
+    ...hotkeyConfigure,
     meeting: { keycode: 46, modifiers: ["option"] },
   },
   "microphone.configure": { type: "microphone.configure", microphone },
@@ -552,27 +483,9 @@ const commandCases = {
   "microphone.test.start": { type: "microphone.test.start", id: "t1", microphone: null },
   "microphone.test.start.pinned": { type: "microphone.test.start", id: "t1", microphone },
   "microphone.test.stop": { type: "microphone.test.stop", id: "t1" },
-  insert: {
-    type: "insert",
-    id: "s1",
-    text: "Zażółć /tmp/synthetic\nAda 42",
-    html: null,
-    keepOnClipboard: false,
-  },
-  "insert.keepOnClipboard": {
-    type: "insert",
-    id: "s1",
-    text: "Ada 42",
-    html: null,
-    keepOnClipboard: true,
-  },
-  "insert.html": {
-    type: "insert",
-    id: "s1",
-    text: "Hi Ada",
-    html: "Hi <strong>Ada</strong>",
-    keepOnClipboard: false,
-  },
+  insert: insertCommand,
+  "insert.keepOnClipboard": { ...insertCommand, text: "Ada 42", keepOnClipboard: true },
+  "insert.html": { ...insertCommand, text: "Hi Ada", html: "Hi <strong>Ada</strong>" },
   "selection.read": { type: "selection.read", id: "r1" },
   "transform.end": { type: "transform.end", id: "r1" },
   "permissions.check": { type: "permissions.check" },
