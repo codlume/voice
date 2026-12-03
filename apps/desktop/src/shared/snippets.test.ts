@@ -126,6 +126,33 @@ describe("parseSnippets", () => {
     ]);
   });
 
+  test("a repeated id keeps the first snippet", () => {
+    const raw = [
+      { id: "1", trigger: "my email", expansion: EMAIL },
+      { id: "1", trigger: "address", expansion: "1 Main St" },
+    ];
+    expect(parseSnippets(raw)).toEqual([email]);
+  });
+
+  test("an id held only by a dropped snippet stays free for a later valid one", () => {
+    const raw = [
+      { id: "1", trigger: "address", expansion: "   " },
+      { id: "1", trigger: "my email", expansion: EMAIL },
+    ];
+    expect(parseSnippets(raw)).toEqual([email]);
+  });
+
+  test("ids that name object members, or differ only in case, are ordinary distinct ids", () => {
+    const distinct = ["__proto__", "constructor", "toString", "a", "A"];
+    const raw = distinct.map((id, i) => ({ id, trigger: `trigger ${i}`, expansion: "x" }));
+    expect(parseSnippets(raw).map((s) => s.id)).toEqual(distinct);
+  });
+
+  test("a long list keeps every snippet in order", () => {
+    const raw = Array.from({ length: 5000 }, (_, i) => snippet(`id-${i}`, `trigger ${i}`, "x"));
+    expect(parseSnippets(raw)).toEqual(raw);
+  });
+
   test("two saved triggers the page would refuse as one both load", () => {
     const raw = [
       { id: "1", trigger: "café", expansion: "Café Nero" },
