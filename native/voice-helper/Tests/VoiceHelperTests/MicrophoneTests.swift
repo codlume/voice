@@ -27,6 +27,22 @@ struct MicrophoneHardwareTests {
         }
     }
 
+    // AVFAudio can still run a device-change listener on an engine after its release (VOICE-9).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
+    @MainActor func aClosedMicrophoneHandsItsEngineToTheNextOneInsteadOfReleasingIt() throws {
+        let device = try defaultMicrophone()
+        weak var closed: AVAudioEngine?
+        try autoreleasepool {
+            let source = try MicSource(device: device, preference: device.microphone) { _ in }
+            closed = source.engine
+            source.dispose()
+        }
+        #expect(closed != nil)
+        let next = try MicSource(device: device, preference: device.microphone) { _ in }
+        defer { next.dispose() }
+        #expect(next.engine === closed)
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VOICE_MICROPHONE_SMOKE"] == "1"))
     @MainActor func unknownMicrophoneCannotSilentlyUseTheDefault() throws {
         let device = AudioInputDevices.Device(id: AudioDeviceID.max, microphone: Microphone(uid: "missing", name: "Missing microphone"))

@@ -563,7 +563,7 @@ final class Capture {
 }
 
 final class MicSource {
-    private let engine: AVAudioEngine
+    let engine: AVAudioEngine
     private let pipeline: MicPipeline
     private let sinkNode: AVAudioSinkNode
     private var sink: ((AudioChunk) -> Void)?
