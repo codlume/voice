@@ -563,7 +563,10 @@ final class Capture {
 }
 
 final class MicSource {
-    private let engine: AVAudioEngine
+    // AVFAudio can run a device-change listener on an engine after its release, so engines are reused, never released.
+    private static let idleEngines = OSAllocatedUnfairLock(uncheckedState: [AVAudioEngine]())
+
+    let engine: AVAudioEngine
     private let pipeline: MicPipeline
     private let sinkNode: AVAudioSinkNode
     private var sink: ((AudioChunk) -> Void)?
@@ -573,31 +576,25 @@ final class MicSource {
     let device: AudioInputDevices.Device
     let preference: Microphone?
 
-    init(device: AudioInputDevices.Device, preference: Microphone?, engine: AVAudioEngine = AVAudioEngine(), onConfigurationChange: @escaping (MicSource) -> Void) throws(CaptureError) {
+    init(device: AudioInputDevices.Device, preference: Microphone?, onConfigurationChange: @escaping (MicSource) -> Void) throws(CaptureError) {
+        let engine = Self.idleEngines.withLockUnchecked { $0.popLast() } ?? AVAudioEngine()
+        let pipeline: MicPipeline
+        do throws(CaptureError) {
+            pipeline = try Self.route(engine.inputNode, to: device)
+        } catch {
+            Self.idleEngines.withLockUnchecked { $0.append(engine) }
+            throw error
+        }
         self.engine = engine
         self.device = device
         self.preference = preference
-        let input = engine.inputNode
-        guard let audioUnit = input.audioUnit else {
-            throw CaptureError(reason: .device, message: "Could not open the selected microphone. Choose another in Settings.")
-        }
-        var deviceID = device.id
-        let status = AudioUnitSetProperty(audioUnit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
-                                          &deviceID, UInt32(MemoryLayout.size(ofValue: deviceID)))
-        guard status == noErr else {
-            throw CaptureError(reason: .device, message: "Could not use \(device.microphone.name). Choose another microphone in Settings.")
-        }
-        try Self.checkRoute(audioUnit, expected: device.id)
-        // After the device switch, outputFormat can still describe the previous device. Connecting
-        // with a rate the new device doesn't run at raises an NSException, which aborts the helper.
-        let pipeline = try MicPipeline(hardware: input.inputFormat(forBus: 0))
         self.pipeline = pipeline
         sinkNode = AVAudioSinkNode { timestamp, frames, list in
             pipeline.receive(list, frames: Int(frames), hostTime: timestamp.pointee.hostTimeOrNow)
             return noErr
         }
         engine.attach(sinkNode)
-        engine.connect(input, to: sinkNode, format: pipeline.hardware)
+        engine.connect(engine.inputNode, to: sinkNode, format: pipeline.hardware)
         observer = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
         ) { [weak self] _ in
@@ -607,6 +604,27 @@ final class MicSource {
             }
         }
         engine.prepare()
+    }
+
+    deinit {
+        dispose()
+        Self.idleEngines.withLockUnchecked { [engine] in $0.append(engine) }
+    }
+
+    private static func route(_ input: AVAudioInputNode, to device: AudioInputDevices.Device) throws(CaptureError) -> MicPipeline {
+        guard let audioUnit = input.audioUnit else {
+            throw CaptureError(reason: .device, message: "Could not open the selected microphone. Choose another in Settings.")
+        }
+        var deviceID = device.id
+        let status = AudioUnitSetProperty(audioUnit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
+                                          &deviceID, UInt32(MemoryLayout.size(ofValue: deviceID)))
+        guard status == noErr else {
+            throw CaptureError(reason: .device, message: "Could not use \(device.microphone.name). Choose another microphone in Settings.")
+        }
+        try checkRoute(audioUnit, expected: device.id)
+        // After the device switch, outputFormat can still describe the previous device. Connecting
+        // with a rate the new device doesn't run at raises an NSException, which aborts the helper.
+        return try MicPipeline(hardware: input.inputFormat(forBus: 0))
     }
 
     private func configurationIsUsable() -> Bool {
@@ -675,7 +693,7 @@ final class MicSource {
         stop()
         if let observer { NotificationCenter.default.removeObserver(observer) }
         observer = nil
-        engine.detach(sinkNode)
+        if sinkNode.engine != nil { engine.detach(sinkNode) }
     }
 
     private func startPump() {
