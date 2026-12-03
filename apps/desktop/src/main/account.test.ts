@@ -27,6 +27,7 @@ import {
   callbackUrl,
   encode,
   expectNoSecrets,
+  fakeClient,
   flush,
   harness,
   restore,
@@ -759,6 +760,43 @@ describe("restore", () => {
     expect(after.account.handleCallbackUrl(callbackUrl(CODE))).toBe("interrupted");
     expect(after.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
   });
+
+  test.each(["the browser cannot open", "Cancel", "the sign-in times out"] as const)(
+    "an offline sign-in that ends when %s keeps the stored auth session for the next launch",
+    async (ending) => {
+      const fake = fakeClient();
+      fake.setStored(true);
+      fake.setCached(null);
+      const h = harness({ fake });
+      const restored = await restore(h);
+      h.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
+      await restored.done;
+      expect(h.state).toEqual({ kind: "signedOut" });
+
+      const signIn = h.account.signIn();
+      await flush();
+      if (ending === "the browser cannot open") {
+        h.requests[0]?.reject(new TypeError("fetch failed"));
+        await signIn;
+        expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
+      } else {
+        h.requests[0]?.resolve();
+        await signIn;
+        if (ending === "Cancel") h.account.cancelSignIn();
+        else await vi.advanceTimersByTimeAsync(SIGN_IN_TIMEOUT_MS);
+        expect(h.state).toEqual({ kind: "signedOut" });
+      }
+      expect(fake.stored).toBe(true);
+      expect(fake.serverSignOuts).toBe(0);
+
+      h.account.dispose();
+      const relaunched = harness({ fake });
+      const back = await restore(relaunched);
+      relaunched.checks[0]?.answer({ kind: "active", user: USER });
+      await back.done;
+      expect(relaunched.state).toEqual({ kind: "signedIn", ...USER });
+    },
+  );
 
   test("a callback before restore leaves a stored auth session to restore", async () => {
     const h = harness({ hasStoredAuthSession: withStoredAuthSession });
