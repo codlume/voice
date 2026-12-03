@@ -113,7 +113,6 @@ const run = fc.array(
     fc.integer({ min: 0, max: 400 }),
     fc.integer({ min: 0, max: 4 }).map((n) => n > 0),
   ),
-  { maxLength: 40 },
 );
 
 const aimedAt = (event: SessionEvent, live: Session): SessionEvent =>
