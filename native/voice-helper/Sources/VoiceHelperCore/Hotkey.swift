@@ -124,13 +124,13 @@ public struct Hotkeys: Sendable {
 
     public mutating func handle(_ event: KeyEvent, activity: HelperActivity) -> HotkeyDecision {
         if event.kind == .keyDown, event.keycode == escapeKeycode {
+            toggle?.cancel()
             guard activity != .idle else {
                 if event.isRepeat, escapeConsumed { return HotkeyDecision(emit: .nothing, consume: true) }
                 escapeConsumed = false
                 return .none
             }
             hold.cancel()
-            toggle?.cancel()
             escapeConsumed = true
             return HotkeyDecision(emit: .hotkey(.cancel), consume: true)
         }
