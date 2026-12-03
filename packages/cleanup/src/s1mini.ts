@@ -10,8 +10,6 @@ const CONTEXT_SIZE = 2048;
 export const CHUNK_TOKENS = 400;
 const OUTPUT_TOKEN_SLACK = 32;
 const MIN_TOKENS_FOR_RATE_ESTIMATE = 128;
-const BUSY_GAP_MS = 25;
-const BUSY_CONTROL: S1Control = { styling: "semi-formal", context: "general" };
 
 export type Generation = { chunk: string; output: string; truncated: boolean };
 type Output = Omit<Generation, "chunk">;
@@ -21,7 +19,7 @@ export type CleanResult = {
   text: string;
   chunks: number;
   cleaned: number;
-  // Waiting for the model, behind an earlier clean or the busy loop's generation in flight.
+  // Waiting for the model, behind an earlier clean or generate.
   queueMs: number;
   // Running once the model was ours: tokenizing, chunking, and the generations.
   generateMs: number;
@@ -29,9 +27,6 @@ export type CleanResult = {
 
 export type S1Mini = {
   load(): Promise<void>;
-  // Keeps the GPU busy with one-token generations for the next ms, or until a clean, generate, or
-  // dispose is requested. 0 stops it. A no-op until load() has been called.
-  keepGpuBusy(ms: number): void;
   // Aborting the signal or disposing withdraws the clean: generation stops within a token and the
   // promise rejects with the reason. Running out of budget is not an error: the chunk in flight
   // stops and every chunk not cleaned comes back as the user's exact words. The budget counts
@@ -45,51 +40,13 @@ export type S1Mini = {
 };
 
 export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
-  const host = llamaHost(
+  const { load, serialize, withdrawal, dispose } = llamaHost(
     () =>
       openLlama({ modelPath, contextSize: CONTEXT_SIZE }, (llamaCpp, context) => ({
         completion: new llamaCpp.LlamaCompletion({ contextSequence: context.getSequence() }),
       })),
     "Cleanup model disposed",
   );
-  const { load, serialize, withdrawal } = host;
-  let busyUntil = 0;
-  let busy = false;
-
-  function work<T>(task: () => Promise<T>): Promise<T> {
-    busyUntil = 0;
-    return serialize(task);
-  }
-
-  const busyEngine = () => (Date.now() < busyUntil ? host.current() : undefined);
-
-  // The GPU clocks down while the user speaks: a clean after 5 s of idle measured 216 ms against
-  // 155 ms right after another. Without the gap the loop slowed the speech model by ~10 ms.
-  // The gap comes first: a transcript decoded at a pause arrives within a millisecond of the
-  // loop's start, and its clean would otherwise wait 103 ms behind the first generation on a
-  // cold GPU for a warm-up worth 88 ms.
-  async function busyLoop() {
-    busy = true;
-    try {
-      while (busyEngine()) {
-        await new Promise((resolve) => setTimeout(resolve, BUSY_GAP_MS));
-        if (!busyEngine()) break;
-        await serialize(async () => {
-          const current = busyEngine();
-          if (!current) return;
-          const { model, completion } = await current;
-          await completion.generateCompletionWithMeta(
-            model.tokenize(buildS1MiniPrompt("ok", BUSY_CONTROL), true),
-            { signal: withdrawal(), temperature: 0, maxTokens: 1 },
-          );
-        }).catch(() => {
-          busyUntil = 0;
-        });
-      }
-    } finally {
-      busy = false;
-    }
-  }
 
   async function prepare(raw: string, abort: AbortSignal, language: Language = "en") {
     abort.throwIfAborted();
@@ -117,18 +74,13 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
     load: async () => {
       await load();
     },
-    keepGpuBusy: (ms) => {
-      if (!host.current()) return;
-      busyUntil = Date.now() + ms;
-      if (!busy) void busyLoop();
-    },
     clean: (raw, style, { language = "en", budgetMs, signal } = {}) => {
       const deadline = new AbortController();
       const calledAt = Date.now();
       const deadlineAt = budgetMs === undefined ? Infinity : calledAt + budgetMs;
       const timer =
         budgetMs === undefined ? undefined : setTimeout(() => deadline.abort(), budgetMs);
-      return work(async () => {
+      return serialize(async () => {
         const workStartedAt = Date.now();
         const withdraw = withdrawal(signal);
         const { chunks, countTokens, run } = await prepare(raw, withdraw, language);
@@ -165,7 +117,7 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
       }).finally(() => clearTimeout(timer));
     },
     generate: (raw, control, signal) =>
-      work(async () => {
+      serialize(async () => {
         const abort = withdrawal(signal);
         const { chunks, run } = await prepare(raw, abort);
         const generations: Generation[] = [];
@@ -175,10 +127,7 @@ export function createS1Mini({ modelPath }: { modelPath: string }): S1Mini {
         }
         return generations;
       }),
-    dispose: () => {
-      busyUntil = 0;
-      return host.dispose();
-    },
+    dispose,
   };
 }
 

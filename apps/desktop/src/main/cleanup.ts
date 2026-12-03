@@ -22,8 +22,6 @@ export type Cleanup = {
   uninstall(): Promise<void>;
   unload(): Promise<void>;
   loaded(): boolean;
-  keepGpuBusy(): void;
-  letGpuIdle(): void;
   clean(raw: string, style: CleanupStyle, request: Required<CleanRequest>): Promise<CleanResult>;
   dispose(): Promise<void>;
 };
@@ -57,7 +55,6 @@ async function importModule(log: (message: string) => void): Promise<CleanupModu
 
 const WARM_UP_TEXT = "um so this is a quick warm up";
 const WARM_UP_STYLE: CleanupStyle = { style: "formal", layout: "general" };
-const GPU_BUSY_MS = 1000;
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -222,12 +219,6 @@ export function createCleanup(options: CleanupOptions): Cleanup {
     },
     unload: () => disposeThen(loadIfOnDisk),
     loaded: () => model.phase === "loaded",
-    keepGpuBusy() {
-      if (model.phase === "loaded") model.model.keepGpuBusy(GPU_BUSY_MS);
-    },
-    letGpuIdle() {
-      if (model.phase === "loaded") model.model.keepGpuBusy(0);
-    },
     clean(raw, style, request) {
       if (model.phase !== "loaded") return Promise.reject(new Error("cleanup model is not ready"));
       return model.model.clean(raw, style, request);

@@ -592,8 +592,6 @@ describe("createAccount", () => {
       send: (command) => commands.push(command),
       cleanup: {
         loaded: () => true,
-        keepGpuBusy: () => {},
-        letGpuIdle: () => {},
         clean: async (raw) => ({ text: raw, chunks: 1, cleaned: 1, queueMs: 0, generateMs: 0 }),
       },
       transform: noAutoApply,
@@ -687,8 +685,6 @@ describe("createAccount", () => {
       send: (command) => commands.push(command),
       cleanup: {
         loaded: () => true,
-        keepGpuBusy: () => {},
-        letGpuIdle: () => {},
         clean: async (raw) => ({ text: raw, chunks: 1, cleaned: 1, queueMs: 0, generateMs: 0 }),
       },
       transform: noAutoApply,
