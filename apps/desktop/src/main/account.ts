@@ -361,7 +361,13 @@ export function createAccount({
   async function redeem(current: Attempt, code: string, signal: AbortSignal) {
     let result: RedeemResult;
     try {
-      result = await (await current.client).redeem(code, signal);
+      const client = await current.client;
+      if (signal.aborted) return;
+      if (current.resumeAs === null) {
+        client.retireAuthSession();
+        void endServerSignOuts(client);
+      }
+      result = await client.redeem(code, signal);
     } catch (error) {
       result = { kind: "rejected", error };
     }
@@ -526,10 +532,6 @@ export function createAccount({
       try {
         const opened = await client;
         if (state !== current) return;
-        if (resumeAs === null) {
-          opened.retireAuthSession();
-          void endServerSignOuts(opened);
-        }
         current.oauthState = (await opened.openBrowser()).state;
       } catch (error) {
         failed(attempt, error, "browser");

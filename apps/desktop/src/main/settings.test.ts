@@ -68,20 +68,24 @@ const bullets: Transform = {
 };
 
 describe("parseSettings", () => {
-  test.each([undefined, null, "true", "false", 0, 1, {}, []])(
-    "defaults invalid lower-audio preference %j to off",
-    (lowerAudioWhileDictating) => {
-      expect(parseSettings({ lowerAudioWhileDictating }).lowerAudioWhileDictating).toBe(false);
-    },
-  );
-  test.each([true, false])(
-    "keeps boolean lower-audio preference %j",
-    (lowerAudioWhileDictating) => {
-      expect(parseSettings({ lowerAudioWhileDictating }).lowerAudioWhileDictating).toBe(
-        lowerAudioWhileDictating,
-      );
-    },
-  );
+  const BOOLEAN_PREFERENCES = [
+    { key: "lowerAudioWhileDictating", fallback: false },
+    { key: "copyToClipboard", fallback: false },
+    { key: "showInDock", fallback: true },
+    { key: "alwaysShowPill", fallback: true },
+  ] as const;
+  test.each(
+    BOOLEAN_PREFERENCES.flatMap(({ key, fallback }) =>
+      [undefined, null, "true", "false", 0, 1, {}, []].map((raw) => [key, raw, fallback] as const),
+    ),
+  )("defaults missing or invalid %s %j to %j", (key, raw, fallback) => {
+    expect(parseSettings({ [key]: raw })[key]).toBe(fallback);
+  });
+  test.each(
+    BOOLEAN_PREFERENCES.flatMap(({ key }) => [true, false].map((value) => ({ key, value }))),
+  )("keeps boolean $key $value", ({ key, value }) => {
+    expect(parseSettings({ [key]: value })[key]).toBe(value);
+  });
   test.each([
     { muteWhileDictating: true, lowerAudioByPercent: 100 },
     { muteWhileDictating: false, lowerAudioByPercent: 70 },
@@ -100,33 +104,6 @@ describe("parseSettings", () => {
       parseSettings({ lowerAudioWhileDictating: false, muteWhileDictating: true })
         .lowerAudioWhileDictating,
     ).toBe(false);
-  });
-  test.each([undefined, null, "true", "false", 0, 1, {}, []])(
-    "defaults missing or invalid copy-to-clipboard preference %j to off",
-    (copyToClipboard) => {
-      expect(parseSettings({ copyToClipboard }).copyToClipboard).toBe(false);
-    },
-  );
-  test.each([true, false])("keeps boolean copy-to-clipboard preference %j", (copyToClipboard) => {
-    expect(parseSettings({ copyToClipboard }).copyToClipboard).toBe(copyToClipboard);
-  });
-  test.each([undefined, null, "true", "false", 0, 1, {}, []])(
-    "defaults missing or invalid Dock preference %j to shown",
-    (showInDock) => {
-      expect(parseSettings({ showInDock }).showInDock).toBe(true);
-    },
-  );
-  test("keeps an explicit off for show in Dock", () => {
-    expect(parseSettings({ showInDock: false }).showInDock).toBe(false);
-  });
-  test.each([undefined, null, "true", "false", 0, 1, {}, []])(
-    "defaults missing or invalid Flow Bar preference %j to always shown",
-    (alwaysShowPill) => {
-      expect(parseSettings({ alwaysShowPill }).alwaysShowPill).toBe(true);
-    },
-  );
-  test("keeps an explicit off for show Flow Bar at all times", () => {
-    expect(parseSettings({ alwaysShowPill: false }).alwaysShowPill).toBe(false);
   });
   test.each([undefined, null, "", "xx", "English", 42, {}, ["pl"]])(
     "defaults missing or invalid dictation language %j to Auto-detect",
@@ -528,29 +505,34 @@ describe("applyPatch", () => {
     });
   });
 
-  test("lower-audio preference survives unrelated patches and can be turned back off", () => {
-    const enabled = applyPatch(DEFAULT_SETTINGS, { lowerAudioWhileDictating: true });
-    expect(applyPatch(enabled, { theme: "dark" }).lowerAudioWhileDictating).toBe(true);
-    expect(applyPatch(enabled, { lowerAudioWhileDictating: false })).toEqual(DEFAULT_SETTINGS);
+  test.each([
+    { change: { lowerAudioWhileDictating: true }, reset: { lowerAudioWhileDictating: false } },
+    { change: { copyToClipboard: true }, reset: { copyToClipboard: false } },
+    { change: { dictationLanguage: "pl" }, reset: { dictationLanguage: "auto" } },
+    { change: { diagnostics: "on" }, reset: { diagnostics: "off" } },
+    { change: { showInDock: false }, reset: { showInDock: true } },
+    { change: { alwaysShowPill: false }, reset: { alwaysShowPill: true } },
+    { change: { zoomLevel: -1 }, reset: { zoomLevel: 0 } },
+    { change: { pageAnimationMs: 0 }, reset: { pageAnimationMs: 200 } },
+  ] as const)(
+    "changes $change alone, keeps it through other changes, and $reset sets the default back",
+    ({ change, reset }) => {
+      expect(DEFAULT_SETTINGS).toMatchObject(reset);
+      const changed = applyPatch(DEFAULT_SETTINGS, change);
+      expect(changed).toEqual({ ...DEFAULT_SETTINGS, ...change });
+      expect(applyPatch(changed, { theme: "dark" })).toEqual({ ...changed, theme: "dark" });
+      expect(applyPatch(changed, reset)).toEqual(DEFAULT_SETTINGS);
+    },
+  );
+  test("snaps a zoom patch to the nearest zoom step", () => {
+    const zoomed = applyPatch(DEFAULT_SETTINGS, { zoomLevel: -1 });
+    expect(applyPatch(zoomed, { zoomLevel: 0.7 }).zoomLevel).toBe(0.5);
   });
   test("the lowering amount is kept while lowering is off", () => {
     const halved = applyPatch(DEFAULT_SETTINGS, { lowerAudioByPercent: 50 });
     expect(halved).toEqual({ ...DEFAULT_SETTINGS, lowerAudioByPercent: 50 });
     const on = applyPatch(halved, { lowerAudioWhileDictating: true });
     expect(applyPatch(on, { lowerAudioWhileDictating: false }).lowerAudioByPercent).toBe(50);
-  });
-  test("copy-to-clipboard is off by default, survives unrelated patches, and can be turned back off", () => {
-    expect(DEFAULT_SETTINGS.copyToClipboard).toBe(false);
-    const enabled = applyPatch(DEFAULT_SETTINGS, { copyToClipboard: true });
-    expect(enabled).toEqual({ ...DEFAULT_SETTINGS, copyToClipboard: true });
-    expect(applyPatch(enabled, { theme: "dark" }).copyToClipboard).toBe(true);
-    expect(applyPatch(enabled, { copyToClipboard: false })).toEqual(DEFAULT_SETTINGS);
-  });
-  test("changes language without losing cleanup preference and retains it across unrelated patches", () => {
-    const polish = applyPatch(DEFAULT_SETTINGS, { dictationLanguage: "pl" });
-    expect(polish).toEqual({ ...DEFAULT_SETTINGS, dictationLanguage: "pl" });
-    expect(applyPatch(polish, { theme: "dark" })).toEqual({ ...polish, theme: "dark" });
-    expect(applyPatch(polish, { dictationLanguage: "auto" })).toEqual(DEFAULT_SETTINGS);
   });
   test("merges a partial cleanup patch and keeps other fields", () => {
     const veryCasual = applyPatch(DEFAULT_SETTINGS, {
@@ -612,38 +594,6 @@ describe("applyPatch", () => {
     });
   });
 
-  test("answers diagnostics either way, keeps the answer across unrelated patches", () => {
-    const on = applyPatch(DEFAULT_SETTINGS, { diagnostics: "on" });
-    expect(on).toEqual({ ...DEFAULT_SETTINGS, diagnostics: "on" });
-    expect(applyPatch(on, { theme: "dark" }).diagnostics).toBe("on");
-    expect(applyPatch(on, { diagnostics: "off" })).toEqual({
-      ...DEFAULT_SETTINGS,
-      diagnostics: "off",
-    });
-  });
-
-  test("turns show in Dock off and back on, and keeps it through other changes", () => {
-    const hidden = applyPatch(DEFAULT_SETTINGS, { showInDock: false });
-    expect(hidden).toEqual({ ...DEFAULT_SETTINGS, showInDock: false });
-    expect(applyPatch(hidden, { theme: "dark" })).toEqual({ ...hidden, theme: "dark" });
-    expect(applyPatch(hidden, { showInDock: true })).toEqual(DEFAULT_SETTINGS);
-  });
-
-  test("turns show Flow Bar at all times off and back on, and keeps it through other changes", () => {
-    const hidden = applyPatch(DEFAULT_SETTINGS, { alwaysShowPill: false });
-    expect(hidden).toEqual({ ...DEFAULT_SETTINGS, alwaysShowPill: false });
-    expect(applyPatch(hidden, { theme: "dark" })).toEqual({ ...hidden, theme: "dark" });
-    expect(applyPatch(hidden, { alwaysShowPill: true })).toEqual(DEFAULT_SETTINGS);
-  });
-
-  test("zooms and resets, and keeps the zoom through other changes", () => {
-    const zoomed = applyPatch(DEFAULT_SETTINGS, { zoomLevel: -1 });
-    expect(zoomed).toEqual({ ...DEFAULT_SETTINGS, zoomLevel: -1 });
-    expect(applyPatch(zoomed, { theme: "dark" })).toEqual({ ...zoomed, theme: "dark" });
-    expect(applyPatch(zoomed, { zoomLevel: 0 })).toEqual(DEFAULT_SETTINGS);
-    expect(applyPatch(zoomed, { zoomLevel: 0.7 }).zoomLevel).toBe(0.5);
-  });
-
   test("changes the hotkey alone", () => {
     expect(applyPatch(DEFAULT_SETTINGS, { hotkey: "rightCommand" }).hotkey).toBe("rightCommand");
   });
@@ -678,13 +628,6 @@ describe("applyPatch", () => {
       hotkey: "rightOption",
       toggleHotkey: null,
     });
-  });
-
-  test("changes page animations alone, keeps them across unrelated patches, and can set them back", () => {
-    const off = applyPatch(DEFAULT_SETTINGS, { pageAnimationMs: 0 });
-    expect(off).toEqual({ ...DEFAULT_SETTINGS, pageAnimationMs: 0 });
-    expect(applyPatch(off, { theme: "dark" }).pageAnimationMs).toBe(0);
-    expect(applyPatch(off, { pageAnimationMs: 200 })).toEqual(DEFAULT_SETTINGS);
   });
 
   test("changes the theme alone and keeps other fields", () => {
@@ -875,25 +818,17 @@ describe("load and save", () => {
     expect(store.settings.dictationLanguage).toBe(language);
   });
 
-  test("a settings file from before diagnostics loads as off", async () => {
+  test.each([
+    { key: "diagnostics", loads: "off" },
+    { key: "zoomLevel", loads: 0 },
+    { key: "transforms", loads: DEFAULT_TRANSFORMS },
+    { key: "snippets", loads: [] },
+    { key: "dictionary", loads: [] },
+  ] as const)("a settings file from before $key loads it as $loads", async ({ key, loads }) => {
     const file = NodePath.join(dir, "settings.json");
-    const { diagnostics: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
+    const { [key]: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
     await writeFile(file, JSON.stringify(older));
-    expect(openSettings(file).settings).toEqual({ ...older, diagnostics: "off" });
-  });
-
-  test("a settings file from before zoom opens at 100%", async () => {
-    const file = NodePath.join(dir, "settings.json");
-    const { zoomLevel: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
-    await writeFile(file, JSON.stringify(older));
-    expect(openSettings(file).settings).toEqual({ ...older, zoomLevel: 0 });
-  });
-
-  test("a settings file from before Transforms loads them switched off with the built-ins", async () => {
-    const file = NodePath.join(dir, "settings.json");
-    const { transforms: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
-    await writeFile(file, JSON.stringify(older));
-    expect(openSettings(file).settings).toEqual({ ...older, transforms: DEFAULT_TRANSFORMS });
+    expect(openSettings(file).settings).toEqual({ ...older, [key]: loads });
   });
 
   test("a settings file with Option+Escape, the cancel key, loads with that shortcut nulled", async () => {
@@ -910,13 +845,6 @@ describe("load and save", () => {
     expect(openSettings(file).settings.transforms.items).toEqual([]);
   });
 
-  test("a settings file from before snippets loads with none", async () => {
-    const file = NodePath.join(dir, "settings.json");
-    const { snippets: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
-    await writeFile(file, JSON.stringify(older));
-    expect(openSettings(file).settings).toEqual({ ...older, snippets: [] });
-  });
-
   test("a damaged snippet is dropped while the others load", async () => {
     const file = NodePath.join(dir, "settings.json");
     const valid = { id: "1", trigger: "my email", expansion: "name@example.com" };
@@ -929,13 +857,6 @@ describe("load and save", () => {
     expect(openSettings(file).settings.snippets).toEqual([
       { ...valid, expansionHtml: null, enabled: true },
     ]);
-  });
-
-  test("a settings file from before the dictionary loads with an empty one", async () => {
-    const file = NodePath.join(dir, "settings.json");
-    const { dictionary: _, ...older } = applyPatch(DEFAULT_SETTINGS, { theme: "dark" });
-    await writeFile(file, JSON.stringify(older));
-    expect(openSettings(file).settings).toEqual({ ...older, dictionary: [] });
   });
 
   test("a damaged dictionary entry is dropped while the others load", async () => {
