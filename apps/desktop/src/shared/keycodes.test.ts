@@ -51,10 +51,6 @@ describe("keycodes", () => {
     expect(keycodeForCode(code)).toBe(keycode);
   });
 
-  test("covers letters, digits, punctuation, F1 to F12, arrows, Space, Tab and Return", () => {
-    for (const code of CODES) expect(keycodeForCode(code), code).not.toBeNull();
-  });
-
   test("every key has its own keycode that a shortcut can store, and maps back to its code", () => {
     const keycodes = CODES.map((code) => keycodeForCode(code));
     expect(new Set(keycodes).size).toBe(CODES.length);

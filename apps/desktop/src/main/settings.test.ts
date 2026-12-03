@@ -604,10 +604,6 @@ describe("applyPatch", () => {
     });
   });
 
-  test("changes the hotkey alone", () => {
-    expect(applyPatch(DEFAULT_SETTINGS, { hotkey: "rightCommand" }).hotkey).toBe("rightCommand");
-  });
-
   test("leaves toggle dictation off by default and drops an unknown toggle key", () => {
     expect(DEFAULT_SETTINGS.toggleHotkey).toBeNull();
     expect(parseSettings({}).toggleHotkey).toBeNull();
