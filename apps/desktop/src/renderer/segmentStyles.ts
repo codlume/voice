@@ -2,8 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import { color, leading, motion, radius, text } from "./tokens.stylex.ts";
 
-// Adapted segmented toggle (MIT, see THIRD_PARTY_NOTICES.md): muted labels on a tinted track, the
-// pressed one lifted onto the background. Settings radios share the look.
+// Adapted segmented toggle (MIT, see THIRD_PARTY_NOTICES.md).
 export const segmentStyles = stylex.create({
   track: {
     display: "grid",
