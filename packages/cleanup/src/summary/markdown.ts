@@ -10,8 +10,6 @@ export const speakerToken = (id: SpeakerId) => `{{speaker:${id}}}`;
 /** Matches `speakerToken`; group 1 is the id. */
 export const SPEAKER_TOKEN = /\{\{speaker:([A-Za-z0-9_-]+)\}\}/g;
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 // "You" in a sentence is as likely the pronoun as the speaker, so the mic's label is never a mention.
 const mentionableSpeakers = (speakers: readonly Speaker[]) =>
   speakers.filter(({ id, label }) => id !== "you" && label.trim() !== "");
@@ -21,7 +19,7 @@ function mentionTokens(text: string, speakers: readonly Speaker[]): string {
   if (named.length === 0) return text;
   const byLabel = new Map(named.map((speaker) => [speaker.label, speaker.id]));
   const pattern = new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${named.map(({ label }) => escapeRegExp(label)).join("|")})(?![\\p{L}\\p{N}])`,
+    `(?<![\\p{L}\\p{N}])(?:${named.map(({ label }) => RegExp.escape(label)).join("|")})(?![\\p{L}\\p{N}])`,
     "gu",
   );
   return text.replace(pattern, (label) => speakerToken(byLabel.get(label)!));

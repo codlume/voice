@@ -180,8 +180,6 @@ export function overview(markdown: string): string | null {
 
 type Run = { text: string; bold: boolean; name: boolean; at: number };
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 function nameRuns(text: string, bold: boolean, start: number, pattern: RegExp | null): Run[] {
   if (!pattern) return text === "" ? [] : [{ text, bold, name: false, at: start }];
   let at = start;
@@ -226,7 +224,7 @@ export function inlineRuns(text: string, speakers: readonly Speaker[], locale?: 
   const pattern =
     sorted.length > 0
       ? new RegExp(
-          `(?<![\\p{L}\\p{N}])(${sorted.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}])`,
+          `(?<![\\p{L}\\p{N}])(${sorted.map((name) => RegExp.escape(name)).join("|")})(?![\\p{L}\\p{N}])`,
           "u",
         )
       : null;
