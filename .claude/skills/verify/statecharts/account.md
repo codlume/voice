@@ -100,7 +100,7 @@ stateDiagram-v2
 3. the server accepts your code: Signed in
 4. the sign-in expires or is revoked on the server: Signed in
 
-Voice cannot see a server-side revocation until it asks. It asks at launch, when the hub gets focus at most once an hour, on a name save, and before a deletion. Until then the page stays Signed in, and while offline it stays Signed in indefinitely. This is the cost of `OfflineNeverSignsOut`. To verify, follow the Expired or revoked recipe. Focus within the check interval leaves the page signed in, and focus after it lands on "Your sign-in expired or was revoked."
+Voice cannot see a server-side revocation until it asks. It asks at launch, when the hub gets focus at most once an hour, every 6 hours and after a wake while no dictation, transform or meeting runs, on a name save, and before a deletion. Until then the page stays Signed in, and while offline it stays Signed in indefinitely. This is the cost of `OfflineNeverSignsOut`. To verify, follow the Expired or revoked recipe. Focus within the check interval leaves the page signed in, and focus after it lands on "Your sign-in expired or was revoked."
 
 ## The `SignedOutKeepsNoToken` break
 
@@ -118,7 +118,7 @@ If the server already set a session cookie when you cancel, Voice queues it for 
 - Malformed and stale codes, which leave the attempt waiting with an alert, and a second code while one is redeemed.
 - Name edits, except a save the server answers with 401, which counts as "Voice learns the sign-in ended".
 - Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how a callback brings the hub forward.
-- The hourly limit on checks. The model lets a check happen at any time.
+- When checks run: the hourly limit on focus, the 6-hour timer, wakes, and waiting for idle. The model lets a check happen at any time.
 - A session the server created whose response never reached Voice.
 
 ## What the chart hides

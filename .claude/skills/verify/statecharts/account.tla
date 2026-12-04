@@ -110,8 +110,8 @@ ServerEndsSignIn ==
   /\ cookie' = "ended"
   /\ UNCHANGED <<page, queue, online, attempted>>
 
-\* checkAuthSession() at launch, on hub focus at most hourly, a name save answered 401, or the
-\* deletion pre-check. forget() clears the cookie and the identity.
+\* checkAuthSession() at launch, on hub focus at most hourly, every 6 hours while idle, on wake, a
+\* name save answered 401, or the deletion pre-check. forget() clears the cookie and the identity.
 VoiceLearnsSignInEnded ==
   /\ page \in ShownSignedIn
   /\ online

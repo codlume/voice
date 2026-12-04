@@ -15,6 +15,7 @@ import {
   type ServerSignOut,
   type UpdateNameResult,
 } from "./account.ts";
+import { activity } from "./activity.ts";
 import type { DiagnosticLog } from "./diagnostics-scrub.ts";
 import { idle } from "./session.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
@@ -167,6 +168,7 @@ export function harness(
     hasStoredAuth?: () => boolean;
     createClient?: Parameters<typeof createAccount>[0]["createClient"];
     fake?: ReturnType<typeof fakeClient>;
+    idle?: () => boolean;
   } = {},
 ) {
   const apiUrl = options.apiUrl === undefined ? API_URL : options.apiUrl;
@@ -183,6 +185,7 @@ export function harness(
       options.hasStoredAuth ??
       (() => (options.hasStoredAuthSession?.() ?? fake.stored) || fake.serverSignOuts > 0),
     createClient,
+    idle: options.idle ?? (() => activity(store.state) === "idle"),
     signInTimeoutMs: SIGN_IN_TIMEOUT_MS,
     onChange: (value) => store.update((s) => ({ ...s, account: value })),
     log: (message, entry) => {
