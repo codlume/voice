@@ -6,6 +6,7 @@ import { useRef } from "react";
 import type { AccountState } from "../shared/api.ts";
 import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import { accountName } from "./accountView.ts";
+import { useSignOutConfirm } from "./account/SignOutConfirm.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { transitionHidden } from "./ConfirmDialog.tsx";
 import { HiddenEmail } from "./HiddenEmail.tsx";
@@ -87,9 +88,11 @@ const emailClassName = ({ highlighted }: Menu.Item.State) =>
 function SignedInMenu({
   account,
   onOpenAccount,
+  signInGate,
   onSignOut,
 }: {
   account: Extract<AccountState, { kind: "signedIn" }>;
+  signInGate: boolean;
   onOpenAccount: () => void;
   onSignOut: () => void;
 }) {
@@ -97,94 +100,101 @@ function SignedInMenu({
   // The menu moves focus while it closes, so Account opens only after it has closed.
   const openAccountOnClose = useRef(false);
   const locale = useLocale();
+  const signOut = useSignOutConfirm(signInGate, () => {
+    onSignOut();
+    void run(() => hubApi().signOut(), t(locale, "titlebarSignOutFailed"));
+  });
   const title = accountName(account, locale);
   const label = t(locale, "titlebarAccountNamed", { name: title });
   return (
-    <Menu.Root
-      onOpenChange={(open) => {
-        if (!open) return;
-        clearError();
-        openAccountOnClose.current = false;
-      }}
-      onOpenChangeComplete={(open) => {
-        if (open || !openAccountOnClose.current) return;
-        openAccountOnClose.current = false;
-        onOpenAccount();
-      }}
-    >
-      <Menu.Trigger
-        aria-label={label}
-        title={label}
-        className={({ open }) => stylex.props(titlebar.button, open && styles.open).className}
+    <>
+      <Menu.Root
+        onOpenChange={(open) => {
+          if (!open) return;
+          clearError();
+          openAccountOnClose.current = false;
+        }}
+        onOpenChangeComplete={(open) => {
+          if (open || !openAccountOnClose.current) return;
+          openAccountOnClose.current = false;
+          onOpenAccount();
+        }}
       >
-        <UserIcon size={18} />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner
-          side="bottom"
-          align="end"
-          sideOffset={6}
-          collisionPadding={8}
-          {...stylex.props(styles.positioner)}
+        <Menu.Trigger
+          aria-label={label}
+          title={label}
+          className={({ open }) => stylex.props(titlebar.button, open && styles.open).className}
         >
-          <Menu.Popup
-            finalFocus={!pending}
-            className={({ transitionStatus }) =>
-              stylex.props(
-                surfaces.popup,
-                surfaces.popupMotion,
-                styles.popup,
-                transitionHidden(transitionStatus) && surfaces.popupHidden,
-              ).className
-            }
+          <UserIcon size={18} />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            side="bottom"
+            align="end"
+            sideOffset={6}
+            collisionPadding={8}
+            {...stylex.props(styles.positioner)}
           >
-            <div {...stylex.props(styles.header)}>
-              <Avatar identity={account} size={48} />
-              <div {...stylex.props(styles.identity)}>
-                <span {...stylex.props(styles.name, styles.truncate)}>{title}</span>
-                <HiddenEmail
-                  email={account.email}
-                  render={<Menu.Item closeOnClick={false} className={emailClassName} />}
-                />
+            <Menu.Popup
+              finalFocus={!pending}
+              className={({ transitionStatus }) =>
+                stylex.props(
+                  surfaces.popup,
+                  surfaces.popupMotion,
+                  styles.popup,
+                  transitionHidden(transitionStatus) && surfaces.popupHidden,
+                ).className
+              }
+            >
+              <div {...stylex.props(styles.header)}>
+                <Avatar identity={account} size={48} />
+                <div {...stylex.props(styles.identity)}>
+                  <span {...stylex.props(styles.name, styles.truncate)}>{title}</span>
+                  <HiddenEmail
+                    email={account.email}
+                    render={<Menu.Item closeOnClick={false} className={emailClassName} />}
+                  />
+                </div>
               </div>
-            </div>
-            <Menu.Separator {...stylex.props(surfaces.separator)} />
-            <Menu.Item
-              onClick={() => {
-                openAccountOnClose.current = true;
-              }}
-              className={itemClassName}
-            >
-              {t(locale, "titlebarManageAccount")}
-            </Menu.Item>
-            <Menu.Item
-              closeOnClick={false}
-              disabled={pending || account.deletion !== undefined}
-              onClick={() => {
-                onSignOut();
-                void run(() => hubApi().signOut(), t(locale, "titlebarSignOutFailed"));
-              }}
-              className={itemClassName}
-            >
-              {t(locale, "titlebarSignOut")}
-            </Menu.Item>
-            {error && (
-              <p role="alert" {...stylex.props(styles.error)}>
-                {error}
-              </p>
-            )}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+              <Menu.Separator {...stylex.props(surfaces.separator)} />
+              <Menu.Item
+                onClick={() => {
+                  openAccountOnClose.current = true;
+                }}
+                className={itemClassName}
+              >
+                {t(locale, "titlebarManageAccount")}
+              </Menu.Item>
+              {/* Stays open to show a failure, unless it hands off to the confirm dialog. */}
+              <Menu.Item
+                closeOnClick={signInGate}
+                disabled={pending || account.deletion !== undefined}
+                onClick={signOut.ask}
+                className={itemClassName}
+              >
+                {t(locale, "titlebarSignOut")}
+              </Menu.Item>
+              {error && (
+                <p role="alert" {...stylex.props(styles.error)}>
+                  {error}
+                </p>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {signOut.dialog}
+    </>
   );
 }
 
 export function TitlebarAccount({
   account,
+  signInGate,
   onOpenAccount,
 }: {
   account: AccountState;
+  signInGate: boolean;
   onOpenAccount: () => void;
 }) {
   const focusAfterSignOut = useRef(false);
@@ -194,6 +204,7 @@ export function TitlebarAccount({
     return (
       <SignedInMenu
         account={account}
+        signInGate={signInGate}
         onOpenAccount={onOpenAccount}
         onSignOut={() => {
           focusAfterSignOut.current = true;

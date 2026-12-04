@@ -16,6 +16,7 @@ import {
 import type {
   AuthClient,
   AuthSessionCheck,
+  OpenBrowserResult,
   RedeemResult,
   ServerSignOut,
   UpdateNameResult,
@@ -24,6 +25,7 @@ import type { Log } from "./diagnostics-scrub.ts";
 import { authStorageKeys, authStoragePrefix } from "./account-storage.ts";
 
 const REQUEST_TIMEOUT_MS = 30_000;
+const REACHABLE_TIMEOUT_MS = 10_000;
 
 const authSessionEnded = (status: number) => status === 401 || status === 403;
 
@@ -292,12 +294,24 @@ export function createVoiceAuthClient({
     return Promise.resolve();
   };
   return {
-    openBrowser: async () => {
+    // requestAuth only opens the browser and never contacts the API, so without this request an
+    // unreachable API surfaces as a browser error page while Voice waits for a code.
+    openBrowser: async (wanted): Promise<OpenBrowserResult> => {
+      try {
+        await fetch(`${apiUrl}/health`, {
+          method: "HEAD",
+          credentials: "omit",
+          signal: AbortSignal.timeout(REACHABLE_TIMEOUT_MS),
+        });
+      } catch (error) {
+        return { kind: "offline", error };
+      }
+      if (!wanted()) return { kind: "abandoned" };
       opened.length = 0;
       await client.requestAuth({ provider: "google" });
       const state = opened.at(-1)?.searchParams.get("state");
       if (!state) throw new Error("The sign-in request carried no state.");
-      return { state };
+      return { kind: "opened", state };
     },
     redeem: async (code, signal): Promise<RedeemResult> => {
       const started = generation;

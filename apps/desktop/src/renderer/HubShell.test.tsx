@@ -48,6 +48,7 @@ const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
   systemLanguages: [],
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   meetingNotices: [],
   restartNotice,
 });
@@ -58,12 +59,14 @@ let root: Root | null = null;
 const fixtures = sampleMeetings();
 const readyMeeting = fixtures.state.meetings.find(({ status }) => status.kind === "ready")!;
 let showMeeting: ((request: OpenMeetingRequest) => void) | null = null;
+let signOut = vi.fn(async () => {});
 const mainShowsMeeting = (request: OpenMeetingRequest) =>
   act(async () => showMeeting?.({ ...request }));
 
 beforeEach(() => {
   localStorage.clear();
   showMeeting = null;
+  signOut = vi.fn(async () => {});
   const replies: Record<string, unknown> = {
     getInsights: EMPTY_INSIGHTS,
     getInstalledApps: [],
@@ -73,6 +76,7 @@ beforeEach(() => {
   const api = new Proxy<Record<string, unknown>>(
     {
       getSnapshot: vi.fn(),
+      signOut: () => signOut(),
       ...fakeMeetingsMain(fixtures).api,
       onOpenMeeting: (listener: (request: OpenMeetingRequest) => void) => {
         showMeeting = listener;
@@ -299,5 +303,56 @@ describe("the sidebar", () => {
     await render(null);
     await act(async () => document.querySelector("aside")?.click());
     expect(expanded()).toBe("true");
+  });
+});
+
+const signOutItem = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (node) => node.textContent === "Sign out",
+  );
+
+async function chooseSignOut() {
+  await click("Account, Ada Lovelace");
+  await vi.waitFor(() => expect(signOutItem()).toBeDefined());
+  await act(async () => signOutItem()?.click());
+}
+
+describe("the titlebar account menu", () => {
+  const signedIn: Partial<Snapshot> = {
+    account: {
+      kind: "signedIn",
+      id: "ada",
+      name: "Ada Lovelace",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      email: "ada@example.com",
+    },
+  };
+
+  test("signs out at once while the sign-in gate is off", async () => {
+    await render(null, signedIn);
+    await chooseSignOut();
+
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  test("asks first while the sign-in gate is on", async () => {
+    await render(null, { ...signedIn, signInGate: true });
+    await chooseSignOut();
+
+    const dialog = await vi.waitFor(() => {
+      const found = document.querySelector('[role="alertdialog"]');
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(dialog.textContent).toContain("Sign out of Voice?");
+    expect(signOut).not.toHaveBeenCalled();
+
+    const confirm = [...dialog.querySelectorAll("button")].find(
+      (node) => node.textContent === "Sign out",
+    );
+    await act(async () => confirm?.click());
+    expect(signOut).toHaveBeenCalledOnce();
   });
 });

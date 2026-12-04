@@ -124,6 +124,7 @@ const setUp: Snapshot = {
   systemLanguages: [],
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   meetingNotices: [],
   restartNotice: null,
 };

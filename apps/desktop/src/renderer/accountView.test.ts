@@ -21,7 +21,7 @@ describe("account view", () => {
       { kind: "restoring" },
       { kind: "signedOut" },
       { kind: "signingIn", purpose: "signIn", phase: "browser" },
-      { kind: "error", message: "Sign-in was interrupted" },
+      { kind: "error", reason: "rejected", message: "Sign-in was interrupted" },
     ];
     expect(states.map((state) => accountRow(state))).toEqual([
       {

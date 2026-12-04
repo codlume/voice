@@ -110,7 +110,11 @@ describe("session re-check", () => {
     await flush();
     expect(h.fake.stored).toBe(false);
     expect(h.fake.forgotten).toBe(1);
-    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "sessionEnded",
+      message: t("en", "accountSessionEnded"),
+    });
     await vi.advanceTimersByTimeAsync(AUTH_SESSION_RECHECK_MS);
     expect(h.checks).toHaveLength(2);
   });

@@ -105,6 +105,7 @@ const ready: Snapshot = {
   optionCharacters: {},
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   meetingNotices: [],
   restartNotice: null,
 };

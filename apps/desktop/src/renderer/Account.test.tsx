@@ -5,6 +5,8 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import type { AccountState } from "../shared/api.ts";
 import { AccountSettings } from "./Account.tsx";
+import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
+import { sampleMeetings } from "./testing/meetingsFixtures.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,18 +20,25 @@ const ada = {
   email: "ada@example.com",
 };
 
-async function render(account: AccountState) {
+async function render(
+  account: AccountState,
+  { signInGate = false, recording = false }: { signInGate?: boolean; recording?: boolean } = {},
+) {
   const api = {
     getSnapshot: vi.fn(),
     signIn: vi.fn(async () => {}),
+    signOut: vi.fn(async () => {}),
     submitSignInCode: vi.fn(async () => {}),
     updateAccountName: vi.fn(async () => {}),
+    ...fakeMeetingsMain(sampleMeetings({ recording })).api,
   };
   (window as unknown as { voice: unknown }).voice = api;
   const host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  await act(async () => root?.render(<AccountSettings account={account} />));
+  await act(async () =>
+    root?.render(<AccountSettings account={account} signInGate={signInGate} />),
+  );
   return { host, api };
 }
 
@@ -114,5 +123,58 @@ describe("account settings", () => {
       firstName: "Augusta",
       lastName: "Lovelace",
     });
+  });
+});
+
+const confirm = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+const inDialog = (name: string) =>
+  [...(confirm()?.querySelectorAll("button") ?? [])].find((el) => el.textContent === name);
+
+describe("signing out", () => {
+  const signedIn: AccountState = { kind: "signedIn", ...ada };
+
+  test("signs out at once while the sign-in gate is off", async () => {
+    const { host, api } = await render(signedIn);
+
+    await act(async () => button(host, "Sign out")?.click());
+
+    expect(confirm()).toBeNull();
+    expect(api.signOut).toHaveBeenCalledOnce();
+  });
+
+  test("asks first while the sign-in gate is on, since signing out locks Voice", async () => {
+    const { host, api } = await render(signedIn, { signInGate: true });
+
+    await act(async () => button(host, "Sign out")?.click());
+
+    expect(api.signOut).not.toHaveBeenCalled();
+    expect(confirm()?.textContent).toContain("Sign out of Voice?");
+    expect(confirm()?.textContent).toContain(
+      "You'll need to sign in again to dictate. Your settings and history stay on this Mac.",
+    );
+    expect(confirm()?.textContent).not.toContain("Your meeting keeps recording");
+    expect(inDialog("Cancel")).toBeDefined();
+
+    await act(async () => inDialog("Sign out")?.click());
+    expect(api.signOut).toHaveBeenCalledOnce();
+  });
+
+  test("cancelling keeps the user signed in", async () => {
+    const { host, api } = await render(signedIn, { signInGate: true });
+
+    await act(async () => button(host, "Sign out")?.click());
+    const cancel = inDialog("Cancel");
+    expect(cancel).toBeDefined();
+    await act(async () => cancel?.click());
+
+    expect(api.signOut).not.toHaveBeenCalled();
+  });
+
+  test("warns that a live meeting keeps recording", async () => {
+    const { host } = await render(signedIn, { signInGate: true, recording: true });
+
+    await act(async () => button(host, "Sign out")?.click());
+
+    expect(confirm()?.textContent).toContain("Your meeting keeps recording until you stop it.");
   });
 });

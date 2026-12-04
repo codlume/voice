@@ -10,12 +10,14 @@ import {
   confirmsSignOut,
   snapshotAccount,
   signInCode,
+  openedState,
 } from "./account-client.test-harness.ts";
 import { writeFileSync } from "node:fs";
 import * as NodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { storage } from "@better-auth/electron/storage";
-import { SIGN_IN_TIMEOUT_MS } from "./account.ts";
+import { t } from "../shared/i18n/catalog.ts";
+import { SIGN_IN_ERRORS, SIGN_IN_TIMEOUT_MS, type OpenBrowserResult } from "./account.ts";
 import { harness } from "./account.test-harness.ts";
 import {
   authSessionStored,
@@ -97,7 +99,7 @@ describe("an abandoned exchange through the real auth client", () => {
 
   test("an exchange answered after forget writes no identity or cookie and ends its session", async () => {
     const auth = client("nightly");
-    const { state } = await auth.openBrowser();
+    const state = await openedState(auth.openBrowser(() => true));
     const code = Buffer.from(JSON.stringify({ identifier: "code-1", state })).toString("base64url");
     const pending = Promise.withResolvers<Response>();
     http.answer = () => pending.promise;
@@ -121,7 +123,7 @@ describe("an abandoned exchange through the real auth client", () => {
 describe("a session Voice does not keep", () => {
   test("an answer with a session cookie but no user is rejected and its session is queued for sign-out", async () => {
     const auth = client("nightly");
-    const { state } = await auth.openBrowser();
+    const state = await openedState(auth.openBrowser(() => true));
     const code = Buffer.from(JSON.stringify({ identifier: "code-1", state })).toString("base64url");
     http.answer = () =>
       json(
@@ -145,13 +147,13 @@ describe("an unreadable config.json", () => {
   test("launches signed out, then Sign in completes and stores the new auth session", async () => {
     const { userData } = electron.state;
     writeFileSync(NodePath.join(userData, "config.json"), '{"voice":{"nightly":{"cookie":"djEw');
-    let opening: Promise<{ state: string }> | undefined;
+    let opening: Promise<OpenBrowserResult> | undefined;
     const h = harness({
       apiUrl: API.nightly,
       createClient: async () => {
         const auth = client("nightly");
         const openBrowser = auth.openBrowser;
-        auth.openBrowser = () => (opening = openBrowser());
+        auth.openBrowser = (wanted) => (opening = openBrowser(wanted));
         return auth;
       },
       hasStoredAuthSession: () => authSessionStored(userData, "nightly"),
@@ -163,7 +165,7 @@ describe("an unreadable config.json", () => {
     await h.account.signIn();
     expect(h.state).toMatchObject({ kind: "signingIn", phase: "browser" });
     if (!opening) throw new Error("Sign-in did not open the browser");
-    const { state } = await opening;
+    const state = await openedState(opening);
     http.answer = () => signedIn("fresh-token");
     await h.account.submitSignInCode(
       Buffer.from(JSON.stringify({ identifier: "code-1", state })).toString("base64url"),
@@ -171,5 +173,68 @@ describe("an unreadable config.json", () => {
 
     expect(h.state).toMatchObject({ kind: "signedIn", email: USER.email });
     expect(authSessionStored(userData, "nightly")).toBe(true);
+  });
+});
+
+describe("starting a sign-in through the real auth client", () => {
+  test.each([
+    ["the network fails", new TypeError("fetch failed")],
+    [
+      "the API does not answer in time",
+      new DOMException("The operation timed out.", "TimeoutError"),
+    ],
+  ])(
+    "when %s, it shows the offline error, opens no browser, and Retry starts once the API answers",
+    async (_cause, failure) => {
+      const opened = vi.spyOn(electron.api.shell, "openExternal");
+      const auth = client("nightly");
+      const h = snapshotAccount(auth);
+      http.health = () => Promise.reject(failure);
+      await h.account.signIn();
+      expect(h.state).toEqual({
+        kind: "error",
+        reason: "offline",
+        message: t("en", SIGN_IN_ERRORS.offline),
+      });
+      expect(opened).not.toHaveBeenCalled();
+      expect(http.probes.map(({ url, cookie }) => [url, cookie])).toEqual([
+        [`${API.nightly}/health`, null],
+      ]);
+      expect(http.sent).toEqual([]);
+
+      http.health = () => new Response(null);
+      await h.account.signIn();
+      expect(h.state).toEqual({ kind: "signingIn", purpose: "signIn", phase: "browser" });
+      expect(opened).toHaveBeenCalledOnce();
+      h.account.dispose();
+    },
+  );
+
+  test("a cancel while the API is still answering opens no browser", async () => {
+    const opened = vi.spyOn(electron.api.shell, "openExternal");
+    const auth = client("nightly");
+    const h = snapshotAccount(auth);
+    const health = Promise.withResolvers<Response>();
+    http.health = () => health.promise;
+    const starting = h.account.signIn();
+    await vi.waitFor(() => expect(http.probes).toHaveLength(1));
+    h.account.cancelSignIn();
+    health.resolve(new Response(null));
+    await starting;
+    expect(h.state).toEqual({ kind: "signedOut" });
+    expect(opened).not.toHaveBeenCalled();
+    h.account.dispose();
+  });
+
+  test("a browser that cannot open, with the API reachable, shows the browser error", async () => {
+    vi.spyOn(electron.api.shell, "openExternal").mockRejectedValueOnce(new Error("no handler"));
+    const auth = client("nightly");
+    const h = snapshotAccount(auth);
+    await h.account.signIn();
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "browser",
+      message: t("en", SIGN_IN_ERRORS.browser),
+    });
   });
 });

@@ -44,4 +44,21 @@ export const account = {
   "account.deleteFailed": "Could not delete your account.",
   "account.dismissErrorFailed": "Could not dismiss the error.",
   "account.dismiss": "Dismiss",
+  "account.gateWindowTitle": "Voice – Sign in",
+  "account.gateHeadline": "Say it once. It's already typed.",
+  "account.gateTagline":
+    "Hold {shortcut}, speak, and let go. Voice types your words into whatever app you are using.",
+  "account.gateWelcomeTitle": "Welcome to Voice",
+  "account.gateWelcomeDetail": "Sign in to start dictating.",
+  "account.continueWithGoogle": "Continue with Google",
+  "account.gateNewAccount": "New to Voice? Continuing with Google creates your account.",
+  "account.gateOfflineTitle": "You're offline",
+  "account.gateOfflineDetail": "Connect to the internet to sign in.",
+  "account.gateSessionEndedTitle": "Your session ended",
+  "account.gateSessionEndedDetail": "Sign in again to keep using Voice.",
+  "account.gateGoogleData": "Voice receives your name, email and profile picture from Google.",
+  "account.signOutDialogTitle": "Sign out of Voice?",
+  "account.signOutDialogDescription":
+    "You'll need to sign in again to dictate. Your settings and history stay on this Mac.",
+  "account.signOutDialogMeeting": "Your meeting keeps recording until you stop it.",
 } as const;

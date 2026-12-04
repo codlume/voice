@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import type { AccountIdentity, AccountState } from "../shared/api.ts";
-import { accessFor } from "./access.ts";
+import { accessFor } from "../shared/access.ts";
 import { AUTH_SESSION_RECHECK_MS, SIGN_IN_TIMEOUT_MS } from "./account.ts";
 import {
   API_URL,
@@ -52,7 +52,7 @@ const step = fc.oneof(
     fc.record({
       kind: fc.constant("browser" as const),
       fromLatest,
-      opened: fc.constantFrom("state1", "state1", "state1", "state2", null),
+      opened: fc.constantFrom("state1", "state1", "state1", "state2", "offline", null),
     }),
   ),
   often(2, fc.record({ kind: fc.constant("callback" as const), code })),
@@ -180,6 +180,7 @@ async function run({
         case "browser": {
           const request = at(fake.requests, next.fromLatest);
           if (next.opened === null) request?.reject(new Error("browser failed"));
+          else if (next.opened === "offline") request?.offline(new TypeError("fetch failed"));
           else request?.resolve(next.opened);
           break;
         }
@@ -276,7 +277,16 @@ const accountState: fc.Arbitrary<AccountState> = fc.oneof(
     phase: fc.constantFrom("browser" as const, "finishing" as const),
   }),
   fc.constantFrom({ kind: "signedIn" as const, ...USER }, { kind: "signedIn" as const, ...GRACE }),
-  fc.record({ kind: fc.constant("error" as const), message: fc.string() }),
+  fc.record({
+    kind: fc.constant("error" as const),
+    reason: fc.constantFrom(
+      "browser" as const,
+      "offline" as const,
+      "rejected" as const,
+      "sessionEnded" as const,
+    ),
+    message: fc.string(),
+  }),
 );
 
 describe("access for any account state", () => {

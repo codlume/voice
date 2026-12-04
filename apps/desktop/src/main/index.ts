@@ -77,7 +77,8 @@ import { idle } from "./session.ts";
 import { createSettingsQueue, type SettingsQueue } from "./settings-queue.ts";
 import { applyPatch, openSettings } from "./settings.ts";
 import { createStore, pillSnapshot, type AppState } from "./store.ts";
-import { accessFor, createStartGuard, signInGateEnabled } from "./access.ts";
+import { accessFor } from "../shared/access.ts";
+import { createStartGuard, signInGateEnabled } from "./access.ts";
 import { createTrayIcon } from "./tray-icon.ts";
 import { trayMenuTemplate, trayStatus, type TrayStatus } from "./tray.ts";
 import { setUiLocale, uiText, type PlainMessageKey } from "./ui-text.ts";
@@ -263,7 +264,7 @@ async function main() {
       : null;
   const installedChannel = release?.channel ?? "stable";
   const testCheckIntervalMs = testMode ? Number(process.env.VOICE_AUTH_SESSION_CHECK_MS) : 0;
-  const gate = signInGateEnabled({ development, env: process.env });
+  const gate = signInGateEnabled({ development, release, env: process.env });
   const account = createAccount({
     apiUrl: resolveApiUrl({ development, release, env: process.env }),
     development,
@@ -332,6 +333,7 @@ async function main() {
     optionCharacters: {},
     account: account.state,
     access: accessFor(account.state, gate),
+    signInGate: gate,
     signInNotice: false,
   });
 

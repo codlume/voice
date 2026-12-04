@@ -47,4 +47,22 @@ export const account = {
   "account.deleteFailed": "Kan je account niet verwijderen.",
   "account.dismissErrorFailed": "Kan de foutmelding niet sluiten.",
   "account.dismiss": "Sluit",
+  "account.gateWindowTitle": "Voice – Inloggen",
+  "account.gateHeadline": "Zeg het één keer. Het staat er al.",
+  "account.gateTagline":
+    "Houd {shortcut} ingedrukt, spreek en laat los. Voice typt je woorden in de app die je gebruikt.",
+  "account.gateWelcomeTitle": "Welkom bij Voice",
+  "account.gateWelcomeDetail": "Log in om te beginnen met dicteren.",
+  "account.continueWithGoogle": "Ga verder met Google",
+  "account.gateNewAccount":
+    "Nieuw bij Voice? Als je verdergaat met Google, wordt je account aangemaakt.",
+  "account.gateOfflineTitle": "Je bent offline",
+  "account.gateOfflineDetail": "Maak verbinding met internet om in te loggen.",
+  "account.gateSessionEndedTitle": "Je sessie is beëindigd",
+  "account.gateSessionEndedDetail": "Log opnieuw in om Voice te blijven gebruiken.",
+  "account.gateGoogleData": "Voice ontvangt je naam, e-mailadres en profielfoto van Google.",
+  "account.signOutDialogTitle": "Uitloggen bij Voice?",
+  "account.signOutDialogDescription":
+    "Je moet opnieuw inloggen om te dicteren. Je instellingen en geschiedenis blijven op deze Mac.",
+  "account.signOutDialogMeeting": "Je vergadering wordt opgenomen totdat je die stopt.",
 } as const satisfies Messages<typeof source>;

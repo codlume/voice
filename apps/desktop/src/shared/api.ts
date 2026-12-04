@@ -121,7 +121,10 @@ export type AccountState =
   | { kind: "signedOut" }
   | { kind: "signingIn"; purpose: "signIn" | "deleteAccount"; phase: "browser" | "finishing" }
   | ({ kind: "signedIn"; deletion?: AccountDeletion; notice?: string } & AccountIdentity)
-  | { kind: "error"; message: string };
+  | { kind: "error"; reason: AccountFailure; message: string };
+
+/** Why the account is in `error`. The sign-in gate picks its screen from it. */
+export type AccountFailure = "browser" | "offline" | "rejected" | "sessionEnded";
 
 /** Whether a dictation, transform, meeting or microphone test may start. Running work ignores it. */
 export type Access = "open" | "locked";
@@ -301,6 +304,8 @@ export type Snapshot = {
   systemLanguages: readonly string[];
   account: AccountState;
   access: Access;
+  /** Whether this build locks Voice without a sign-in. Fixed for the app's lifetime. */
+  signInGate: boolean;
   meetingNotices: readonly MeetingBanner[];
   restartNotice: MeetingBanner | null;
 };

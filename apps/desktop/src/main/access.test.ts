@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { DEFAULT_SETTINGS, type AccountState, type Access } from "../shared/api.ts";
-import { SIGN_IN_NOTICE_MS, accessFor, createStartGuard, signInGateEnabled } from "./access.ts";
+import { accessFor } from "../shared/access.ts";
+import { SIGN_IN_NOTICE_MS, createStartGuard, signInGateEnabled } from "./access.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idle } from "./session.ts";
 import { createStore, pillSnapshot, type AppState } from "./store.ts";
@@ -25,7 +26,8 @@ const accessWhenGated: [AccountState, Access][] = [
   [{ kind: "signedOut" }, "locked"],
   [{ kind: "signingIn", purpose: "signIn", phase: "browser" }, "locked"],
   [{ kind: "signingIn", purpose: "signIn", phase: "finishing" }, "locked"],
-  [{ kind: "error", message: "Your session ended." }, "locked"],
+  [{ kind: "error", reason: "sessionEnded", message: "Your session ended." }, "locked"],
+  [{ kind: "error", reason: "offline", message: "You're offline." }, "locked"],
 ];
 
 describe("accessFor", () => {
@@ -39,13 +41,40 @@ describe("accessFor", () => {
 });
 
 describe("signInGateEnabled", () => {
-  test("only a development build with VOICE_SIGN_IN_GATE=1 turns the gate on", () => {
-    expect(signInGateEnabled({ development: true, env: { VOICE_SIGN_IN_GATE: "1" } })).toBe(true);
-    expect(signInGateEnabled({ development: true, env: {} })).toBe(false);
-    expect(signInGateEnabled({ development: true, env: { VOICE_SIGN_IN_GATE: "true" } })).toBe(
+  const nightly = { channel: "nightly", updateUrl: "https://updates.example.com" } as const;
+  const stable = { channel: "stable", updateUrl: "https://updates.example.com" } as const;
+
+  test.each([
+    [
+      "a packaged nightly without VOICE_SIGN_IN_GATE",
+      true,
+      { development: false, release: nightly, env: {} },
+    ],
+    ["a packaged stable", false, { development: false, release: stable, env: {} }],
+    [
+      "a packaged stable with VOICE_SIGN_IN_GATE=1",
       false,
-    );
-    expect(signInGateEnabled({ development: false, env: { VOICE_SIGN_IN_GATE: "1" } })).toBe(false);
+      { development: false, release: stable, env: { VOICE_SIGN_IN_GATE: "1" } },
+    ],
+    ["a packaged build without a release", false, { development: false, release: null, env: {} }],
+    [
+      "a packaged build without a release, with VOICE_SIGN_IN_GATE=1",
+      false,
+      { development: false, release: null, env: { VOICE_SIGN_IN_GATE: "1" } },
+    ],
+    [
+      "a development build with VOICE_SIGN_IN_GATE=1",
+      true,
+      { development: true, release: null, env: { VOICE_SIGN_IN_GATE: "1" } },
+    ],
+    ["a development build", false, { development: true, release: null, env: {} }],
+    [
+      "a development build with VOICE_SIGN_IN_GATE=true",
+      false,
+      { development: true, release: null, env: { VOICE_SIGN_IN_GATE: "true" } },
+    ],
+  ] as const)("%s gates sign-in: %s", (_build, gated, options) => {
+    expect(signInGateEnabled(options)).toBe(gated);
   });
 });
 
@@ -71,6 +100,7 @@ function appState(access: Access): AppState {
     optionCharacters: {},
     account: access === "open" ? { kind: "signedIn", ...ada } : { kind: "signedOut" },
     access,
+    signInGate: true,
     signInNotice: false,
   };
 }

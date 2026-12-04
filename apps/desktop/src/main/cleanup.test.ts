@@ -617,6 +617,7 @@ describe("followSettings", () => {
       optionCharacters: {},
       account: { kind: "signedOut" },
       access: "open",
+      signInGate: false,
       signInNotice: false,
     });
     const cleanup = createCleanup({

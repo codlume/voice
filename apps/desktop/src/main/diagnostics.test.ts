@@ -211,6 +211,7 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
     optionCharacters: {},
     account: { kind: "signedOut" },
     access: "open",
+    signInGate: false,
     signInNotice: false,
   });
   let clock = Date.now();
