@@ -74,6 +74,7 @@ let snapshot = {
     email: "ada@example.com",
   },
   access: "open",
+  signInGate: false,
   meetingNotices: [],
   restartNotice: null,
 };

@@ -47,4 +47,22 @@ export const account = {
   "account.deleteFailed": "Nie udało się usunąć konta.",
   "account.dismissErrorFailed": "Nie udało się zamknąć komunikatu o błędzie.",
   "account.dismiss": "Zamknij",
+  "account.gateWindowTitle": "Voice – logowanie",
+  "account.gateHeadline": "Powiedz raz. Już jest napisane.",
+  "account.gateTagline":
+    "Przytrzymaj {shortcut}, mów i puść. Voice wpisze Twoje słowa w aplikacji, której używasz.",
+  "account.gateWelcomeTitle": "Witaj w Voice",
+  "account.gateWelcomeDetail": "Zaloguj się, aby zacząć dyktować.",
+  "account.continueWithGoogle": "Kontynuuj z Google",
+  "account.gateNewAccount": "Pierwszy raz w Voice? Kontynuując z Google, utworzysz konto.",
+  "account.gateOfflineTitle": "Jesteś offline",
+  "account.gateOfflineDetail": "Połącz się z internetem, aby się zalogować.",
+  "account.gateSessionEndedTitle": "Sesja się zakończyła",
+  "account.gateSessionEndedDetail": "Zaloguj się ponownie, aby dalej korzystać z Voice.",
+  "account.gateGoogleData":
+    "Voice otrzymuje od Google Twoje imię i nazwisko, adres e-mail i zdjęcie profilowe.",
+  "account.signOutDialogTitle": "Wylogować się z Voice?",
+  "account.signOutDialogDescription":
+    "Aby dyktować, trzeba będzie zalogować się ponownie. Ustawienia i historia zostają na tym Macu.",
+  "account.signOutDialogMeeting": "Spotkanie będzie nagrywane, dopóki go nie zatrzymasz.",
 } as const satisfies Messages<typeof source>;

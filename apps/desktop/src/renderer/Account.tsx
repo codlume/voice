@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { ACCOUNT_NAME_MAX_LENGTH, type AccountName, type AccountState } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
+import { useSignOutConfirm } from "./account/SignOutConfirm.tsx";
 import { accountName, accountRow } from "./accountView.ts";
 import { Avatar, AvatarSpinner } from "./Avatar.tsx";
 import { Button } from "./Button.tsx";
@@ -270,9 +271,19 @@ function NameField({
   );
 }
 
-function SignedInRow({ account }: { account: Extract<AccountState, { kind: "signedIn" }> }) {
+function SignedInRow({
+  account,
+  signInGate,
+}: {
+  account: Extract<AccountState, { kind: "signedIn" }>;
+  signInGate: boolean;
+}) {
   const locale = useLocale();
   const { pending, error, run, clearError } = useAction();
+  const signOut = useSignOutConfirm(
+    signInGate,
+    () => void run(() => hubApi().signOut(), t(locale, "account.signOutFailed")),
+  );
   const deletion = account.deletion;
   const [draft, setDraft] = useState<AccountName | null>(null);
   const shown = draft ?? account;
@@ -311,7 +322,7 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
             id="setting-sign-out"
             variant="secondary"
             disabled={pending || deletion !== undefined}
-            onClick={() => void run(() => hubApi().signOut(), t(locale, "account.signOutFailed"))}
+            onClick={signOut.ask}
           >
             {t(locale, "account.signOut")}
           </Button>
@@ -447,6 +458,7 @@ function SignedInRow({ account }: { account: Extract<AccountState, { kind: "sign
           },
         ]}
       />
+      {signOut.dialog}
     </>
   );
 }
@@ -489,7 +501,7 @@ function ErrorRow({ account }: { account: Extract<AccountState, { kind: "error" 
   );
 }
 
-function AccountRow({ account }: { account: AccountState }) {
+function AccountRow({ account, signInGate }: { account: AccountState; signInGate: boolean }) {
   const locale = useLocale();
   switch (account.kind) {
     case "unavailable": {
@@ -507,7 +519,7 @@ function AccountRow({ account }: { account: AccountState }) {
     case "signingIn":
       return <SigningInRow account={account} />;
     case "signedIn":
-      return <SignedInRow key={account.email} account={account} />;
+      return <SignedInRow key={account.email} account={account} signInGate={signInGate} />;
     case "error":
       return <ErrorRow account={account} />;
     default: {
@@ -517,10 +529,16 @@ function AccountRow({ account }: { account: AccountState }) {
   }
 }
 
-export function AccountSettings({ account }: { account: AccountState }) {
+export function AccountSettings({
+  account,
+  signInGate,
+}: {
+  account: AccountState;
+  signInGate: boolean;
+}) {
   return (
     <div {...stylex.props(settings.page)}>
-      <AccountRow account={account} />
+      <AccountRow account={account} signInGate={signInGate} />
     </div>
   );
 }

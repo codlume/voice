@@ -167,7 +167,9 @@ const settingsPageViews: Record<SettingsPage, (view: PageView) => ReactNode> = {
       systemLanguages={snapshot.systemLanguages}
     />
   ),
-  account: ({ snapshot }) => <AccountSettings account={snapshot.account} />,
+  account: ({ snapshot }) => (
+    <AccountSettings account={snapshot.account} signInGate={snapshot.signInGate} />
+  ),
   system: ({ snapshot }) => (
     <SystemSettings settings={snapshot.settings} loginItem={snapshot.loginItem} />
   ),
@@ -887,6 +889,7 @@ export function HubShell({
         <div {...stylex.props(styles.accountSlot)}>
           <TitlebarAccount
             account={snapshot.account}
+            signInGate={snapshot.signInGate}
             onOpenAccount={() => openSettings("account")}
           />
         </div>

@@ -33,6 +33,7 @@ const state: AppState = {
   optionCharacters: {},
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   signInNotice: false,
 };
 
@@ -58,6 +59,7 @@ describe("toSnapshot", () => {
       "restartNotice",
       "session",
       "settings",
+      "signInGate",
       "speakerModel",
       "systemLanguages",
       "updates",

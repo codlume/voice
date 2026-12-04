@@ -37,6 +37,7 @@ function harness() {
     optionCharacters: {},
     account: { kind: "signedOut" },
     access: "open",
+    signInGate: false,
     signInNotice: false,
   });
   const commands: HelperCommand[] = [];

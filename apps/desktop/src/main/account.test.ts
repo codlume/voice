@@ -364,7 +364,11 @@ describe("createAccount", () => {
       await flush();
       h.exchanges[0]?.fail(kind, error);
       await flush();
-      expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS[kind]) });
+      expect(h.state).toEqual({
+        kind: "error",
+        reason: kind,
+        message: t("en", SIGN_IN_ERRORS[kind]),
+      });
       expect(h.entries).toContainEqual({
         message: "account sign-in failed",
         level: "warn",
@@ -405,7 +409,32 @@ describe("createAccount", () => {
     await flush();
     h.requests[0]?.reject(new Error("no handler"));
     await signIn;
-    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "browser",
+      message: t("en", SIGN_IN_ERRORS.browser),
+    });
+    expectNoSecrets(h);
+  });
+
+  test("an API unreachable at sign-in start lands in the offline error, and Retry starts again", async () => {
+    const h = harness();
+    const signIn = h.account.signIn();
+    await flush();
+    h.requests[0]?.offline(new TypeError("fetch failed"));
+    await signIn;
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "offline",
+      message: t("en", SIGN_IN_ERRORS.offline),
+    });
+    expect(h.entries).toContainEqual({
+      message: "account sign-in failed",
+      level: "warn",
+      attributes: { "error.type": "TypeError", "account.failure": "offline" },
+    });
+    await startSignIn(h);
+    expect(h.requests).toHaveLength(2);
     expectNoSecrets(h);
   });
 
@@ -567,7 +596,11 @@ describe("createAccount", () => {
     const h = harness();
     h.createClient.mockRejectedValueOnce(new Error("import failed"));
     await h.account.signIn();
-    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "browser",
+      message: t("en", SIGN_IN_ERRORS.browser),
+    });
     await startSignIn(h);
     expect(h.createClient).toHaveBeenCalledTimes(2);
   });
@@ -861,7 +894,11 @@ describe("restore", () => {
       const restored = await restore(h);
       h.checks[0]?.answer({ kind: "ended", status });
       await restored.done;
-      expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+      expect(h.state).toEqual({
+        kind: "error",
+        reason: "sessionEnded",
+        message: t("en", "accountSessionEnded"),
+      });
       expect(h.fake.forgotten).toBe(1);
       expect(h.entries).toContainEqual({
         message: "account auth session ended",
@@ -888,7 +925,11 @@ describe("restore", () => {
     expect(h.checks).toHaveLength(2);
     h.checks[1]?.answer({ kind: "ended", status: 401 });
     await refreshed.done;
-    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "sessionEnded",
+      message: t("en", "accountSessionEnded"),
+    });
   });
 
   test("a show and an unminimize in the same moment send one check", async () => {
@@ -927,7 +968,11 @@ describe("restore", () => {
       if (ending === "the browser cannot open") {
         h.requests[0]?.reject(new TypeError("fetch failed"));
         await signIn;
-        expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
+        expect(h.state).toEqual({
+          kind: "error",
+          reason: "browser",
+          message: t("en", SIGN_IN_ERRORS.browser),
+        });
         h.account.dismissError();
       } else {
         h.requests[0]?.resolve();

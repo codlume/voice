@@ -1,31 +1,17 @@
-import type { AccountState, Access } from "../shared/api.ts";
 import type { Store } from "./store.ts";
+import type { ReleaseConfig } from "./updates.ts";
 
 export const SIGN_IN_NOTICE_MS = 1500;
 
 export const signInGateEnabled = ({
   development,
+  release,
   env,
 }: {
   development: boolean;
+  release: ReleaseConfig | null;
   env: NodeJS.ProcessEnv;
-}) => development && env.VOICE_SIGN_IN_GATE === "1";
-
-export function accessFor(account: AccountState, gate: boolean): Access {
-  if (!gate) return "open";
-  switch (account.kind) {
-    case "unavailable":
-    case "restoring":
-    case "signedIn":
-      return "open";
-    case "signingIn":
-      // A re-auth for deletion keeps the stored session until the new sign-in redeems.
-      return account.purpose === "deleteAccount" ? "open" : "locked";
-    case "signedOut":
-    case "error":
-      return "locked";
-  }
-}
+}) => release?.channel === "nightly" || (development && env.VOICE_SIGN_IN_GATE === "1");
 
 export function createStartGuard(store: Store) {
   let hide: NodeJS.Timeout | undefined;

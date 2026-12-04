@@ -16,6 +16,7 @@ import {
   signedInClient,
   snapshotAccount,
   signInCode,
+  openedState,
 } from "./account-client.test-harness.ts";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -223,7 +224,11 @@ describe("stored auth expiry through the account snapshot", () => {
 
       const h = await restoreExpiredSession();
 
-      expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+      expect(h.state).toEqual({
+        kind: "error",
+        reason: "sessionEnded",
+        message: t("en", "accountSessionEnded"),
+      });
       expect(storage().getItem(keys.cookie)).toBeNull();
       expect(storage().getItem(keys.identity)).toBeNull();
       expect(http.sent.filter(({ cookie }) => cookie === null)).toEqual([
@@ -556,7 +561,7 @@ describe("server sign-outs", () => {
   test("with no encryption, clears private plugin memory and never persists a retry token", async () => {
     electron.state.encryption = false;
     const active = client("nightly");
-    const { state } = await active.openBrowser();
+    const state = await openedState(active.openBrowser(() => true));
     http.answer = () => signedIn("memory-token");
     const code = Buffer.from(JSON.stringify({ identifier: "test-code", state })).toString(
       "base64url",
@@ -850,7 +855,7 @@ describe("deletion through the real auth client", () => {
                   ...USER,
                   deletion: { kind: "reauthFailed", message: t("en", SIGN_IN_ERRORS.rejected) },
                 }
-              : { kind: "error", message: t("en", SIGN_IN_ERRORS.rejected) },
+              : { kind: "error", reason: "rejected", message: t("en", SIGN_IN_ERRORS.rejected) },
           );
           await h.account.signIn();
           expect(h.state).toEqual({
@@ -897,7 +902,11 @@ describe("deletion through the real auth client", () => {
     h.account.requestDeletion();
     await h.account.confirmDeletion();
     expect(http.sent.filter(({ url }) => url.endsWith("/delete-user"))).toEqual([]);
-    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "sessionEnded",
+      message: t("en", "accountSessionEnded"),
+    });
     expect(authSessionStored(electron.state.userData, "nightly")).toBe(false);
     expect(auth.cachedUser()).toBeNull();
     await h.account.signIn();
@@ -930,7 +939,11 @@ describe("deletion through the real auth client", () => {
     await h.account.retryDeletion();
     await h.account.confirmDeletion();
     expect(http.sent.filter(({ url }) => url.endsWith("/delete-user"))).toHaveLength(1);
-    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "sessionEnded",
+      message: t("en", "accountSessionEnded"),
+    });
     expect(h.states.filter((state) => state.kind === "signedOut")).toEqual([]);
     expect(authSessionStored(electron.state.userData, "nightly")).toBe(false);
     await h.account.signIn();
@@ -955,7 +968,7 @@ describe("the sign-in browser open", () => {
     const opened = opens();
     const auth = client("nightly");
     opened.mockImplementation(openLookalikeDuringSignIn);
-    const { state } = await auth.openBrowser();
+    const state = await openedState(auth.openBrowser(() => true));
     expect(state).not.toBe("evil");
     expect(opened.mock.calls.map(([url]) => originAndState(url))).toEqual([
       [API.nightly, state],
@@ -976,7 +989,7 @@ describe("the sign-in browser open", () => {
     await electron.api.shell.openExternal("not a url");
     expect(existsSync(signInUrlFile)).toBe(false);
     expect(opened.mock.calls.map(([url]) => url)).toEqual([lookalike, "not a url"]);
-    const { state } = await auth.openBrowser();
+    const state = await openedState(auth.openBrowser(() => true));
     expect(originAndState(readFileSync(signInUrlFile, "utf8"))).toEqual([API.nightly, state]);
     expect(opened).toHaveBeenCalledTimes(2);
   });
@@ -988,7 +1001,7 @@ describe("the sign-in browser open", () => {
       installedChannel: "nightly",
       log,
     });
-    const { state } = await auth.openBrowser();
+    const state = await openedState(auth.openBrowser(() => true));
     expect(opened.mock.calls.map(([url]) => originAndState(url))).toEqual([
       ["http://localhost:8787", state],
     ]);

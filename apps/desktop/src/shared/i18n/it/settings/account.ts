@@ -48,4 +48,23 @@ export const account = {
   "account.deleteFailed": "Impossibile eliminare il tuo account.",
   "account.dismissErrorFailed": "Impossibile ignorare l'errore.",
   "account.dismiss": "Ignora",
+  "account.gateWindowTitle": "Voice – Accedi",
+  "account.gateHeadline": "Dillo una volta. È già scritto.",
+  "account.gateTagline":
+    "Tieni premuto {shortcut}, parla e rilascia. Voice scrive le tue parole nell'app che stai usando.",
+  "account.gateWelcomeTitle": "Ti diamo il benvenuto in Voice",
+  "account.gateWelcomeDetail": "Accedi per iniziare a dettare.",
+  "account.continueWithGoogle": "Continua con Google",
+  "account.gateNewAccount": "Prima volta su Voice? Continuando con Google crei il tuo account.",
+  "account.gateOfflineTitle": "Sei offline",
+  "account.gateOfflineDetail": "Connettiti a internet per accedere.",
+  "account.gateSessionEndedTitle": "La sessione è terminata",
+  "account.gateSessionEndedDetail": "Accedi di nuovo per continuare a usare Voice.",
+  "account.gateGoogleData":
+    "Voice riceve da Google il tuo nome, la tua email e la tua immagine del profilo.",
+  "account.signOutDialogTitle": "Uscire da Voice?",
+  "account.signOutDialogDescription":
+    "Per dettare dovrai accedere di nuovo. Impostazioni e cronologia restano su questo Mac.",
+  "account.signOutDialogMeeting":
+    "La riunione continua a essere registrata finché non la interrompi.",
 } as const satisfies Messages<typeof source>;

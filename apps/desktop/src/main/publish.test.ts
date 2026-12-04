@@ -56,6 +56,7 @@ function initialState(): AppState {
     optionCharacters: {},
     account: { kind: "signedIn", ...identity },
     access: "open",
+    signInGate: false,
     signInNotice: false,
   };
 }

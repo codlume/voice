@@ -1,9 +1,11 @@
 import { createRoot } from "react-dom/client";
 
+import { accessFor } from "../shared/access.ts";
 import {
   DEFAULT_SETTINGS,
   fullName,
   toPillSnapshot,
+  type AccountState,
   type ModelStatus,
   type Outcome,
   type PillState,
@@ -29,14 +31,14 @@ import { EMPTY_INSIGHTS, dayKey, type DayKey, type Insights } from "../shared/in
 import type { MeetingPrompt, PillMeeting } from "../shared/meetings.ts";
 import type { ModelId } from "../shared/models.ts";
 import "./style.css";
-import { HubShell, type AppPage } from "./HubShell.tsx";
-import { LocaleProvider, useDocumentLang } from "./locale.tsx";
+import type { AppPage } from "./HubShell.tsx";
+import { HubWindow } from "./HubWindow.tsx";
+import { useDocumentLang } from "./locale.tsx";
 import { Notepad } from "./MeetingNotepad.tsx";
 import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
 import { sampleMeetings, type MeetingFixtures } from "./testing/meetingsFixtures.ts";
 import { PillCapsule } from "./PillCapsule.tsx";
 import { PrimitivePreview, uiScenes } from "./previewPrimitives.tsx";
-import { useHistory } from "./useHistory.ts";
 import { usePillSnapshot, useSnapshot } from "./useSnapshot.ts";
 
 const ada = {
@@ -81,6 +83,7 @@ const base: Snapshot = {
   optionCharacters: {},
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   meetingNotices: [],
   restartNotice: null,
 };
@@ -211,6 +214,13 @@ type HubScene = Snapshot & {
   retention?: HistoryRetention;
   saveFailed?: boolean;
 };
+
+const gated = (account: AccountState): HubScene => ({
+  ...ready,
+  account,
+  signInGate: true,
+  access: accessFor(account, true),
+});
 
 // The loading scenes hold a request open forever, to show what draws before it answers.
 const stalled = () => new Promise<never>(() => {});
@@ -402,7 +412,11 @@ const hubScenes: Record<string, HubScene> = {
   },
   "account-error": {
     ...ready,
-    account: { kind: "error", message: "Could not reach the Voice server. Check your connection." },
+    account: {
+      kind: "error",
+      reason: "offline",
+      message: "Could not reach the Voice server. Check your connection.",
+    },
   },
   "account-unavailable": {
     ...ready,
@@ -411,6 +425,21 @@ const hubScenes: Record<string, HubScene> = {
       reason: "Set VOICE_API_URL to sign in from a development build.",
     },
   },
+  "gate-welcome": gated({ kind: "signedOut" }),
+  "gate-waiting": gated({ kind: "signingIn", purpose: "signIn", phase: "browser" }),
+  "gate-finishing": gated({ kind: "signingIn", purpose: "signIn", phase: "finishing" }),
+  "gate-failed": gated({
+    kind: "error",
+    reason: "browser",
+    message: "Could not open your browser. Copy the sign-in link instead.",
+  }),
+  "gate-offline": gated({ kind: "error", reason: "offline", message: "fetch failed" }),
+  "gate-session-ended": gated({
+    kind: "error",
+    reason: "sessionEnded",
+    message: "Your sign-in expired or was revoked.",
+  }),
+  "gate-signed-in": gated({ kind: "signedIn", ...ada }),
 };
 
 const cycle: [PillState, number][] = [
@@ -558,7 +587,7 @@ function fakeVoice(
   let insights = initialInsights;
   const insightsListeners = new Set<(insights: Insights) => void>();
   const set = (next: Snapshot) => {
-    snapshot = next;
+    snapshot = next.signInGate ? { ...next, access: accessFor(next.account, true) } : next;
     for (const listener of listeners) listener(snapshot);
   };
 
@@ -835,16 +864,6 @@ function PillPreview() {
   return snapshot ? <PillCapsule {...snapshot} /> : null;
 }
 
-function HubPreview({ initialPage }: { initialPage: AppPage }) {
-  const snapshot = useSnapshot();
-  const history = useHistory();
-  return snapshot && history ? (
-    <LocaleProvider snapshot={snapshot}>
-      <HubShell snapshot={snapshot} history={history} initialPage={initialPage} />
-    </LocaleProvider>
-  ) : null;
-}
-
 function Gallery() {
   const snapshot = useSnapshot();
   const box = { width: 320, height: 48, background: "#d9dde3", borderRadius: 8 };
@@ -961,7 +980,8 @@ if (pill) {
     "meetings-loading": { getMeetings: stalled },
   };
   window.voice = { ...fakeVoice(hubScenes[hub] ?? base, false), ...loading[hub] };
-  root.render(<HubPreview initialPage={hub.startsWith("meetings") ? "meetings" : "home"} />);
+  const initialPage: AppPage = hub.startsWith("meetings") ? "meetings" : "home";
+  root.render(<HubWindow initialPage={initialPage} />);
 } else {
   window.voice = fakeVoice(ready, true);
   root.render(<Gallery />);

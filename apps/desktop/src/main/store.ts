@@ -54,6 +54,7 @@ export function toSnapshot(state: AppState): Snapshot {
     systemLanguages: state.systemLanguages,
     account: state.account,
     access: state.access,
+    signInGate: state.signInGate,
     meetingNotices: meetingBanners(state.meeting),
     restartNotice: restartNotice(state.meeting),
   };

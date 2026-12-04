@@ -54,6 +54,7 @@ const busy: AppState = {
   optionCharacters: {},
   account: { kind: "signedOut" },
   access: "open",
+  signInGate: false,
   signInNotice: false,
 };
 

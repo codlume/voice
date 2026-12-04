@@ -134,7 +134,11 @@ describe("updateName", () => {
     await flush();
     h.fake.nameUpdates[0]?.answer({ kind: "ended", status: 401 });
     await expect(saving).rejects.toThrow(t("en", "accountSessionEnded"));
-    expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
+    expect(h.state).toEqual({
+      kind: "error",
+      reason: "sessionEnded",
+      message: t("en", "accountSessionEnded"),
+    });
     expect(h.fake.forgotten).toBe(forgotten + 1);
     expect(h.fake.client.cachedUser()).toBeNull();
     expect(h.entries.slice(entriesBefore)).toEqual([

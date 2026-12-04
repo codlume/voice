@@ -120,6 +120,7 @@ export const space = stylex.defineVars({
 export const font = stylex.defineVars({
   sans: '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif',
   mono: 'ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace',
+  serif: 'ui-serif, "New York", "Iowan Old Style", Georgia, serif',
 });
 
 // A Tailwind-style type scale. Pair each size with the line height of the same name.

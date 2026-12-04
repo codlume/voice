@@ -12,6 +12,7 @@ import {
   type AuthClient,
   type AuthSessionCheck,
   type DeleteAccountResult,
+  type OpenBrowserResult,
   type ServerSignOut,
   type UpdateNameResult,
 } from "./account.ts";
@@ -48,7 +49,11 @@ type Call = {
   reject: (error: Error) => void;
   fail: (kind: "offline" | "rejected", error: Error) => void;
 };
-type BrowserCall = { resolve: (state?: string) => void; reject: (error: Error) => void };
+type BrowserCall = {
+  resolve: (state?: string) => void;
+  offline: (error: Error) => void;
+  reject: (error: Error) => void;
+};
 type Check = { answer: (value: AuthSessionCheck) => void; signal: AbortSignal };
 
 export function fakeClient() {
@@ -66,8 +71,12 @@ export function fakeClient() {
   let forgotten = 0;
   const client: AuthClient = {
     openBrowser: () =>
-      new Promise<{ state: string }>((resolve, reject) => {
-        requests.push({ resolve: (state = "state1") => resolve({ state }), reject });
+      new Promise<OpenBrowserResult>((resolve, reject) => {
+        requests.push({
+          resolve: (state = "state1") => resolve({ kind: "opened", state }),
+          offline: (error) => resolve({ kind: "offline", error }),
+          reject,
+        });
       }),
     redeem: (code, signal) =>
       new Promise((resolve) => {
@@ -218,6 +227,7 @@ export function harness(
     optionCharacters: {},
     account: account.state,
     access: "open",
+    signInGate: false,
     signInNotice: false,
   });
   const states: AccountState[] = [];

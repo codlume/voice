@@ -71,6 +71,7 @@ function harness(opts: Options = {}) {
     optionCharacters: {},
     account: { kind: "signedOut" },
     access: opts.locked ? "locked" : "open",
+    signInGate: opts.locked === true,
     signInNotice: false,
   });
   const commands: HelperCommand[] = [];

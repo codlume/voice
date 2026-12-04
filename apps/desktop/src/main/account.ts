@@ -3,6 +3,7 @@ import {
   VOICE_URL_SCHEME,
   fullName,
   type AccountDeletion,
+  type AccountFailure,
   type AccountIdentity,
   type AccountName,
   type AccountState,
@@ -18,7 +19,9 @@ export const API_URLS: Record<UpdateChannel, string> = {
 };
 
 export const SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
-export const SIGN_IN_ERRORS: Record<"browser" | "offline" | "rejected", PlainMessageKey> = {
+type SignInFailure = Exclude<AccountFailure, "sessionEnded">;
+
+export const SIGN_IN_ERRORS: Record<SignInFailure, PlainMessageKey> = {
   browser: "accountSignInBrowserFailed",
   offline: "accountSignInOffline",
   rejected: "accountSignInRejected",
@@ -28,6 +31,11 @@ export const AUTH_SESSION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 // interval.
 export const AUTH_SESSION_RECHECK_MS = 6 * 60 * 60 * 1000;
 export const AUTH_SESSION_RETRY_MS = 60 * 1000;
+
+export type OpenBrowserResult =
+  | { kind: "opened"; state: string }
+  | { kind: "offline"; error: unknown }
+  | { kind: "abandoned" };
 
 export type RedeemResult =
   | { kind: "signedIn"; user: AccountIdentity }
@@ -43,7 +51,8 @@ export type UpdateNameResult =
 type DeletionOutcome = DeleteAccountResult | { kind: "otherAccount"; user: AccountIdentity };
 
 export type AuthClient = {
-  openBrowser(): Promise<{ state: string }>;
+  /** `wanted` is asked once the API answered, so a sign-in cancelled meanwhile opens no browser. */
+  openBrowser(wanted: () => boolean): Promise<OpenBrowserResult>;
   redeem(code: string, signal: AbortSignal): Promise<RedeemResult>;
   cachedUser(): AccountIdentity | null;
   checkAuthSession(signal: AbortSignal): Promise<AuthSessionCheck>;
@@ -320,7 +329,7 @@ export function createAccount({
     });
   }
 
-  function failed(attempt: number, error: unknown, failure: "browser" | "offline" | "rejected") {
+  function failed(attempt: number, error: unknown, failure: SignInFailure) {
     if (state.kind !== "signingIn" || state.attempt !== attempt) return;
     log("account sign-in failed", {
       message: "account sign-in failed",
@@ -332,7 +341,7 @@ export function createAccount({
     leave(
       attempt,
       resumeAs === null
-        ? { kind: "error", message }
+        ? { kind: "error", reason: failure, message }
         : {
             kind: "signedIn",
             ...resumeAs,
@@ -449,7 +458,7 @@ export function createAccount({
       attributes: { "http.response.status_code": status },
     });
     client.forget();
-    publish({ kind: "error", message: uiText("accountSessionEnded") });
+    publish({ kind: "error", reason: "sessionEnded", message: uiText("accountSessionEnded") });
   }
 
   async function checkAuthSession(client: AuthClient) {
@@ -593,9 +602,11 @@ export function createAccount({
       };
       publish(current);
       try {
-        const opened = await client;
+        const loaded = await client;
         if (state !== current) return;
-        current.oauthState = (await opened.openBrowser()).state;
+        const opened = await loaded.openBrowser(() => state === current);
+        if (opened.kind === "offline") failed(attempt, opened.error, "offline");
+        else if (opened.kind === "opened") current.oauthState = opened.state;
       } catch (error) {
         failed(attempt, error, "browser");
       }
