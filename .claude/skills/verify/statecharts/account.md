@@ -26,63 +26,67 @@ stateDiagram-v2
   class lg6 mayBreak
   class lg7 bugPath
   s0: Just launched, shows Signed out
-  s1: Accounts unavailable
-  s2: Signed out
-  s3: Signing in
-  s4: Error with Retry and Dismiss
-  s5: Signed in
-  s6: Signed out, old sign-in not yet ended on the server
-  s7: Deleting account
-  s8: Just launched, checking your sign-in
+  s1: Just launched, checking your sign-in
+  s2: Accounts unavailable
+  s3: Signed out
+  s4: Signing in
+  s5: Error with Retry and Dismiss
+  s6: Signed in
+  s7: Signed out, old sign-in not yet ended on the server
+  s8: Deleting account
   [*] --> s0
   [*] --> s1
-  s0 --> s2: Voice finds no stored sign-in
-  s0 --> s3: you click Sign in with Google
-  s2 --> s3: you click Sign in with Google
-  s3 --> s0: you quit and reopen Voice
-  s3 --> s2: you cancel, or 10 minutes pass
-  s3 --> s4: the sign-in fails or the server cannot be reached
-  s3 --> s3: your code arrives (paste, callback, or second copy)
-  s4 --> s2: you click Dismiss
-  s4 --> s3: you click Retry
-  s3 --> s5: the server accepts your code
-  s3 --> s6: you cancel, or 10 minutes pass
-  s5 --> s7: you confirm Delete account
-  s5 --> s8: you quit and reopen Voice
-  s5 --> s5: the sign-in expires or is revoked on the server
-  s5 --> s6: you click Sign out
-  s6 --> s3: you click Sign in with Google
-  s7 --> s2: the server deletes the account
-  s7 --> s5: the deletion fails or the server cannot be reached
-  s8 --> s5: Voice restores the stored sign-in
-  s5 --> s4: Voice learns the sign-in ended
-  s6 --> s2: Voice ends the old sign-in on the server
-  s7 --> s4: Voice learns the sign-in ended
+  [*] --> s2
+  s0 --> s3: Voice finds no stored sign-in
+  s0 --> s4: you click Sign in with Google
+  s1 --> s3: Voice cannot read the stored sign-in
+  s3 --> s4: you click Sign in with Google
+  s4 --> s0: you quit and reopen Voice
+  s4 --> s3: you cancel, or 10 minutes pass
+  s4 --> s5: the sign-in fails or the server cannot be reached
+  s4 --> s4: your code arrives (paste, callback, or second copy)
+  s5 --> s3: you click Dismiss
+  s5 --> s4: you click Retry
+  s4 --> s6: the server accepts your code
+  s4 --> s7: you cancel, or 10 minutes pass
+  s6 --> s8: you confirm Delete account
+  s6 --> s1: you quit and reopen Voice
+  s6 --> s6: the sign-in expires or is revoked on the server
+  s6 --> s7: you click Sign out
+  s7 --> s4: you click Sign in with Google
+  s8 --> s3: the server deletes the account
+  s8 --> s6: the deletion fails or the server cannot be reached
+  s1 --> s6: Voice restores the stored sign-in (cached identity, or the server confirms it)
+  s6 --> s5: Voice learns the sign-in ended
+  s7 --> s3: Voice ends the old sign-in on the server
+  s8 --> s5: Voice learns the sign-in ended
+  s1 --> s5: Voice learns the sign-in ended
   classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
   classDef mayBreak fill:#fff3e6,stroke:#e8730c,stroke-width:2.5px,color:#b85a06
   class s0 tan
   class s0 bugPath
-  class s1 tan
+  class s1 blue
   class s2 tan
-  class s3 blue
-  class s3 bugPath
-  class s4 orange
-  class s5 teal
-  class s5 mayBreak
-  class s5 bugPath
-  class s6 tan
-  class s6 breaks
+  class s3 tan
+  class s4 blue
+  class s4 bugPath
+  class s5 orange
+  class s6 teal
+  class s6 mayBreak
   class s6 bugPath
-  class s7 teal
-  class s7 mayBreak
-  class s8 blue
+  class s7 tan
+  class s7 breaks
+  class s7 bugPath
+  class s8 teal
+  class s8 mayBreak
 ```
 
 ## Rules
 
 - `SignedInOnlyWithStoredSignIn` holds. The page shows Signed in or Deleting account only while an auth session is stored.
 - `SignedInOnlyWithLiveSignIn` breaks in Signed in and Deleting account. The page should show signed in only while the server still accepts the stored auth session.
-- `LaunchShowsSignedOutOnlyWithoutStoredSignIn` holds. A launch with an auth session stored reads "Checking your sign-in" with no Sign in button until restore runs, so no click can retire the stored sign-in.
+- `LaunchShowsSignedOutOnlyWithoutStoredSignIn` holds. A launch with an auth session stored reads "Checking your sign-in" with no Sign in button until restore decides, so no click can retire the stored sign-in.
+- `RestoreNeverSignsOutWithCookie` holds. While an auth session is stored, no step takes "Just launched, checking your sign-in" to Signed out. An auth client that fails to load, a missing cached identity, and a server that cannot be reached or gives no clear answer all leave the page checking, and a hub focus, a wake, or a backoff timer tries again. Restore reads Signed out only when this launch holds no auth session.
 - `SignedOutOnlyWithoutStoredSignIn` holds. Once restore has run, Signed out means no auth session is stored. This covers cancel, the timeout, Dismiss, sign out, and a deleted account.
 - `SignedOutKeepsNoToken` breaks in "Signed out, old sign-in not yet ended on the server". Sign out and cancel should leave no token on disk, but the token stays encrypted in `retired_auth_sessions` until the server confirms the old sign-in ended.
 - `EndedSignInLeavesNothingStored` holds. An error, the expired or revoked message included, leaves no auth session stored, so Dismiss reaches a clean Signed out and Retry starts a fresh sign-in.
@@ -114,7 +118,8 @@ If the server already set a session cookie when you cancel, Voice queues it for 
 ## What the model leaves out
 
 - The deletion confirmation dialog and its Cancel, the stale-session Sign in again flow, revoking the older session, and deleting while signed in as a different account. The model folds each into "the deletion fails".
-- A stored auth session with no cached identity, from older builds or with safeStorage unavailable, and a restore whose auth client fails to load. Restore then reads Signed out until the server answers, and offline it stays Signed out. Sign in keeps that session until a code is redeemed, so a sign-in that fails, is cancelled, or times out leaves it for the next launch.
+- Whether an identity is cached and whether the auth client loads. The model lets restore show Signed in from the cache at any time. A missing identity, a client that fails to load, and an unreachable or unclear server answer are all the page staying on "Just launched, checking your sign-in".
+- What becomes of a stored auth session that safeStorage cannot decrypt. The model has such a launch only as a start, with no auth session, and it goes to Signed out. In the app it can also follow Signed in, the item stays on disk, a later launch that can decrypt it restores it, and a sign-in retires it only once a code is redeemed.
 - Malformed codes and codes from another attempt. Pasted, they leave the attempt waiting with an alert. As a callback, they leave it waiting with nothing shown. Also a second code while one is redeemed.
 - Name edits, except a save the server answers with 401, which counts as "Voice learns the sign-in ended".
 - Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how a callback with this attempt's state brings the hub forward. No other callback does.

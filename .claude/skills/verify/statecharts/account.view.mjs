@@ -33,11 +33,15 @@ export const colors = {
   "Signed out": "tan",
 };
 
+const RESTORED = "Voice restores the stored sign-in (cached identity, or the server confirms it)";
+
 const LABEL = {
-  Restore: (_from, to) => {
-    if (to.page === "signedIn") return "Voice restores the stored sign-in";
+  RestoreFindsNoSignIn: (from, to) => {
+    if (from.page === "restoring") return "Voice cannot read the stored sign-in";
     return pending(to) ? null : "Voice finds no stored sign-in";
   },
+  RestoreFromCache: () => RESTORED,
+  ServerConfirmsSignIn: () => RESTORED,
   YouClickSignIn: () => "you click Sign in with Google",
   YouRetry: () => "you click Retry",
   ServerAcceptsCode: () => "the server accepts your code",

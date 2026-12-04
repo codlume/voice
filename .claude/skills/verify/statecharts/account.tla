@@ -2,11 +2,12 @@
 \* Settings > Account: Google sign-in, restore, sign out, and deletion.
 \* Modeled from apps/desktop/src/main/account.ts and account-client.ts.
 
-\* page is what the Account page shows. A new process starts in "restoring" when an auth session
-\* is stored and in "launching", the signedOut state before restore() runs, when none is.
+\* page is what the Account page shows. A new process starts in "restoring" when an item is stored
+\* under the cookie key and in "launching", the signedOut state before restore() runs, when none is.
 \* "waiting" and "finishing" are the two phases of signingIn.
 \* cookie is the stored auth session: "live" while the server accepts it, "ended" once the
-\* server expired or revoked it without Voice knowing yet.
+\* server expired or revoked it without Voice knowing yet. "restoring" with no cookie is a stored
+\* item this launch cannot read as an auth session, because safeStorage cannot decrypt.
 \* queue is the encrypted retired_auth_sessions list. "ending" means a drain runs in this process,
 \* "waiting" means the next launch, sign-in, or sign-out tries again.
 VARIABLES page, cookie, queue, online
@@ -17,16 +18,40 @@ SigningIn == {"waiting", "finishing"}
 ShownSignedIn == {"signedIn", "deleting"}
 
 Init ==
-  /\ page \in {"unavailable", "launching"}
+  /\ page \in {"unavailable", "launching", "restoring"}
   /\ cookie = "none"
   /\ queue = "empty"
   /\ online \in BOOLEAN
 
-\* restore(): the cached identity shows signed in before the server answers. Queued sign-outs drain.
-Restore ==
+\* restore(), which refresh() runs again on each hub focus while the page is "restoring". The
+\* loaded auth client drains queued sign-outs. No action covers a client that fails to load, a
+\* missing cached identity, or a server that is unreachable or gives no clear answer: each leaves
+\* the page "restoring" with the cookie kept.
+Drained == IF queue = "empty" THEN "empty" ELSE "ending"
+
+\* The only way restore reads signed out: this launch holds no auth session.
+RestoreFindsNoSignIn ==
   /\ page \in {"restoring", "launching"}
-  /\ page' = IF page = "restoring" THEN "signedIn" ELSE "signedOut"
-  /\ queue' = IF queue = "empty" THEN "empty" ELSE "ending"
+  /\ cookie = "none"
+  /\ page' = "signedOut"
+  /\ queue' = Drained
+  /\ UNCHANGED <<cookie, online>>
+
+\* A cached identity shows signed in before the server answers.
+RestoreFromCache ==
+  /\ page = "restoring"
+  /\ cookie # "none"
+  /\ page' = "signedIn"
+  /\ queue' = Drained
+  /\ UNCHANGED <<cookie, online>>
+
+\* With no cached identity, the server's answer signs in.
+ServerConfirmsSignIn ==
+  /\ page = "restoring"
+  /\ online
+  /\ cookie = "live"
+  /\ page' = "signedIn"
+  /\ queue' = Drained
   /\ UNCHANGED <<cookie, online>>
 
 \* signIn() from signedOut, or from error through Retry. restoring offers no button and signIn()
@@ -107,15 +132,17 @@ ServerEndsSignIn ==
   /\ cookie' = "ended"
   /\ UNCHANGED <<page, queue, online>>
 
-\* checkAuthSession() at launch, on hub focus at most hourly, every 6 hours while idle, on wake, a
-\* name save answered 401, or the deletion pre-check. forget() clears the cookie and the identity.
+\* checkAuthSession() at launch, on hub focus (at most hourly once signed in), every 6 hours while
+\* idle, on wake, a name save answered 401, or the deletion pre-check. forget() clears the cookie and
+\* the identity.
 VoiceLearnsSignInEnded ==
-  /\ page \in ShownSignedIn
+  /\ page \in ShownSignedIn \cup {"restoring"}
   /\ online
   /\ cookie = "ended"
   /\ page' = "error"
   /\ cookie' = "none"
-  /\ UNCHANGED <<queue, online>>
+  /\ queue' = IF page = "restoring" THEN Drained ELSE queue
+  /\ UNCHANGED <<online>>
 
 YouConfirmDeletion ==
   /\ page = "signedIn"
@@ -139,7 +166,7 @@ DeletionFails ==
 \* dispose() and a new process. Drains in flight die, and the queue stays on disk.
 YouRestart ==
   /\ page \notin {"unavailable", "finishing", "deleting"}
-  /\ page' = IF cookie # "none" THEN "restoring" ELSE "launching"
+  /\ page' = IF cookie # "none" \/ page = "restoring" THEN "restoring" ELSE "launching"
   /\ queue' = IF queue = "empty" THEN "empty" ELSE "waiting"
   /\ UNCHANGED <<cookie, online>>
 
@@ -147,7 +174,9 @@ NetworkDrops == online /\ online' = FALSE /\ UNCHANGED <<page, cookie, queue>>
 NetworkReturns == ~online /\ online' = TRUE /\ UNCHANGED <<page, cookie, queue>>
 
 Next ==
-  \/ Restore
+  \/ RestoreFindsNoSignIn
+  \/ RestoreFromCache
+  \/ ServerConfirmsSignIn
   \/ YouClickSignIn
   \/ CallbackArrives
   \/ ServerAcceptsCode
@@ -182,6 +211,9 @@ SignedOutOnlyWithoutStoredSignIn == page = "signedOut" => cookie = "none"
 LaunchShowsSignedOutOnlyWithoutStoredSignIn == page = "launching" => cookie = "none"
 
 SignedOutKeepsNoToken == page = "signedOut" => queue = "empty"
+
+RestoreNeverSignsOutWithCookie ==
+  (page = "restoring" /\ cookie # "none") => ~ENABLED (Next /\ page' = "signedOut")
 
 EndedSignInLeavesNothingStored == page = "error" => cookie = "none"
 
