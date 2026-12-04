@@ -353,7 +353,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
       async () => {
         const api = hubApi();
         const send = { pause: api.pauseMeeting, resume: api.resumeMeeting, stop: api.stopMeeting };
-        const refusal = commandRefusal(await send[command](meeting.id));
+        const refusal = commandRefusal(await send[command](meeting.id), locale);
         if (refusal) throw new Error(refusal);
       },
       t(locale, "meetingsRecordingChangeFailed"),
@@ -556,7 +556,7 @@ function MeetingsPage({
     void start.run(
       async () => {
         setNotice("");
-        const refusal = commandRefusal(await hubApi().startMeeting());
+        const refusal = commandRefusal(await hubApi().startMeeting(), locale);
         if (refusal) setNotice(refusal);
       },
       t(locale, "meetingsStartFailed"),

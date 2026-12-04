@@ -1,3 +1,4 @@
+import type { SignInRequired } from "../shared/api.ts";
 import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import { clock } from "../shared/meeting-markdown.ts";
 import {
@@ -46,8 +47,19 @@ const MINUTE_MS = 60_000;
 export const minutesLeft = (endsAt: number, now: number) =>
   Math.max(1, Math.ceil((endsAt - now) / MINUTE_MS));
 
-export const commandRefusal = (result: MeetingCommandResult) =>
-  result.kind === "refused" ? result.message : null;
+export function commandRefusal(
+  result: MeetingCommandResult | SignInRequired,
+  locale: string | undefined,
+): string | null {
+  switch (result.kind) {
+    case "ok":
+      return null;
+    case "refused":
+      return result.message;
+    case "signInRequired":
+      return t(locale, "flowBarSignInRequired");
+  }
+}
 
 export const promptTitles = {
   startedByMistake: "meetingsStartedByMistakeTitle",

@@ -127,6 +127,8 @@ export function pillView(session: PillState, locale: string | undefined): PillVi
       return session.loading
         ? { kind: "message", text: t(locale, "flowBarLoadingModel") }
         : { kind: "processing", text: t(locale, "flowBarTransforming") };
+    case "signInRequired":
+      return { kind: "message", text: t(locale, "flowBarSignInRequired") };
     case "idle":
     case "listening":
       return session;

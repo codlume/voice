@@ -299,9 +299,19 @@ export function createAccount({
     return cachedClient;
   }
 
+  function refusedWhileCapturing(current: SignedInState) {
+    if (idle()) return false;
+    publish({
+      kind: "signedIn",
+      ...identityOf(current),
+      deletion: { kind: "failed", message: uiText("accountDeleteCapturing") },
+    });
+    return true;
+  }
+
   function requestDeletion() {
     if (state.kind !== "signedIn" || (state.deletion && state.deletion.kind !== "failed")) return;
-    if (saving) return;
+    if (saving || refusedWhileCapturing(state)) return;
     abortCheck();
     publish({
       kind: "signedIn",
@@ -666,6 +676,7 @@ export function createAccount({
     async confirmDeletion() {
       if (state.kind !== "signedIn" || state.deletion?.kind !== "confirming" || apiUrl === null)
         return;
+      if (refusedWhileCapturing(state)) return;
       let user = identityOf(state);
       const deleting: SignedInState = { kind: "signedIn", ...user, deletion: { kind: "deleting" } };
       publish(deleting);

@@ -35,6 +35,7 @@ export const mainHub = {
   accountDeleteOffline:
     "Kan Voice niet bereiken. Controleer je verbinding en probeer je account opnieuw te verwijderen.",
   accountDeleteReauth: "Log opnieuw in voordat je je account verwijdert.",
+  accountDeleteCapturing: "Stop de opname voordat je je account verwijdert.",
   accountRevokeFailed:
     "Kan je vorige inlog niet beëindigen. Probeer het opnieuw voordat je je account verwijdert.",
   accountSignedInAsOther:

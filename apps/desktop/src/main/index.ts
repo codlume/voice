@@ -77,6 +77,7 @@ import { idle } from "./session.ts";
 import { createSettingsQueue, type SettingsQueue } from "./settings-queue.ts";
 import { applyPatch, openSettings } from "./settings.ts";
 import { createStore, pillSnapshot, type AppState } from "./store.ts";
+import { accessFor, createStartGuard, signInGateEnabled } from "./access.ts";
 import { createTrayIcon } from "./tray-icon.ts";
 import { trayMenuTemplate, trayStatus, type TrayStatus } from "./tray.ts";
 import { setUiLocale, uiText, type PlainMessageKey } from "./ui-text.ts";
@@ -262,6 +263,7 @@ async function main() {
       : null;
   const installedChannel = release?.channel ?? "stable";
   const testCheckIntervalMs = testMode ? Number(process.env.VOICE_AUTH_SESSION_CHECK_MS) : 0;
+  const gate = signInGateEnabled({ development, env: process.env });
   const account = createAccount({
     apiUrl: resolveApiUrl({ development, release, env: process.env }),
     development,
@@ -280,7 +282,8 @@ async function main() {
     idle: () =>
       activity(store.state) === "idle" && liveMeeting(meetingsApp.store.state().meetings) === null,
     signInTimeoutMs,
-    onChange: (value) => store.update((s) => ({ ...s, account: value })),
+    onChange: (value) =>
+      store.update((s) => ({ ...s, account: value, access: accessFor(value, gate) })),
     log: (message, entry) => log(message, entry),
   });
   handleCallbackUrl = account.handleCallbackUrl;
@@ -328,6 +331,8 @@ async function main() {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: account.state,
+    access: accessFor(account.state, gate),
+    signInNotice: false,
   });
 
   // The SDK has to start before ready, so the consent read at launch decides whether it runs.
@@ -471,6 +476,7 @@ async function main() {
   // The expiry timer counts awake time only, so a window that ended during sleep ends on wake.
   powerMonitor.on("resume", history.expire);
   powerMonitor.on("resume", account.checkAfterWake);
+  const refuseWhenLocked = createStartGuard(store);
   meetingsApp = createMeetingsApp({
     userData,
     store,
@@ -480,6 +486,7 @@ async function main() {
     showMeeting: (id, options) => showMeeting(id, options),
     refreshTray: () => refreshTray(store.state),
     assertNotRestarting,
+    refuseWhenLocked,
     notepadWindow: {
       webPreferences: webPreferencesFor("notepad"),
       load: (window) => loadPage(window, "notepad"),
@@ -512,6 +519,7 @@ async function main() {
         : clipboard.write([
             new ClipboardItem({ "text/plain": text, "text/html": `<meta charset="utf-8">${html}` }),
           ]),
+    refuseWhenLocked,
   });
   transforms = createTransforms({
     store,
@@ -522,6 +530,7 @@ async function main() {
     onLastTransform: (value) => {
       liveHub()?.webContents.send(Channel.lastTransform, value);
     },
+    refuseWhenLocked,
   });
   microphoneTest = createMicrophoneTest({
     store,
@@ -694,6 +703,7 @@ async function main() {
           status,
           update: state.updates.status.kind,
           hasTranscript: trayHasEntry,
+          access: state.access,
           meeting: meetingsApp.trayItem(),
         },
         {
@@ -750,7 +760,11 @@ async function main() {
     if (state.session.phase === "starting" && previous.session.phase !== "starting") {
       positionPill(pill);
     }
-    if (state.updates !== previous.updates || state.permissions !== previous.permissions)
+    if (
+      state.updates !== previous.updates ||
+      state.permissions !== previous.permissions ||
+      state.access !== previous.access
+    )
       refreshTray(state);
     if (state.permissions !== previous.permissions) syncPermissionPolling();
     followSettings(cleanup, state, previous);
@@ -871,6 +885,7 @@ async function main() {
     development,
     running: () => lifecycle === "running",
     assertNotRestarting,
+    refuseWhenLocked,
     updates,
     restartForUpdate,
     updateSettings,

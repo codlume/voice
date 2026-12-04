@@ -10,6 +10,7 @@ import {
   type PermissionKind,
   type RestartRequest,
   type Settings,
+  type SignInRequired,
 } from "../shared/api.ts";
 import { parseBundleIds } from "../shared/app-categories.ts";
 import { copyText, parseHistoryRetention } from "../shared/history.ts";
@@ -20,6 +21,7 @@ import {
   parseFolderId,
   parseMeetingId,
   parseMeetingsSettingsPatch,
+  meetingToggle,
   renameSpeaker,
   retitle,
   titleText,
@@ -55,6 +57,7 @@ export type HubCommandDeps = {
   development: boolean;
   running: () => boolean;
   assertNotRestarting: () => void;
+  refuseWhenLocked: () => boolean;
   updates: Pick<ReturnType<typeof createUpdates>, "check" | "download" | "releaseUrl">;
   restartForUpdate: (request: RestartRequest) => Promise<void>;
   updateSettings: (change: (settings: Settings) => Settings) => Promise<void>;
@@ -78,6 +81,7 @@ export type HubCommandDeps = {
 };
 
 const gone = (): MeetingCommandResult => ({ kind: "refused", message: uiText("meetingGone") });
+const signInRequired: SignInRequired = { kind: "signInRequired" };
 // Characters Finder or the save panel refuse in a file name.
 const UNSAFE_FILE_NAME = /[/\\:*?"<>|]/g;
 
@@ -117,6 +121,7 @@ export function registerHubCommands(hubCommands: Commands<HubApi>, deps: HubComm
     deps.refreshLoginItem();
   });
   hubCommands.handle(Channel.startMicrophoneTest, () => {
+    if (store.state.access === "locked") return signInRequired;
     if (deps.running()) deps.microphoneTest.start();
   });
   hubCommands.handle(Channel.stopMicrophoneTest, () => deps.microphoneTest.stop());
@@ -226,11 +231,11 @@ const withMeeting =
     return id ? command(id) : gone();
   };
 
-type MeetingControlDeps = Pick<HubCommandDeps, "meetings" | "meetingRecorder" | "log">;
+type MeetingControlDeps = Pick<HubCommandDeps, "store" | "meetings" | "meetingRecorder" | "log">;
 
 export function registerMeetingControls(
   commands: Commands<MeetingControls>,
-  { meetings, meetingRecorder: recorder, log }: MeetingControlDeps,
+  { store, meetings, meetingRecorder: recorder, log }: MeetingControlDeps,
 ) {
   const saving = savingFor(log);
   commands.handle(Channel.getMeeting, async (_event, raw: unknown) => {
@@ -247,7 +252,9 @@ export function registerMeetingControls(
     );
   });
   commands.handle(Channel.pauseMeeting, withMeeting(recorder.pause));
-  commands.handle(Channel.resumeMeeting, withMeeting(recorder.resume));
+  commands.handle(Channel.resumeMeeting, (event, raw: unknown) =>
+    store.state.access === "locked" ? signInRequired : withMeeting(recorder.resume)(event, raw),
+  );
   commands.handle(Channel.stopMeeting, withMeeting(recorder.stop));
   commands.handle(Channel.keepMeeting, withMeeting(recorder.keep));
   commands.handle(Channel.discardMeeting, withMeeting(recorder.discard));
@@ -354,10 +361,16 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   hubCommands.handle(Channel.deleteMeetingAudio, withMeeting(recorder.deleteAudio));
   hubCommands.handle(Channel.startMeeting, () => {
     deps.assertNotRestarting();
+    if (deps.store.state.access === "locked") return signInRequired;
     return recorder.start();
   });
   hubCommands.handle(Channel.toggleMeeting, () => {
     deps.assertNotRestarting();
+    const starts = meetingToggle(meetings.state().meetings).kind === "start";
+    if (starts && deps.refuseWhenLocked()) {
+      deps.log("meetings: hub shortcut start refused, sign-in required");
+      return signInRequired;
+    }
     return recorder.toggle();
   });
   hubCommands.handle(Channel.generateMeetingSummary, withMeeting(recorder.generateSummary));

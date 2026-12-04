@@ -217,6 +217,8 @@ export function harness(
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: account.state,
+    access: "open",
+    signInNotice: false,
   });
   const states: AccountState[] = [];
   store.subscribe((state) => states.push(toSnapshot(state).account));

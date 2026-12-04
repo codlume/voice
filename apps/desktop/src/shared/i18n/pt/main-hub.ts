@@ -34,6 +34,7 @@ export const mainHub = {
   accountDeleteOffline:
     "Não foi possível acessar o Voice. Verifique sua conexão e tente excluir sua conta novamente.",
   accountDeleteReauth: "Entre novamente antes de excluir sua conta.",
+  accountDeleteCapturing: "Pare a gravação antes de excluir sua conta.",
   accountRevokeFailed:
     "Não foi possível encerrar seu login anterior. Tente novamente antes de excluir sua conta.",
   accountSignedInAsOther: "Você entrou como {email}, então o Voice não excluiu {otherEmail}.",

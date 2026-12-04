@@ -37,6 +37,7 @@ export const mainHub = {
   accountDeleteOffline:
     "Voice ist nicht erreichbar. Prüfe deine Verbindung und versuche erneut, dein Konto zu löschen.",
   accountDeleteReauth: "Melde dich erneut an, bevor du dein Konto löschst.",
+  accountDeleteCapturing: "Beende die Aufnahme, bevor du dein Konto löschst.",
   accountRevokeFailed:
     "Deine vorherige Anmeldung konnte nicht beendet werden. Versuche es erneut, bevor du dein Konto löschst.",
   accountSignedInAsOther:

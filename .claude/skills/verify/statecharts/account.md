@@ -25,14 +25,14 @@ stateDiagram-v2
   class lg5 breaks
   class lg6 mayBreak
   class lg7 bugPath
-  s0: Just launched, shows Signed out
+  s0: Just launched, shows Signed out (locked by the sign-in gate)
   s1: Just launched, checking your sign-in
   s2: Accounts unavailable
-  s3: Signed out
-  s4: Signing in
-  s5: Error with Retry and Dismiss
+  s3: Signed out (locked by the sign-in gate)
+  s4: Signing in (locked by the sign-in gate)
+  s5: Error with Retry and Dismiss (locked by the sign-in gate)
   s6: Signed in
-  s7: Signed out, old sign-in not yet ended on the server
+  s7: Signed out, old sign-in not yet ended on the server (locked by the sign-in gate)
   s8: Deleting account
   [*] --> s0
   [*] --> s1
@@ -81,6 +81,10 @@ stateDiagram-v2
   class s8 mayBreak
 ```
 
+## Access
+
+The sign-in gate is a build flag. With it on, a dictation, transform, meeting, or mic test starts only while access is open: the account service is unavailable, or an auth session is stored. "Just launched, checking your sign-in", Signed in, and Deleting account are open. A state marked "locked by the sign-in gate" is locked when the gate is on. With the gate off, every state is open. Work that already runs keeps running through any account change, sign out and a deleted account included.
+
 ## Rules
 
 - `SignedInOnlyWithStoredSignIn` holds. The page shows Signed in or Deleting account only while an auth session is stored.
@@ -91,16 +95,19 @@ stateDiagram-v2
 - `SignedOutKeepsNoToken` breaks in "Signed out, old sign-in not yet ended on the server". Sign out and cancel should leave no token on disk, but the token stays encrypted in `retired_auth_sessions` until the server confirms the old sign-in ended.
 - `EndedSignInLeavesNothingStored` holds. An error, the expired or revoked message included, leaves no auth session stored, so Dismiss reaches a clean Signed out and Retry starts a fresh sign-in.
 - `ErrorOffersRetryAndDismiss` holds. Every error offers both buttons, so no error is a dead end.
+- `StoredCookieNeverLocked` holds. While an auth session is stored, new work can start, whether Voice is checking the sign-in, signed in, offline, or deleting the account.
 - `CancelReturnsToSignedOut` holds. Cancel works in both sign-in phases (waiting for the browser and redeeming the code) and lands on Signed out with no auth session stored.
 - `OfflineNeverSignsOut` holds (a PROPERTY, so the chart does not mark it). While offline with an auth session stored, the page leaves Signed in, Deleting account, or "Just launched, checking your sign-in" only when you click Sign out or Sign in with Google.
 - `NoStuckSigningIn` holds (a PROPERTY). With the sign-in timer running, Signing in always ends.
 - `StrayCallbackChangesNothing` holds (a PROPERTY). A callback URL that arrives with no sign-in waiting, whether late, from before a restart, or forged by another app or a web page, leaves every page as it was.
+- `NoWorkStartsWhileLocked` holds (a PROPERTY). No step starts work while access is locked.
+- `LockNeverStopsWork` holds (a PROPERTY). Only the work ending or quitting Voice stops running work. No sign out, deletion, expired sign-in, or error does.
 
 ## The `SignedInOnlyWithLiveSignIn` break
 
-0. Just launched, shows Signed out
-1. you click Sign in with Google: Signing in
-2. your code arrives (paste, callback, or second copy): Signing in
+0. Just launched, shows Signed out (locked by the sign-in gate)
+1. you click Sign in with Google: Signing in (locked by the sign-in gate)
+2. your code arrives (paste, callback, or second copy): Signing in (locked by the sign-in gate)
 3. the server accepts your code: Signed in
 4. the sign-in expires or is revoked on the server: Signed in
 
@@ -108,10 +115,10 @@ Voice cannot see a server-side revocation until it asks. It asks at launch, when
 
 ## The `SignedOutKeepsNoToken` break
 
-0. Just launched, shows Signed out
-1. you click Sign in with Google: Signing in
-2. your code arrives (paste, callback, or second copy): Signing in
-3. you cancel, or 10 minutes pass: Signed out, old sign-in not yet ended on the server
+0. Just launched, shows Signed out (locked by the sign-in gate)
+1. you click Sign in with Google: Signing in (locked by the sign-in gate)
+2. your code arrives (paste, callback, or second copy): Signing in (locked by the sign-in gate)
+3. you cancel, or 10 minutes pass: Signed out, old sign-in not yet ended on the server (locked by the sign-in gate)
 
 If the server already set a session cookie when you cancel, Voice queues it for a server sign-out. Nothing drains the queue until the next launch, sign-in, or sign-out. Sign out while offline reaches the same state through "you click Sign out". The queued token never signs Voice back in. To verify, follow the Offline sign-out recipe and check `retired_auth_sessions` before and after the next launch.
 
@@ -125,12 +132,14 @@ If the server already set a session cookie when you cancel, Voice queues it for 
 - Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how a callback with this attempt's state brings the hub forward. No other callback does.
 - When checks run: the hourly limit on focus, the 6-hour timer, wakes, and waiting for idle. The model lets a check happen at any time.
 - A session the server created whose response never reached Voice.
+- Which kind of work runs, and more than one at a time. The model has one flag for any dictation, transform, meeting, or mic test.
+- The Sign in again for account deletion keeps the stored auth session until the new code redeems, so access stays open. The model folds that flow into "the deletion fails", where the page stays Signed in.
 
 ## What the chart hides
 
 - "you quit and reopen Voice" from both Just launched states, Signed out, the old sign-in state, and the error.
 - Restore, Dismiss, and a deleted account landing on "Signed out, old sign-in not yet ended on the server" while an older token is still queued.
-- Steps that stay in one chart state: the network dropping or returning, a queued sign-out that fails or succeeds while another page shows, and a code arriving while Signing in (drawn only on a bug path).
+- Steps that stay in one chart state: work starting or ending, the network dropping or returning, a queued sign-out that fails or succeeds while another page shows, and a code arriving while Signing in (drawn only on a bug path).
 
 ## Regenerate
 

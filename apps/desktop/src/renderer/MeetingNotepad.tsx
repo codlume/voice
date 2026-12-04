@@ -2,7 +2,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { NotepadSnapshot } from "../shared/api.ts";
+import type { NotepadSnapshot, SignInRequired } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import type { MeetingCommandResult, MeetingId, MeetingPrompt } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
@@ -220,7 +220,10 @@ function Prompt({
   );
 }
 
-async function send(command: PromptCommand, id: MeetingId): Promise<MeetingCommandResult | null> {
+async function send(
+  command: PromptCommand,
+  id: MeetingId,
+): Promise<MeetingCommandResult | SignInRequired | null> {
   const api = notepadApi();
   switch (command) {
     case "pause":
@@ -252,7 +255,7 @@ function MeetingNotepad({ meeting, prompt, notesLang }: NotepadSnapshot) {
     void action.run(
       async () => {
         const result = await send(command, meeting.id);
-        const refusal = result && commandRefusal(result);
+        const refusal = result && commandRefusal(result, locale);
         if (refusal) throw new Error(refusal);
       },
       t(locale, "meetingsRecordingChangeFailed"),

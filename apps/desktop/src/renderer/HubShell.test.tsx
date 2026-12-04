@@ -47,6 +47,7 @@ const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
   settings: DEFAULT_SETTINGS,
   systemLanguages: [],
   account: { kind: "signedOut" },
+  access: "open",
   meetingNotices: [],
   restartNotice,
 });

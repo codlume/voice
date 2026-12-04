@@ -210,10 +210,13 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedOut" },
+    access: "open",
+    signInNotice: false,
   });
   let clock = Date.now();
   const dictation = createDictation({
     store,
+    refuseWhenLocked: () => false,
     send: () => {},
     cleanup: {
       loaded: () => true,

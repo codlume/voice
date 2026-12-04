@@ -55,6 +55,8 @@ function initialState(): AppState {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedIn", ...identity },
+    access: "open",
+    signInNotice: false,
   };
 }
 

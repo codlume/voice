@@ -62,7 +62,8 @@ import { uiText } from "./ui-text.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
-import { createStore, toSnapshot } from "./store.ts";
+import { createStore, pillSnapshot, toSnapshot } from "./store.ts";
+import { createStartGuard } from "./access.ts";
 
 const detectLanguage = vi.hoisted(() => vi.fn<(text: string) => Language | undefined>());
 vi.mock("@voice/cleanup/detect", () => ({ detectLanguage }));
@@ -91,6 +92,7 @@ type Options = {
   transformsEnabled?: boolean;
   transformOnDisk?: boolean;
   transformResult?: TransformResult | "rejects" | "hangs";
+  locked?: boolean;
 };
 
 const formattedName: Snippet = {
@@ -154,6 +156,8 @@ function harness(opts: Options = {}) {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedOut" },
+    access: opts.locked ? "locked" : "open",
+    signInNotice: false,
   });
   const history = createHistory({
     file: NodePath.join(tmpdir(), "voice-dictation-test", "history.json"),
@@ -253,6 +257,7 @@ function harness(opts: Options = {}) {
       if (opts.clipboard === "hangs") return new Promise<void>(() => {});
       return Promise.resolve();
     },
+    refuseWhenLocked: createStartGuard(store),
   });
   const id = () => {
     const session = store.state.session;
@@ -385,6 +390,64 @@ describe("createDictation", () => {
     }));
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
     expect(h.commands.map((c) => c.type)).toEqual(["capture.start"]);
+  });
+
+  test("a locked hotkey down or toggle starts no capture and shows the sign-in notice", () => {
+    const h = harness({ locked: true });
+
+    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
+    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
+    h.dictation.onHelperEvent({ type: "hotkey", action: "toggle", uptimeMs: null });
+
+    expect(h.commands).toEqual([]);
+    expect(h.store.state.session).toEqual(idle);
+    expect(h.recorded()).toEqual([]);
+    expect(pillSnapshot(h.store.state).session).toEqual({ kind: "signInRequired" });
+  });
+
+  test("a session that started while open records, inserts and is kept after access locks", async () => {
+    const h = harness();
+    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
+    const id = h.id();
+    h.dictation.onHelperEvent({
+      type: "capture.started",
+      id,
+      startMs: 40,
+      relayMs: null,
+      asrState: null,
+    });
+    h.store.update((s) => ({ ...s, account: { kind: "signedOut" }, access: "locked" }));
+    vi.advanceTimersByTime(800);
+    h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
+    expect(h.commands.at(-1)).toEqual({ type: "capture.stop", id });
+    h.dictation.onHelperEvent(transcriptEvent(id, "hello world", null));
+    await flush();
+    expect(h.commands.at(-1)).toMatchObject({ type: "insert", id, text: "hello world." });
+    confirmInsert(h, id);
+    expect(h.latest()).toMatchObject({ id, raw: "hello world", status: "inserted" });
+    expect(h.store.state.session).toMatchObject({ phase: "done", outcome: { kind: "inserted" } });
+
+    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
+    expect(h.commands.filter((c) => c.type === "capture.start")).toHaveLength(1);
+    expect(pillSnapshot(h.store.state).session).toEqual({ kind: "signInRequired" });
+  });
+
+  test("a toggle-mode session that started while open stops with the next toggle after access locks", () => {
+    const h = harness();
+    h.dictation.onHelperEvent({ type: "hotkey", action: "toggle", uptimeMs: null });
+    const id = h.id();
+    h.dictation.onHelperEvent({
+      type: "capture.started",
+      id,
+      startMs: 40,
+      relayMs: null,
+      asrState: null,
+    });
+    h.store.update((s) => ({ ...s, account: { kind: "signedOut" }, access: "locked" }));
+    vi.advanceTimersByTime(800);
+    h.dictation.onHelperEvent({ type: "hotkey", action: "toggle", uptimeMs: null });
+    expect(h.commands.at(-1)).toEqual({ type: "capture.stop", id });
+    expect(h.store.state.session).toMatchObject({ phase: "transcribing", id });
   });
 
   test("a refused microphone asks the helper to report permissions again, and nothing else does", () => {

@@ -28,6 +28,7 @@ type TransformsOptions = {
   copy: (text: string) => Promise<void>;
   onLastTransform: (value: LastTransform | null) => void;
   log: Log;
+  refuseWhenLocked: () => boolean;
   now?: () => number;
 };
 
@@ -214,6 +215,10 @@ export function createTransforms(options: TransformsOptions): Transforms {
         const transform = transforms.items.find((item) => item.id === event.transformId);
         if (!transforms.enabled || !transform) return;
         if (activity(store.state) !== "idle") return;
+        if (options.refuseWhenLocked()) {
+          log("transforms: start refused, sign-in required");
+          return;
+        }
         dispatch({
           type: "shortcut",
           id: randomUUID(),

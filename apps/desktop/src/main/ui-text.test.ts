@@ -40,7 +40,13 @@ const labels = (items: MenuItemConstructorOptions[]) =>
 function trayLabels(permissions: Permissions, update: UpdateStatus["kind"]) {
   return labels(
     trayMenuTemplate(
-      { status: trayStatus(permissions), update, hasTranscript: true, meeting: { id: "meeting" } },
+      {
+        status: trayStatus(permissions),
+        update,
+        hasTranscript: true,
+        access: "open",
+        meeting: { toggle: "start", item: { id: "meeting" } },
+      },
       actions,
     ),
   );

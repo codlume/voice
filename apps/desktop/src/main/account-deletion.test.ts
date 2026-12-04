@@ -10,6 +10,9 @@ import {
   flush,
   expectNoSecrets,
 } from "./account.test-harness.ts";
+import { idle, type Session } from "./session.ts";
+
+const recording: Session = { phase: "recording", id: "s1", mode: "hold", pressedAt: 0 };
 
 async function confirmAsCookieOwner(h: ReturnType<typeof harness>, user = USER) {
   const asked = h.checks.length;
@@ -153,6 +156,57 @@ describe("account deletion through the snapshot", () => {
       expect(h.fake.forgotten).toBe(2);
     },
   );
+
+  test("deletion cannot start while Voice is capturing and Retry works once capture ends", async () => {
+    const h = await signedIn();
+    const checks = h.checks.length;
+    h.store.update((s) => ({ ...s, session: recording }));
+    h.account.requestDeletion();
+    await flush();
+    expect(h.state).toEqual({
+      kind: "signedIn",
+      ...USER,
+      deletion: { kind: "failed", message: t("en", "accountDeleteCapturing") },
+    });
+    expect(h.checks).toHaveLength(checks);
+    expect(h.fake.deletions).toEqual([]);
+
+    await h.account.retryDeletion();
+    expect(h.state).toMatchObject({ deletion: { kind: "failed" } });
+
+    h.store.update((s) => ({ ...s, session: idle }));
+    await h.account.retryDeletion();
+    expect(h.state).toEqual({ kind: "signedIn", ...USER, deletion: { kind: "confirming" } });
+    const { done: deleting } = await confirmAsCookieOwner(h);
+    h.fake.deletions[0]?.answer({ kind: "deleted" });
+    await deleting;
+    expect(h.state).toEqual({ kind: "signedOut" });
+  });
+
+  test("confirming deletion after capture starts sends nothing and Retry can still delete", async () => {
+    const h = await signedIn();
+    const checks = h.checks.length;
+    h.account.requestDeletion();
+    expect(h.state).toEqual({ kind: "signedIn", ...USER, deletion: { kind: "confirming" } });
+    h.store.update((s) => ({ ...s, session: recording }));
+    await h.account.confirmDeletion();
+    await flush();
+    expect(h.state).toEqual({
+      kind: "signedIn",
+      ...USER,
+      deletion: { kind: "failed", message: t("en", "accountDeleteCapturing") },
+    });
+    expect(h.checks).toHaveLength(checks);
+    expect(h.fake.deletions).toEqual([]);
+    expect(h.fake.forgotten).toBe(1);
+
+    h.store.update((s) => ({ ...s, session: idle }));
+    await h.account.retryDeletion();
+    const { done: deleting } = await confirmAsCookieOwner(h);
+    h.fake.deletions[0]?.answer({ kind: "deleted" });
+    await deleting;
+    expect(h.state).toEqual({ kind: "signedOut" });
+  });
 
   test("re-authentication revokes the older device session before offering another confirmation", async () => {
     const h = await signedIn();

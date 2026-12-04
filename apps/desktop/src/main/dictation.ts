@@ -27,6 +27,7 @@ import type { AsrSessionState, HelperCommand, HelperEvent, InsertRoute } from ".
 import {
   COPY_TIMEOUT_MS,
   INSERT_TIMEOUT_MS,
+  dictating,
   step,
   type CleanupWork,
   type Command,
@@ -54,6 +55,7 @@ export type DictationOptions = {
   onDictated: (dictated: Dictated) => void;
   history: Pick<History, "remember" | "settle">;
   copy: (output: Output) => Promise<void>;
+  refuseWhenLocked: () => boolean;
   now?: () => number;
 };
 
@@ -491,11 +493,12 @@ export function createDictation(options: DictationOptions): Dictation {
         return;
       case "hotkey": {
         const asr = store.state.models.asr.state;
-        if (
-          (event.action === "down" || event.action === "toggle") &&
-          activity(store.state) === "transform"
-        ) {
-          return;
+        if (event.action === "down" || event.action === "toggle") {
+          if (activity(store.state) === "transform") return;
+          if (!dictating(store.state.session) && options.refuseWhenLocked()) {
+            log("dictation: start refused, sign-in required");
+            return;
+          }
         }
         const hotkeyUptimeMs = event.uptimeMs ?? undefined;
         switch (event.action) {

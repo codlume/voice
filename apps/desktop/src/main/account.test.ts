@@ -620,6 +620,7 @@ describe("createAccount", () => {
     const commands: HelperCommand[] = [];
     const dictation = createDictation({
       store: h.store,
+      refuseWhenLocked: () => false,
       send: (command) => commands.push(command),
       cleanup: {
         loaded: () => true,
@@ -704,6 +705,7 @@ describe("createAccount", () => {
     const commands: HelperCommand[] = [];
     createDictation({
       store: h.store,
+      refuseWhenLocked: () => false,
       send: (command) => commands.push(command),
       cleanup: {
         loaded: () => true,

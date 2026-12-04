@@ -14,8 +14,14 @@ export const title = "Account sign-in";
 
 const pending = (v) => v.page === "signedOut" && v.queue !== "empty";
 
-export const state = (v) =>
-  pending(v) ? "Signed out, old sign-in not yet ended on the server" : PAGE[v.page];
+// Access in account.tla with the gate on, so one chart state covers both builds.
+const OPEN = new Set(["unavailable", "restoring", "signedIn", "deleting"]);
+const lockable = (v) => !OPEN.has(v.page);
+
+export const state = (v) => {
+  const label = pending(v) ? "Signed out, old sign-in not yet ended on the server" : PAGE[v.page];
+  return lockable(v) ? `${label} (locked by the sign-in gate)` : label;
+};
 
 export const group = (v) => {
   if (v.page === "signedIn" || v.page === "deleting") return "Signed in";
@@ -60,6 +66,8 @@ const LABEL = {
   OldSignInStaysQueued: () => "the old sign-in cannot be ended yet",
   NetworkDrops: () => "the network drops",
   NetworkReturns: () => "the network returns",
+  StartWork: () => "you start a dictation, transform, meeting, or mic test",
+  FinishWork: () => "the dictation, transform, meeting, or mic test ends",
   YouRestart: (from) =>
     from.page === "signedIn" || from.page === "waiting" ? "you quit and reopen Voice" : null,
 };

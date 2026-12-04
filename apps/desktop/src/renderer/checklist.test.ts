@@ -60,6 +60,7 @@ const fresh: Snapshot = {
   microphoneTest: { kind: "off" },
   optionCharacters: {},
   account: { kind: "signedOut" },
+  access: "open",
   meetingNotices: [],
   restartNotice: null,
 };

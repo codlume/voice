@@ -334,7 +334,7 @@ function SummaryPanel({
   const generate = () =>
     void action.run(
       async () => {
-        const refusal = commandRefusal(await hubApi().generateMeetingSummary(meeting.id));
+        const refusal = commandRefusal(await hubApi().generateMeetingSummary(meeting.id), locale);
         if (refusal) throw new Error(refusal);
       },
       t(locale, "meetingsSummaryStartFailed"),
@@ -642,7 +642,7 @@ export function MeetingDetail({
           keep: api.keepMeeting,
           discard: api.discardMeeting,
         };
-        const refusal = commandRefusal(await send[name](meeting.id));
+        const refusal = commandRefusal(await send[name](meeting.id), locale);
         if (refusal) throw new Error(refusal);
       },
       t(locale, "meetingsRecordingChangeFailed"),

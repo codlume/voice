@@ -35,6 +35,7 @@ export const mainHub = {
   accountDeleteOffline:
     "Nie udało się połączyć z Voice. Sprawdź połączenie i ponów usuwanie konta.",
   accountDeleteReauth: "Zaloguj się ponownie, zanim usuniesz konto.",
+  accountDeleteCapturing: "Zatrzymaj nagrywanie, zanim usuniesz konto.",
   accountRevokeFailed:
     "Nie udało się zakończyć poprzedniego logowania. Spróbuj ponownie przed usunięciem konta.",
   accountSignedInAsOther:
