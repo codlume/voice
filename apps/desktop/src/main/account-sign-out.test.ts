@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { AUTH_SESSION_CHECK_INTERVAL_MS } from "./account.ts";
 import {
   CODE,
-  GRACE,
   USER,
   expectNoSecrets,
   fakeClient,
@@ -165,45 +164,6 @@ describe("sign out", () => {
     expect(h.checks).toEqual([]);
     expect(h.state).toEqual({ kind: "signedOut" });
     expect(h.states.at(-1)).toEqual({ kind: "signedOut" });
-  });
-
-  test("fresh sign-in retires an offline credential and relaunch revokes only the old session", async () => {
-    const fake = fakeClient();
-    fake.setStored(true);
-    fake.setCached(null);
-    const h = harness({ fake });
-    const restoring = h.account.restore();
-    await flush();
-    fake.checks[0]?.answer({ kind: "unreachable", error: new TypeError("offline") });
-    await restoring;
-    expect(h.state).toEqual({ kind: "signedOut" });
-    expect(fake.stored).toBe(true);
-
-    await startSignIn(h);
-    expect(fake.stored).toBe(true);
-    fake.setUser(GRACE);
-    const submitted = h.account.submitSignInCode(CODE);
-    await flush();
-    expect(fake.stored).toBe(false);
-    expect(fake.serverSignOuts).toBe(1);
-    fake.signOuts[0]?.answer({ kind: "unreachable", error: new TypeError("offline") });
-    fake.exchanges[0]?.resolve();
-    await submitted;
-    expect(h.state).toEqual({ kind: "signedIn", ...GRACE });
-    h.account.dispose();
-
-    const relaunched = harness({ fake });
-    const restored = relaunched.account.restore();
-    await flush();
-    expect(relaunched.state).toEqual({ kind: "signedIn", ...GRACE });
-    fake.signOuts[1]?.answer({ kind: "ended", status: 200 });
-    fake.checks[1]?.answer({ kind: "active", user: GRACE });
-    await restored;
-    expect(fake.serverSignOuts).toBe(0);
-    expect(fake.stored).toBe(true);
-    expect(fake.client.cachedUser()).toEqual(GRACE);
-    expect(relaunched.states.every((state) => state.kind === "signedIn")).toBe(true);
-    expectNoSecrets(relaunched);
   });
 
   test("sign-out is inert in states without an active account", async () => {

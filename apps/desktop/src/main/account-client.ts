@@ -376,9 +376,13 @@ export function createVoiceAuthClient({
     },
     forget,
     queueServerSignOut,
+    // Without encryption the stored cookie is unreadable, so this launch has no auth session.
     hasAuthSession: () => {
       const stored = store.getItem(keys.cookie);
-      return (typeof stored === "string" && stored !== "") || client.getCookie() !== "";
+      return (
+        (typeof stored === "string" && stored !== "" && safeStorage.isEncryptionAvailable()) ||
+        client.getCookie() !== ""
+      );
     },
     retireAuthSession: () => {
       queueServerSignOut(client.getCookie());

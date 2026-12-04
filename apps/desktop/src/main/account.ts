@@ -242,6 +242,7 @@ export function createAccount({
   let loadedClient: AuthClient | null = null;
   let lastCheck = Date.now();
   let restoreStarted = false;
+  let resuming: Promise<void> | null = null;
   let checking: AbortController | null = null;
   let saving = false;
   let recheck: NodeJS.Timeout | undefined;
@@ -477,6 +478,38 @@ export function createAccount({
     }
   }
 
+  // Only a stored item with no auth session in it restores to signed out. Anything else that keeps
+  // restore from deciding leaves it restoring, and the next hub focus tries again.
+  async function restoreAuthSession(url: string) {
+    let client: AuthClient;
+    try {
+      client = await loadClient(url);
+    } catch (error) {
+      log("account restore failed", {
+        message: "account restore failed",
+        level: "warn",
+        attributes: { "error.type": errorType(error) },
+      });
+      return;
+    }
+    void endServerSignOuts(client);
+    if (state.kind !== "restoring") return;
+    if (!client.hasAuthSession()) {
+      publish({ kind: "signedOut" });
+      return;
+    }
+    const user = client.cachedUser();
+    if (user !== null) publish({ kind: "signedIn", ...user });
+    await checkAuthSession(client);
+  }
+
+  function resume(url: string) {
+    resuming ??= restoreAuthSession(url).finally(() => {
+      resuming = null;
+    });
+    return resuming;
+  }
+
   return {
     get state(): AccountState {
       return toAccountState(state);
@@ -486,25 +519,13 @@ export function createAccount({
       restoreStarted = true;
       if (apiUrl === null) return;
       if (state.kind !== "restoring" && (state.kind !== "signedOut" || !hasStoredAuth())) return;
-      let client: AuthClient;
-      try {
-        client = await loadClient(apiUrl);
-      } catch (error) {
-        log("account restore failed", {
-          message: "account restore failed",
-          level: "warn",
-          attributes: { "error.type": errorType(error) },
-        });
-        if (state.kind === "restoring") publish({ kind: "signedOut" });
-        return;
-      }
-      void endServerSignOuts(client);
-      if (state.kind !== "restoring") return;
-      const user = client.hasAuthSession() ? client.cachedUser() : null;
-      publish(user === null ? { kind: "signedOut" } : { kind: "signedIn", ...user });
-      if (client.hasAuthSession()) await checkAuthSession(client);
+      await resume(apiUrl);
     },
     async refresh() {
+      if (state.kind === "restoring") {
+        if (restoreStarted && apiUrl !== null) await resume(apiUrl);
+        return;
+      }
       if (state.kind !== "signedIn" || cachedClient === null) return;
       if (state.deletion || saving) return;
       if (Date.now() - lastCheck < checkIntervalMs) return;
