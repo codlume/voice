@@ -32,6 +32,7 @@ import {
   harness,
   restore,
   refresh,
+  signedIn,
   startSignIn,
   withStoredAuthSession,
 } from "./account.test-harness.ts";
@@ -252,51 +253,83 @@ describe("createAccount", () => {
     },
   );
 
-  test("a callback on a launch with nothing pending says sign-in was interrupted", async () => {
-    const h = harness();
-    h.account.handleCallbackUrl(callbackUrl(CODE));
-    await flush();
-    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
-    expect(h.createClient).not.toHaveBeenCalled();
-    expect(h.exchanges).toEqual([]);
+  test.each([
+    ["a fresh launch", async () => harness()],
+    [
+      "a cancelled attempt",
+      async () => {
+        const h = harness();
+        await startSignIn(h);
+        h.account.cancelSignIn();
+        return h;
+      },
+    ],
+    [
+      "a failed attempt",
+      async () => {
+        const h = harness();
+        await startSignIn(h);
+        h.account.handleCallbackUrl(callbackUrl(CODE));
+        await flush();
+        h.exchanges[0]?.fail("rejected", new Error("invalid code"));
+        await flush();
+        return h;
+      },
+    ],
+    ["a signed-in account", signedIn],
+    [
+      "a stored session still restoring",
+      async () => harness({ hasStoredAuthSession: withStoredAuthSession }),
+    ],
+    ["a build without accounts", async () => harness({ apiUrl: null })],
+  ])("a callback after %s changes nothing and shows nothing", async (_, setUp) => {
+    const h = await setUp();
+    const before = h.state;
+    const published = h.states.length;
+    const exchanges = h.exchanges.length;
+    const shown = vi.fn();
+    const runWhenIdle = whenIdle(h.store);
 
-    await startSignIn(h, "state2");
-    expect(h.requests).toHaveLength(1);
-    h.account.handleCallbackUrl(callbackUrl(CODE));
+    for (const url of [
+      callbackUrl(SECOND_CODE),
+      `${VOICE_URL_SCHEME}://auth/callback#token=xxxx`,
+    ]) {
+      if (h.account.handleCallbackUrl(url) === "accepted") runWhenIdle(shown);
+    }
     await flush();
-    expect(h.exchanges).toEqual([]);
+
+    expect(h.state).toBe(before);
+    expect(h.states).toHaveLength(published);
+    expect(h.exchanges).toHaveLength(exchanges);
+    expect(shown).not.toHaveBeenCalled();
+    expect(
+      h.logs.filter((line) => line === "account: sign-in callback ignored: no attempt"),
+    ).toHaveLength(2);
+    expectNoSecrets(h);
+    for (const line of h.logs) expect(line).not.toContain(SECOND_CODE);
+  });
+
+  test("a callback with another attempt's state keeps waiting and shows nothing", async () => {
+    const h = harness();
+    await startSignIn(h, "state2");
+    const shown = vi.fn();
+    const runWhenIdle = whenIdle(h.store);
+
+    if (h.account.handleCallbackUrl(callbackUrl(CODE)) === "accepted") runWhenIdle(shown);
+    await flush();
+
     expect(h.state).toEqual({ kind: "signingIn", purpose: "signIn", phase: "browser" });
+    expect(h.states).toHaveLength(1);
+    expect(h.exchanges).toEqual([]);
+    expect(shown).not.toHaveBeenCalled();
+    expect(h.logs).toContain("account: code from another sign-in ignored");
+
     h.account.handleCallbackUrl(callbackUrl(SECOND_CODE));
     await flush();
     h.exchanges[0]?.resolve();
     await flush();
     expect(h.state).toEqual({ kind: "signedIn", ...USER });
     expectNoSecrets(h);
-  });
-
-  test("the interrupted message dismisses to signed out until the next stale callback", () => {
-    const h = harness();
-    h.account.handleCallbackUrl(callbackUrl(CODE));
-    h.account.dismissError();
-    h.account.handleCallbackUrl(callbackUrl(CODE));
-    expect(h.states).toEqual([
-      { kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) },
-      { kind: "signedOut" },
-      { kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) },
-    ]);
-  });
-
-  test("a late callback after a cancel in this process is not called interrupted", async () => {
-    const h = harness();
-    await startSignIn(h);
-    h.account.cancelSignIn();
-    h.account.handleCallbackUrl(callbackUrl(CODE));
-    await flush();
-    expect(h.states).toEqual([
-      { kind: "signingIn", purpose: "signIn", phase: "browser" },
-      { kind: "signedOut" },
-    ]);
-    expect(h.logs).toContain("account: callback ignored while signedOut");
   });
 
   test("malformed callbacks and pastes leave the attempt open", async () => {
@@ -573,8 +606,7 @@ describe("createAccount", () => {
     expect(h.account.handleCallbackUrl(callbackUrl("electron_authorization_code_1"))).toBe(
       "ignored",
     );
-    expect(h.account.handleCallbackUrl(callbackUrl(CODE))).toBe("interrupted");
-    h.account.dismissError();
+    expect(h.account.handleCallbackUrl(callbackUrl(CODE))).toBe("ignored");
     await startSignIn(h, "state2");
     expect(h.account.handleCallbackUrl(callbackUrl(CODE))).toBe("ignored");
     expect(h.account.handleCallbackUrl(callbackUrl(SECOND_CODE))).toBe("accepted");
@@ -605,7 +637,7 @@ describe("createAccount", () => {
     const shownDuring: string[] = [];
     const runWhenIdle = whenIdle(h.store);
     const takeCallback = (url: string) => {
-      if (h.account.handleCallbackUrl(url) !== "ignored")
+      if (h.account.handleCallbackUrl(url) === "accepted")
         runWhenIdle(() => shownDuring.push(h.store.state.session.phase));
     };
 
@@ -668,15 +700,6 @@ describe("createAccount", () => {
     expect(shownDuring).toEqual(["done"]);
   });
 
-  test("an interrupted callback outside a session shows Voice at once", () => {
-    const h = harness();
-    const shown = vi.fn();
-    const runWhenIdle = whenIdle(h.store);
-    if (h.account.handleCallbackUrl(callbackUrl(CODE)) !== "ignored") runWhenIdle(shown);
-    expect(shown).toHaveBeenCalledOnce();
-    expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.interrupted) });
-  });
-
   test("sign-in never starts or resumes capture", async () => {
     const h = harness();
     const commands: HelperCommand[] = [];
@@ -713,7 +736,6 @@ describe("createAccount", () => {
     await pasted;
 
     expect(h.states.map((state) => state.kind)).toEqual([
-      "error",
       "signingIn",
       "signedOut",
       "signingIn",

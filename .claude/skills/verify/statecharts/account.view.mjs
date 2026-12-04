@@ -44,8 +44,6 @@ const LABEL = {
   SignInFails: () => "the sign-in fails or the server cannot be reached",
   YouCancel: () => "you cancel, or 10 minutes pass",
   TimesOut: () => "you cancel, or 10 minutes pass",
-  OldCodeArrives: (from) =>
-    from.page === "launching" || pending(from) ? null : "a code from before a restart arrives",
   YouDismiss: (_from, to) => (pending(to) ? null : "you click Dismiss"),
   YouSignOut: () => "you click Sign out",
   VoiceEndsOldSignIn: () => "Voice ends the old sign-in on the server",

@@ -898,7 +898,7 @@ async function main() {
   };
 
   handleCallbackUrl = (url) => {
-    if (account.handleCallbackUrl(url) !== "ignored") runWhenIdle(showHub);
+    if (account.handleCallbackUrl(url) === "accepted") runWhenIdle(showHub);
   };
   // Voice's own lock hands over a second copy's command line, which carries the callback URL
   // when the browser launched that copy.

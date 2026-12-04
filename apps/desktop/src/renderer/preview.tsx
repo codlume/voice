@@ -401,7 +401,7 @@ const hubScenes: Record<string, HubScene> = {
   },
   "account-error": {
     ...ready,
-    account: { kind: "error", message: "Sign-in was interrupted." },
+    account: { kind: "error", message: "Could not reach the Voice server. Check your connection." },
   },
   "account-unavailable": {
     ...ready,

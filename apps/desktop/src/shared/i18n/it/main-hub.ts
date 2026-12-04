@@ -27,7 +27,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Impossibile aprire il browser per accedere.",
   accountSignInOffline: "Impossibile raggiungere il server di Voice. Controlla la connessione.",
   accountSignInRejected: "Il server di Voice non ha accettato questo accesso.",
-  accountSignInInterrupted: "L'accesso è stato interrotto.",
   accountStaleCode:
     "Questo codice appartiene a un accesso precedente. Incolla il codice mostrato ora nel browser.",
   accountSessionEnded: "Il tuo accesso è scaduto o è stato revocato.",

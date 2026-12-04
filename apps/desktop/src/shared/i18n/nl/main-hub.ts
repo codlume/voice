@@ -29,7 +29,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Kan je browser niet openen om in te loggen.",
   accountSignInOffline: "Kan de Voice-server niet bereiken. Controleer je verbinding.",
   accountSignInRejected: "De Voice-server heeft deze inlog niet geaccepteerd.",
-  accountSignInInterrupted: "Het inloggen is onderbroken.",
   accountStaleCode: "Die code is van een eerdere inlog. Plak de code die nu in de browser staat.",
   accountSessionEnded: "Je inlog is verlopen of ingetrokken.",
   accountDeleteFailed: "Kan je account niet verwijderen. Probeer het opnieuw.",

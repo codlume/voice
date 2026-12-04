@@ -30,7 +30,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Dein Browser konnte für die Anmeldung nicht geöffnet werden.",
   accountSignInOffline: "Der Voice-Server ist nicht erreichbar. Prüfe deine Verbindung.",
   accountSignInRejected: "Der Voice-Server hat diese Anmeldung nicht akzeptiert.",
-  accountSignInInterrupted: "Die Anmeldung wurde unterbrochen.",
   accountStaleCode:
     "Dieser Code stammt von einer früheren Anmeldung. Füge den Code ein, der jetzt im Browser angezeigt wird.",
   accountSessionEnded: "Deine Anmeldung ist abgelaufen oder wurde widerrufen.",

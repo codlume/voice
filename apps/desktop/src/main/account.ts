@@ -18,14 +18,10 @@ export const API_URLS: Record<UpdateChannel, string> = {
 };
 
 export const SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
-export const SIGN_IN_ERRORS: Record<
-  "browser" | "offline" | "rejected" | "interrupted",
-  PlainMessageKey
-> = {
+export const SIGN_IN_ERRORS: Record<"browser" | "offline" | "rejected", PlainMessageKey> = {
   browser: "accountSignInBrowserFailed",
   offline: "accountSignInOffline",
   rejected: "accountSignInRejected",
-  interrupted: "accountSignInInterrupted",
 };
 export const AUTH_SESSION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 // Timers count awake time only, so a wake asks again instead of waiting out the rest of the
@@ -578,21 +574,19 @@ export function createAccount({
       if (redeeming === null) throw new Error(uiText("accountStaleCode"));
       await redeeming;
     },
-    handleCallbackUrl(url: string): "accepted" | "interrupted" | "ignored" {
+    // Any app or web page can open a Voice URL, so a callback without an attempt must change
+    // nothing.
+    handleCallbackUrl(url: string): "accepted" | "ignored" {
+      if (state.kind !== "signingIn") {
+        log("account: sign-in callback ignored: no attempt");
+        return "ignored";
+      }
       const code = parseCallbackUrl(url);
       if (code === null) {
         log("account: malformed callback URL");
         return "ignored";
       }
-      if (state.kind === "signingIn")
-        return complete(state, code) === null ? "ignored" : "accepted";
-      if (attempts === 0 && state.kind === "signedOut" && !hasStoredAuthSession()) {
-        log("account: sign-in was interrupted");
-        publish({ kind: "error", message: uiText(SIGN_IN_ERRORS.interrupted) });
-        return "interrupted";
-      }
-      log(`account: callback ignored while ${state.kind}`);
-      return "ignored";
+      return complete(state, code) === null ? "ignored" : "accepted";
     },
     cancelSignIn() {
       if (state.kind !== "signingIn") return;
