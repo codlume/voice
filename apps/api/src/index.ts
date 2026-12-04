@@ -88,7 +88,6 @@ const refuseStartsFromWebPages: MiddlewareHandler<AppEnv> = async (c, next) => {
 app.get(initPath, refuseStartsFromWebPages, handleAuth);
 app.on(["GET", "POST"], authPaths, handleAuth);
 
-// Hono turns a route's error into this response, so the Worker wrapper never sees it thrown.
 app.onError(async (error, c) => {
   const id = c.get("requestId");
   captureException(error, { tags: { requestId: id } });

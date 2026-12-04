@@ -346,10 +346,8 @@ jobs:
           result="$(node scripts/release-publish.mjs)"
           echo "${result}"
           echo "result=${result}" >> "${GITHUB_OUTPUT}"
-      # already-published still records, so a rerun after a failed deploy step catches up. The feed
-      # has already moved, so a Sentry outage must not hold back the GitHub release.
       - name: Record Sentry deploy
-        if: steps.publish.outputs.result != 'skipped-older'
+        if: contains(fromJSON('["published", "already-published"]'), steps.publish.outputs.result)
         continue-on-error: true
         env:
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}

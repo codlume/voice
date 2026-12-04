@@ -28,7 +28,6 @@ const runSentryCli = (args) => {
   execFileSync("pnpm", ["exec", "sentry-cli", ...args], { stdio: "inherit" });
 };
 
-// sentry-cli reads SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT from the environment.
 export function sentryCli(args, { env = process.env, exec = runSentryCli } = {}) {
   const command = ["sentry-cli", ...args].join(" ");
   if (!env.SENTRY_AUTH_TOKEN) {

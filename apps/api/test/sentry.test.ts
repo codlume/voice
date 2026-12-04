@@ -20,8 +20,6 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
-// A D1 outage: every statement fails, so the first auth request errors inside its route, and
-// Drizzle wraps the failure in an error that quotes the query's bound values.
 const unavailable = () => Promise.reject(new Error("D1_ERROR: database unavailable"));
 const failingStatement = {
   bind: () => failingStatement,
@@ -36,8 +34,6 @@ const callbackUrl =
   "https://api.test/api/auth/callback/google?code=oauth-code-7731&state=oauth-state-4410";
 
 async function failCallback(sentryEnv: Record<string, string>) {
-  // A fresh module, so Better Auth is created against the failing database instead of reusing
-  // an instance an earlier request built.
   vi.resetModules();
   const { default: worker } = await import("../src/index.ts");
   vi.spyOn(console, "error").mockImplementation(() => {});

@@ -5,8 +5,6 @@ import {
   type Event,
 } from "@sentry/cloudflare";
 
-// The OAuth callback URL carries the code and state, and the session cookie rides in the headers,
-// so a report keeps only the request's method and its URL without the query.
 const withoutQuery = (url: string) => url.replace(/[?#].*$/s, "");
 
 // Drizzle appends a failed query's bound values (client IPs, emails, session tokens) to its message.
@@ -43,7 +41,6 @@ export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
 // Without SENTRY_DSN it sends nothing, which keeps local dev, tests and the verify Worker offline.
 export const sentryOptions = (): CloudflareOptions => ({
   sendDefaultPii: false,
-  // The body would be read only to be dropped, and it holds OAuth codes and PKCE verifiers.
   integrations: [httpServerIntegration({ maxRequestBodySize: "none" })],
   beforeSend: scrubEvent,
   beforeBreadcrumb: scrubBreadcrumb,
