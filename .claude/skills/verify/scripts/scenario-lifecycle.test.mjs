@@ -635,7 +635,7 @@ test("a hold-mode dictate that times out releases the held key", { timeout: 20_0
       process.execPath,
       [f.script, "dictate", "short.wav", "--key=hold"],
       { env: f.env, timeout: 15_000 },
-      (error, _stdout, stderr) => resolve({ code: error?.code ?? 0, stderr }),
+      (error, _stdout, output) => resolve({ code: error?.code ?? 0, stderr: output }),
     );
   });
   assert.equal(code, 1, stderr);
