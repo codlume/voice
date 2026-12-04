@@ -123,6 +123,7 @@ const setUp: Snapshot = {
   settings: DEFAULT_SETTINGS,
   systemLanguages: [],
   account: { kind: "signedOut" },
+  access: "open",
   meetingNotices: [],
   restartNotice: null,
 };

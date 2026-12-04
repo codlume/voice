@@ -138,7 +138,11 @@ export function MicrophoneRow({
       );
     } else {
       void runAction(
-        () => hubApi().startMicrophoneTest(),
+        async () => {
+          if ((await hubApi().startMicrophoneTest())?.kind === "signInRequired") {
+            throw new Error(t(locale, "flowBarSignInRequired"));
+          }
+        },
         t(locale, "general.microphoneTestStartFailed"),
       );
     }

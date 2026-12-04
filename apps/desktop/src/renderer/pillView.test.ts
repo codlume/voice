@@ -23,6 +23,13 @@ const kept = (reason: InsertFailure, copied: boolean): Outcome => ({
 });
 
 describe("pillView", () => {
+  test("asks the user to sign in when a start was refused", () => {
+    expect(pillView({ kind: "signInRequired" }, "en")).toEqual({
+      kind: "message",
+      text: "Sign in to use Voice",
+    });
+  });
+
   test("shows listening only for the listening phase", () => {
     expect(pillView({ kind: "listening" }, "en")).toEqual({ kind: "listening" });
     expect(pillView({ kind: "processing", overdue: false }, "en")).toEqual({

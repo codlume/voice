@@ -30,6 +30,7 @@ export const mainHub = {
   accountDeleteOffline:
     "Could not reach Voice. Check your connection and retry deleting your account.",
   accountDeleteReauth: "Sign in again before deleting your account.",
+  accountDeleteCapturing: "Stop recording before deleting your account.",
   accountRevokeFailed: "Could not end your previous sign-in. Retry before deleting your account.",
   accountSignedInAsOther: "You signed in as {email}, so Voice did not delete {otherEmail}.",
   accountStillSignedInAs: "Voice is signed in as {email}, so it did not delete {otherEmail}.",

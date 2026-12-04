@@ -21,6 +21,7 @@ export function activityOf(session: PillState): Activity {
     case "idle":
     case "done":
     case "transformDone":
+    case "signInRequired":
       return "idle";
   }
 }

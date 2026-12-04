@@ -2,14 +2,7 @@ import { readFileSync } from "node:fs";
 import * as NodePath from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import {
-  BrowserWindow,
-  nativeTheme,
-  powerMonitor,
-  screen,
-  type MenuItemConstructorOptions,
-  type WebPreferences,
-} from "electron";
+import { BrowserWindow, nativeTheme, powerMonitor, screen, type WebPreferences } from "electron";
 
 import {
   Channel,
@@ -35,6 +28,7 @@ import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
 import { createNotepad, parseBounds, type NotepadOpening } from "./notepad-window.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import type { AppState, Store } from "./store.ts";
+import type { TrayMeeting } from "./tray.ts";
 import type { TransformModel } from "./transform-model.ts";
 import { uiText } from "./ui-text.ts";
 
@@ -47,6 +41,7 @@ type MeetingsAppDeps = {
   showMeeting: (id: MeetingId, options: { activate: boolean }) => void;
   refreshTray: () => void;
   assertNotRestarting: () => void;
+  refuseWhenLocked: () => boolean;
   notepadWindow: { webPreferences: WebPreferences; load: (window: BrowserWindow) => void };
   log: Log;
 };
@@ -56,7 +51,7 @@ export type MeetingsApp = {
   recorder: MeetingRecorder;
   onHelperEvent(event: HelperEvent): void;
   helperExited(): void;
-  trayItem(): MenuItemConstructorOptions;
+  trayItem(): TrayMeeting;
   openNotepad(): void;
   focusChanged(state: AppState, previous: AppState): void;
   settingsChanged(): void;
@@ -118,7 +113,7 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     create: (options) => {
       const window = new BrowserWindow(options);
       const commands: Commands<NotepadApi> = window.webContents.ipc;
-      registerMeetingControls(commands, { meetings, meetingRecorder: recorder, log });
+      registerMeetingControls(commands, { store, meetings, meetingRecorder: recorder, log });
       commands.handle(Channel.getNotepad, notepadState);
       commands.handle(Channel.viewMeetingSummary, (_event, raw: unknown) => {
         const id = parseMeetingId(raw);
@@ -185,6 +180,11 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
       log(`meetings: ${from} toggle refused (${String(error)})`);
       return;
     }
+    const starts = meetingToggle(meetings.state().meetings).kind === "start";
+    if (starts && deps.refuseWhenLocked()) {
+      log(`meetings: ${from} start refused, sign-in required`);
+      return;
+    }
     recorder.toggle().then(
       (result) => {
         if (result.kind === "refused") log(`meetings: ${from} toggle refused (${result.message})`);
@@ -214,10 +214,13 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
     },
     helperExited: recorder.helperExited,
     trayItem: () => ({
-      id: "meeting",
-      label: uiText(meetingToggleLabels[trayMeeting]),
-      enabled: trayMeeting !== "wait",
-      click: () => toggle("tray"),
+      toggle: trayMeeting,
+      item: {
+        id: "meeting",
+        label: uiText(meetingToggleLabels[trayMeeting]),
+        enabled: trayMeeting !== "wait",
+        click: () => toggle("tray"),
+      },
     }),
     openNotepad: () => openNotepad("focused"),
     focusChanged(state, previous) {

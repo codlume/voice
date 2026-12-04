@@ -12,6 +12,7 @@ export const flowBar = {
   flowBarLoadingModel: "Modell lädt",
   flowBarNothingHeard: "Nichts gehört",
   flowBarTooShort: "Zu kurz. Zum Sprechen halten",
+  flowBarSignInRequired: "Melde dich an, um Voice zu nutzen",
   flowBarMicrophoneOff: "Mikrofon ist aus. Zum Erlauben klicken",
   flowBarFocusChanged: "Nicht eingefügt. Fokus gewechselt",
   flowBarFocusChangedCopied: "Fokus gewechselt. Text kopiert",

@@ -32,16 +32,21 @@ const state: AppState = {
   microphoneTest: { kind: "off" },
   optionCharacters: {},
   account: { kind: "signedOut" },
+  access: "open",
+  signInNotice: false,
 };
 
 const pill = (session: Session, transform: TransformRun) =>
   toSnapshot({ ...state, session, transform }).session;
+const notice = (session: Session, transform: TransformRun) =>
+  toSnapshot({ ...state, session, transform, signInNotice: true }).session;
 
 describe("toSnapshot", () => {
   test("never carries the transform run to a window", () => {
     const snapshot = toSnapshot(state);
     expect(snapshot).not.toHaveProperty("transform");
     expect(Object.keys(snapshot).toSorted()).toEqual([
+      "access",
       "account",
       "loginItem",
       "meetingNotices",
@@ -77,6 +82,13 @@ describe("toSnapshot", () => {
   test("the pill falls back to the dictation session once the run is idle", () => {
     expect(pill(idle, idleRun)).toEqual({ kind: "idle" });
     expect(pill(dictationDone, idleRun)).toEqual({ kind: "done", outcome: { kind: "empty" } });
+  });
+
+  test("the pill shows the sign-in notice over an idle or finished run, never over one in progress", () => {
+    expect(notice(idle, idleRun)).toEqual({ kind: "signInRequired" });
+    expect(notice(dictationDone, transformDone)).toEqual({ kind: "signInRequired" });
+    expect(notice(recording, idleRun)).toEqual({ kind: "listening" });
+    expect(notice(idle, reading)).toEqual({ kind: "transforming", loading: false });
   });
 
   test("the pill names the model load only while generating with the model not ready", () => {

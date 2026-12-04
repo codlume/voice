@@ -53,6 +53,8 @@ const busy: AppState = {
   microphoneTest: { kind: "off" },
   optionCharacters: {},
   account: { kind: "signedOut" },
+  access: "open",
+  signInNotice: false,
 };
 
 const microtasks = () => Promise.resolve();

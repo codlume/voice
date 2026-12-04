@@ -616,6 +616,8 @@ describe("followSettings", () => {
       microphoneTest: { kind: "off" },
       optionCharacters: {},
       account: { kind: "signedOut" },
+      access: "open",
+      signInNotice: false,
     });
     const cleanup = createCleanup({
       modelsDir: dir,
@@ -630,6 +632,7 @@ describe("followSettings", () => {
     let clock = 0;
     const dictation = createDictation({
       store,
+      refuseWhenLocked: () => false,
       send: (command) => commands.push(command),
       cleanup,
       transform: noAutoApply,

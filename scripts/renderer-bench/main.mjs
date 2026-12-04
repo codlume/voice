@@ -73,6 +73,7 @@ let snapshot = {
     lastName: "Lovelace",
     email: "ada@example.com",
   },
+  access: "open",
   meetingNotices: [],
   restartNotice: null,
 };

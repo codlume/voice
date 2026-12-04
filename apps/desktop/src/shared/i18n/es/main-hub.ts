@@ -36,6 +36,7 @@ export const mainHub = {
   accountDeleteOffline:
     "No se pudo conectar con Voice. Comprueba tu conexión y vuelve a intentar eliminar tu cuenta.",
   accountDeleteReauth: "Vuelve a iniciar sesión antes de eliminar tu cuenta.",
+  accountDeleteCapturing: "Detén la grabación antes de eliminar tu cuenta.",
   accountRevokeFailed:
     "No se pudo cerrar tu sesión anterior. Vuelve a intentarlo antes de eliminar tu cuenta.",
   accountSignedInAsOther: "Iniciaste sesión como {email}, así que Voice no eliminó {otherEmail}.",

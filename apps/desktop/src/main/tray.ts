@@ -1,6 +1,7 @@
 import type { MenuItemConstructorOptions } from "electron";
 
-import type { Permissions, UpdateStatus } from "../shared/api.ts";
+import type { Access, Permissions, UpdateStatus } from "../shared/api.ts";
+import type { MeetingToggle } from "../shared/meetings.ts";
 import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 /** The permissions dictation cannot work without. */
@@ -52,11 +53,14 @@ export function trayStatusItems(
   }
 }
 
+export type TrayMeeting = { toggle: MeetingToggle["kind"]; item: MenuItemConstructorOptions };
+
 export type TrayMenu = {
   status: TrayStatus;
   update: UpdateStatus["kind"];
   hasTranscript: boolean;
-  meeting: MenuItemConstructorOptions;
+  access: Access;
+  meeting: TrayMeeting;
 };
 
 export type TrayActions = {
@@ -70,10 +74,16 @@ export function trayMenuTemplate(
   menu: TrayMenu,
   actions: TrayActions,
 ): MenuItemConstructorOptions[] {
+  const locked = menu.access === "locked";
+  const signIn: MenuItemConstructorOptions[] = locked
+    ? [{ id: "sign-in", label: uiText("traySignIn"), click: actions.open }, { type: "separator" }]
+    : [];
+  const startsMeeting = menu.meeting.toggle === "start";
   return [
+    ...signIn,
     ...trayStatusItems(menu.status, actions.allow),
     { label: uiText("trayOpenVoice"), click: actions.open },
-    menu.meeting,
+    ...(locked && startsMeeting ? [] : [menu.meeting.item]),
     {
       label: uiText("trayCopyLastTranscript"),
       enabled: menu.hasTranscript,

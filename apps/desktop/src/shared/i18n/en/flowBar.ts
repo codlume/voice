@@ -9,6 +9,7 @@ export const flowBar = {
   flowBarLoadingModel: "Loading model",
   flowBarNothingHeard: "Nothing heard",
   flowBarTooShort: "Too short. Hold to talk",
+  flowBarSignInRequired: "Sign in to use Voice",
   flowBarMicrophoneOff: "Microphone is off. Click to allow",
   flowBarFocusChanged: "Not inserted. Focus changed",
   flowBarFocusChangedCopied: "Focus changed. Copied to clipboard",

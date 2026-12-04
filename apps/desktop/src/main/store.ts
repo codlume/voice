@@ -12,12 +12,17 @@ import {
   type MeetingFocus,
 } from "./meeting-focus.ts";
 import { dictating, toPillState, type Session } from "./session.ts";
-import { toPillState as toTransformPillState, type TransformRun } from "./transform-run.ts";
+import {
+  toPillState as toTransformPillState,
+  transforming,
+  type TransformRun,
+} from "./transform-run.ts";
 
 export type AppState = Omit<Snapshot, "session" | "meetingNotices" | "restartNotice"> & {
   session: Session;
   transform: TransformRun;
   meeting: MeetingFocus;
+  signInNotice: boolean;
 };
 
 export type Store = {
@@ -28,6 +33,7 @@ export type Store = {
 
 function pill(state: AppState): PillState {
   if (dictating(state.session)) return toPillState(state.session);
+  if (state.signInNotice && !transforming(state.transform)) return { kind: "signInRequired" };
   return (
     toTransformPillState(state.transform, state.models.transform) ?? toPillState(state.session)
   );
@@ -47,6 +53,7 @@ export function toSnapshot(state: AppState): Snapshot {
     settings: state.settings,
     systemLanguages: state.systemLanguages,
     account: state.account,
+    access: state.access,
     meetingNotices: meetingBanners(state.meeting),
     restartNotice: restartNotice(state.meeting),
   };

@@ -5,6 +5,7 @@ export const mainApp = {
   menuZoomOut: "Zoom Out",
   trayAllowAccessibility: "Shortcut off: allow Accessibility…",
   trayAllowMicrophone: "Microphone off: allow access…",
+  traySignIn: "Sign in to Voice…",
   trayOpenVoice: "Open Voice",
   trayCopyLastTranscript: "Copy last transcript",
   trayDownloadUpdate: "Download update…",

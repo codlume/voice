@@ -8,6 +8,7 @@ export const mainApp = {
   menuZoomOut: "Pomniejsz",
   trayAllowAccessibility: "Skrót nie działa: zezwól w Dostępności…",
   trayAllowMicrophone: "Mikrofon wyłączony: zezwól na dostęp…",
+  traySignIn: "Zaloguj się do Voice…",
   trayOpenVoice: "Otwórz Voice",
   trayCopyLastTranscript: "Kopiuj ostatnią transkrypcję",
   trayDownloadUpdate: "Pobierz uaktualnienie…",

@@ -36,6 +36,8 @@ function harness() {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedOut" },
+    access: "open",
+    signInNotice: false,
   });
   const commands: HelperCommand[] = [];
   const levels: number[] = [];

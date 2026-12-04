@@ -123,6 +123,11 @@ export type AccountState =
   | ({ kind: "signedIn"; deletion?: AccountDeletion; notice?: string } & AccountIdentity)
   | { kind: "error"; message: string };
 
+/** Whether a dictation, transform, meeting or microphone test may start. Running work ignores it. */
+export type Access = "open" | "locked";
+
+export type SignInRequired = { kind: "signInRequired" };
+
 export type AccountIdentity = {
   id: string;
   name: string;
@@ -197,7 +202,8 @@ export type PillState =
   | { kind: "processing"; overdue: boolean }
   | { kind: "done"; outcome: Outcome }
   | { kind: "transforming"; loading: boolean }
-  | { kind: "transformDone"; outcome: TransformOutcome };
+  | { kind: "transformDone"; outcome: TransformOutcome }
+  | SignInRequired;
 
 export type ModelStatus =
   | { state: "missing" }
@@ -294,6 +300,7 @@ export type Snapshot = {
   /** The system's preferred languages at launch, most preferred first. */
   systemLanguages: readonly string[];
   account: AccountState;
+  access: Access;
   meetingNotices: readonly MeetingBanner[];
   restartNotice: MeetingBanner | null;
 };
@@ -400,7 +407,7 @@ export type HubApi = WindowApi & {
   /** True while Set up Meetings shows, so main keeps checking System Audio Recording. */
   watchMeetingPermissions(watching: boolean): Promise<void>;
   setOpenAtLogin(on: boolean): Promise<void>;
-  startMicrophoneTest(): Promise<void>;
+  startMicrophoneTest(): Promise<SignInRequired | undefined>;
   stopMicrophoneTest(): Promise<void>;
   installModel(id: ModelId): Promise<void>;
   uninstallModel(id: ModelId): Promise<void>;
@@ -463,11 +470,11 @@ export type HubApi = WindowApi & {
   copyMeetingMarkdown(id: MeetingId): Promise<void>;
   /** Opens a save dialog for a .md file. */
   exportMeetingMarkdown(id: MeetingId): Promise<"saved" | "cancelled">;
-  startMeeting(): Promise<MeetingCommandResult>;
+  startMeeting(): Promise<MeetingCommandResult | SignInRequired>;
   /** What the meeting shortcut does: stops the meeting that records or is paused, or starts one. */
-  toggleMeeting(): Promise<MeetingCommandResult>;
+  toggleMeeting(): Promise<MeetingCommandResult | SignInRequired>;
   pauseMeeting(id: MeetingId): Promise<MeetingCommandResult>;
-  resumeMeeting(id: MeetingId): Promise<MeetingCommandResult>;
+  resumeMeeting(id: MeetingId): Promise<MeetingCommandResult | SignInRequired>;
   stopMeeting(id: MeetingId): Promise<MeetingCommandResult>;
   /** Answers "Started by mistake?" for a very short recording. */
   keepMeeting(id: MeetingId): Promise<MeetingCommandResult>;

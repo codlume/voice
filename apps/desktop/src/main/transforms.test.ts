@@ -12,7 +12,8 @@ import {
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import { INSERT_TIMEOUT_MS, idle, type Session } from "./session.ts";
 import { uiText } from "./ui-text.ts";
-import { createStore, toSnapshot } from "./store.ts";
+import { createStore, pillSnapshot, toSnapshot } from "./store.ts";
+import { createStartGuard } from "./access.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { GENERATE_GRACE_MS, READ_TIMEOUT_MS, generateBudgetMs, idleRun } from "./transform-run.ts";
@@ -34,6 +35,7 @@ type Options = {
   selectionNeverAnswers?: boolean;
   copyToClipboard?: boolean;
   session?: Session;
+  locked?: boolean;
 };
 
 const SELECTED = "SENTINEL-SELECTION so um the launch moved to friday";
@@ -68,6 +70,8 @@ function harness(opts: Options = {}) {
     microphoneTest: { kind: "off" },
     optionCharacters: {},
     account: { kind: "signedOut" },
+    access: opts.locked ? "locked" : "open",
+    signInNotice: false,
   });
   const commands: HelperCommand[] = [];
   const runsStartedAtWarm: number[] = [];
@@ -129,6 +133,7 @@ function harness(opts: Options = {}) {
     },
     onLastTransform: (value) => lasts.push(value),
     log: (message) => logs.push(message),
+    refuseWhenLocked: createStartGuard(store),
   });
   const of = <T extends HelperCommand["type"]>(type: T) =>
     commands.filter((c): c is Extract<HelperCommand, { type: T }> => c.type === type);
@@ -200,6 +205,29 @@ describe("createTransforms", () => {
         `^transform ${id.slice(0, 8)} outcome=inserted via=accessibility readMs=\\d+ generateMs=\\d+ insertMs=\\d+ words=8$`,
       ),
     );
+  });
+
+  test("a locked shortcut reads no selection and shows the sign-in notice", async () => {
+    const h = harness({ locked: true });
+    h.press();
+    await flush(10);
+    expect(h.commands).toEqual([]);
+    expect(h.runs).toEqual([]);
+    expect(h.store.state.transform).toEqual(idleRun);
+    expect(pillSnapshot(h.store.state).session).toEqual({ kind: "signInRequired" });
+  });
+
+  test("a run that started while open inserts its result after access locks", async () => {
+    const h = harness();
+    const run = await startGenerating(h);
+    h.store.update((s) => ({ ...s, account: { kind: "signedOut" }, access: "locked" }));
+    run.resolve({ ok: true, text: RESULT });
+    await flush(10);
+    expect(h.commands.map((c) => c.type)).toEqual(["selection.read", "insert", "transform.end"]);
+    expect(h.store.state.transform).toMatchObject({
+      phase: "done",
+      outcome: { kind: "inserted", method: "accessibility" },
+    });
   });
 
   test("a shortcut starts loading the model before the selection comes back", async () => {

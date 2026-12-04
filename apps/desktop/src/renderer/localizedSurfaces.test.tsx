@@ -51,6 +51,7 @@ const baseSnapshot: Snapshot = {
   settings: DEFAULT_SETTINGS,
   systemLanguages: ["en-US"],
   account: { kind: "signedOut" },
+  access: "open",
   meetingNotices: [],
   restartNotice: null,
 };
