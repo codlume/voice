@@ -28,7 +28,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Impossible d’ouvrir votre navigateur pour la connexion.",
   accountSignInOffline: "Impossible de joindre le serveur Voice. Vérifiez votre connexion.",
   accountSignInRejected: "Le serveur Voice n’a pas accepté cette connexion.",
-  accountSignInInterrupted: "La connexion a été interrompue.",
   accountStaleCode:
     "Ce code provient d’une connexion précédente. Collez le code actuellement affiché dans le navigateur.",
   accountSessionEnded: "Votre connexion a expiré ou a été révoquée.",

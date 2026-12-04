@@ -23,7 +23,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Could not open your browser to sign in.",
   accountSignInOffline: "Could not reach the Voice server. Check your connection.",
   accountSignInRejected: "The Voice server did not accept this sign-in.",
-  accountSignInInterrupted: "Sign-in was interrupted.",
   accountStaleCode:
     "That code is from an earlier sign-in. Paste the code shown in the browser now.",
   accountSessionEnded: "Your sign-in expired or was revoked.",

@@ -28,7 +28,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "Nie udało się otworzyć przeglądarki, aby się zalogować.",
   accountSignInOffline: "Nie udało się połączyć z serwerem Voice. Sprawdź połączenie.",
   accountSignInRejected: "Serwer Voice nie zaakceptował tego logowania.",
-  accountSignInInterrupted: "Logowanie zostało przerwane.",
   accountStaleCode:
     "Ten kod pochodzi z wcześniejszego logowania. Wklej kod, który przeglądarka wyświetla teraz.",
   accountSessionEnded: "Logowanie wygasło lub zostało cofnięte.",

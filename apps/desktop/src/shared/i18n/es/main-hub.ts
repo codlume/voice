@@ -29,7 +29,6 @@ export const mainHub = {
   accountSignInBrowserFailed: "No se pudo abrir el navegador para iniciar sesión.",
   accountSignInOffline: "No se pudo conectar con el servidor de Voice. Comprueba tu conexión.",
   accountSignInRejected: "El servidor de Voice no aceptó este inicio de sesión.",
-  accountSignInInterrupted: "Se interrumpió el inicio de sesión.",
   accountStaleCode:
     "Ese código es de un inicio de sesión anterior. Pega el código que aparece ahora en el navegador.",
   accountSessionEnded: "Tu sesión caducó o se revocó.",
