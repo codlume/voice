@@ -257,10 +257,16 @@ export function createAccount({
 
   async function scheduledCheck() {
     if (!idle()) return scheduleCheck(AUTH_SESSION_RETRY_MS);
+    if (state.kind === "restoring" && restoreStarted && apiUrl !== null) return resume(apiUrl);
     if (state.kind !== "signedIn" || state.deletion || saving || loadedClient === null) {
       return scheduleCheck(AUTH_SESSION_RECHECK_MS);
     }
     await checkAuthSession(loadedClient);
+  }
+
+  function retryLater() {
+    scheduleCheck(retryMs);
+    retryMs = Math.min(retryMs * 2, AUTH_SESSION_RECHECK_MS);
   }
 
   function abortCheck() {
@@ -443,8 +449,7 @@ export function createAccount({
     const answer = await askAuthSession(client);
     if (answer === null || state !== checked) return;
     if (answer.kind === "unreachable") {
-      scheduleCheck(retryMs);
-      retryMs = Math.min(retryMs * 2, AUTH_SESSION_RECHECK_MS);
+      retryLater();
     } else {
       retryMs = AUTH_SESSION_RETRY_MS;
     }
@@ -479,7 +484,7 @@ export function createAccount({
   }
 
   // Only a stored item with no auth session in it restores to signed out. Anything else that keeps
-  // restore from deciding leaves it restoring, and the next hub focus tries again.
+  // restore from deciding leaves it restoring, and a hub focus or a scheduled check tries again.
   async function restoreAuthSession(url: string) {
     let client: AuthClient;
     try {
@@ -490,6 +495,7 @@ export function createAccount({
         level: "warn",
         attributes: { "error.type": errorType(error) },
       });
+      retryLater();
       return;
     }
     void endServerSignOuts(client);

@@ -115,6 +115,37 @@ describe("session re-check", () => {
     expect(h.checks).toHaveLength(2);
   });
 
+  test("a restore that cannot decide retries on its own and after a wake, without the window", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    h.fake.setCached(null);
+    h.createClient.mockRejectedValueOnce(new Error("chunk"));
+    await h.account.restore();
+    expect(h.state).toEqual({ kind: "restoring" });
+    await vi.advanceTimersByTimeAsync(AUTH_SESSION_RETRY_MS);
+    expect(h.createClient).toHaveBeenCalledTimes(2);
+    expect(h.checks).toHaveLength(1);
+    h.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
+    await flush();
+    expect(h.state).toEqual({ kind: "restoring" });
+
+    h.account.checkAfterWake();
+    await flush();
+    expect(h.checks).toHaveLength(2);
+    h.checks[1]?.answer({ kind: "active", user: USER });
+    await flush();
+    expect(h.states).toEqual([{ kind: "signedIn", ...USER }]);
+    expect(h.fake.forgotten).toBe(0);
+    expectNoSecrets(h);
+  });
+
+  test("a launch restore that has not started is not run by a timer or a wake", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    h.account.checkAfterWake();
+    await vi.advanceTimersByTimeAsync(2 * AUTH_SESSION_RECHECK_MS);
+    expect(h.createClient).not.toHaveBeenCalled();
+    expect(h.state).toEqual({ kind: "restoring" });
+  });
+
   test("sends nothing without a stored session", async () => {
     const h = harness();
     await restore(h);

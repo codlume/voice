@@ -23,10 +23,10 @@ Init ==
   /\ queue = "empty"
   /\ online \in BOOLEAN
 
-\* restore(), which refresh() runs again on each hub focus while the page is "restoring". The
-\* loaded auth client drains queued sign-outs. No action covers a client that fails to load, a
-\* missing cached identity, or a server that is unreachable or gives no clear answer: each leaves
-\* the page "restoring" with the cookie kept.
+\* restore(), run again while the page is "restoring" on hub focus, on wake, and by a backoff
+\* timer. The loaded auth client drains queued sign-outs. No action covers a client that fails to
+\* load, a missing cached identity, or a server that is unreachable or gives no clear answer: each
+\* leaves the page "restoring" with the cookie kept.
 Drained == IF queue = "empty" THEN "empty" ELSE "ending"
 
 \* The only way restore reads signed out: this launch holds no auth session.
