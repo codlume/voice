@@ -36,7 +36,7 @@ import {
 import { wantsS1Mini } from "../shared/dictation-language.ts";
 import { copyText } from "../shared/history.ts";
 import { uiLocale } from "../shared/i18n/locale.ts";
-import type { MeetingId } from "../shared/meetings.ts";
+import { liveMeeting, type MeetingId } from "../shared/meetings.ts";
 import type { BusyDuring, Model, ModelId } from "../shared/models.ts";
 import { trafficLightPosition } from "../shared/titlebar.ts";
 import { windowBackground } from "../shared/window-background.ts";
@@ -277,6 +277,8 @@ async function main() {
           ...(signInUrlFile && { signInUrlFile }),
         }),
       ),
+    idle: () =>
+      activity(store.state) === "idle" && liveMeeting(meetingsApp.store.state().meetings) === null,
     signInTimeoutMs,
     onChange: (value) => store.update((s) => ({ ...s, account: value })),
     log: (message, entry) => log(message, entry),
@@ -468,6 +470,7 @@ async function main() {
   });
   // The expiry timer counts awake time only, so a window that ended during sleep ends on wake.
   powerMonitor.on("resume", history.expire);
+  powerMonitor.on("resume", account.checkAfterWake);
   meetingsApp = createMeetingsApp({
     userData,
     store,

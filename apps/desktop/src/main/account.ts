@@ -28,6 +28,10 @@ export const SIGN_IN_ERRORS: Record<
   interrupted: "accountSignInInterrupted",
 };
 export const AUTH_SESSION_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+// Timers count awake time only, so a wake asks again instead of waiting out the rest of the
+// interval.
+export const AUTH_SESSION_RECHECK_MS = 6 * 60 * 60 * 1000;
+export const AUTH_SESSION_RETRY_MS = 60 * 1000;
 
 export type RedeemResult =
   | { kind: "signedIn"; user: AccountIdentity }
@@ -220,6 +224,7 @@ export function createAccount({
   hasStoredAuth,
   checkIntervalMs = AUTH_SESSION_CHECK_INTERVAL_MS,
   createClient,
+  idle,
   signInTimeoutMs,
   onChange,
   log,
@@ -230,6 +235,7 @@ export function createAccount({
   hasStoredAuth: () => boolean;
   checkIntervalMs?: number;
   createClient: (apiUrl: string) => Promise<AuthClient>;
+  idle: () => boolean;
   signInTimeoutMs: number;
   onChange: (state: AccountState) => void;
   log: Log;
@@ -242,6 +248,23 @@ export function createAccount({
   let restoreStarted = false;
   let checking: AbortController | null = null;
   let saving = false;
+  let recheck: NodeJS.Timeout | undefined;
+  let retryMs = AUTH_SESSION_RETRY_MS;
+  if (apiUrl !== null) scheduleCheck(AUTH_SESSION_RECHECK_MS);
+
+  function scheduleCheck(delayMs: number) {
+    clearTimeout(recheck);
+    recheck = setTimeout(() => void scheduledCheck(), delayMs);
+    recheck.unref();
+  }
+
+  async function scheduledCheck() {
+    if (!idle()) return scheduleCheck(AUTH_SESSION_RETRY_MS);
+    if (state.kind !== "signedIn" || state.deletion || saving || loadedClient === null) {
+      return scheduleCheck(AUTH_SESSION_RECHECK_MS);
+    }
+    await checkAuthSession(loadedClient);
+  }
 
   function abortCheck() {
     checking?.abort();
@@ -419,8 +442,15 @@ export function createAccount({
   async function checkAuthSession(client: AuthClient) {
     const checked = state;
     lastCheck = Date.now();
+    scheduleCheck(AUTH_SESSION_RECHECK_MS);
     const answer = await askAuthSession(client);
     if (answer === null || state !== checked) return;
+    if (answer.kind === "unreachable") {
+      scheduleCheck(retryMs);
+      retryMs = Math.min(retryMs * 2, AUTH_SESSION_RECHECK_MS);
+    } else {
+      retryMs = AUTH_SESSION_RETRY_MS;
+    }
     switch (answer.kind) {
       case "active":
         if (checked.kind !== "signedIn" || !sameIdentity(answer.user, checked)) {
@@ -487,6 +517,11 @@ export function createAccount({
       const client = await cachedClient;
       if (state !== refreshing) return;
       await checkAuthSession(client);
+    },
+    checkAfterWake() {
+      if (apiUrl === null) return;
+      retryMs = AUTH_SESSION_RETRY_MS;
+      scheduleCheck(0);
     },
     async signIn() {
       const resumeAs =
@@ -708,6 +743,7 @@ export function createAccount({
     },
     dispose() {
       abortCheck();
+      clearTimeout(recheck);
       if (state.kind !== "signingIn") return;
       clearTimeout(state.timer);
       state = { kind: "signedOut" };
