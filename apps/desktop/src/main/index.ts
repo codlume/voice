@@ -885,6 +885,7 @@ async function main() {
     development,
     running: () => lifecycle === "running",
     assertNotRestarting,
+    refuseWhenLocked,
     updates,
     restartForUpdate,
     updateSettings,

@@ -57,6 +57,7 @@ export type HubCommandDeps = {
   development: boolean;
   running: () => boolean;
   assertNotRestarting: () => void;
+  refuseWhenLocked: () => boolean;
   updates: Pick<ReturnType<typeof createUpdates>, "check" | "download" | "releaseUrl">;
   restartForUpdate: (request: RestartRequest) => Promise<void>;
   updateSettings: (change: (settings: Settings) => Settings) => Promise<void>;
@@ -366,7 +367,10 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   hubCommands.handle(Channel.toggleMeeting, () => {
     deps.assertNotRestarting();
     const starts = meetingToggle(meetings.state().meetings).kind === "start";
-    if (starts && deps.store.state.access === "locked") return signInRequired;
+    if (starts && deps.refuseWhenLocked()) {
+      deps.log("meetings: hub shortcut start refused, sign-in required");
+      return signInRequired;
+    }
     return recorder.toggle();
   });
   hubCommands.handle(Channel.generateMeetingSummary, withMeeting(recorder.generateSummary));

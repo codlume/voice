@@ -2,8 +2,10 @@ import { describe, expect, test, vi } from "vite-plus/test";
 
 import { Channel, type Access, type HubApi } from "../shared/api.ts";
 import type { Meeting } from "../shared/meetings.ts";
+import { createStartGuard } from "./access.ts";
 import { registerHubCommands, type HubCommandDeps } from "./hub-commands.ts";
 import type { Commands } from "./ipc.ts";
+import type { Store } from "./store.ts";
 
 vi.mock("electron", () => ({ app: {}, BrowserWindow: {}, clipboard: {}, dialog: {}, shell: {} }));
 
@@ -26,8 +28,18 @@ function meetingCommandsWith(
     handle: (channel: string, handler: (...args: unknown[]) => unknown) =>
       handlers.set(channel, handler),
   } as unknown as Commands<HubApi>;
+  let state = { access, signInNotice: false } as Store["state"];
+  const store = {
+    get state() {
+      return state;
+    },
+    update: (change: (current: Store["state"]) => Store["state"]) => {
+      state = change(state);
+    },
+  } as unknown as Store;
   const deps = {
-    store: { state: { access } },
+    store,
+    refuseWhenLocked: createStartGuard(store),
     running: () => true,
     assertNotRestarting,
     meetings: { state: () => ({ meetings }) },
@@ -37,6 +49,7 @@ function meetingCommandsWith(
   } as unknown as HubCommandDeps;
   registerHubCommands(commands, deps);
   return {
+    store,
     start,
     toggle,
     resume,
@@ -86,10 +99,11 @@ describe("hub commands", () => {
       expect(start).not.toHaveBeenCalled();
     });
 
-    test("the meeting shortcut is refused when it would start a meeting", async () => {
-      const { toggle, pressShortcut } = meetingCommandsWith(() => {}, locked);
+    test("the meeting shortcut is refused with the sign-in notice when it would start a meeting", async () => {
+      const { store, toggle, pressShortcut } = meetingCommandsWith(() => {}, locked);
       expect(await pressShortcut()).toEqual({ kind: "signInRequired" });
       expect(toggle).not.toHaveBeenCalled();
+      expect(store.state.signInNotice).toBe(true);
     });
 
     test("the meeting shortcut still stops a meeting that started before the lock", () => {
