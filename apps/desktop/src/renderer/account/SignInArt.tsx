@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import { useSyncExternalStore } from "react";
 
 import type { Hotkey } from "../../shared/api.ts";
 import { t } from "../../shared/i18n/catalog.ts";
@@ -9,6 +10,11 @@ import { color, font, motion, radius, space, text } from "../tokens.stylex.ts";
 
 // Warm neutrals mixed from theme tokens, so the panel follows light and dark with the rest of Voice.
 const panel = `color-mix(in oklab, ${color.warning} 6%, ${color.card})`;
+
+const swell = stylex.keyframes({
+  from: { transform: "translate3d(-4%, 1%, 0) scaleY(0.94) rotate(-0.5deg)" },
+  to: { transform: "translate3d(4%, -1%, 0) scaleY(1.06) rotate(0.5deg)" },
+});
 
 const styles = stylex.create({
   panel: {
@@ -26,11 +32,25 @@ const styles = stylex.create({
   },
   // The panel sits 16px in from the window's top, under the traffic lights.
   belowTitlebar: (titlebarHeight: number) => ({ paddingTop: titlebarHeight + 12 }),
-  artwork: {
+  defs: { position: "absolute", width: 0, height: 0 },
+  compositedLayer: {
     position: "absolute",
     inset: 0,
+    animationName: { default: swell, [motion.reduced]: "none" },
+    animationTimingFunction: "ease-in-out",
+    animationIterationCount: "infinite",
+    animationDirection: "alternate",
+  },
+  drift: (seconds: number, offset: number) => ({
+    animationDuration: `${seconds}s`,
+    animationDelay: `${offset}s`,
+  }),
+  paused: { animationPlayState: "paused" },
+  ribbons: {
+    display: "block",
     width: "100%",
     height: "100%",
+    overflow: "visible",
     opacity: { default: 1, [motion.dark]: 0.55 },
   },
   // Keeps the words legible where the ribbons run behind them.
@@ -82,7 +102,6 @@ const styles = stylex.create({
   },
 });
 
-// Ribbons drawn from seeded curves: no image asset, sharp at any window size, and static.
 const ribbons = Array.from({ length: 34 }, (_, i) => {
   const y = 150 + i * 13;
   const lift = Math.sin(i * 0.55) * 40;
@@ -91,77 +110,126 @@ const ribbons = Array.from({ length: 34 }, (_, i) => {
     width: 2 + ((i * 7) % 11),
     opacity: 0.18 + ((i * 5) % 9) / 14,
     gradient: i < 13 ? "warm" : i < 24 ? "rose" : "stone",
+    glows: i % 3 === 0,
+    glints: i % 5 === 2,
   };
 });
+type Ribbon = (typeof ribbons)[number];
 
 const gradients = [
-  { id: "warm", from: styles.warmFrom, to: styles.warmTo },
-  { id: "rose", from: styles.roseFrom, to: styles.roseTo },
-  { id: "stone", from: styles.stoneFrom, to: styles.stoneTo },
+  { id: "warm", from: styles.warmFrom, to: styles.warmTo, seconds: 23, offset: 0 },
+  { id: "rose", from: styles.roseFrom, to: styles.roseTo, seconds: 29, offset: -36 },
+  { id: "stone", from: styles.stoneFrom, to: styles.stoneTo, seconds: 19, offset: -4 },
+];
+
+const layers = [
+  { key: "glow", seconds: 31, offset: -13, glow: true, lines: ribbons.filter((r) => r.glows) },
+  ...gradients.map(({ id, seconds, offset }) => ({
+    key: id,
+    seconds,
+    offset,
+    glow: false,
+    lines: ribbons.filter((r) => r.gradient === id),
+  })),
 ];
 
 const gradientUrl = (id: string) => `url(#sign-in-art-${id})`;
 
-function Ribbons() {
+const onFocusChange = (change: () => void) => {
+  window.addEventListener("focus", change);
+  window.addEventListener("blur", change);
+  return () => {
+    window.removeEventListener("focus", change);
+    window.removeEventListener("blur", change);
+  };
+};
+const windowFocused = () => document.hasFocus();
+
+function Glow({ lines }: { lines: Ribbon[] }) {
   return (
-    <svg
-      viewBox="0 0 600 900"
-      preserveAspectRatio="xMidYMid slice"
-      {...stylex.props(styles.artwork)}
-    >
-      <defs>
-        {gradients.map(({ id, from, to }) => (
-          <linearGradient key={id} id={`sign-in-art-${id}`} x1="0" y1="0" x2="1" y2="0.3">
-            <stop offset="0" {...stylex.props(from)} />
-            <stop offset="1" {...stylex.props(to)} />
-          </linearGradient>
-        ))}
-        <filter id="sign-in-art-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="14" />
-        </filter>
-        <filter id="sign-in-art-soft">
-          <feGaussianBlur stdDeviation="1.2" />
-        </filter>
-      </defs>
-      <g filter="url(#sign-in-art-glow)" opacity="0.5">
-        {ribbons
-          .filter((_, i) => i % 3 === 0)
-          .map((ribbon) => (
-            <path
-              key={ribbon.d}
-              d={ribbon.d}
-              fill="none"
-              stroke={gradientUrl(ribbon.gradient)}
-              strokeWidth={ribbon.width * 4}
-            />
-          ))}
-      </g>
-      <g filter="url(#sign-in-art-soft)">
-        {ribbons.map((ribbon) => (
+    <g filter="url(#sign-in-art-glow)" opacity="0.5">
+      {lines.map((ribbon) => (
+        <path
+          key={ribbon.d}
+          d={ribbon.d}
+          fill="none"
+          stroke={gradientUrl(ribbon.gradient)}
+          strokeWidth={ribbon.width * 4}
+        />
+      ))}
+    </g>
+  );
+}
+
+function Strands({ lines }: { lines: Ribbon[] }) {
+  return (
+    <g filter="url(#sign-in-art-soft)">
+      {lines.map((ribbon) => (
+        <path
+          key={ribbon.d}
+          d={ribbon.d}
+          fill="none"
+          stroke={gradientUrl(ribbon.gradient)}
+          strokeWidth={ribbon.width}
+          strokeLinecap="round"
+          opacity={ribbon.opacity}
+        />
+      ))}
+      {lines
+        .filter((ribbon) => ribbon.glints)
+        .map((ribbon) => (
           <path
             key={ribbon.d}
             d={ribbon.d}
             fill="none"
-            stroke={gradientUrl(ribbon.gradient)}
-            strokeWidth={ribbon.width}
-            strokeLinecap="round"
-            opacity={ribbon.opacity}
+            strokeWidth={1.2}
+            opacity={0.5}
+            {...stylex.props(styles.strand)}
           />
         ))}
-        {ribbons
-          .filter((_, i) => i % 5 === 2)
-          .map((ribbon) => (
-            <path
-              key={ribbon.d}
-              d={ribbon.d}
-              fill="none"
-              strokeWidth={1.2}
-              opacity={0.5}
-              {...stylex.props(styles.strand)}
-            />
+    </g>
+  );
+}
+
+function Ribbons() {
+  const paused = !useSyncExternalStore(onFocusChange, windowFocused) && styles.paused;
+  return (
+    <>
+      <svg {...stylex.props(styles.defs)}>
+        <defs>
+          {gradients.map(({ id, from, to }) => (
+            <linearGradient key={id} id={`sign-in-art-${id}`} x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0" {...stylex.props(from)} />
+              <stop offset="1" {...stylex.props(to)} />
+            </linearGradient>
           ))}
-      </g>
-    </svg>
+          <filter id="sign-in-art-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
+          <filter id="sign-in-art-soft">
+            <feGaussianBlur stdDeviation="1.2" />
+          </filter>
+        </defs>
+      </svg>
+      {layers.map((layer) => (
+        <div
+          key={layer.key}
+          {...stylex.props(
+            styles.compositedLayer,
+            styles.drift(layer.seconds, layer.offset),
+            paused,
+          )}
+        >
+          <svg
+            viewBox="0 0 600 900"
+            preserveAspectRatio="xMidYMid slice"
+            {...stylex.props(styles.ribbons)}
+          >
+            {layer.glow ? <Glow lines={layer.lines} /> : <Strands lines={layer.lines} />}
+          </svg>
+        </div>
+      ))}
+    </>
   );
 }
 
