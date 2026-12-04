@@ -117,7 +117,7 @@ If the server already set a session cookie when you cancel, Voice queues it for 
 - A stored auth session with no cached identity, from older builds or with safeStorage unavailable, and a restore whose auth client fails to load. Restore then reads Signed out until the server answers, and offline it stays Signed out. Sign in keeps that session until a code is redeemed, so a sign-in that fails, is cancelled, or times out leaves it for the next launch.
 - Malformed codes and codes from another attempt. Pasted, they leave the attempt waiting with an alert. As a callback, they leave it waiting with nothing shown. Also a second code while one is redeemed.
 - Name edits, except a save the server answers with 401, which counts as "Voice learns the sign-in ended".
-- Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how your code's callback brings the hub forward. A stray callback never does.
+- Quitting while a code is redeemed or a deletion runs, a sign-in blocked by "Voice is restarting", and how a callback with this attempt's state brings the hub forward. No other callback does.
 - When checks run: the hourly limit on focus, the 6-hour timer, wakes, and waiting for idle. The model lets a check happen at any time.
 - A session the server created whose response never reached Voice.
 

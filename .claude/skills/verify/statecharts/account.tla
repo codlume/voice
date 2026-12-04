@@ -68,7 +68,7 @@ YouCancel == page \in SigningIn /\ SignInLeft
 TimesOut == page \in SigningIn /\ SignInLeft
 
 \* handleCallbackUrl() with no attempt waiting: a late, replayed, or forged callback, or one from
-\* before a restart. It changes nothing and does not bring the hub forward.
+\* before a restart. The model leaves out the hub, which stays where it was.
 StrayCallback ==
   /\ page \notin SigningIn
   /\ UNCHANGED vars
