@@ -1,3 +1,4 @@
+import { captureException, withSentry } from "@sentry/cloudflare";
 import { waitUntil } from "cloudflare:workers";
 import { Hono, type Handler, type MiddlewareHandler } from "hono";
 import { requestId, type RequestIdVariables } from "hono/request-id";
@@ -5,6 +6,7 @@ import { routePath } from "hono/route";
 import { secureHeaders } from "hono/secure-headers";
 import { authOptions, createAuth } from "./auth.ts";
 import { landingCsp, landingPage } from "./landing.ts";
+import { sentryOptions } from "./sentry.ts";
 import { sweep } from "./sweep.ts";
 
 const everyResponse = {
@@ -86,8 +88,10 @@ const refuseStartsFromWebPages: MiddlewareHandler<AppEnv> = async (c, next) => {
 app.get(initPath, refuseStartsFromWebPages, handleAuth);
 app.on(["GET", "POST"], authPaths, handleAuth);
 
+// Hono turns a route's error into this response, so the Worker wrapper never sees it thrown.
 app.onError(async (error, c) => {
   const id = c.get("requestId");
+  captureException(error, { tags: { requestId: id } });
   console.error(
     JSON.stringify({
       requestId: id,
@@ -104,4 +108,7 @@ app.onError(async (error, c) => {
 
 const scheduled: ExportedHandlerScheduledHandler<Env> = (_controller, env) => sweep(env);
 
-export default { fetch: app.fetch, scheduled } satisfies ExportedHandler<Env>;
+export default withSentry(sentryOptions, {
+  fetch: app.fetch,
+  scheduled,
+} satisfies ExportedHandler<Env>);
