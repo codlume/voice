@@ -27,7 +27,6 @@ import {
   callbackUrl,
   encode,
   expectNoSecrets,
-  fakeClient,
   flush,
   harness,
   restore,
@@ -764,42 +763,41 @@ describe("restore", () => {
     expect(h.states).toEqual([]);
   });
 
-  test.each(["the browser cannot open", "Cancel", "the sign-in times out"] as const)(
-    "an offline sign-in that ends when %s keeps the stored auth session for the next launch",
-    async (ending) => {
-      const fake = fakeClient();
-      fake.setStored(true);
-      fake.setCached(null);
-      const h = harness({ fake });
-      const restored = await restore(h);
-      h.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
-      await restored.done;
-      expect(h.state).toEqual({ kind: "signedOut" });
+  test("without a cached identity, a restore stays restoring until the API confirms the auth session", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    h.fake.setCached(null);
+    const restored = await restore(h);
+    expect(h.state).toEqual({ kind: "restoring" });
+    await h.account.signIn();
+    expect(h.requests).toEqual([]);
+    expect(h.checks[0]?.signal.aborted).toBe(false);
+    h.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
+    await restored.done;
+    expect(h.state).toEqual({ kind: "restoring" });
 
-      const signIn = h.account.signIn();
-      await flush();
-      if (ending === "the browser cannot open") {
-        h.requests[0]?.reject(new TypeError("fetch failed"));
-        await signIn;
-        expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
-      } else {
-        h.requests[0]?.resolve();
-        await signIn;
-        if (ending === "Cancel") h.account.cancelSignIn();
-        else await vi.advanceTimersByTimeAsync(SIGN_IN_TIMEOUT_MS);
-        expect(h.state).toEqual({ kind: "signedOut" });
-      }
-      expect(fake.stored).toBe(true);
-      expect(fake.serverSignOuts).toBe(0);
+    const unknown = await refresh(h);
+    h.checks[1]?.answer({ kind: "unknown", status: 503 });
+    await unknown.done;
+    expect(h.state).toEqual({ kind: "restoring" });
 
-      h.account.dispose();
-      const relaunched = harness({ fake });
-      const back = await restore(relaunched);
-      relaunched.checks.at(-1)?.answer({ kind: "active", user: USER });
-      await back.done;
-      expect(relaunched.state).toEqual({ kind: "signedIn", ...USER });
-    },
-  );
+    void h.account.refresh();
+    const online = await refresh(h);
+    expect(h.checks).toHaveLength(3);
+    h.checks[2]?.answer({ kind: "active", user: USER });
+    await online.done;
+    expect(h.states).toEqual([{ kind: "signedIn", ...USER }]);
+    expect(h.fake.stored).toBe(true);
+    expect(h.fake.forgotten).toBe(0);
+    expect(h.fake.serverSignOuts).toBe(0);
+    expectNoSecrets(h);
+  });
+
+  test("a hub focus before the launch restore starts does not restore early", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    await h.account.refresh();
+    expect(h.createClient).not.toHaveBeenCalled();
+    expect(h.state).toEqual({ kind: "restoring" });
+  });
 
   test("a callback before restore leaves a stored auth session to restore", async () => {
     const h = harness({ hasStoredAuthSession: withStoredAuthSession });
@@ -891,24 +889,6 @@ describe("restore", () => {
     expect(h.state).toEqual({ kind: "error", message: t("en", "accountSessionEnded") });
   });
 
-  test("without a cached identity, the API's answer alone decides", async () => {
-    const offline = harness({ hasStoredAuthSession: withStoredAuthSession });
-    offline.fake.setCached(null);
-    const unanswered = await restore(offline);
-    expect(offline.state).toEqual({ kind: "signedOut" });
-    offline.checks[0]?.answer({ kind: "unreachable", error: new TypeError("fetch failed") });
-    await unanswered.done;
-    expect(offline.states).toEqual([{ kind: "signedOut" }]);
-    expect(offline.fake.forgotten).toBe(0);
-
-    const online = harness({ hasStoredAuthSession: withStoredAuthSession });
-    online.fake.setCached(null);
-    const answered = await restore(online);
-    online.checks[0]?.answer({ kind: "active", user: USER });
-    await answered.done;
-    expect(online.states).toEqual([{ kind: "signedOut" }, { kind: "signedIn", ...USER }]);
-  });
-
   test("a show and an unminimize in the same moment send one check", async () => {
     const h = harness({ hasStoredAuthSession: withStoredAuthSession });
     const restored = await restore(h);
@@ -932,40 +912,40 @@ describe("restore", () => {
     expect(h.checks).toHaveLength(1);
   });
 
-  test("a sign-in aborts a check still in flight, and its late answer is dropped", async () => {
-    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
-    h.fake.setCached(null);
-    const restored = await restore(h);
-    expect(h.checks[0]?.signal.aborted).toBe(false);
-    await startSignIn(h);
-    expect(h.checks[0]?.signal.aborted).toBe(true);
-    h.checks[0]?.answer({ kind: "active", user: USER });
-    await restored.done;
-    expect(h.state).toEqual({ kind: "signingIn", purpose: "signIn", phase: "browser" });
-    expect(h.states.filter((state) => state.kind === "signedIn")).toEqual([]);
-  });
+  test.each(["the browser cannot open", "Cancel", "the sign-in times out"] as const)(
+    "a stored item that holds no auth session is cleared only when a sign-in redeems its code, not when %s",
+    async (ending) => {
+      const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+      h.fake.setStored(false);
+      await h.account.restore();
+      expect(h.state).toEqual({ kind: "signedOut" });
 
-  test("a sign-in aborts its check and retires the stored auth session once, when its code is redeemed", async () => {
-    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
-    h.fake.setCached(null);
-    const restored = await restore(h);
-    const signIn = h.account.signIn();
-    expect(h.checks[0]?.signal.aborted).toBe(true);
-    await flush();
-    h.checks[0]?.answer({ kind: "ended", status: 401 });
-    await restored.done;
-    h.requests[0]?.resolve();
-    await signIn;
-    expect(h.fake.forgotten).toBe(0);
-    const submitted = h.account.submitSignInCode(CODE);
-    await flush();
-    expect(h.fake.forgotten).toBe(1);
-    expect(h.fake.serverSignOuts).toBe(1);
-    h.exchanges[0]?.resolve();
-    await submitted;
-    expect(h.fake.forgotten).toBe(1);
-    expect(h.state).toEqual({ kind: "signedIn", ...USER });
-  });
+      const signIn = h.account.signIn();
+      await flush();
+      if (ending === "the browser cannot open") {
+        h.requests[0]?.reject(new TypeError("fetch failed"));
+        await signIn;
+        expect(h.state).toEqual({ kind: "error", message: t("en", SIGN_IN_ERRORS.browser) });
+        h.account.dismissError();
+      } else {
+        h.requests[0]?.resolve();
+        await signIn;
+        if (ending === "Cancel") h.account.cancelSignIn();
+        else await vi.advanceTimersByTimeAsync(SIGN_IN_TIMEOUT_MS);
+        expect(h.state).toEqual({ kind: "signedOut" });
+      }
+      expect(h.fake.forgotten).toBe(0);
+
+      await startSignIn(h);
+      const submitted = h.account.submitSignInCode(CODE);
+      await flush();
+      expect(h.fake.forgotten).toBe(1);
+      h.exchanges[0]?.resolve();
+      await submitted;
+      expect(h.fake.forgotten).toBe(1);
+      expect(h.state).toEqual({ kind: "signedIn", ...USER });
+    },
+  );
 
   test("quitting aborts a check still in flight", async () => {
     const h = harness({ hasStoredAuthSession: withStoredAuthSession });
@@ -991,19 +971,36 @@ describe("restore", () => {
     expect(h.createClient).toHaveBeenCalledOnce();
   });
 
-  test.each([
-    ["the client cannot load", true, () => Promise.reject(new Error("chunk"))],
-    ["the stored item holds no auth session", false, undefined],
-  ])("a restore ends at signed out when %s", async (_, stored, createClient) => {
-    const h = harness({
-      hasStoredAuthSession: withStoredAuthSession,
-      ...(createClient && { createClient }),
-    });
-    h.fake.setStored(stored);
+  test("a restore ends at signed out when the stored item holds no auth session", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    h.fake.setStored(false);
     expect(h.state).toEqual({ kind: "restoring" });
     await h.account.restore();
     expect(h.states).toEqual([{ kind: "signedOut" }]);
     expect(h.checks).toEqual([]);
+  });
+
+  test("a client that cannot load keeps restoring, and the next hub focus retries", async () => {
+    const h = harness({ hasStoredAuthSession: withStoredAuthSession });
+    h.fake.setCached(null);
+    h.createClient.mockRejectedValueOnce(new Error("chunk"));
+    await h.account.restore();
+    expect(h.state).toEqual({ kind: "restoring" });
+    expect(h.entries).toContainEqual({
+      message: "account restore failed",
+      level: "warn",
+      attributes: { "error.type": "Error" },
+    });
+    expect(h.checks).toEqual([]);
+
+    const retried = await refresh(h);
+    expect(h.createClient).toHaveBeenCalledTimes(2);
+    h.checks[0]?.answer({ kind: "active", user: USER });
+    await retried.done;
+    expect(h.states).toEqual([{ kind: "signedIn", ...USER }]);
+    expect(h.fake.stored).toBe(true);
+    expect(h.fake.forgotten).toBe(0);
+    expectNoSecrets(h);
   });
 });
 
