@@ -103,14 +103,14 @@ function checkout(t, mode) {
     "native/voice-helper/scripts/helper.mjs",
     `export const CONTENDING_VOICE_MESSAGE = "synthetic contending Voice";
     export const runningVoiceProcesses = () =>
-    process.argv[2] === "dictate" && !${JSON.stringify(["dictate-signal", "replace-history", "replace-snapshot", "replace-key", "crash"])}.includes(${JSON.stringify(mode)})
+    process.argv[2] === "dictate" && !${JSON.stringify(["dictate-signal", "replace-history", "replace-snapshot", "replace-key", "crash", "hold-timeout"])}.includes(${JSON.stringify(mode)})
       ? ["synthetic contending helper"] : [];`,
   );
   put("bin/osascript", `#!${process.execPath}\nimport("./osascript-impl.cjs");\n`);
   put("bin/osascript-impl.cjs", OSASCRIPT_STUB);
   put(
     "native/voice-helper/.build/debug/fnpost",
-    `#!${process.execPath}\nimport("node:fs").then(fs => fs.writeFileSync(${JSON.stringify(join(dir, "key"))}, "called"));\n`,
+    `#!${process.execPath}\nimport("node:fs").then(fs => {\n  fs.writeFileSync(${JSON.stringify(join(dir, "key"))}, "called");\n  fs.appendFileSync(${JSON.stringify(join(dir, "keys.log"))}, process.argv.slice(2).join(" ") + "\\n");\n});\n`,
   );
   for (const path of ["bin/osascript", "native/voice-helper/.build/debug/fnpost"])
     chmodSync(join(repo, path), 0o755);
@@ -161,6 +161,8 @@ function checkout(t, mode) {
           setInterval(() => {}, 1000);
           return new Promise(() => {});
         }
+        if (${JSON.stringify(mode)} === "hold-timeout" && label === "listening")
+          throw new Error("timed out after 5000 ms waiting for listening");
         return snapshot;
       },
       skipToEnd() {},
@@ -226,7 +228,7 @@ function checkout(t, mode) {
       return child;
     }
     export function announcedPorts() {
-      return ["replace-key", "crash"].includes(${JSON.stringify(mode)}) || ${JSON.stringify(mode)}.startsWith("transform")
+      return ["replace-key", "crash", "hold-timeout"].includes(${JSON.stringify(mode)}) || ${JSON.stringify(mode)}.startsWith("transform")
         ? Promise.resolve({ DevTools: 3 }) : new Promise(() => {});
     }
     export function launchVoice(userData) {
@@ -615,6 +617,41 @@ for (const target of ["electron", "textedit"]) {
     },
   );
 }
+
+test("a hold-mode dictate that times out releases the held key", { timeout: 20_000 }, async (t) => {
+  const f = checkout(t, "hold-timeout");
+  const instance = spawn(process.execPath, [f.script, "launch"], {
+    env: f.env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(() => {
+    if (instance.exitCode === null) instance.kill("SIGKILL");
+  });
+  const [ready] = await once(instance.stdout, "data");
+  assert.equal(JSON.parse(ready).ready, true);
+
+  const { code, stderr } = await new Promise((resolve) => {
+    execFile(
+      process.execPath,
+      [f.script, "dictate", "short.wav", "--key=hold"],
+      { env: f.env, timeout: 15_000 },
+      (error, _stdout, output) => resolve({ code: error?.code ?? 0, stderr: output }),
+    );
+  });
+  assert.equal(code, 1, stderr);
+  assert.match(stderr, /waiting for listening/);
+  assert.deepEqual(readFileSync(join(f.dir, "keys.log"), "utf8").trim().split("\n"), [
+    "fn down",
+    "fn up",
+  ]);
+
+  await new Promise((resolve, reject) => {
+    execFile(process.execPath, [f.script, "_stop"], { env: f.env }, (error) =>
+      error ? reject(error) : resolve(),
+    );
+  });
+  assertTeardown(f);
+});
 
 test(
   "an interrupted scenario tears down while setup is still pending",
