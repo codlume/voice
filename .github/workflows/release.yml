@@ -141,7 +141,8 @@ jobs:
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: vp exec wrangler deploy --env stable --strict
+          VERSION: ${{ needs.release-please.outputs.stable_version }}
+        run: vp exec wrangler deploy --env stable --strict --var "SENTRY_RELEASE:voice-api@${VERSION}"
       - name: Check health
         run: curl --fail --silent --show-error --retry 20 --retry-delay 15 --retry-all-errors https://api.voice.codlume.com/health
 
@@ -345,6 +346,14 @@ jobs:
           result="$(node scripts/release-publish.mjs)"
           echo "${result}"
           echo "result=${result}" >> "${GITHUB_OUTPUT}"
+      - name: Record Sentry deploy
+        if: contains(fromJSON('["published", "already-published"]'), steps.publish.outputs.result)
+        continue-on-error: true
+        env:
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: node scripts/release-sentry.mjs deploy
 
   # A rebuilt older Stable still gets its DMG, though publish leaves the feed alone.
   release:
