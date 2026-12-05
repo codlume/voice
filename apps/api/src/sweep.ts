@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/cloudflare";
 import { and, eq, inArray, lt, notExists } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./auth-schema.ts";
@@ -54,7 +55,8 @@ export async function sweep(env: Env) {
     try {
       const { meta } = await run();
       console.log(JSON.stringify({ source: "sweep", rule, deleted: meta.changes }));
-    } catch {
+    } catch (error) {
+      captureException(error, { tags: { sweepRule: rule } });
       console.error(JSON.stringify({ source: "sweep", rule, level: "error" }));
     }
   }

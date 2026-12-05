@@ -78,6 +78,7 @@ jobs:
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: vp exec wrangler deploy --env nightly --strict
+          SHA: ${{ needs.due.outputs.sha }}
+        run: vp exec wrangler deploy --env nightly --strict --var "SENTRY_RELEASE:voice-api@${SHA}"
       - name: Check health
         run: curl --fail --silent --show-error --retry 20 --retry-delay 15 --retry-all-errors https://api-nightly.voice.codlume.com/health
