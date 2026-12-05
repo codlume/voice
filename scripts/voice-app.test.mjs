@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -16,6 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { HELPER_PROTOCOL_VERSION } from "../apps/desktop/src/main/protocol.ts";
 import { withHelper } from "../native/voice-helper/scripts/helper.mjs";
@@ -32,6 +34,7 @@ import {
   processIdentity,
   smokeEnvironment,
   smokePackagedApp,
+  start,
   stopChildren,
 } from "./voice-app.mjs";
 
@@ -329,29 +332,80 @@ test("times out independently of a slow read and does not read again", async () 
   assert.equal(reads, 1);
 });
 
-test("a terminal hangup stops the children a script started", async (t) => {
-  const parent = spawn(
+async function scriptWithChild(t, setup = "") {
+  const script = spawn(
     process.execPath,
     [
       "--input-type=module",
       "-e",
-      `import { start, stopChildrenOnSignal } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
-stopChildrenOnSignal();
-console.log(start("sleep", ["300"], { stdio: "ignore" }).pid);
-setInterval(() => {}, 1000);`,
+      `import { start, stopChildren } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
+const keepAlive = setInterval(() => {}, 1000);
+${setup}
+console.log(start("sleep", ["300"], { stdio: "ignore" }).pid);`,
     ],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
-  const childPid = Number(String(await once(parent.stdout, "data")).trim());
+  const childPid = Number(String(await once(script.stdout, "data")).trim());
   t.after(() => {
-    for (const pid of [childPid, /** @type {number} */ (parent.pid)])
+    for (const pid of [-childPid, /** @type {number} */ (script.pid)])
       if (alive(pid)) process.kill(pid, "SIGKILL");
   });
-  assert.equal(alive(childPid), true);
-  parent.kill("SIGHUP");
-  const [code, signal] = await once(parent, "exit");
-  assert.equal(alive(childPid), false, "the child outlived the hangup");
-  assert.deepEqual({ code, signal }, { code: 129, signal: null });
+  assert.equal(alive(-childPid), true);
+  return { script, childPid };
+}
+
+for (const [signal, code] of /** @type {const} */ ([
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+])) {
+  test(`${signal} stops the children a script started without asking it to`, async (t) => {
+    const { script, childPid } = await scriptWithChild(t);
+    script.kill(signal);
+    const [exitCode, exitSignal] = await once(script, "exit");
+    assert.equal(alive(-childPid), false, `the child's process group outlived ${signal}`);
+    assert.deepEqual({ code: exitCode, signal: exitSignal }, { code, signal: null });
+  });
+}
+
+test("a script that listens for a signal itself stops its children its own way", async (t) => {
+  const { script, childPid } = await scriptWithChild(
+    t,
+    `process.once("SIGTERM", async () => {
+  await stopChildren();
+  clearInterval(keepAlive);
+});`,
+  );
+  script.kill("SIGTERM");
+  const [code, signal] = await once(script, "exit");
+  assert.equal(alive(-childPid), false);
+  assert.deepEqual({ code, signal }, { code: 0, signal: null });
+});
+
+test("stopping children finishes when one of them failed to start", { timeout: 5000 }, async () => {
+  start("voice-test-no-such-command", [], { stdio: "ignore" }).on("error", () => {});
+  await stopChildren();
+});
+
+test("only start() in voice-app.mjs spawns detached children", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const stopsItsOwnChild = {
+    "scripts/smoke-resources.mjs": "the scratch lock holder exits on stdin EOF when its owner dies",
+    ".claude/skills/verify/scripts/voice-verify.mjs":
+      "a nested voice-verify command stops its own instance when its caller aborts it",
+  };
+  const detached = ["scripts", "native/voice-helper/scripts", ".claude/skills/verify/scripts"]
+    .flatMap((dir) =>
+      readdirSync(join(root, dir), { recursive: true }).map((file) => join(dir, String(file))),
+    )
+    .filter((file) => /(?<!\.test)\.[cm]?js$/.test(file))
+    .filter((file) => /detached:\s*true/.test(readFileSync(join(root, file), "utf8")))
+    .filter((file) => file !== "scripts/voice-app.mjs" && !(file in stopsItsOwnChild));
+  assert.deepEqual(
+    detached,
+    [],
+    `Start children with start() from scripts/voice-app.mjs, which stops their process groups when the script gets SIGINT, SIGTERM or SIGHUP. These spawn detached children it never stops: ${detached.join(", ")}`,
+  );
 });
 
 function standInApp(t, body) {

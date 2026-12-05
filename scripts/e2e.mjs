@@ -16,7 +16,6 @@ import {
   repoDir,
   snapshotStream,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 const helperDir = join(repoDir, "native/voice-helper");
@@ -296,5 +295,4 @@ async function main() {
   }
 }
 
-stopChildrenOnSignal();
 await main();

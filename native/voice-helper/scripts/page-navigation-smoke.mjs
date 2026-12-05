@@ -3,8 +3,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { stopChildrenOnSignal } from "../../../scripts/voice-app.mjs";
-
 import { chromeTarget } from "../../../scripts/targets.mjs";
 import {
   assert,
@@ -18,7 +16,6 @@ import {
 } from "./helper.mjs";
 
 refuseIfVoiceIsRunning();
-stopChildrenOnSignal();
 
 const userData = mkdtempSync(join(tmpdir(), "voice-page-navigation-"));
 const target = await chromeTarget(userData);

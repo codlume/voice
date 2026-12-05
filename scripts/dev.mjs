@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, watch } from "node:fs";
 import { createRequire } from "node:module";
 import { constants } from "node:os";
@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { devElectronPath } from "./dev-bundle.mjs";
+import { start, stopChildren, stopGroup } from "./voice-app.mjs";
 
 const repoDir = fileURLToPath(new URL("..", import.meta.url));
 const desktopDir = join(repoDir, "apps/desktop");
@@ -27,49 +28,23 @@ const electronPath = devElectronPath(
 // macOS charges permission prompts to the app that launched the terminal, which may not be allowed
 // the microphone at all. disclaim makes Electron answer for itself, as the packaged Voice.app does.
 const disclaimPath = join(repoDir, "native/voice-helper/.build/debug/disclaim");
-const children = new Set();
 /** @type {import("node:child_process").ChildProcess | null} */
 let electron = null;
 let stopping = false;
 
-// Each child leads its own process group so shutdown can signal the tools it spawns too,
-// and a terminal Ctrl+C reaches only this script.
-function start(command, args, options = {}) {
-  const child = spawn(command, args, {
-    cwd: desktopDir,
-    stdio: "inherit",
-    detached: true,
-    ...options,
-  });
-  children.add(child);
-  child.on("exit", () => children.delete(child));
+function run(command, args, options = {}) {
+  const child = start(command, args, { cwd: desktopDir, stdio: "inherit", ...options });
   child.on("error", (error) => {
     console.error(`dev: ${command} failed to start: ${error.message}`);
-    children.delete(child);
     stop(1);
   });
   return child;
 }
 
-function signalGroup(child, signal) {
-  try {
-    process.kill(-child.pid, signal);
-  } catch {}
-}
-
 function stop(code) {
   if (stopping) return;
   stopping = true;
-  for (const child of children) signalGroup(child, "SIGTERM");
-  const forceKill = setTimeout(() => {
-    for (const child of children) signalGroup(child, "SIGKILL");
-  }, 3000);
-  const exitWhenDone = setInterval(() => {
-    if (children.size > 0) return;
-    clearInterval(exitWhenDone);
-    clearTimeout(forceKill);
-    process.exit(code);
-  }, 50);
+  void stopChildren().then(() => process.exit(code));
 }
 
 function launchElectron() {
@@ -77,7 +52,7 @@ function launchElectron() {
   const env = { ...process.env, VITE_DEV_SERVER_URL: devServerUrl };
   // Set when the dev loop itself runs under Electron (for example inside an Electron-based IDE).
   delete env.ELECTRON_RUN_AS_NODE;
-  const child = start(disclaimPath, [electronPath, ".", ...electronArgs], { env });
+  const child = run(disclaimPath, [electronPath, ".", ...electronArgs], { env });
   electron = child;
   child.on("exit", (code) => {
     if (electron === child) stop(code ?? 0);
@@ -87,11 +62,7 @@ function launchElectron() {
 async function restartElectron() {
   const previous = electron;
   electron = null;
-  if (previous && previous.exitCode === null && previous.signalCode === null) {
-    const exited = new Promise((resolve) => previous.once("exit", resolve));
-    signalGroup(previous, "SIGTERM");
-    await exited;
-  }
+  if (previous) await stopGroup(previous);
   if (!stopping) launchElectron();
 }
 
@@ -110,7 +81,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 
 mkdirSync(distDir, { recursive: true });
 for (const args of [["dev"], ["pack", "--watch"]]) {
-  start("vp", args).on("exit", (code) => stop(code ?? 1));
+  run("vp", args).on("exit", (code) => stop(code ?? 1));
 }
 
 const devServerReady = waitForDevServer();

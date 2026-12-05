@@ -232,8 +232,10 @@ export async function evaluateInMain(inspectPort, expression) {
 // Every process this script starts leads its own group, so shutdown can signal the tools a
 // child spawned too and a terminal Ctrl+C reaches only this script.
 const children = new Set();
+let stopsChildrenOnSignal = false;
 
 export function start(command, args, options) {
+  if (!stopsChildrenOnSignal) stopChildrenOnSignal();
   const child = spawn(command, args, { detached: true, ...options });
   children.add(child);
   child.on("error", () => children.delete(child));
@@ -247,7 +249,9 @@ export async function stopChildren() {
 }
 
 export function stopGroup(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  // A child that failed to spawn has no pid and never exits.
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null)
+    return Promise.resolve();
   const exit = new Promise((resolve) => child.once("exit", resolve));
   signalGroup(child.pid, "SIGTERM");
   const force = setTimeout(() => signalGroup(child.pid, "SIGKILL"), 3000);
@@ -454,11 +458,13 @@ export async function smokePackagedApp(app, { timeoutMs = 60_000 } = {}) {
   }
 }
 
-export function stopChildrenOnSignal() {
+function stopChildrenOnSignal() {
+  stopsChildrenOnSignal = true;
   let shuttingDown = false;
-  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-    process.on(signal, () => {
-      if (shuttingDown) return;
+  for (const signal of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
+    process.prependListener(signal, () => {
+      const scriptHandlesSignal = process.listenerCount(signal) > 1;
+      if (shuttingDown || scriptHandlesSignal) return;
       shuttingDown = true;
       void stopChildren().finally(() => process.exit(128 + constants.signals[signal]));
     });
