@@ -6,10 +6,10 @@ import { activityOf, modelView } from "./modelView.ts";
 const [asr, cleanup, transform] = models;
 
 const idle = { cleanupEnabled: true, activity: "idle" } as const;
-const install = { label: "Install", disabled: false };
-const retry = { label: "Retry", disabled: false };
-const uninstall = { label: "Uninstall", disabled: false };
-const cancel = { label: "Cancel", disabled: false };
+const install = { action: "Install", disabled: false };
+const retry = { action: "Retry", disabled: false };
+const uninstall = { action: "Uninstall", disabled: false };
+const cancel = { action: "Cancel", disabled: false };
 
 describe("modelView", () => {
   test("a missing model offers only Install", () => {
@@ -85,7 +85,7 @@ describe("modelView", () => {
 
   test("dictation locks only the speech model's Uninstall", () => {
     const dictating = { ...idle, activity: "dictation" } as const;
-    const locked = { label: "Uninstall", disabled: true };
+    const locked = { action: "Uninstall", disabled: true };
     expect(modelView(asr, { state: "ready" }, dictating).actions).toEqual([locked]);
     expect(modelView(asr, { state: "failed", message: "offline" }, dictating).actions).toEqual([
       retry,
@@ -98,7 +98,7 @@ describe("modelView", () => {
 
   test("a transform run locks only the transform model's Uninstall", () => {
     const transforming = { ...idle, activity: "transform" } as const;
-    const locked = { label: "Uninstall", disabled: true };
+    const locked = { action: "Uninstall", disabled: true };
     expect(modelView(transform, { state: "ready" }, transforming).actions).toEqual([locked]);
     expect(modelView(transform, { state: "installed" }, transforming).actions).toEqual([locked]);
     expect(modelView(asr, { state: "ready" }, transforming).actions).toEqual([uninstall]);
