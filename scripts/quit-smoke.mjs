@@ -16,7 +16,6 @@ import {
   signalGroup,
   snapshotStream,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 const EXIT_TIMEOUT_MS = 10_000;
@@ -217,5 +216,4 @@ async function main() {
   }
 }
 
-stopChildrenOnSignal();
 await main();

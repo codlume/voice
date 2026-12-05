@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { appBuilderRequire, checkPackagedApp } from "./release-check-app.mjs";
 import { releaseBaseUrl } from "./release-publish.mjs";
 import { sentryCli, sentryRelease, sentryStep } from "./release-sentry.mjs";
-import { smokePackagedApp, stopChildrenOnSignal } from "./voice-app.mjs";
+import { smokePackagedApp } from "./voice-app.mjs";
 
 const channel = process.env.RELEASE_CHANNEL;
 const version = process.env.RELEASE_VERSION;
@@ -14,7 +14,6 @@ if (!channel || !["stable", "nightly"].includes(channel) || !version) {
 }
 const { release } = sentryRelease(channel, version);
 
-stopChildrenOnSignal();
 const desktop = resolve("apps/desktop");
 const config = {
   extends: "./electron-builder.yml",

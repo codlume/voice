@@ -38,7 +38,6 @@ import {
   snapshotStream,
   start,
   stopChildren,
-  stopChildrenOnSignal,
   stopGroup,
 } from "./voice-app.mjs";
 
@@ -679,6 +678,5 @@ async function main() {
 }
 
 if (import.meta.main) {
-  stopChildrenOnSignal();
   await main();
 }

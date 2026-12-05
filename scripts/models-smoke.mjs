@@ -12,7 +12,6 @@ import {
   releaseUserData,
   snapshotStream,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 const shots = process.env.VOICE_SMOKE_SHOTS;
@@ -35,7 +34,6 @@ const enabled = (find) => `(${find})?.disabled === false`;
 // Install reports 0% before it checks the file on disk, so any other download status is a fetch.
 const fetching = (status) => status.state === "downloading" && status.progress !== 0;
 
-stopChildrenOnSignal();
 const cache = modelsDir();
 const userData = await prepareUserData("voice-models-smoke");
 const models = join(userData, "models");

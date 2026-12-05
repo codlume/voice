@@ -10,7 +10,6 @@ import {
   releaseUserData,
   snapshotStream,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 const TICK_MS = 2;
@@ -103,7 +102,6 @@ async function runTrial(trial) {
   }
 }
 
-stopChildrenOnSignal();
 const results = [];
 try {
   for (let trial = 1; trial <= trials; trial++) results.push(await runTrial(trial));
