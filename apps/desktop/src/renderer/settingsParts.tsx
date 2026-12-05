@@ -58,8 +58,12 @@ export const styles = stylex.create({
 
 type Action = ReturnType<typeof useAction>;
 
-export function update(action: Action, patch: SettingsPatch, locale: string | undefined) {
+export function save(action: Action, patch: SettingsPatch, locale: string | undefined) {
   return action.run(() => hubApi().updateSettings(patch), t(locale, "settings.saveFailed"));
+}
+
+export function update(action: Action, patch: SettingsPatch, locale: string | undefined): void {
+  void save(action, patch, locale);
 }
 
 export function GlobeHint({ style }: { style?: stylex.StyleXStyles }) {

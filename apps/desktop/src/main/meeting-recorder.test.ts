@@ -432,7 +432,7 @@ describe("meeting recorder", () => {
 
   test("a final pass the helper fails, or that finds nothing the live one heard, keeps the live transcript and the audio", async () => {
     for (const fail of [
-      (h: ReturnType<typeof harness>, id: MeetingId) =>
+      async (h: ReturnType<typeof harness>, id: MeetingId) =>
         h.emit({
           type: "meeting.finalizeFailed",
           id,

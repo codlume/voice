@@ -56,7 +56,10 @@ const show = (snapshot: PillSnapshot) => {
   act(() => root.render(<PillCapsule {...snapshot} lang="en" />));
   return host.querySelector("[role=status]")?.textContent;
 };
-const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const wait = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 describe("the Flow Bar meeting clock", () => {
   beforeEach(() => {
