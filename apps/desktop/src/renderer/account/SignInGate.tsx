@@ -15,12 +15,9 @@ import { useAction } from "../useAction.ts";
 import { hubApi } from "../voice.ts";
 import { SignInArt } from "./SignInArt.tsx";
 
-/**
- * What the gate shows. A timed-out attempt is signed out again, so "interrupted" needs no screen
- * of its own.
- */
 export type GateScreen =
   | { kind: "welcome" }
+  | { kind: "welcomeAfterAttempt" }
   | { kind: "waiting" }
   | { kind: "pasteCode" }
   | { kind: "finishing" }
@@ -29,10 +26,15 @@ export type GateScreen =
   | { kind: "sessionEnded" };
 
 /** `pasteOpen` is the code form, which only exists before main has a code to check. */
-export function gateScreen(account: AccountState, pasteOpen: boolean): GateScreen {
+export function gateScreen(
+  account: AccountState,
+  pasteOpen: boolean,
+  attempted: boolean,
+): GateScreen {
   switch (account.kind) {
     case "signedOut":
-      return pasteOpen ? { kind: "pasteCode" } : { kind: "welcome" };
+      if (pasteOpen) return { kind: "pasteCode" };
+      return attempted ? { kind: "welcomeAfterAttempt" } : { kind: "welcome" };
     case "signingIn":
       if (account.phase === "finishing") return { kind: "finishing" };
       return pasteOpen ? { kind: "pasteCode" } : { kind: "waiting" };
@@ -77,14 +79,25 @@ type ScreenView = {
   controls: readonly Control[];
 };
 
+const welcome = {
+  title: "account.gateWelcomeTitle",
+  detail: "account.gateWelcomeDetail",
+  hint: "account.gateNewAccount",
+  announce: false,
+} as const;
+const continueWithGoogle: Control = {
+  action: "signIn",
+  label: "account.continueWithGoogle",
+  look: "primary",
+  google: true,
+};
+
 const screens: Record<GateScreen["kind"], ScreenView> = {
-  welcome: {
-    title: "account.gateWelcomeTitle",
-    detail: "account.gateWelcomeDetail",
-    hint: "account.gateNewAccount",
-    announce: false,
+  welcome: { ...welcome, controls: [continueWithGoogle] },
+  welcomeAfterAttempt: {
+    ...welcome,
     controls: [
-      { action: "signIn", label: "account.continueWithGoogle", look: "primary", google: true },
+      continueWithGoogle,
       { action: "paste", label: "account.pasteCodeInstead", look: "link" },
     ],
   },
@@ -316,15 +329,18 @@ export function SignInGate({
   const { pending, error, run, clearError } = useAction();
   const [pasteOpen, setPasteOpen] = useState(false);
   const [code, setCode] = useState("");
+  const attempting = account.kind === "signingIn" || account.kind === "error";
+  const [attempted, setAttempted] = useState(attempting);
   // The code form belongs to one attempt in the browser, so any other change of state closes it.
-  const settled = gateScreen(account, false).kind;
+  const settled = gateScreen(account, false, attempted).kind;
   const [shownSettled, setShownSettled] = useState(settled);
   if (settled !== shownSettled) {
     setShownSettled(settled);
     clearError();
     if (settled !== "waiting") setPasteOpen(false);
+    if (attempting) setAttempted(true);
   }
-  const screen = gateScreen(account, pasteOpen);
+  const screen = gateScreen(account, pasteOpen, attempted);
   const view = screens[screen.kind];
   const title = t(locale, view.title);
   const detail =

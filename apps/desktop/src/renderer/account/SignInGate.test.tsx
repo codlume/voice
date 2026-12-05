@@ -122,7 +122,23 @@ describe("gateScreen", () => {
     ],
   ];
   test.each(cases)("%s", (_, account, pasteOpen, screen) => {
-    expect(gateScreen(account, pasteOpen)).toEqual(screen);
+    expect(gateScreen(account, pasteOpen, false)).toEqual(screen);
+  });
+
+  test.each<[string, AccountState, boolean, GateScreen]>([
+    ["signed out after an attempt", signedOut, false, { kind: "welcomeAfterAttempt" }],
+    ["signed out after an attempt, pasting", signedOut, true, { kind: "pasteCode" }],
+    ["waiting on the browser again", waiting, false, { kind: "waiting" }],
+    [
+      "unavailable after an attempt",
+      { kind: "unavailable", reason: "No API" },
+      false,
+      {
+        kind: "welcome",
+      },
+    ],
+  ])("%s", (_, account, pasteOpen, screen) => {
+    expect(gateScreen(account, pasteOpen, true)).toEqual(screen);
   });
 });
 
@@ -135,7 +151,7 @@ describe("the sign-in gate", () => {
     expect(text).toContain("Sign in to start dictating.");
     expect(text).toContain("New to Voice? Continuing with Google creates your account.");
     expect(text).toContain("Voice receives your name, email and profile picture from Google.");
-    expect(buttons()).toEqual(["Continue with Google", "Paste a code instead"]);
+    expect(buttons()).toEqual(["Continue with Google"]);
     expect(document.activeElement).toBe(button("Continue with Google"));
     expect(status()).toBe("");
 
@@ -238,7 +254,35 @@ describe("the sign-in gate", () => {
     expect(heading()).toBe("Sign-in code");
   });
 
+  test("once an attempt ends without signing in, the welcome screen offers a code", async () => {
+    await render(signedOut);
+    await render(waiting);
+    await render(signedOut);
+
+    expect(heading()).toBe("Welcome to Voice");
+    expect(buttons()).toEqual(["Continue with Google", "Paste a code instead"]);
+    expect(document.activeElement).toBe(button("Continue with Google"));
+  });
+
+  test("a dismissed failed start returns to a welcome screen that offers a code", async () => {
+    await render(signedOut);
+    await render(waiting);
+    await render(failed("browser", "Could not open your browser."));
+    await click("Dismiss");
+    await render(signedOut);
+
+    expect(buttons()).toEqual(["Continue with Google", "Paste a code instead"]);
+  });
+
+  test("a gate that opens on a failed start offers a code once it is dismissed", async () => {
+    await render(failed("rejected", "Code expired"));
+    await render(signedOut);
+
+    expect(buttons()).toEqual(["Continue with Google", "Paste a code instead"]);
+  });
+
   test("pasting a code from the welcome screen starts sign-in, since a code needs an attempt", async () => {
+    await render(waiting);
     await render(signedOut);
     await click("Paste a code instead");
 
