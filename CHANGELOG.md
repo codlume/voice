@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.1 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* fix(desktop): show the paste-code link only after a Google sign-in attempt ends by @hadrysm in https://github.com/codlume/voice/pull/529
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.22.0...v0.22.1
+
 ## 0.22.0 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
