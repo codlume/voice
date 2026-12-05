@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.22.0 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* fix(release): report Stable desktop releases and the API Worker to Sentry by @hadrysm in https://github.com/codlume/voice/pull/526
+* feat(desktop): animate the sign-in gate's wave ribbons by @hadrysm in https://github.com/codlume/voice/pull/527
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.21.0...v0.22.0
+
 ## 0.21.0 (2026-12-04)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
