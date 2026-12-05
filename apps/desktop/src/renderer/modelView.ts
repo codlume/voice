@@ -8,7 +8,7 @@ export type Activity = BusyDuring | "idle";
 
 type ModelView = {
   text: string;
-  actions: readonly { label: ModelAction; disabled: boolean }[];
+  actions: readonly { action: ModelAction; disabled: boolean }[];
 };
 
 export function activityOf(session: PillState): Activity {
@@ -32,10 +32,10 @@ export function modelView(
   { cleanupEnabled, activity }: { cleanupEnabled: boolean; activity: Activity },
   locale?: string,
 ): ModelView {
-  const install = { label: "Install", disabled: false } as const;
-  const retry = { label: "Retry", disabled: false } as const;
-  const cancel = { label: "Cancel", disabled: false } as const;
-  const uninstall = { label: "Uninstall", disabled: model.busyDuring === activity } as const;
+  const install = { action: "Install", disabled: false } as const;
+  const retry = { action: "Retry", disabled: false } as const;
+  const cancel = { action: "Cancel", disabled: false } as const;
+  const uninstall = { action: "Uninstall", disabled: model.busyDuring === activity } as const;
   switch (status.state) {
     case "missing":
       return { text: t(locale, "models.notInstalled"), actions: [install] };
