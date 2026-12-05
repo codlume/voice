@@ -71,7 +71,7 @@ function ModelSection({
   const view = modelView(model, status, { cleanupEnabled, activity }, locale);
   const text = modelText[model.id];
   const canUninstall = view.actions.some(
-    ({ label, disabled }) => label === "Uninstall" && !disabled,
+    ({ action, disabled }) => action === "Uninstall" && !disabled,
   );
   if (confirmingUninstall && !canUninstall) setConfirmingUninstall(false);
 
@@ -100,17 +100,17 @@ function ModelSection({
           </div>
           {view.actions.length > 0 && (
             <div {...stylex.props(styles.actions)}>
-              {view.actions.map(({ label, disabled }) => (
+              {view.actions.map(({ action, disabled }) => (
                 <Button
-                  key={label}
-                  variant={label === "Install" || label === "Retry" ? "primary" : "secondary"}
-                  aria-label={t(locale, actionText[label].named, { name: model.name })}
+                  key={action}
+                  variant={action === "Install" || action === "Retry" ? "primary" : "secondary"}
+                  aria-label={t(locale, actionText[action].named, { name: model.name })}
                   disabled={pending || disabled}
                   onClick={() =>
-                    label === "Uninstall" ? setConfirmingUninstall(true) : void run(label)
+                    action === "Uninstall" ? setConfirmingUninstall(true) : void run(action)
                   }
                 >
-                  {t(locale, actionText[label].label)}
+                  {t(locale, actionText[action].label)}
                 </Button>
               ))}
             </div>
