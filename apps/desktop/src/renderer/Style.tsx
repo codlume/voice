@@ -237,7 +237,7 @@ export function Style({ settings }: { settings: SettingsValue }) {
               onPickerOpenChange={(open) =>
                 setOpenPicker((current) => (open ? value : current === value ? null : current))
               }
-              onRemove={removeAssignment}
+              onRemove={(assignment) => void removeAssignment(assignment)}
             />
             <StyleCards
               id={`${name}-${value}`}

@@ -1076,10 +1076,9 @@ async function main(options) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const stop = (why, code) => async () => {
+  const stop = (why, code) => () => {
     note(`${why}: stopping what this run started`);
-    await runCleanups();
-    process.exit(code);
+    void runCleanups().finally(() => process.exit(code));
   };
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(signal, stop(signal, 130));
   // A throw from an event handler bypasses every `finally`, and a held key must still come up.
@@ -1094,6 +1093,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     await main(options);
   } catch (error) {
-    await stop(error.message, 2)();
+    stop(error.message, 2)();
   }
 }
