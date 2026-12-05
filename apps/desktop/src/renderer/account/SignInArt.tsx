@@ -11,9 +11,20 @@ import { color, font, motion, radius, space, text } from "../tokens.stylex.ts";
 // Warm neutrals mixed from theme tokens, so the panel follows light and dark with the rest of Voice.
 const panel = `color-mix(in oklab, ${color.warning} 6%, ${color.card})`;
 
+// Eased poses with stepped segments: a layer that lasts a whole number of seconds steps every 1/30 s,
+// so the drifting layers land on the same frames and the compositor draws a quarter as often as at 120 Hz.
 const swell = stylex.keyframes({
-  from: { transform: "translate3d(-4%, 1%, 0) scaleY(0.94) rotate(-0.5deg)" },
-  to: { transform: "translate3d(4%, -1%, 0) scaleY(1.06) rotate(0.5deg)" },
+  "0%": { transform: "translate3d(-4%, 1%, 0) scaleY(0.94) rotate(-0.5deg)" },
+  "10%": { transform: "translate3d(-3.8%, 0.95%, 0) scaleY(0.943) rotate(-0.476deg)" },
+  "20%": { transform: "translate3d(-3.24%, 0.81%, 0) scaleY(0.951) rotate(-0.405deg)" },
+  "30%": { transform: "translate3d(-2.35%, 0.59%, 0) scaleY(0.965) rotate(-0.294deg)" },
+  "40%": { transform: "translate3d(-1.24%, 0.31%, 0) scaleY(0.981) rotate(-0.155deg)" },
+  "50%": { transform: "translate3d(0%, 0%, 0) scaleY(1) rotate(0deg)" },
+  "60%": { transform: "translate3d(1.24%, -0.31%, 0) scaleY(1.019) rotate(0.155deg)" },
+  "70%": { transform: "translate3d(2.35%, -0.59%, 0) scaleY(1.035) rotate(0.294deg)" },
+  "80%": { transform: "translate3d(3.24%, -0.81%, 0) scaleY(1.049) rotate(0.405deg)" },
+  "90%": { transform: "translate3d(3.8%, -0.95%, 0) scaleY(1.057) rotate(0.476deg)" },
+  "100%": { transform: "translate3d(4%, -1%, 0) scaleY(1.06) rotate(0.5deg)" },
 });
 
 const styles = stylex.create({
@@ -33,17 +44,16 @@ const styles = stylex.create({
   // The panel sits 16px in from the window's top, under the traffic lights.
   belowTitlebar: (titlebarHeight: number) => ({ paddingTop: titlebarHeight + 12 }),
   defs: { position: "absolute", width: 0, height: 0 },
-  compositedLayer: {
-    position: "absolute",
-    inset: 0,
+  layer: { position: "absolute", inset: 0 },
+  drifting: {
     animationName: { default: swell, [motion.reduced]: "none" },
-    animationTimingFunction: "ease-in-out",
     animationIterationCount: "infinite",
     animationDirection: "alternate",
   },
   drift: (seconds: number, offset: number) => ({
     animationDuration: `${seconds}s`,
     animationDelay: `${offset}s`,
+    animationTimingFunction: `steps(${seconds * 3})`,
   }),
   paused: { animationPlayState: "paused" },
   ribbons: {
@@ -117,17 +127,16 @@ const ribbons = Array.from({ length: 34 }, (_, i) => {
 type Ribbon = (typeof ribbons)[number];
 
 const gradients = [
-  { id: "warm", from: styles.warmFrom, to: styles.warmTo, seconds: 23, offset: 0 },
-  { id: "rose", from: styles.roseFrom, to: styles.roseTo, seconds: 29, offset: -36 },
-  { id: "stone", from: styles.stoneFrom, to: styles.stoneTo, seconds: 19, offset: -4 },
+  { id: "warm", from: styles.warmFrom, to: styles.warmTo, drift: { seconds: 23, offset: 0 } },
+  { id: "rose", from: styles.roseFrom, to: styles.roseTo, drift: { seconds: 29, offset: -36 } },
+  { id: "stone", from: styles.stoneFrom, to: styles.stoneTo, drift: null },
 ];
 
 const layers = [
-  { key: "glow", seconds: 31, offset: -13, glow: true, lines: ribbons.filter((r) => r.glows) },
-  ...gradients.map(({ id, seconds, offset }) => ({
+  { key: "glow", drift: null, glow: true, lines: ribbons.filter((r) => r.glows) },
+  ...gradients.map(({ id, drift }) => ({
     key: id,
-    seconds,
-    offset,
+    drift,
     glow: false,
     lines: ribbons.filter((r) => r.gradient === id),
   })),
@@ -215,9 +224,12 @@ function Ribbons() {
         <div
           key={layer.key}
           {...stylex.props(
-            styles.compositedLayer,
-            styles.drift(layer.seconds, layer.offset),
-            paused,
+            styles.layer,
+            layer.drift && [
+              styles.drifting,
+              styles.drift(layer.drift.seconds, layer.drift.offset),
+              paused,
+            ],
           )}
         >
           <svg
