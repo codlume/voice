@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.22.1 (2026-12-05)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* fix(desktop): show the paste-code link only after a Google sign-in attempt ends by @hadrysm in https://github.com/codlume/voice/pull/529
+* ci(workflows): require every action to be pinned to a commit SHA by @hadrysm in https://github.com/codlume/voice/pull/531
+* test(desktop): guard every renderer file against raw English with one scanner by @hadrysm in https://github.com/codlume/voice/pull/532
+* fix(lint): fail lint on dropped and misused promises by @hadrysm in https://github.com/codlume/voice/pull/533
+* refactor(scripts): stop a script's children on signal without opting in by @hadrysm in https://github.com/codlume/voice/pull/534
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.22.0...v0.22.1
+
 ## 0.22.0 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
