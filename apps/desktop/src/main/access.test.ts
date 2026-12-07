@@ -49,15 +49,11 @@ describe("signInGateEnabled", () => {
   const stable = { channel: "stable", updateUrl: "https://updates.example.com" } as const;
 
   test.each([
-    [
-      "a packaged nightly without VOICE_SIGN_IN_GATE",
-      true,
-      { development: false, release: nightly, env: {} },
-    ],
-    ["a packaged stable", false, { development: false, release: stable, env: {} }],
+    ["a packaged nightly", true, { development: false, release: nightly, env: {} }],
+    ["a packaged stable", true, { development: false, release: stable, env: {} }],
     [
       "a packaged stable with VOICE_SIGN_IN_GATE=1",
-      false,
+      true,
       { development: false, release: stable, env: { VOICE_SIGN_IN_GATE: "1" } },
     ],
     ["a packaged build without a release", false, { development: false, release: null, env: {} }],
