@@ -8,7 +8,8 @@ export const faq = {
   items: [
     {
       question: "Is Voice free?",
-      answer: "Yes. Voice is free to download and use, and you never need an account to dictate.",
+      answer:
+        "Yes. Voice is free to download and use. Before you dictate, you sign in with Google to create a free Voice account.",
     },
     {
       question: "Which Macs does it run on?",
@@ -42,7 +43,7 @@ export const faq = {
     {
       question: "Does it work offline?",
       answer:
-        "Yes, once the models are downloaded. Recognition, cleanup and Transforms all run on your Mac.",
+        "Yes, once you have signed in and the models are downloaded. Recognition, cleanup and Transforms all run on your Mac.",
     },
   ] satisfies readonly Question[],
 };
