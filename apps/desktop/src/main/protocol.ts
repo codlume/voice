@@ -176,7 +176,6 @@ const captureFailure = Schema.Literals(["permission", "device", "busy", "unknown
 export type CaptureFailure = typeof captureFailure.Type;
 const transcriptFailure = Schema.Literals(["asrUnavailable", "unknown"]);
 export type TranscriptFailure = typeof transcriptFailure.Type;
-// A failure must still end the session, so a missing or newer reason reads as unknown.
 const orUnknown = <S extends Schema.Codec<string, string>>(reason: S) =>
   reason.pipe(
     Schema.catchDecoding(() => Effect.succeedSome("unknown" as const)),

@@ -39,10 +39,6 @@ export type PlainMessageKey = {
 }[MessageKey];
 
 declare const translated: unique symbol;
-/**
- * Text the catalog translated for the user. Only a translate function makes one, so a field typed
- * `UiText` cannot carry an error message or other raw text from a lower layer.
- */
 export type UiText = string & { readonly [translated]: true };
 
 export type Translate = <K extends MessageKey>(key: K, ...params: ParamsArg<K>) => UiText;
