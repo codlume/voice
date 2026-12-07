@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import type { MicrophoneTest } from "../shared/api.ts";
 import { microphoneTestAction, microphoneTestStatus } from "./microphoneTestView.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const off: MicrophoneTest = { kind: "off" };
 const listening: MicrophoneTest = { kind: "listening", episode: 1 };
@@ -43,7 +44,7 @@ describe("microphoneTestStatus", () => {
   });
 
   test("a failure shows the helper's message as an error", () => {
-    const message = "The microphone test stopped while Voice reconnected. Test again.";
+    const message = fixtureText("The microphone test stopped while Voice reconnected. Test again.");
     expect(microphoneTestStatus({ kind: "failed", message }, "granted", nothing)).toEqual({
       text: message,
       failed: true,
@@ -56,7 +57,11 @@ describe("microphoneTestStatus", () => {
       const requested = { ...nothing, accessRequested: true };
       expect(microphoneTestStatus(off, permission, requested)).toEqual(access);
       expect(
-        microphoneTestStatus({ kind: "failed", message: "Gone" }, permission, requested),
+        microphoneTestStatus(
+          { kind: "failed", message: fixtureText("Gone") },
+          permission,
+          requested,
+        ),
       ).toEqual(access);
     },
   );
@@ -84,7 +89,7 @@ describe("microphoneTestAction", () => {
   );
 
   test("with access, Test starts, including after a failure", () => {
-    const failed: MicrophoneTest = { kind: "failed", message: "Gone" };
+    const failed: MicrophoneTest = { kind: "failed", message: fixtureText("Gone") };
     const start = { kind: "start", label: "Test", disabled: false };
     expect(microphoneTestAction(off, "granted", true)).toEqual(start);
     expect(microphoneTestAction(failed, "granted", true)).toEqual(start);

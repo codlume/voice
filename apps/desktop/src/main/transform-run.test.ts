@@ -13,6 +13,7 @@ import {
   type TransformEvent,
   type TransformRun,
 } from "./transform-run.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const polish = "polish" as TransformId;
 const ready: ModelStatus = { state: "ready" };
@@ -126,7 +127,7 @@ describe("transform run", () => {
   test.each<[ModelStatus, TransformOutcome]>([
     [{ state: "missing" }, { kind: "modelUnavailable", state: "missing" }],
     [
-      { state: "failed", message: "boom" },
+      { state: "failed", message: fixtureText("boom") },
       { kind: "modelUnavailable", state: "failed" },
     ],
     [{ state: "downloading" }, { kind: "modelUnavailable", state: "downloading" }],

@@ -8,6 +8,7 @@ import type {
 import type { ModelSource } from "@voice/cleanup/download";
 
 import type { ModelStatus } from "../shared/api.ts";
+import { modelById } from "../shared/models.ts";
 import { forkUtility } from "./engine-process.ts";
 import { createTransformProcess } from "./transform-engine.ts";
 import { uiText } from "./ui-text.ts";
@@ -80,7 +81,7 @@ const TIMED_OUT = { ok: false, failure: { kind: "timedOut" } } as const;
 type Resident = { path: string; engine: TransformEngine; loaded: Promise<void> };
 
 type Phase =
-  | { phase: "missing"; failure?: string }
+  | { phase: "missing"; failure?: "models.installFailed" | "models.uninstallFailed" }
   | { phase: "downloading"; progress: number; controller: AbortController; done: Promise<void> }
   | { phase: "installed"; path: string }
   | ({ phase: "loading" | "ready" } & Resident)
@@ -92,7 +93,7 @@ function statusOf(state: Phase): ModelStatus | undefined {
     case "missing":
       return state.failure === undefined
         ? { state: "missing" }
-        : { state: "failed", message: state.failure };
+        : { state: "failed", message: uiText(state.failure, { name: modelById.transform.name }) };
     case "downloading":
       return { state: "downloading", progress: state.progress };
     case "installed":
@@ -214,7 +215,10 @@ export function createTransformModel(options: TransformModelOptions): TransformM
         loadIfKept();
       }
     } catch (error) {
-      if (!controller.signal.aborted) void set({ phase: "missing", failure: message(error) });
+      if (!controller.signal.aborted) {
+        options.log(`transform: download failed: ${message(error)}`);
+        void set({ phase: "missing", failure: "models.installFailed" });
+      }
     }
   }
 
@@ -278,7 +282,8 @@ export function createTransformModel(options: TransformModelOptions): TransformM
       try {
         await removeModel({ dir: options.modelsDir, source });
       } catch (error) {
-        void set({ phase: "missing", failure: message(error) });
+        options.log(`transform: uninstall failed: ${message(error)}`);
+        void set({ phase: "missing", failure: "models.uninstallFailed" });
         return;
       }
       void set({ phase: "missing" });

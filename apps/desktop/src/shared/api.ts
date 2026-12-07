@@ -1,6 +1,7 @@
 import type { BundleId } from "./app-categories.ts";
 import type { Microphone } from "./microphone.ts";
 import type { DictationLanguage } from "./dictation-language.ts";
+import type { UiText } from "./i18n/catalog.ts";
 import { uiLocale, type UiLanguageSetting } from "./i18n/locale.ts";
 import type { ModelId } from "./models.ts";
 import type { DictionaryEntry } from "./dictionary.ts";
@@ -80,7 +81,7 @@ export type ReleaseNotes = {
 };
 
 export type UpdateStatus =
-  | { kind: "disabled"; reason: string }
+  | { kind: "disabled"; reason: UiText }
   | { kind: "idle" }
   | { kind: "checking" }
   | { kind: "current" }
@@ -88,7 +89,7 @@ export type UpdateStatus =
   | { kind: "downloading"; version: string; notes: ReleaseNotes; percent: number }
   | { kind: "ready"; version: string; notes: ReleaseNotes }
   | { kind: "installing"; version: string }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: UiText };
 
 export type PendingUpdate = Extract<UpdateStatus, { kind: "available" | "downloading" | "ready" }>;
 
@@ -116,12 +117,12 @@ export const VOICE_URL_SCHEME = "com.codlume.voice";
  * `unavailable` is a build with no API URL for its channel, like the `disabled` update status.
  */
 export type AccountState =
-  | { kind: "unavailable"; reason: string }
+  | { kind: "unavailable"; reason: UiText }
   | { kind: "restoring" }
   | { kind: "signedOut" }
   | { kind: "signingIn"; purpose: "signIn" | "deleteAccount"; phase: "browser" | "finishing" }
-  | ({ kind: "signedIn"; deletion?: AccountDeletion; notice?: string } & AccountIdentity)
-  | { kind: "error"; reason: AccountFailure; message: string };
+  | ({ kind: "signedIn"; deletion?: AccountDeletion; notice?: UiText } & AccountIdentity)
+  | { kind: "error"; reason: AccountFailure; message: UiText };
 
 /** Why the account is in `error`. The sign-in gate picks its screen from it. */
 export type AccountFailure = "browser" | "offline" | "rejected" | "sessionEnded";
@@ -150,10 +151,10 @@ export const ACCOUNT_NAME_MAX_LENGTH = 100;
 export type AccountDeletion =
   | { kind: "confirming" }
   | { kind: "deleting" }
-  | { kind: "reauthRequired" | "reauthFailed"; message: string }
+  | { kind: "reauthRequired" | "reauthFailed"; message: UiText }
   | { kind: "revoking" }
-  | { kind: "revocationFailed"; message: string }
-  | { kind: "failed"; message: string };
+  | { kind: "revocationFailed"; message: UiText }
+  | { kind: "failed"; message: UiText };
 
 export type InsertMethod = "accessibility" | "paste" | "none";
 /**
@@ -180,7 +181,7 @@ export type Outcome =
   | { kind: "tooShort" }
   /** Capture could not start because macOS refused the microphone. The Flow Bar offers the fix. */
   | { kind: "permissionMissing"; permission: "microphone" }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: UiText };
 
 export type SelectionFailure =
   | "noSelection"
@@ -197,7 +198,7 @@ export type TransformOutcome =
   | { kind: "tooLong"; maxWords: number }
   | { kind: "modelUnavailable"; state: "missing" | "failed" }
   | { kind: "modelUnavailable"; state: "downloading"; progress?: number }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: UiText };
 
 export type PillState =
   | { kind: "idle" }
@@ -215,13 +216,13 @@ export type ModelStatus =
   | { state: "loading"; preparing?: true }
   | { state: "ready" }
   | { state: "installed" }
-  | { state: "failed"; message: string };
+  | { state: "failed"; message: UiText };
 
 export type { Microphone } from "./microphone.ts";
 export type MicrophoneCatalog =
   | { kind: "loading" }
   | { kind: "ready"; devices: readonly Microphone[]; defaultUid: string | null }
-  | { kind: "unavailable"; message: string };
+  | { kind: "unavailable"; message: UiText };
 
 export type MicrophoneTest =
   | { kind: "off" }
@@ -229,7 +230,7 @@ export type MicrophoneTest =
   // The helper restarts a test when its device changes. Each restart is a new episode, so the
   // renderer can reset what it heard.
   | { kind: "listening"; episode: number }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: UiText };
 
 export type Settings = {
   microphone: Microphone | null;

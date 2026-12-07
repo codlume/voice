@@ -154,9 +154,7 @@ function initialAccountState(
   if (apiUrl !== null) return authSessionStored ? { kind: "restoring" } : { kind: "signedOut" };
   return {
     kind: "unavailable",
-    reason: development
-      ? "Set VOICE_API_URL to sign in from a development build."
-      : uiText("accountUnavailable"),
+    reason: uiText(development ? "accountUnavailableDevelopment" : "accountUnavailable"),
   };
 }
 

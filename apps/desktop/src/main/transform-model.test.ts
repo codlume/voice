@@ -60,6 +60,7 @@ function harness({
   holdRuns = false,
   holdFirstGenerate = false,
   loadError = undefined as string | undefined,
+  downloadError = undefined as string | undefined,
   keepLoaded = false,
 } = {}) {
   const statuses: ModelStatus[] = [];
@@ -80,6 +81,7 @@ function harness({
     findModel: async () => (disk.present ? MODEL_PATH : undefined),
     downloadModel: async ({ onProgress }) => {
       disk.downloads += 1;
+      if (downloadError) throw new Error(downloadError);
       onProgress?.(0.5);
       disk.present = true;
       return MODEL_PATH;
@@ -217,6 +219,15 @@ describe("transform model", () => {
     ]);
     expect(model.onDisk()).toBe(true);
     expect(workers).toEqual([]);
+  });
+
+  test("a download failure reports failed in the app's words", async () => {
+    const { model, last } = harness({ onDisk: false, downloadError: "getaddrinfo ENOTFOUND" });
+    await model.refresh();
+
+    await model.install();
+
+    expect(last()).toEqual({ state: "failed", message: "Could not install Gemma 4 E2B." });
   });
 
   test("the first run loads the model, then the request crosses to the engine and its result comes back", async () => {

@@ -14,6 +14,7 @@ import {
   flush,
   harness,
 } from "./account.test-harness.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const fixedSeed = { seed: 20261204, numRuns: 2_000 };
 
@@ -268,7 +269,7 @@ describe("access under any order of account events", () => {
 });
 
 const accountState: fc.Arbitrary<AccountState> = fc.oneof(
-  fc.record({ kind: fc.constant("unavailable" as const), reason: fc.string() }),
+  fc.record({ kind: fc.constant("unavailable" as const), reason: fc.string().map(fixtureText) }),
   fc.constant({ kind: "restoring" as const }),
   fc.constant({ kind: "signedOut" as const }),
   fc.record({
@@ -285,7 +286,7 @@ const accountState: fc.Arbitrary<AccountState> = fc.oneof(
       "rejected" as const,
       "sessionEnded" as const,
     ),
-    message: fc.string(),
+    message: fc.string().map(fixtureText),
   }),
 );
 
@@ -300,7 +301,7 @@ describe("access for any account state", () => {
   test("an unavailable account is open with the gate on", () => {
     fc.assert(
       fc.property(
-        fc.string(),
+        fc.string().map(fixtureText),
         (reason) => accessFor({ kind: "unavailable", reason }, true) === "open",
       ),
       fixedSeed,
