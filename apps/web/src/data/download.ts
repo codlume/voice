@@ -5,11 +5,11 @@ export type DownloadLink = { readonly href: string; readonly meta: string };
 
 export const download = {
   label: "Download for Mac",
-  note: "Free. No account needed.",
+  note: "Free. Requires a Google sign-in.",
   closing: {
     listening: "Listening",
     title: [{ text: "Hold fn, " }, { text: "and just talk.", italic: true }] satisfies Headline,
-    body: "Voice is free on Macs with Apple Silicon. Install it, allow the microphone and Accessibility, and start dictating.",
+    body: "Voice is free on Macs with Apple Silicon. Install it, sign in with Google, allow the microphone and Accessibility, and start dictating.",
   },
 };
 

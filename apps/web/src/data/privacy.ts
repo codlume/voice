@@ -14,8 +14,8 @@ export const privacy = {
       body: "Dictation audio stays in memory. It is never written to disk or sent.",
     },
     {
-      title: "No account needed",
-      body: "Accounts are optional. Dictation works the same whether you sign in or not.",
+      title: "Google sign-in only",
+      body: "You sign in with Google to use Voice. Your account never receives your audio or words.",
     },
     {
       title: "Diagnostics are opt-in",
