@@ -1,2 +1,253 @@
 ---
+import { hero } from "../../data/hero.ts";
+
+// Prototype A, "The Held Key": one dictation session told in four scroll-scrubbed chapters.
+// Pinned + scrubbed only where CSS scroll timelines exist and motion is welcome; otherwise the
+// chapters render as a stacked sequence of final states (see style.css).
+const { demo } = hero;
+
+const chapters = [
+  {
+    label: "Hold",
+    lines: [{ text: "Hold the key." }, { text: "It listens.", italic: true }],
+    copy: "Press and hold fn in any app. Voice records only while the key is down.",
+  },
+  {
+    label: "Speak",
+    lines: [{ text: "Talk the way" }, { text: "you talk.", italic: true }],
+    copy: "Ums, uhs and false starts are fine. Speech recognition runs on your Mac.",
+  },
+  {
+    label: "Let go",
+    lines: [{ text: "Let go." }, { text: "That’s the send.", italic: true }],
+    copy: "Releasing the key ends the recording. The fillers drop out and the sentence settles.",
+  },
+  {
+    label: "It types",
+    lines: [{ text: "And it" }, { text: "types.", italic: true }],
+    copy: "Clean text lands where your cursor was, in the app you were using.",
+  },
+];
+
+const spoken = demo.spoken.flatMap((phrase) =>
+  phrase.text.split(" ").map((text) => ({ text, filler: phrase.filler === true })),
+);
+
+const bars = Array.from({ length: 32 }, (_, i) => {
+  const envelope = Math.sin(((i + 0.5) / 32) * Math.PI);
+  const a = 0.3 + 0.7 * envelope * Math.abs(Math.sin(i * 1.71 + 0.4));
+  const b = 0.25 + 0.75 * envelope * Math.abs(Math.cos(i * 0.93 + 1.1));
+  return { a: a.toFixed(2), b: b.toFixed(2) };
+});
+const pillBars = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.45, 0.8, 0.5, 0.95, 0.4];
+
+const typedWords = demo.typed.split(" ");
+let charIndex = 0;
+const typed = typedWords.map((word, w) => ({
+  chars: [...word].map((ch) => ({ ch, i: charIndex++ })),
+  space: w < typedWords.length - 1 ? charIndex++ : null,
+}));
+const typedCount = charIndex;
 ---
+
+<section class="ha" aria-labelledby="ha-title" data-ha style={`--ha-chars: ${typedCount}`}>
+  <div class="ha-track">
+    <div class="ha-stage">
+      <h2 id="ha-title" class="ha-title">One sentence, start to finish</h2>
+
+      <ol class="ha-chapters">
+        {
+          chapters.map((chapter, n) => (
+            <li class="ha-ch" style={`--n: ${n}`}>
+              <div class="ha-vig" aria-hidden="true" data-vig={n}>
+                {n === 0 && (
+                  <>
+                    <span class="hv-key is-held">
+                      <span class="hv-globe" />
+                      fn
+                    </span>
+                    <span class="hv-pill">
+                      <span class="hv-bars">
+                        {pillBars.slice(0, 7).map((h) => (
+                          <span style={`--h: ${h}`} />
+                        ))}
+                      </span>
+                      <span class="hv-dot" />
+                      {demo.listening}
+                    </span>
+                  </>
+                )}
+                {n === 1 && (
+                  <p class="hv-words">
+                    {spoken.map((word) => (
+                      <span class={word.filler ? "is-filler" : undefined}>{word.text} </span>
+                    ))}
+                  </p>
+                )}
+                {n === 2 && (
+                  <>
+                    <span class="hv-key">
+                      <span class="hv-globe" />
+                      fn
+                    </span>
+                    <span class="hv-line">
+                      <span />
+                      <span class="hv-caret" />
+                    </span>
+                  </>
+                )}
+                {n === 3 && (
+                  <span class="hv-win">
+                    <span class="hv-bar">
+                      <i />
+                      <i />
+                      <i />
+                      {demo.app}
+                    </span>
+                    <span class="hv-body">
+                      <span class="hv-to">{demo.to}</span>
+                      <span>
+                        {demo.typed}
+                        <span class="hv-caret" />
+                      </span>
+                    </span>
+                    <span class="hv-pill is-done">
+                      <span class="hv-check">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                          <path d="M2.5 6.5 5 9l4.5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                      {demo.inserted}
+                    </span>
+                  </span>
+                )}
+              </div>
+              <p class="ha-label">
+                <span class="ha-num">0{n + 1}</span>
+                {chapter.label}
+              </p>
+              <h3 class="ha-head">
+                {chapter.lines.map((line, l) => (
+                  <span class="ha-line">
+                    <span class="ha-line-in" style={`--l: ${l}`}>
+                      {line.italic ? <em>{line.text}</em> : line.text}
+                    </span>
+                  </span>
+                ))}
+              </h3>
+              <p class="ha-copy">{chapter.copy}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="ha-art" aria-hidden="true">
+        <div class="ha-scene">
+          <span class="ha-glow"></span>
+
+          <span class="ha-key">
+            <span class="ha-key-shadow"></span>
+            <span class="ha-key-base"></span>
+            <span class="ha-key-cap">
+              <span class="ha-key-warm"></span>
+              <svg class="ha-key-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"></path>
+              </svg>
+              <span class="ha-key-fn">{demo.key}</span>
+            </span>
+            <span class="ha-key-hint">{demo.keyHint}</span>
+          </span>
+
+          <span class="ha-pill">
+            <span class="ha-pill-mid"></span>
+            <span class="ha-pill-l"></span>
+            <span class="ha-pill-r"></span>
+            <span class="ha-pill-dot0"></span>
+            <span class="ha-pill-listen">
+              <span class="ha-pill-bars">
+                {pillBars.map((h) => (
+                  <span style={`--h: ${h}`} />
+                ))}
+              </span>
+              {demo.listening}
+              <span class="ha-pill-dot"></span>
+            </span>
+            <span class="ha-pill-done">
+              <span class="ha-pill-check">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2.5 6.5 5 9l4.5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              {demo.inserted}
+            </span>
+          </span>
+
+          <p class="ha-words">
+            {
+              spoken.map((word, i) => (
+                <span class={word.filler ? "ha-word is-filler" : "ha-word"} style={`--i: ${i}`}>
+                  {word.text}
+                  {word.filler && <span class="ha-strike" />}
+                </span>
+              ))
+            }
+          </p>
+
+          <span class="ha-wave">
+            {bars.map((bar, b) => <span class="ha-wbar" style={`--b: ${b}; --ha: ${bar.a}; --hb: ${bar.b}`} />)}
+          </span>
+          <span class="ha-flat"></span>
+
+          <span class="ha-win">
+            <span class="ha-win-frame">
+              <span class="ha-win-bar">
+                <i></i><i></i><i></i>
+                <span>{demo.app}</span>
+              </span>
+            </span>
+            <span class="ha-win-body">
+              <span class="ha-win-to">{demo.to}</span>
+              <span class="ha-typed">
+                <span class="ha-caret0"></span>
+                {
+                  typed.map((word) => (
+                    <>
+                      <span class="ha-tw">
+                        {word.chars.map((c) => (
+                          <span class="ha-c" style={`--c: ${c.i}`}>
+                            {c.ch}
+                            <span class="ha-k" />
+                          </span>
+                        ))}
+                      </span>
+                      {word.space !== null && (
+                        <span class="ha-c" style={`--c: ${word.space}`}>
+                          {" "}
+                          <span class="ha-k" />
+                        </span>
+                      )}
+                    </>
+                  ))
+                }
+              </span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="ha-rail" aria-hidden="true">
+        {
+          chapters.map((chapter, n) => (
+            <span class="ha-seg" style={`--n: ${n}`}>
+              <span class="ha-seg-label">{chapter.label}</span>
+              <span class="ha-seg-track">
+                <span class="ha-seg-fill" />
+              </span>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

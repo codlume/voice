@@ -1,1 +1,1366 @@
-/* Prototype a styles, inlined only when its switch is on. */
+/* Variant A, "The Held Key". The base rules are the static story (Firefox, reduced motion):
+   four stacked chapter cards showing final states. The pinned, scroll-scrubbed version lives in
+   the @supports + no-preference block at the end. */
+
+[data-anim="a"] .ha {
+  --ha-navy: #1c2b4a;
+  --ha-ink: #1f1d1a;
+  --ha-cream: #fffdf8;
+  --ha-paper: #f6f3ee;
+  --ha-apricot: #ffd2a6;
+  --ha-tomato: #e8573a;
+  --ha-coral: #ff8f73;
+  --ha-mint: #c9ecd9;
+  --ha-muted: rgba(246, 243, 238, 0.72);
+  --ha-line: rgba(246, 243, 238, 0.24);
+  --ha-panel: clamp(32px, 6vw, 80px);
+  --ha-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Hoefler Text", Garamond,
+    Georgia, ui-serif, serif;
+  --u: 1px;
+
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--ha-panel));
+  padding-block: clamp(72px, 10vw, 144px) calc(clamp(72px, 10vw, 144px) + var(--ha-panel));
+  border-radius: var(--ha-panel) var(--ha-panel) 0 0;
+  background:
+    radial-gradient(70% 55% at 72% 42%, rgba(255, 210, 166, 0.1), transparent 70%),
+    radial-gradient(50% 40% at 10% 90%, rgba(207, 224, 245, 0.07), transparent 70%), var(--ha-navy);
+  color: var(--ha-paper);
+}
+
+[data-anim="a"] .ha em {
+  font-style: italic;
+  color: var(--ha-apricot);
+}
+
+[data-anim="a"] .ha-stage {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+[data-anim="a"] .ha-title {
+  margin: 0 0 clamp(40px, 6vw, 64px);
+  font-family: var(--ha-serif);
+  font-size: clamp(40px, 6.4vw, 72px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-anim="a"] .ha-chapters {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  [data-anim="a"] .ha-chapters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+[data-anim="a"] .ha-ch {
+  padding: clamp(20px, 3vw, 32px);
+  border: 2px solid var(--ha-line);
+  border-radius: 32px;
+  background: rgba(246, 243, 238, 0.04);
+}
+
+[data-anim="a"] .ha-label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--ha-muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-anim="a"] .ha-num {
+  color: var(--ha-apricot);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-anim="a"] .ha-head {
+  margin: 0;
+  font-family: var(--ha-serif);
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+[data-anim="a"] .ha-line {
+  display: block;
+}
+
+[data-anim="a"] .ha-line-in {
+  display: inline-block;
+}
+
+[data-anim="a"] .ha-copy {
+  max-width: 34ch;
+  margin: 14px 0 0;
+  color: var(--ha-muted);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+[data-anim="a"] .ha-art,
+[data-anim="a"] .ha-rail {
+  display: none;
+}
+
+/* Static vignettes: each chapter's final state. */
+[data-anim="a"] .ha-vig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 210px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 22px;
+  background: rgba(10, 16, 30, 0.28);
+}
+
+[data-anim="a"] .ha-vig[data-vig="0"] {
+  flex-direction: column;
+}
+
+[data-anim="a"] .hv-key {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  width: 84px;
+  height: 84px;
+  padding: 10px 12px;
+  border: 2px solid var(--ha-ink);
+  border-bottom-width: 9px;
+  border-radius: 18px;
+  background: var(--ha-cream);
+  color: var(--ha-ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-anim="a"] .hv-key.is-held {
+  border-bottom-width: 3px;
+  background: var(--ha-apricot);
+  translate: 0 6px;
+  box-shadow:
+    0 0 0 10px rgba(255, 210, 166, 0.12),
+    0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-anim="a"] .hv-globe {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+[data-anim="a"] .hv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding-inline: 20px;
+  border: 2px solid var(--ha-line);
+  border-radius: 999px;
+  background: var(--ha-ink);
+  color: var(--ha-paper);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-anim="a"] .hv-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+[data-anim="a"] .hv-bars > span {
+  width: 3px;
+  height: calc(var(--h) * 100%);
+  border-radius: 2px;
+  background: var(--ha-paper);
+}
+
+[data-anim="a"] .hv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ha-tomato);
+}
+
+[data-anim="a"] .hv-words {
+  margin: 0;
+  font-family: var(--ha-serif);
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+}
+
+[data-anim="a"] .hv-words .is-filler {
+  color: var(--ha-coral);
+  text-decoration: line-through 2px;
+  opacity: 0.75;
+}
+
+[data-anim="a"] .hv-line {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+[data-anim="a"] .hv-line > span:first-child {
+  width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, transparent, var(--ha-paper));
+}
+
+[data-anim="a"] .hv-caret {
+  display: inline-block;
+  width: 3px;
+  height: 1.2em;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  background: var(--ha-tomato);
+  vertical-align: text-bottom;
+}
+
+[data-anim="a"] .hv-line .hv-caret {
+  height: 30px;
+}
+
+[data-anim="a"] .hv-win {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  border: 2px solid var(--ha-ink);
+  border-radius: 18px;
+  background: var(--ha-cream);
+  color: var(--ha-ink);
+}
+
+[data-anim="a"] .hv-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 2px solid #e7e1d6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-anim="a"] .hv-bar i,
+[data-anim="a"] .ha-win-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e7e1d6;
+}
+
+[data-anim="a"] .hv-bar i:last-of-type {
+  margin-inline-end: 6px;
+}
+
+[data-anim="a"] .hv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 22px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-anim="a"] .hv-to {
+  color: #5e5850;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-anim="a"] .hv-pill.is-done {
+  position: absolute;
+  right: -10px;
+  bottom: -26px;
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+
+[data-anim="a"] .hv-check,
+[data-anim="a"] .ha-pill-check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ha-mint);
+  color: var(--ha-ink);
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Pinned, scroll-scrubbed story. One named view timeline on the tall track drives everything. */
+/* ------------------------------------------------------------------------------------------ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero recedes as the band rises over it. */
+    [data-anim="a"] #main {
+      timeline-scope: --ha-story;
+    }
+
+    [data-anim="a"] [data-m-section="hero"] [data-m-stage] {
+      transform-origin: 50% 0;
+      animation-name: ha-hero-out;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --ha-story;
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes ha-hero-out {
+      to {
+        opacity: 0.25;
+        scale: 0.9;
+        translate: 0 14vh;
+      }
+    }
+
+    [data-anim="a"] .ha {
+      --u: min(1px, calc((55vw - 40px) / 560), calc((100svh - 240px) / 500));
+      padding-block: 0 var(--ha-panel);
+    }
+
+    [data-anim="a"] .ha-track {
+      height: 420vh;
+      view-timeline: --ha-story block;
+    }
+
+    [data-anim="a"] .ha-stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      column-gap: clamp(24px, 4vw, 64px);
+      align-items: center;
+      height: 100svh;
+      padding-block: clamp(96px, 13vh, 128px) clamp(24px, 4vh, 44px);
+    }
+
+    [data-anim="a"] .ha-stage * {
+      animation-timeline: --ha-story;
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+    }
+
+    [data-anim="a"] .ha-title {
+      grid-column: 1 / -1;
+      align-self: start;
+      margin: 0;
+      color: var(--ha-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+      text-align: start;
+      text-transform: uppercase;
+    }
+
+    [data-anim="a"] .ha-chapters {
+      grid-column: 1;
+      grid-row: 2;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    [data-anim="a"] .ha-ch {
+      grid-area: 1 / 1;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    [data-anim="a"] .ha-vig {
+      display: none;
+    }
+
+    [data-anim="a"] .ha-label {
+      font-size: 15px;
+    }
+
+    [data-anim="a"] .ha-num {
+      font-family: var(--ha-serif);
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    [data-anim="a"] .ha-head {
+      font-size: clamp(36px, 5.2vw, 76px);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+    }
+
+    [data-anim="a"] .ha-line {
+      overflow: clip;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
+    }
+
+    [data-anim="a"] .ha-copy {
+      margin-top: clamp(14px, 2.4vh, 24px);
+      font-size: clamp(15px, 1.4vw, 19px);
+    }
+
+    /* Chapter copy: lines rise out of a mask, label and copy fade. Base state is visible;
+       the in-animation fills backwards and the out-animation fills forwards, so each holds its
+       own side of the chapter's quarter of the timeline. */
+    [data-anim="a"] .ha-line-in {
+      animation-name: ha-line-in, ha-line-out;
+      animation-fill-mode: backwards, forwards;
+      animation-range:
+        contain calc(var(--n) * 25% + var(--l) * 1.2%) contain
+          calc(var(--n) * 25% + 4.5% + var(--l) * 1.2%),
+        contain calc(var(--n) * 25% + 22% + var(--l) * 0.8%) contain
+          calc(var(--n) * 25% + 24.8% + var(--l) * 0.8%);
+    }
+
+    [data-anim="a"] .ha-label,
+    [data-anim="a"] .ha-copy {
+      animation-name: ha-fade-in, ha-fade-out;
+      animation-fill-mode: backwards, forwards;
+      animation-range:
+        contain calc(var(--n) * 25% + 0.5%) contain calc(var(--n) * 25% + 5%),
+        contain calc(var(--n) * 25% + 21.5%) contain calc(var(--n) * 25% + 24.5%);
+    }
+
+    [data-anim="a"] .ha-copy {
+      animation-range:
+        contain calc(var(--n) * 25% + 2%) contain calc(var(--n) * 25% + 7%),
+        contain calc(var(--n) * 25% + 21%) contain calc(var(--n) * 25% + 24%);
+    }
+
+    /* Chapter one rises in while the band slides up; the last chapter never leaves. */
+    [data-anim="a"] .ha-ch:first-child .ha-line-in {
+      animation-range:
+        entry calc(50% + var(--l) * 6%) entry calc(88% + var(--l) * 6%),
+        contain calc(22% + var(--l) * 0.8%) contain calc(24.8% + var(--l) * 0.8%);
+    }
+
+    [data-anim="a"] .ha-ch:first-child .ha-label {
+      animation-range:
+        entry 45% entry 85%,
+        contain 21.5% contain 24.5%;
+    }
+
+    [data-anim="a"] .ha-ch:first-child .ha-copy {
+      animation-range:
+        entry 60% entry 100%,
+        contain 21% contain 24%;
+    }
+
+    [data-anim="a"] .ha-ch:last-child :is(.ha-line-in, .ha-label, .ha-copy) {
+      animation-name: ha-line-in;
+      animation-fill-mode: backwards;
+    }
+
+    [data-anim="a"] .ha-ch:last-child :is(.ha-label, .ha-copy) {
+      animation-name: ha-fade-in;
+    }
+
+    @keyframes ha-line-in {
+      from {
+        translate: 0 150%;
+        rotate: 3deg;
+      }
+    }
+
+    @keyframes ha-line-out {
+      to {
+        translate: 0 -150%;
+      }
+    }
+
+    @keyframes ha-fade-in {
+      from {
+        opacity: 0;
+        translate: 0 16px;
+      }
+    }
+
+    @keyframes ha-fade-out {
+      to {
+        opacity: 0;
+        translate: 0 -12px;
+      }
+    }
+
+    /* ---------------------------------------------------------------- the scene */
+    [data-anim="a"] .ha-art {
+      display: grid;
+      grid-column: 2;
+      grid-row: 2;
+      place-items: center;
+    }
+
+    [data-anim="a"] .ha-scene {
+      position: relative;
+      width: calc(560 * var(--u));
+      height: calc(500 * var(--u));
+    }
+
+    [data-anim="a"] .ha-scene > * {
+      position: absolute;
+    }
+
+    [data-anim="a"] .ha-glow {
+      left: calc(30 * var(--u));
+      top: calc(-90 * var(--u));
+      width: calc(500 * var(--u));
+      height: calc(440 * var(--u));
+      background: radial-gradient(
+        closest-side,
+        rgba(255, 210, 166, 0.3),
+        rgba(255, 210, 166, 0.08) 55%,
+        transparent
+      );
+      animation-name: ha-glow-on, ha-glow-off;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 5% contain 16%,
+        contain 52% contain 62%;
+    }
+
+    @keyframes ha-glow-on {
+      from {
+        opacity: 0;
+        scale: 0.6;
+      }
+    }
+
+    @keyframes ha-glow-off {
+      to {
+        opacity: 0;
+        scale: 0.8;
+      }
+    }
+
+    /* The key: a cream cap riding on an ink base, so pressing it hides the side. */
+    [data-anim="a"] .ha-key {
+      left: calc(200 * var(--u));
+      top: 0;
+      width: calc(160 * var(--u));
+      height: calc(174 * var(--u));
+    }
+
+    [data-anim="a"] .ha-key > * {
+      position: absolute;
+    }
+
+    [data-anim="a"] .ha-key-shadow {
+      left: calc(10 * var(--u));
+      right: calc(10 * var(--u));
+      bottom: calc(-22 * var(--u));
+      height: calc(30 * var(--u));
+      border-radius: 50%;
+      background: rgba(5, 10, 22, 0.6);
+      filter: blur(calc(12 * var(--u)));
+      animation-name: ha-shadow-press, ha-shadow-release;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 4% contain 11%,
+        contain 51% contain 56%;
+    }
+
+    @keyframes ha-shadow-press {
+      to {
+        opacity: 0.35;
+        scale: 0.86 0.7;
+      }
+    }
+
+    @keyframes ha-shadow-release {
+      from {
+        opacity: 0.35;
+        scale: 0.86 0.7;
+      }
+      to {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+
+    [data-anim="a"] .ha-key-base {
+      inset: calc(14 * var(--u)) 0 0;
+      border: calc(3 * var(--u)) solid var(--ha-ink);
+      border-radius: calc(30 * var(--u));
+      background: linear-gradient(#2d2a26, var(--ha-ink));
+    }
+
+    [data-anim="a"] .ha-key-cap {
+      top: 0;
+      left: 0;
+      width: calc(160 * var(--u));
+      height: calc(160 * var(--u));
+      overflow: hidden;
+      border: calc(3 * var(--u)) solid var(--ha-ink);
+      border-radius: calc(30 * var(--u));
+      background: linear-gradient(160deg, #fffefb, #f3ede2);
+      color: var(--ha-ink);
+      box-shadow: inset 0 calc(-6 * var(--u)) 0 rgba(31, 29, 26, 0.07);
+      animation-name: ha-cap-press, ha-cap-release;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 4% contain 11%,
+        contain 51% contain 57%;
+    }
+
+    @keyframes ha-cap-press {
+      to {
+        translate: 0 calc(12 * var(--u));
+      }
+    }
+
+    @keyframes ha-cap-release {
+      0% {
+        translate: 0 calc(12 * var(--u));
+        animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      45% {
+        translate: 0 calc(-7 * var(--u));
+        animation-timing-function: ease-in-out;
+      }
+      72% {
+        translate: 0 calc(2 * var(--u));
+      }
+      100% {
+        translate: 0 0;
+      }
+    }
+
+    [data-anim="a"] .ha-key-cap > * {
+      position: absolute;
+    }
+
+    [data-anim="a"] .ha-key-warm {
+      inset: 0;
+      background: linear-gradient(160deg, #ffe0c0, var(--ha-apricot));
+      animation-name: ha-show, ha-hide;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 5% contain 11%,
+        contain 51% contain 55%;
+    }
+
+    [data-anim="a"] .ha-key-globe {
+      top: calc(18 * var(--u));
+      right: calc(18 * var(--u));
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+    }
+
+    [data-anim="a"] .ha-key-fn {
+      left: calc(20 * var(--u));
+      bottom: calc(16 * var(--u));
+      font-size: calc(40 * var(--u));
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    [data-anim="a"] .ha-key-hint {
+      left: calc(100% + 24 * var(--u));
+      top: calc(64 * var(--u));
+      color: var(--ha-apricot);
+      font-size: calc(15 * var(--u));
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation-name: ha-slide-in, ha-hide;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 9% contain 13%,
+        contain 51% contain 53%;
+    }
+
+    @keyframes ha-show {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @keyframes ha-hide {
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes ha-slide-in {
+      from {
+        opacity: 0;
+        translate: calc(-10 * var(--u)) 0;
+      }
+    }
+
+    /* The Flow Bar grows out of a dot: two caps spread apart while the middle scales open. */
+    [data-anim="a"] .ha-pill {
+      left: calc(155 * var(--u));
+      top: calc(204 * var(--u));
+      width: calc(250 * var(--u));
+      height: calc(60 * var(--u));
+      color: var(--ha-paper);
+      font-size: calc(17 * var(--u));
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    [data-anim="a"] .ha-pill > * {
+      position: absolute;
+    }
+
+    [data-anim="a"] .ha-pill-mid,
+    [data-anim="a"] .ha-pill-l,
+    [data-anim="a"] .ha-pill-r {
+      top: 0;
+      bottom: 0;
+      border: calc(2 * var(--u)) solid var(--ha-line);
+      background: var(--ha-ink);
+    }
+
+    [data-anim="a"] .ha-pill-mid {
+      left: calc(29 * var(--u));
+      right: calc(29 * var(--u));
+      border-inline: 0;
+      animation-name: ha-pill-open;
+      animation-range: contain 14.5% contain 21%;
+    }
+
+    @keyframes ha-pill-open {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    [data-anim="a"] .ha-pill-l,
+    [data-anim="a"] .ha-pill-r {
+      width: calc(30 * var(--u));
+      animation-range: contain 11.5% contain 21%;
+    }
+
+    [data-anim="a"] .ha-pill-l {
+      left: 0;
+      border-right: 0;
+      border-radius: calc(30 * var(--u)) 0 0 calc(30 * var(--u));
+      transform-origin: 100% 50%;
+      animation-name: ha-cap-l;
+    }
+
+    [data-anim="a"] .ha-pill-r {
+      right: 0;
+      border-left: 0;
+      border-radius: 0 calc(30 * var(--u)) calc(30 * var(--u)) 0;
+      transform-origin: 0 50%;
+      animation-name: ha-cap-r;
+    }
+
+    @keyframes ha-cap-l {
+      0% {
+        scale: 0;
+        translate: calc(95 * var(--u)) 0;
+      }
+      32% {
+        scale: 1;
+        translate: calc(95 * var(--u)) 0;
+      }
+    }
+
+    @keyframes ha-cap-r {
+      0% {
+        scale: 0;
+        translate: calc(-95 * var(--u)) 0;
+      }
+      32% {
+        scale: 1;
+        translate: calc(-95 * var(--u)) 0;
+      }
+    }
+
+    [data-anim="a"] .ha-pill-dot0 {
+      left: calc(119 * var(--u));
+      top: calc(24 * var(--u));
+      width: calc(12 * var(--u));
+      height: calc(12 * var(--u));
+      border-radius: 50%;
+      background: var(--ha-tomato);
+      box-shadow: 0 0 0 calc(5 * var(--u)) rgba(232, 87, 58, 0.25);
+      animation-name: ha-dot-pop, ha-hide;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 9.5% contain 12.5%,
+        contain 18% contain 20%;
+    }
+
+    @keyframes ha-dot-pop {
+      0% {
+        scale: 0;
+      }
+      70% {
+        scale: 1.4;
+      }
+    }
+
+    [data-anim="a"] .ha-pill-listen,
+    [data-anim="a"] .ha-pill-done {
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(16 * var(--u));
+    }
+
+    [data-anim="a"] .ha-pill-listen {
+      animation-name: ha-fade-in, ha-hide;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 18% contain 23%,
+        contain 93% contain 95%;
+    }
+
+    [data-anim="a"] .ha-pill-bars {
+      display: flex;
+      align-items: center;
+      gap: calc(4 * var(--u));
+      height: calc(28 * var(--u));
+    }
+
+    [data-anim="a"] .ha-pill-bars > span {
+      width: calc(3 * var(--u));
+      height: calc(var(--h) * 100%);
+      border-radius: calc(2 * var(--u));
+      background: var(--ha-paper);
+      animation-name: ha-flatten;
+      animation-range: contain 51% contain 56%;
+    }
+
+    @keyframes ha-flatten {
+      to {
+        scale: 1 0.12;
+        opacity: 0.5;
+      }
+    }
+
+    [data-anim="a"] .ha-pill-dot {
+      width: calc(9 * var(--u));
+      height: calc(9 * var(--u));
+      border-radius: 50%;
+      background: var(--ha-tomato);
+      animation-name: ha-hide;
+      animation-range: contain 51% contain 53%;
+    }
+
+    [data-anim="a"] .ha-pill-done {
+      gap: calc(12 * var(--u));
+      animation-name: ha-done-in;
+      animation-range: contain 94% contain 97.5%;
+    }
+
+    @keyframes ha-done-in {
+      from {
+        opacity: 0;
+        scale: 0.9;
+      }
+    }
+
+    [data-anim="a"] .ha-pill-check {
+      width: calc(24 * var(--u));
+      height: calc(24 * var(--u));
+      animation-name: ha-check-pop;
+      animation-range: contain 94.5% contain 98.5%;
+    }
+
+    [data-anim="a"] .ha-pill-check svg {
+      width: calc(14 * var(--u));
+      height: calc(14 * var(--u));
+    }
+
+    @keyframes ha-check-pop {
+      0% {
+        scale: 0;
+        rotate: -40deg;
+      }
+      65% {
+        scale: 1.25;
+        rotate: 0deg;
+      }
+    }
+
+    /* Spoken words arrive one by one; fillers get struck and fall away. */
+    [data-anim="a"] .ha-words {
+      left: calc(30 * var(--u));
+      right: calc(30 * var(--u));
+      top: calc(282 * var(--u));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 calc(11 * var(--u));
+      margin: 0;
+      font-family: var(--ha-serif);
+      font-size: calc(29 * var(--u));
+      font-style: italic;
+      line-height: calc(36 * var(--u));
+    }
+
+    [data-anim="a"] .ha-word {
+      position: relative;
+      display: inline-block;
+      animation-name: ha-word-in, ha-word-out;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain calc(27% + var(--i) * 1.45%) contain calc(29.5% + var(--i) * 1.45%),
+        contain calc(51% + var(--i) * 0.45%) contain calc(56% + var(--i) * 0.45%);
+    }
+
+    [data-anim="a"] .ha-word.is-filler {
+      color: var(--ha-coral);
+      animation-name: ha-word-in, ha-word-fall;
+      animation-range:
+        contain calc(27% + var(--i) * 1.45%) contain calc(29.5% + var(--i) * 1.45%),
+        contain calc(45% + var(--i) * 0.2%) contain calc(50% + var(--i) * 0.2%);
+    }
+
+    @keyframes ha-word-in {
+      from {
+        opacity: 0;
+        translate: 0 calc(18 * var(--u));
+        scale: 0.92;
+      }
+    }
+
+    @keyframes ha-word-out {
+      to {
+        opacity: 0;
+        translate: 0 calc(110 * var(--u));
+        scale: 0.6;
+      }
+    }
+
+    @keyframes ha-word-fall {
+      0%,
+      30% {
+        opacity: 0.85;
+        translate: 0 0;
+        rotate: 0deg;
+        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+      }
+      100% {
+        opacity: 0;
+        translate: calc(6 * var(--u)) calc(90 * var(--u));
+        rotate: 18deg;
+      }
+    }
+
+    [data-anim="a"] .ha-strike {
+      position: absolute;
+      left: calc(-3 * var(--u));
+      right: calc(-3 * var(--u));
+      top: 54%;
+      height: calc(3 * var(--u));
+      border-radius: calc(2 * var(--u));
+      background: var(--ha-coral);
+      transform-origin: 0 50%;
+      animation-name: ha-strike;
+      animation-range: contain calc(44% + var(--i) * 0.2%) contain calc(46.5% + var(--i) * 0.2%);
+    }
+
+    @keyframes ha-strike {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    /* The waveform swells while you speak, then collapses into a line that becomes the caret. */
+    [data-anim="a"] .ha-wave {
+      left: calc(72 * var(--u));
+      top: calc(382 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(9 * var(--u));
+      height: calc(92 * var(--u));
+    }
+
+    [data-anim="a"] .ha-wbar {
+      width: calc(4 * var(--u));
+      height: 100%;
+      border-radius: calc(2 * var(--u));
+      background: linear-gradient(var(--ha-apricot), var(--ha-paper) 50%, var(--ha-apricot));
+      animation-name: ha-swell, ha-collapse;
+      animation-fill-mode: both, forwards;
+      animation-timing-function: ease-in-out;
+      animation-range:
+        contain calc(25.5% + var(--b) * 0.22%) contain calc(49.5% + var(--b) * 0.02%),
+        contain calc(51% + var(--b) * 0.06%) contain calc(57.5% + var(--b) * 0.06%);
+    }
+
+    @keyframes ha-swell {
+      0% {
+        opacity: 0;
+        scale: 1 0.04;
+      }
+      8% {
+        opacity: 1;
+        scale: 1 0.06;
+      }
+      22% {
+        scale: 1 var(--ha);
+      }
+      38% {
+        scale: 1 calc(var(--hb) * 0.55);
+      }
+      55% {
+        scale: 1 var(--hb);
+      }
+      72% {
+        scale: 1 calc(var(--ha) * 0.65);
+      }
+      100% {
+        opacity: 1;
+        scale: 1 calc(var(--hb) * 0.85);
+      }
+    }
+
+    @keyframes ha-collapse {
+      0% {
+        scale: 1 calc(var(--hb) * 0.85);
+      }
+      70% {
+        opacity: 1;
+        scale: 1 0.035;
+      }
+      100% {
+        opacity: 0;
+        scale: 1 0.035;
+      }
+    }
+
+    [data-anim="a"] .ha-flat {
+      left: calc(72 * var(--u));
+      top: calc(426.5 * var(--u));
+      width: calc(416 * var(--u));
+      height: calc(3 * var(--u));
+      border-radius: calc(2 * var(--u));
+      background: var(--ha-paper);
+      transform-origin: calc(38 * var(--u)) 50%;
+      animation-name: ha-show, ha-flat-shrink;
+      animation-fill-mode: both, forwards;
+      animation-range:
+        contain 55.5% contain 57.5%,
+        contain 58.5% contain 66%;
+    }
+
+    @keyframes ha-flat-shrink {
+      0% {
+        scale: 1 1;
+        animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+      }
+      92% {
+        opacity: 1;
+        scale: 0.008 1;
+      }
+      100% {
+        opacity: 0;
+        scale: 0.008 1;
+      }
+    }
+
+    /* The message window: its frame arrives around the caret, then the sentence types. */
+    [data-anim="a"] .ha-win {
+      left: calc(90 * var(--u));
+      top: calc(330 * var(--u));
+      width: calc(380 * var(--u));
+      color: var(--ha-ink);
+    }
+
+    [data-anim="a"] .ha-win-frame {
+      position: absolute;
+      inset: 0;
+      border: calc(2 * var(--u)) solid var(--ha-ink);
+      border-radius: calc(20 * var(--u));
+      background: var(--ha-cream);
+      box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) rgba(5, 10, 22, 0.45);
+      animation-name: ha-win-in;
+      animation-range: contain 72% contain 79%;
+    }
+
+    @keyframes ha-win-in {
+      from {
+        opacity: 0;
+        scale: 0.9;
+        translate: 0 calc(24 * var(--u));
+      }
+    }
+
+    [data-anim="a"] .ha-win-bar {
+      display: flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      height: calc(40 * var(--u));
+      padding-inline: calc(14 * var(--u));
+      border-bottom: calc(2 * var(--u)) solid #e7e1d6;
+      font-size: calc(13 * var(--u));
+      font-weight: 600;
+    }
+
+    [data-anim="a"] .ha-win-bar i {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+    }
+
+    [data-anim="a"] .ha-win-bar span {
+      margin-inline-start: calc(8 * var(--u));
+    }
+
+    [data-anim="a"] .ha-win-body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: calc(8 * var(--u));
+      padding: calc(56 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+    }
+
+    [data-anim="a"] .ha-win-to {
+      color: #5e5850;
+      font-size: calc(14 * var(--u));
+      font-weight: 600;
+      line-height: calc(20 * var(--u));
+      animation-name: ha-show;
+      animation-range: contain 76% contain 80%;
+    }
+
+    [data-anim="a"] .ha-typed {
+      display: block;
+      font-size: calc(20 * var(--u));
+      font-weight: 500;
+      line-height: calc(28 * var(--u));
+    }
+
+    [data-anim="a"] .ha-tw {
+      white-space: nowrap;
+    }
+
+    [data-anim="a"] .ha-c {
+      position: relative;
+      animation-name: ha-type;
+      animation-timing-function: steps(1, start);
+      animation-range: contain calc(80% + var(--c) * 0.3%) contain calc(80.3% + var(--c) * 0.3%);
+    }
+
+    @keyframes ha-type {
+      from {
+        opacity: 0;
+      }
+    }
+
+    [data-anim="a"] .ha-k,
+    [data-anim="a"] .ha-caret0 {
+      position: absolute;
+      top: calc(3 * var(--u));
+      width: calc(2.5 * var(--u));
+      height: calc(23 * var(--u));
+      border-radius: calc(1 * var(--u));
+      background: var(--ha-tomato);
+    }
+
+    [data-anim="a"] .ha-k {
+      right: calc(-2 * var(--u));
+      opacity: 0;
+      animation-name: ha-caret-on;
+      animation-fill-mode: none;
+      animation-timing-function: linear;
+      animation-range: contain calc(80% + var(--c) * 0.3%) contain calc(80.3% + var(--c) * 0.3%);
+    }
+
+    [data-anim="a"] .ha-tw:last-child .ha-c:last-child .ha-k {
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes ha-caret-on {
+      from,
+      to {
+        opacity: 1;
+      }
+    }
+
+    [data-anim="a"] .ha-typed {
+      position: relative;
+    }
+
+    [data-anim="a"] .ha-caret0 {
+      left: calc(-1 * var(--u));
+      transform-origin: 50% 50%;
+      animation-name: ha-caret-grow, ha-hide;
+      animation-fill-mode: both, forwards;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2), linear;
+      animation-range:
+        contain 64.5% contain 67.5%,
+        contain 80% contain 80.1%;
+    }
+
+    @keyframes ha-caret-grow {
+      from {
+        opacity: 0;
+        scale: 1 0.1;
+      }
+    }
+
+    /* ---------------------------------------------------------------- progress rail */
+    [data-anim="a"] .ha-rail {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 3;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.5vw, 20px);
+      padding-top: 16px;
+    }
+
+    [data-anim="a"] .ha-seg {
+      display: grid;
+      gap: 10px;
+    }
+
+    [data-anim="a"] .ha-seg-label {
+      color: var(--ha-paper);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      animation-name: ha-on;
+      animation-fill-mode: none;
+      animation-timing-function: linear;
+      animation-range: contain calc(var(--n) * 25%) contain calc(var(--n) * 25% + 25%);
+    }
+
+    [data-anim="a"] .ha-seg:last-child .ha-seg-label {
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes ha-on {
+      from,
+      to {
+        opacity: 1;
+      }
+    }
+
+    [data-anim="a"] .ha-seg-track {
+      height: 2px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--ha-line);
+    }
+
+    [data-anim="a"] .ha-seg-fill {
+      display: block;
+      height: 100%;
+      background: var(--ha-apricot);
+      transform-origin: 0 50%;
+      animation-name: ha-fill;
+      animation-timing-function: linear;
+      animation-range: contain calc(var(--n) * 25%) contain calc(var(--n) * 25% + 25%);
+    }
+
+    @keyframes ha-fill {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    /* ---------------------------------------------------------------- phones */
+    @media (max-width: 899px) {
+      [data-anim="a"] .ha {
+        --u: min(1px, calc((100vw - 32px) / 560), calc((100svh - 330px) / 500));
+      }
+
+      [data-anim="a"] .ha-track {
+        height: 360vh;
+      }
+
+      [data-anim="a"] .ha-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        row-gap: 12px;
+        padding-block: 28px 20px;
+      }
+
+      [data-anim="a"] .ha-title {
+        font-size: 12px;
+      }
+
+      [data-anim="a"] .ha-chapters {
+        align-self: start;
+      }
+
+      [data-anim="a"] .ha-label {
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+
+      [data-anim="a"] .ha-num {
+        font-size: 18px;
+      }
+
+      [data-anim="a"] .ha-head {
+        font-size: clamp(32px, 9vw, 44px);
+      }
+
+      [data-anim="a"] .ha-copy {
+        margin-top: 10px;
+        font-size: 15px;
+      }
+
+      [data-anim="a"] .ha-art {
+        grid-column: 1;
+        grid-row: 3;
+      }
+
+      [data-anim="a"] .ha-rail {
+        grid-row: 4;
+        padding-top: 4px;
+      }
+
+      [data-anim="a"] .ha-seg-label {
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+    }
+  }
+}
