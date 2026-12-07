@@ -2,15 +2,20 @@
 import * as stylex from "@stylexjs/stylex";
 
 import "../global.css";
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+import { nav } from "../data/nav.ts";
+import { anchor, section } from "../data/sections.ts";
 import { styles } from "../styles.ts";
 
 interface Props {
   title: string;
   description: string;
   path: string;
+  downloadHref?: string;
 }
 
-const { title, description, path } = Astro.props;
+const { title, description, path, downloadHref = anchor(section.download) } = Astro.props;
 const canonical = new URL(path, "https://voice.codlume.com/").href;
 const image = new URL("/favicon.png", canonical).href;
 ---
@@ -21,6 +26,7 @@ const image = new URL("/favicon.png", canonical).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f3ee" />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
@@ -43,15 +49,9 @@ const image = new URL("/favicon.png", canonical).href;
     {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
   </head>
   <body {...stylex.attrs(styles.body)}>
-    <header>
-      <p {...stylex.attrs(styles.brand)}>
-        {path === "/" ? "Voice" : <a href="/" {...stylex.attrs(styles.brandLink)}>Voice</a>}
-      </p>
-    </header>
+    <a href="#main" {...stylex.attrs(styles.skip)}>{nav.skip}</a>
+    <Nav isHome={path === "/"} downloadHref={downloadHref} />
     <slot />
-    <footer {...stylex.attrs(styles.footer)}>
-      <a href="/privacy" {...stylex.attrs(styles.footerLink)}>Privacy</a>
-      <a href="/terms" {...stylex.attrs(styles.footerLink)}>Terms</a>
-    </footer>
+    <Footer />
   </body>
 </html>

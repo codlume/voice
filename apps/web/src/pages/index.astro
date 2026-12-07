@@ -1,32 +1,31 @@
 ---
-import * as stylex from "@stylexjs/stylex";
-
+import Closing from "../components/Closing.astro";
+import Faq from "../components/Faq.astro";
+import Features from "../components/Features.astro";
+import Hero from "../components/Hero.astro";
+import Languages from "../components/Languages.astro";
+import Privacy from "../components/Privacy.astro";
+import Speed from "../components/Speed.astro";
+import Steps from "../components/Steps.astro";
+import Targets from "../components/Targets.astro";
+import { downloadLink } from "../data/download.ts";
+import { hero } from "../data/hero.ts";
 import Page from "../layouts/Page.astro";
-import { RELEASES_URL, formatSize, loadRelease } from "../release.ts";
-import { styles } from "../styles.ts";
+import { loadRelease } from "../release.ts";
 
-const release = await loadRelease();
-const description =
-  "Hold a shortcut, speak, and let go. Voice transcribes on your Mac and types the text into the app you were using.";
+const download = downloadLink(await loadRelease());
 ---
 
-<Page title="Voice: dictation for your Mac" description={description} path="/">
-  <main {...stylex.attrs(styles.main)}>
-    <div>
-      <h1 {...stylex.attrs(styles.headline)}>Speak, and it types.</h1>
-      <p {...stylex.attrs(styles.lede)}>{description}</p>
-    </div>
-    <div {...stylex.attrs(styles.download)}>
-      <a href={release?.dmgUrl ?? RELEASES_URL} {...stylex.attrs(styles.primary)}>
-        Download for Mac
-      </a>
-      <p {...stylex.attrs(styles.meta)}>
-        {
-          release
-            ? `Version ${release.version} · Apple Silicon · ${formatSize(release.size)}`
-            : "For macOS on Apple Silicon"
-        }
-      </p>
-    </div>
+<Page title={hero.pageTitle} description={hero.lede} path="/" downloadHref={download.href}>
+  <main id="main">
+    <Hero download={download} />
+    <Targets />
+    <Speed />
+    <Steps />
+    <Features />
+    <Privacy />
+    <Languages />
+    <Faq />
+    <Closing link={download} />
   </main>
 </Page>

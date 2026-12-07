@@ -1,0 +1,25 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import FlowBar from "../FlowBar.astro";
+import { demo as s } from "./demo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "snippet" }>;
+}
+
+const { demo } = Astro.props;
+const [first, ...rest] = demo.typed;
+---
+
+<div {...stylex.attrs(s.stack)}>
+  <div {...stylex.attrs(s.row)}>
+    <FlowBar label={`“${demo.said}”`} state="listening" />
+  </div>
+  <span {...stylex.attrs(s.arrow)}>↓</span>
+  <div {...stylex.attrs(s.surface)}>
+    <p {...stylex.attrs(s.text, s.strong)}>{first}</p>
+    {rest.map((line) => <p {...stylex.attrs(s.text)}>{line}</p>)}
+  </div>
+</div>

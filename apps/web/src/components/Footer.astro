@@ -1,0 +1,35 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { footer } from "../data/footer.ts";
+import { styles } from "./Footer.styles.ts";
+import { ui } from "./ui.styles.ts";
+---
+
+<footer {...stylex.attrs(styles.footer)}>
+  <div {...stylex.attrs(ui.container)}>
+    <div {...stylex.attrs(styles.top)}>
+      <p {...stylex.attrs(styles.tagline)}>{footer.tagline}</p>
+      <nav {...stylex.attrs(styles.columns)} aria-label="Footer">
+        {
+          footer.columns.map((column) => (
+            <div>
+              <h2 {...stylex.attrs(ui.eyebrow, styles.heading)}>{column.title}</h2>
+              <ul {...stylex.attrs(styles.list)}>
+                {column.links.map((link) => (
+                  <li>
+                    <a href={link.href} {...stylex.attrs(styles.link)}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+    <p {...stylex.attrs(styles.wordmark)} aria-hidden="true">{footer.wordmark}</p>
+    <p {...stylex.attrs(styles.legal)}>{footer.legal}</p>
+  </div>
+</footer>

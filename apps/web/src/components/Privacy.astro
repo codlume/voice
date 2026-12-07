@@ -1,0 +1,38 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { privacy } from "../data/privacy.ts";
+import { section } from "../data/sections.ts";
+import Headline from "./Headline.astro";
+import { styles } from "./Privacy.styles.ts";
+import { ui } from "./ui.styles.ts";
+---
+
+<section id={section.privacy} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="privacy-title">
+  <div {...stylex.attrs(ui.container)}>
+    <div {...stylex.attrs(styles.card)}>
+      <div {...stylex.attrs(styles.intro)}>
+        <p {...stylex.attrs(ui.eyebrow)}>{privacy.eyebrow}</p>
+        <h2 id="privacy-title" {...stylex.attrs(ui.title, styles.title)}><Headline headline={privacy.title} /></h2>
+        <p {...stylex.attrs(ui.lede)}>{privacy.body}</p>
+        <p {...stylex.attrs(styles.more)}>
+          <a href={privacy.link.href} {...stylex.attrs(ui.textLink)}>{privacy.link.label} <span aria-hidden="true">›</span></a>
+        </p>
+      </div>
+      <ul {...stylex.attrs(styles.points)}>
+        {
+          privacy.points.map((point) => (
+            <li {...stylex.attrs(styles.point)}>
+              <svg {...stylex.attrs(styles.icon)} width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M8.5 14.5 12 18l7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <h3 {...stylex.attrs(styles.pointTitle)}>{point.title}</h3>
+              <p {...stylex.attrs(styles.pointBody)}>{point.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

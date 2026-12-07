@@ -1,0 +1,25 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import { demo as s } from "./demo.styles.ts";
+import { styles } from "./DictionaryDemo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "dictionary" }>;
+}
+
+const { demo } = Astro.props;
+---
+
+<div {...stylex.attrs(s.stack, s.surface, styles.list)}>
+  {
+    demo.entries.map((entry) => (
+      <div {...stylex.attrs(styles.entry)}>
+        <span {...stylex.attrs(styles.heard)}>{entry.heard}</span>
+        <span {...stylex.attrs(s.arrow)}>→</span>
+        <span {...stylex.attrs(styles.written)}>{entry.written}</span>
+      </div>
+    ))
+  }
+</div>

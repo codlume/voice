@@ -1,0 +1,56 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { nav } from "../data/nav.ts";
+import { anchor } from "../data/sections.ts";
+import { menuMarker, styles } from "./Nav.styles.ts";
+import { ui } from "./ui.styles.ts";
+
+interface Props {
+  isHome: boolean;
+  downloadHref: string;
+}
+
+const { isHome, downloadHref } = Astro.props;
+---
+
+<header {...stylex.attrs(styles.header)}>
+  <nav {...stylex.attrs(styles.box)} aria-label="Main">
+    <a href="/" {...stylex.attrs(styles.brand)} aria-label={nav.home} aria-current={isHome ? "page" : undefined}>
+      <img src="/favicon.svg" alt="" width="30" height="30" {...stylex.attrs(styles.icon)} />
+      <span {...stylex.attrs(styles.wordmark)}>Voice</span>
+    </a>
+    <ul {...stylex.attrs(styles.links)}>
+      {
+        nav.links.map((link) => (
+          <li>
+            <a href={anchor(link.section)} {...stylex.attrs(styles.link)}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={downloadHref} {...stylex.attrs(ui.button, ui.buttonCompact, styles.cta)}>{nav.cta}</a>
+    <details {...stylex.attrs(styles.menu, menuMarker)}>
+      <summary {...stylex.attrs(styles.menuButton)}>
+        <span {...stylex.attrs(styles.menuIcon)} aria-hidden="true">
+          <span {...stylex.attrs(styles.menuLine, styles.menuLineTop)}></span>
+          <span {...stylex.attrs(styles.menuLine, styles.menuLineBottom)}></span>
+        </span>
+        <span {...stylex.attrs(styles.menuLabel)}>{nav.menu}</span>
+      </summary>
+      <ul {...stylex.attrs(styles.menuList)}>
+        {
+          nav.links.map((link) => (
+            <li>
+              <a href={anchor(link.section)} {...stylex.attrs(styles.menuLink)}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+  </nav>
+</header>

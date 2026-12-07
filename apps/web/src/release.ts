@@ -5,7 +5,7 @@ export const FEED_URL =
 const FEED_ORIGIN = new URL(FEED_URL).origin;
 export const RELEASES_URL = "https://github.com/codlume/voice/releases/latest";
 
-type Release = { version: string; dmgUrl: string; size: number };
+export type Release = { version: string; dmgUrl: string; size: number };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;

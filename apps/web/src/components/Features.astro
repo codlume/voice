@@ -1,0 +1,57 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { type FeatureDemo, features } from "../data/features.ts";
+import { section } from "../data/sections.ts";
+import Headline from "./Headline.astro";
+import DictionaryDemo from "./demos/DictionaryDemo.astro";
+import InsightsDemo from "./demos/InsightsDemo.astro";
+import MeetingDemo from "./demos/MeetingDemo.astro";
+import SnippetDemo from "./demos/SnippetDemo.astro";
+import StyleDemo from "./demos/StyleDemo.astro";
+import TransformDemo from "./demos/TransformDemo.astro";
+import { styles } from "./Features.styles.ts";
+import { ui } from "./ui.styles.ts";
+
+const demos = {
+  transform: TransformDemo,
+  style: StyleDemo,
+  snippet: SnippetDemo,
+  dictionary: DictionaryDemo,
+  insights: InsightsDemo,
+  meeting: MeetingDemo,
+} satisfies Record<FeatureDemo["kind"], unknown>;
+---
+
+<section id={section.features} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="features-title">
+  <div {...stylex.attrs(ui.container)}>
+    <div {...stylex.attrs(ui.center)}>
+      <p {...stylex.attrs(ui.eyebrow)}>{features.eyebrow}</p>
+      <h2 id="features-title" {...stylex.attrs(ui.title)}><Headline headline={features.title} /></h2>
+    </div>
+    <div {...stylex.attrs(styles.rows)}>
+      {
+        features.items.map((feature, index) => {
+          const Demo = demos[feature.demo.kind];
+          return (
+            <article id={feature.id} {...stylex.attrs(styles.row)} aria-labelledby={`${feature.id}-title`}>
+              <div {...stylex.attrs(styles.card, index % 2 === 1 && styles.cardEnd)} aria-hidden="true">
+                <Demo demo={feature.demo} />
+              </div>
+              <div {...stylex.attrs(styles.text)}>
+                <p {...stylex.attrs(styles.name)}>
+                  {feature.name}
+                  {feature.badge && <span {...stylex.attrs(styles.badge)}>{feature.badge}</span>}
+                </p>
+                <h3 id={`${feature.id}-title`} {...stylex.attrs(ui.subtitle)}>
+                  <Headline headline={feature.title} />
+                </h3>
+                <p {...stylex.attrs(styles.body)}>{feature.body}</p>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

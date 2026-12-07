@@ -1,0 +1,22 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { type DownloadLink, download } from "../data/download.ts";
+import { ui } from "./ui.styles.ts";
+
+interface Props {
+  link: DownloadLink;
+  onDark?: boolean;
+}
+
+const { link, onDark = false } = Astro.props;
+const meta = stylex.attrs(ui.meta, onDark && ui.metaOnDark);
+---
+
+<div {...stylex.attrs(ui.cta)}>
+  <a href={link.href} {...stylex.attrs(ui.button)}>{download.label}</a>
+  <div>
+    <p {...meta}>{link.meta}</p>
+    <p {...meta}>{download.note}</p>
+  </div>
+</div>

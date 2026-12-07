@@ -1,0 +1,18 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { targets } from "../data/targets.ts";
+import Marquee from "./Marquee.astro";
+import { styles } from "./Targets.styles.ts";
+import { ui } from "./ui.styles.ts";
+
+const half = Math.ceil(targets.items.length / 2);
+---
+
+<section {...stylex.attrs(ui.sheet, ui.sheetInk, styles.band)} aria-labelledby="targets-title">
+  <h2 id="targets-title" {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark, ui.center)}>{targets.eyebrow}</h2>
+  <div {...stylex.attrs(styles.rows)}>
+    <Marquee items={targets.items.slice(0, half)} seconds={40} itemStyle={styles.chip} />
+    <Marquee items={targets.items.slice(half)} seconds={46} itemStyle={styles.chip} reverse />
+  </div>
+</section>
