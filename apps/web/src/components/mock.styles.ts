@@ -43,6 +43,8 @@ export const mock = stylex.create({
     borderRadius: 2,
     backgroundColor: color.onDark,
     transformOrigin: "center",
+  },
+  barLive: {
     animationName: {
       default: null,
       "@media (prefers-reduced-motion: no-preference)": pulse,
@@ -51,7 +53,6 @@ export const mock = stylex.create({
     animationTimingFunction: "ease-in-out",
     animationIterationCount: "infinite",
   },
-  barStill: { animationName: "none" },
   dot: {
     width: 8,
     height: 8,

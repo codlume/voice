@@ -7,9 +7,10 @@ interface Props {
   label: string;
   state: "listening" | "done";
   large?: boolean;
+  live?: boolean;
 }
 
-const { label, state, large = false } = Astro.props;
+const { label, state, large = false, live = false } = Astro.props;
 const heights = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.45, 0.8, 0.5, 0.95, 0.4];
 const bars = large ? heights : heights.slice(0, 7);
 ---
@@ -19,7 +20,7 @@ const bars = large ? heights : heights.slice(0, 7);
     {
       bars.map((height, index) => (
         <span
-          {...stylex.attrs(mock.bar, state === "done" && mock.barStill)}
+          {...stylex.attrs(mock.bar, live && mock.barLive)}
           style={`height: ${height * 100}%; animation-delay: ${index * -0.17}s`}
         />
       ))

@@ -8,6 +8,6 @@ export default defineConfig({
   adapter: cloudflare({ imageService: "passthrough" }),
   session: false,
   // Emit privacy.html rather than privacy/index.html, so Workers assets serve /privacy instead of redirecting to /privacy/.
-  build: { format: "file" },
-  vite: { plugins: [stylex.vite({ useCSSLayers: true })] },
+  build: { format: "file", inlineStylesheets: "always" },
+  vite: { plugins: [stylex.vite({ useCSSLayers: true, lightningcssOptions: { minify: true } })] },
 });

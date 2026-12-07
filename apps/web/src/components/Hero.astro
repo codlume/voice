@@ -43,21 +43,7 @@ const copyLength = 640;
       </defs>
       <use href="#hero-speech-path" {...stylex.attrs(styles.track)} />
       <g mask="url(#hero-speech-mask)" {...stylex.attrs(styles.speechText)}>
-        <text {...stylex.attrs(styles.moving)}>
-          <textPath href="#hero-speech-path" startOffset={-copyLength}>
-            {
-              [0, 1].map(() => (
-                <tspan textLength={copyLength} lengthAdjust="spacing">
-                  {demo.spoken.map((word) => (
-                    <tspan {...stylex.attrs(word.filler && styles.filler)}>{`${word.text} `}</tspan>
-                  ))}
-                </tspan>
-              ))
-            }
-            <animate attributeName="startOffset" from={-copyLength} to="0" dur="10s" repeatCount="indefinite" />
-          </textPath>
-        </text>
-        <text {...stylex.attrs(styles.still)}>
+        <text>
           <textPath href="#hero-speech-path" startOffset="0">
             <tspan textLength={copyLength} lengthAdjust="spacing">
               {demo.spoken.map((word) => (
@@ -74,7 +60,7 @@ const copyLength = 640;
         <Keycap label={demo.key} held />
         <span {...stylex.attrs(styles.keyHint)}>{demo.keyHint}</span>
       </span>
-      <FlowBar label={demo.listening} state="listening" large />
+      <FlowBar label={demo.listening} state="listening" large live />
     </div>
 
     <div {...stylex.attrs(styles.app)} aria-hidden="true">

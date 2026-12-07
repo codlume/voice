@@ -4,7 +4,6 @@ import { color, font, space } from "../tokens.stylex.ts";
 
 const wide = "@media (min-width: 900px)";
 const stageWide = "@media (min-width: 1120px)";
-const motion = "@media (prefers-reduced-motion: no-preference)";
 
 export const styles = stylex.create({
   hero: {
@@ -45,8 +44,6 @@ export const styles = stylex.create({
     fill: color.tomato,
     textDecorationLine: "line-through",
   },
-  moving: { display: { default: "none", [motion]: "inline" } },
-  still: { display: { default: "inline", [motion]: "none" } },
   voice: {
     position: "relative",
     display: "flex",
