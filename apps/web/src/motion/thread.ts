@@ -1,3 +1,5 @@
+import { rendered } from "./sections.ts";
+
 type Box = { l: number; t: number; r: number; b: number };
 type Pt = readonly [number, number];
 
@@ -244,7 +246,7 @@ export async function start() {
   const svg = $<SVGSVGElement>(".vt-thread-svg");
   if (!svg) return;
   splitTyped();
-  await document.fonts.ready.catch(() => {});
+  await Promise.all([document.fonts.ready.catch(() => {}), rendered]);
   let queued = false;
   const schedule = () => {
     if (queued) return;
