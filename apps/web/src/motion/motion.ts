@@ -20,6 +20,10 @@ export const motionOf = (locals: App.Locals): Motion => locals.motion ?? noMotio
 // on every section, so only those variants get split headlines.
 export const splitsHeadlines = ({ anim }: Motion): boolean => anim === "b" || anim === "c";
 
+// "/#faq" would reload the page without the switch, so prototype pages link within the page.
+export const sameDocument = (motion: Motion, href: string): string =>
+  (motion.anim || motion.micro) && href.startsWith("/#") ? href.slice(1) : href;
+
 export function motionHref(motion: Motion): string {
   const params = new URLSearchParams();
   if (motion.anim) params.set("anim", motion.anim);

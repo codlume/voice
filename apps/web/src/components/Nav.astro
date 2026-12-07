@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import { nav } from "../data/nav.ts";
 import { anchor } from "../data/sections.ts";
+import { motionHref, motionOf, sameDocument } from "../motion/motion.ts";
 import { menuMarker, styles } from "./Nav.styles.ts";
 import { ui } from "./ui.styles.ts";
 
@@ -12,11 +13,12 @@ interface Props {
 }
 
 const { isHome, downloadHref } = Astro.props;
+const motion = motionOf(Astro.locals);
 ---
 
 <header {...stylex.attrs(styles.header)} data-m-nav>
   <nav {...stylex.attrs(styles.box)} aria-label="Main">
-    <a href="/" {...stylex.attrs(styles.brand)} aria-label={nav.home} aria-current={isHome ? "page" : undefined}>
+    <a href={motionHref(motion)} {...stylex.attrs(styles.brand)} aria-label={nav.home} aria-current={isHome ? "page" : undefined}>
       <img src="/favicon.svg" alt="" width="30" height="30" {...stylex.attrs(styles.icon)} />
       <span {...stylex.attrs(styles.wordmark)}>Voice</span>
     </a>
@@ -24,14 +26,14 @@ const { isHome, downloadHref } = Astro.props;
       {
         nav.links.map((link) => (
           <li>
-            <a href={anchor(link.section)} {...stylex.attrs(styles.link)} data-m-link>
+            <a href={sameDocument(motion, anchor(link.section))} {...stylex.attrs(styles.link)} data-m-link>
               {link.label}
             </a>
           </li>
         ))
       }
     </ul>
-    <a href={downloadHref} {...stylex.attrs(ui.button, ui.buttonCompact, styles.cta)} data-m-cta>{nav.cta}</a>
+    <a href={sameDocument(motion, downloadHref)} {...stylex.attrs(ui.button, ui.buttonCompact, styles.cta)} data-m-cta>{nav.cta}</a>
     <details {...stylex.attrs(styles.menu, menuMarker)} data-m-menu>
       <summary {...stylex.attrs(styles.menuButton)}>
         <span {...stylex.attrs(styles.menuIcon)} aria-hidden="true">
@@ -44,7 +46,7 @@ const { isHome, downloadHref } = Astro.props;
         {
           nav.links.map((link) => (
             <li>
-              <a href={anchor(link.section)} {...stylex.attrs(styles.menuLink)}>
+              <a href={sameDocument(motion, anchor(link.section))} {...stylex.attrs(styles.menuLink)}>
                 {link.label}
               </a>
             </li>

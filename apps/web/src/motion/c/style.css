@@ -66,6 +66,7 @@
       animation-range: 0 85vh;
     }
     html[data-anim="c"] #hero-title [data-m-word] {
+      --c-spread: clamp(28px, 8vw, 120px);
       animation-name: c-hero-word;
       animation-range: 0 60vh;
     }
@@ -338,7 +339,7 @@
     }
     @keyframes c-hero-word {
       to {
-        translate: calc((var(--m-w) - 1.5) * 120px) calc(-24px - var(--m-w) * 34px);
+        translate: calc((var(--m-w) - 1.5) * var(--c-spread)) calc(-24px - var(--m-w) * 34px);
         rotate: calc((var(--m-w) - 1.5) * 5deg);
         opacity: 0;
       }

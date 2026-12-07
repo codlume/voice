@@ -2,8 +2,11 @@
 import * as stylex from "@stylexjs/stylex";
 
 import { footer } from "../data/footer.ts";
+import { motionOf, sameDocument } from "../motion/motion.ts";
 import { styles } from "./Footer.styles.ts";
 import { ui } from "./ui.styles.ts";
+
+const motion = motionOf(Astro.locals);
 ---
 
 <footer {...stylex.attrs(styles.footer)} data-m-section="footer">
@@ -18,7 +21,7 @@ import { ui } from "./ui.styles.ts";
               <ul {...stylex.attrs(styles.list)}>
                 {column.links.map((link) => (
                   <li>
-                    <a href={link.href} {...stylex.attrs(styles.link)}>
+                    <a href={sameDocument(motion, link.href)} {...stylex.attrs(styles.link)}>
                       {link.label}
                     </a>
                   </li>

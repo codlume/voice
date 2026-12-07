@@ -451,8 +451,8 @@
       animation-range:
         contain calc(var(--n) * 25% + var(--l) * 1.2%) contain
           calc(var(--n) * 25% + 4.5% + var(--l) * 1.2%),
-        contain calc(var(--n) * 25% + 22% + var(--l) * 0.8%) contain
-          calc(var(--n) * 25% + 24.8% + var(--l) * 0.8%);
+        contain calc(var(--n) * 25% + 23% + var(--l) * 0.6%) contain
+          calc(var(--n) * 25% + 25% + var(--l) * 0.6%);
     }
 
     [data-anim="a"] .ha-label,
@@ -460,33 +460,33 @@
       animation-name: ha-fade-in, ha-fade-out;
       animation-fill-mode: backwards, forwards;
       animation-range:
-        contain calc(var(--n) * 25% + 0.5%) contain calc(var(--n) * 25% + 5%),
-        contain calc(var(--n) * 25% + 21.5%) contain calc(var(--n) * 25% + 24.5%);
+        contain calc(var(--n) * 25% + 0.5%) contain calc(var(--n) * 25% + 4%),
+        contain calc(var(--n) * 25% + 23.5%) contain calc(var(--n) * 25% + 25%);
     }
 
     [data-anim="a"] .ha-copy {
       animation-range:
-        contain calc(var(--n) * 25% + 2%) contain calc(var(--n) * 25% + 7%),
-        contain calc(var(--n) * 25% + 21%) contain calc(var(--n) * 25% + 24%);
+        contain calc(var(--n) * 25% + 1%) contain calc(var(--n) * 25% + 5%),
+        contain calc(var(--n) * 25% + 23%) contain calc(var(--n) * 25% + 25%);
     }
 
     /* Chapter one rises in while the band slides up; the last chapter never leaves. */
     [data-anim="a"] .ha-ch:first-child .ha-line-in {
       animation-range:
         entry calc(50% + var(--l) * 6%) entry calc(88% + var(--l) * 6%),
-        contain calc(22% + var(--l) * 0.8%) contain calc(24.8% + var(--l) * 0.8%);
+        contain calc(23% + var(--l) * 0.6%) contain calc(25% + var(--l) * 0.6%);
     }
 
     [data-anim="a"] .ha-ch:first-child .ha-label {
       animation-range:
         entry 45% entry 85%,
-        contain 21.5% contain 24.5%;
+        contain 23.5% contain 25%;
     }
 
     [data-anim="a"] .ha-ch:first-child .ha-copy {
       animation-range:
         entry 60% entry 100%,
-        contain 21% contain 24%;
+        contain 23% contain 25%;
     }
 
     [data-anim="a"] .ha-ch:last-child :is(.ha-line-in, .ha-label, .ha-copy) {
