@@ -22,6 +22,7 @@ import { idle } from "./session.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import { createStore, toSnapshot } from "./store.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 export const API_URL = "https://api-nightly.voice.codlume.com";
 export const USER = {
@@ -220,7 +221,7 @@ export function harness(
       version: "0.0.1",
       installedChannel: "nightly",
       channel: "nightly",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },

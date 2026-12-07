@@ -25,6 +25,8 @@ export const mainApp = {
   appRestarting: "O Voice está reiniciando.",
   appClosing: "O Voice está fechando.",
   microphonesReconnecting: "Os microfones ficam indisponíveis enquanto o Voice se reconecta.",
+  microphonesListFailed:
+    "Não foi possível listar os microfones. Abra o Voice de novo para tentar novamente.",
   settingSaveFailed: "Não foi possível salvar este ajuste. Tente novamente.",
   modelUninstallLoadingAsr: "Aguarde o modelo de fala terminar de carregar.",
   modelUninstallLoadingCleanup: "Aguarde o modelo de limpeza terminar de carregar.",
@@ -35,9 +37,12 @@ export const mainApp = {
   updatesDisabledDevelopment: "As atualizações ficam desativadas em versões de desenvolvimento.",
   updatesUnavailable: "As atualizações não estão disponíveis nesta versão.",
   asrLoadFailed: "Falha ao carregar o modelo de fala",
+  cleanupLoadFailed: "Falha ao carregar o modelo de limpeza",
   sessionAsrMissing: "Configure o modelo de fala no Voice primeiro",
   sessionAsrDownloading: "O modelo de fala ainda está sendo baixado",
   sessionHelperStopped: "O auxiliar do Voice parou",
   sessionHelperTimeout: "O auxiliar do Voice não respondeu",
   sessionTranscribeGaveUp: "A transcrição não terminou",
+  sessionMicrophoneFailed: "Não foi possível usar o microfone",
+  sessionCaptureFailed: "Não foi possível iniciar o ditado",
 } as const satisfies Messages<typeof source>;

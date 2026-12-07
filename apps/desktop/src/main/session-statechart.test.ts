@@ -235,7 +235,6 @@ function randomEvent(
         type,
         id,
         reason: pick(["permission", "device", "busy", "unknown"] as const),
-        message: "failed",
       };
     case "transcript":
       return {
@@ -248,7 +247,7 @@ function randomEvent(
         copyToClipboard: next() < 0.5,
       };
     case "transcriptFailed":
-      return { type, id, message: "failed" };
+      return { type, id, reason: pick(["asrUnavailable", "unknown"] as const) };
     case "cleaned":
       return { type, id, text: pick(["", "hello world"]) };
     case "insertResult": {

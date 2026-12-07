@@ -7,6 +7,7 @@ import { noMeetingFocus } from "./meeting-focus.ts";
 import { idle } from "./session.ts";
 import { createStore, pillSnapshot, type AppState } from "./store.ts";
 import { idleRun } from "./transform-run.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const ada = {
   id: "user-1",
@@ -17,7 +18,7 @@ const ada = {
 };
 
 const accessWhenGated: [AccountState, Access][] = [
-  [{ kind: "unavailable", reason: "No account service" }, "open"],
+  [{ kind: "unavailable", reason: fixtureText("No account service") }, "open"],
   [{ kind: "restoring" }, "open"],
   [{ kind: "signedIn", ...ada }, "open"],
   [{ kind: "signedIn", ...ada, deletion: { kind: "confirming" } }, "open"],
@@ -26,8 +27,11 @@ const accessWhenGated: [AccountState, Access][] = [
   [{ kind: "signedOut" }, "locked"],
   [{ kind: "signingIn", purpose: "signIn", phase: "browser" }, "locked"],
   [{ kind: "signingIn", purpose: "signIn", phase: "finishing" }, "locked"],
-  [{ kind: "error", reason: "sessionEnded", message: "Your session ended." }, "locked"],
-  [{ kind: "error", reason: "offline", message: "You're offline." }, "locked"],
+  [
+    { kind: "error", reason: "sessionEnded", message: fixtureText("Your session ended.") },
+    "locked",
+  ],
+  [{ kind: "error", reason: "offline", message: fixtureText("You're offline.") }, "locked"],
 ];
 
 describe("accessFor", () => {
@@ -93,7 +97,7 @@ function appState(access: Access): AppState {
       version: "0.0.1",
       installedChannel: "stable",
       channel: "stable",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     microphones: { kind: "loading" },
     microphoneTest: { kind: "off" },

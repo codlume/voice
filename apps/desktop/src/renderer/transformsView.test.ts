@@ -22,6 +22,7 @@ import {
   shortcutsHint,
   TRANSFORM_MODEL_SIZE,
 } from "./transformsView.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const bullets: Transform = {
   id: "synthetic-bullets" as TransformId,
@@ -67,7 +68,9 @@ describe("the switch", () => {
       linksToModels: true,
     });
     expect(modelLine(true, { state: "missing" }, undefined).linksToModels).toBe(true);
-    expect(modelLine(true, { state: "failed", message: "x" }, undefined).linksToModels).toBe(true);
+    expect(
+      modelLine(true, { state: "failed", message: fixtureText("x") }, undefined).linksToModels,
+    ).toBe(true);
     expect(modelLine(true, { state: "installed" }, undefined).linksToModels).toBe(false);
     expect(modelLine(false, { state: "downloading" }, undefined).linksToModels).toBe(false);
   });

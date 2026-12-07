@@ -527,12 +527,8 @@ export function createDictation(options: DictationOptions): Dictation {
         options.onLevel(event.level);
         return;
       case "capture.failed":
-        dispatch({
-          type: "captureFailed",
-          id: event.id,
-          reason: event.reason,
-          message: event.message,
-        });
+        log(`helper capture failed: ${event.reason} (${event.message})`);
+        dispatch({ type: "captureFailed", id: event.id, reason: event.reason });
         // Main polls permissions only while the Voice window shows, so the tray learns here.
         if (event.reason === "permission") send({ type: "permissions.check" });
         return;
@@ -577,7 +573,8 @@ export function createDictation(options: DictationOptions): Dictation {
         return;
       }
       case "transcript.failed":
-        dispatch({ type: "transcriptFailed", id: event.id, message: event.message });
+        log(`helper transcript failed: ${event.reason} (${event.message})`);
+        dispatch({ type: "transcriptFailed", id: event.id, reason: event.reason });
         return;
       case "insert.result": {
         const session = store.state.session;
@@ -627,9 +624,10 @@ export function createDictation(options: DictationOptions): Dictation {
         }));
         return;
       case "microphones.unavailable":
+        log(`helper microphones unavailable (${event.message})`);
         store.update((s) => ({
           ...s,
-          microphones: { kind: "unavailable", message: event.message },
+          microphones: { kind: "unavailable", message: uiText("microphonesListFailed") },
         }));
         return;
       case "permissions":
@@ -664,13 +662,14 @@ export function createDictation(options: DictationOptions): Dictation {
             }));
           }, ASR_PREPARING_AFTER_MS);
         }
+        if (event.state === "failed") log(`helper speech model failed (${event.message})`);
         store.update((s) => ({
           ...s,
           models: {
             ...s.models,
             asr:
               event.state === "failed"
-                ? { state: "failed", message: event.message ?? uiText("asrLoadFailed") }
+                ? { state: "failed", message: uiText("asrLoadFailed") }
                 : { state: event.state },
           },
         }));

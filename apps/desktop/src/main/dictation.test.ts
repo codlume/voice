@@ -64,6 +64,7 @@ import { idleRun } from "./transform-run.ts";
 import type { TransformRequest, TransformResult } from "./transform-model.ts";
 import { createStore, pillSnapshot, toSnapshot } from "./store.ts";
 import { createStartGuard } from "./access.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const detectLanguage = vi.hoisted(() => vi.fn<(text: string) => Language | undefined>());
 vi.mock("@voice/cleanup/detect", () => ({ detectLanguage }));
@@ -120,7 +121,7 @@ function harness(opts: Options = {}) {
       version: "0.0.1",
       installedChannel: "stable",
       channel: "stable",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     session: idle,
     transform: idleRun,
@@ -451,6 +452,23 @@ describe("createDictation", () => {
     expect(h.store.state.session).toMatchObject({ phase: "transcribing", id });
   });
 
+  test("a capture failure reads in the app's words and keeps the helper's text in the log", () => {
+    const h = harness();
+    h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
+    const id = h.commands.find((c) => c.type === "capture.start")?.id ?? "";
+    h.dictation.onHelperEvent({
+      type: "capture.failed",
+      id,
+      reason: "device",
+      message: "CoreAudio failed (-10851)",
+    });
+    expect(h.store.state.session).toMatchObject({
+      phase: "done",
+      outcome: { kind: "failed", message: "Could not use the microphone" },
+    });
+    expect(h.logs).toContain("helper capture failed: device (CoreAudio failed (-10851))");
+  });
+
   test("a refused microphone asks the helper to report permissions again, and nothing else does", () => {
     const h = harness();
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
@@ -588,7 +606,11 @@ describe("createDictation", () => {
       defaultUid: "usb",
     });
     h.dictation.onHelperEvent({ type: "microphones.unavailable", message: "Disconnected" });
-    expect(h.store.state.microphones).toEqual({ kind: "unavailable", message: "Disconnected" });
+    expect(h.store.state.microphones).toEqual({
+      kind: "unavailable",
+      message: "Could not list microphones. Reopen Voice to try again.",
+    });
+    expect(h.logs).toContain("helper microphones unavailable (Disconnected)");
     expect(h.commands).toEqual([]);
   });
 
@@ -959,7 +981,12 @@ describe("createDictation", () => {
     });
     vi.advanceTimersByTime(800);
     h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({ type: "transcript.failed", id, message: "decoder broke" });
+    h.dictation.onHelperEvent({
+      type: "transcript.failed",
+      id,
+      reason: "unknown",
+      message: "decoder broke",
+    });
     expect(h.reports).toHaveLength(1);
     expect(h.reports[0]).toMatchObject({ capture: { language: "pl", timings: { startMs: 25 } } });
     expect(h.reports[0]?.outcome.kind).toBe("failed");
@@ -1012,7 +1039,12 @@ describe("createDictation", () => {
     await dictate(h, "");
     release(h, 100);
     const failed = release(h, 800);
-    h.dictation.onHelperEvent({ type: "transcript.failed", id: failed, message: "decoder broke" });
+    h.dictation.onHelperEvent({
+      type: "transcript.failed",
+      id: failed,
+      reason: "unknown",
+      message: "decoder broke",
+    });
     const superseded = release(h, 800);
     h.dictation.dispatch({ type: "helperExited" });
     h.dictation.onHelperEvent(transcriptEvent(superseded, "late words", null));
@@ -1112,7 +1144,12 @@ describe("createDictation", () => {
     });
     vi.advanceTimersByTime(800);
     h.dictation.onHelperEvent({ type: "hotkey", action: "up", uptimeMs: null });
-    h.dictation.onHelperEvent({ type: "transcript.failed", id: first, message: "decoder broke" });
+    h.dictation.onHelperEvent({
+      type: "transcript.failed",
+      id: first,
+      reason: "unknown",
+      message: "decoder broke",
+    });
     vi.advanceTimersByTime(IDLE_AFTER_OTHER_MS);
     h.store.update((s) => ({ ...s, models: { ...s.models, asr: { state: "missing" } } }));
     h.dictation.onHelperEvent({ type: "hotkey", action: "down", uptimeMs: null });
@@ -2192,7 +2229,11 @@ describe("createDictation", () => {
       accessibility: "granted",
       systemAudio: "unavailable",
     });
-    expect(h.store.state.models.asr).toEqual({ state: "failed", message: "corrupt" });
+    expect(h.store.state.models.asr).toEqual({
+      state: "failed",
+      message: "Speech model failed to load",
+    });
+    expect(h.logs).toContain("helper speech model failed (corrupt)");
   });
 
   test("a speech model load says it is preparing only once it runs past 2 s", () => {

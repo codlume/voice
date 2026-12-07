@@ -56,7 +56,6 @@ const anyEvent: fc.Arbitrary<SessionEvent> = fc.oneof(
       type: fc.constant("captureFailed"),
       id: sessionId,
       reason: fc.constantFrom("permission", "device"),
-      message: fc.constant("mic failed"),
     }),
   },
   { weight: 1, arbitrary: fc.record({ type: fc.constant("captureStopped"), id: sessionId }) },
@@ -77,7 +76,7 @@ const anyEvent: fc.Arbitrary<SessionEvent> = fc.oneof(
     arbitrary: fc.record({
       type: fc.constant("transcriptFailed"),
       id: sessionId,
-      message: fc.constant("asr failed"),
+      reason: fc.constantFrom("asrUnavailable", "unknown"),
     }),
   },
   {

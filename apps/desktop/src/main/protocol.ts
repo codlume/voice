@@ -174,11 +174,13 @@ const validEntries = <S extends Schema.Top>(entry: S) =>
   );
 const captureFailure = Schema.Literals(["permission", "device", "busy", "unknown"]);
 export type CaptureFailure = typeof captureFailure.Type;
-// A failed capture must still end the session, so a missing or newer reason reads as unknown.
-const captureFailureOrUnknown = captureFailure.pipe(
-  Schema.catchDecoding(() => Effect.succeedSome("unknown" as const)),
-  Schema.withDecodingDefaultType(Effect.succeed("unknown" as const)),
-);
+const transcriptFailure = Schema.Literals(["asrUnavailable", "unknown"]);
+export type TranscriptFailure = typeof transcriptFailure.Type;
+const orUnknown = <S extends Schema.Codec<string, string>>(reason: S) =>
+  reason.pipe(
+    Schema.catchDecoding(() => Effect.succeedSome("unknown" as const)),
+    Schema.withDecodingDefaultType(Effect.succeed("unknown" as const)),
+  );
 
 const level = Schema.Finite.pipe(
   Schema.decode({
@@ -240,7 +242,7 @@ const HelperEventSchema = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("capture.failed"),
     id: Schema.String,
-    reason: captureFailureOrUnknown,
+    reason: orUnknown(captureFailure),
     message: Schema.String,
   }),
   Schema.Struct({ type: Schema.Literal("capture.cancelled"), id: Schema.String }),
@@ -274,6 +276,7 @@ const HelperEventSchema = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("transcript.failed"),
     id: Schema.String,
+    reason: orUnknown(transcriptFailure),
     message: Schema.String,
   }),
   Schema.Struct({

@@ -8,6 +8,7 @@ import { idle } from "./session.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import { createStore } from "./store.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const usb = { uid: "usb", name: "USB Microphone" };
 
@@ -17,7 +18,7 @@ function harness() {
       version: "0.0.1",
       installedChannel: "stable",
       channel: "stable",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     session: idle,
     transform: idleRun,

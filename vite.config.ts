@@ -42,6 +42,12 @@ const unadoptedTypeAwareRules = [
   "typescript/unbound-method",
 ];
 
+const floatingPromises = {
+  allowForKnownSafeCalls: [
+    { from: "package", package: "node:test", name: ["describe", "it", "suite", "test"] },
+  ],
+};
+
 export default defineConfig({
   test: {
     environment: "node",
@@ -67,14 +73,7 @@ export default defineConfig({
       "eslint/no-await-in-loop": "off",
       ...Object.fromEntries(unadoptedTypeAwareRules.map((rule) => [rule, "off"])),
       "typescript/await-thenable": "error",
-      "typescript/no-floating-promises": [
-        "error",
-        {
-          allowForKnownSafeCalls: [
-            { from: "package", package: "node:test", name: ["describe", "it", "suite", "test"] },
-          ],
-        },
-      ],
+      "typescript/no-floating-promises": ["error", floatingPromises],
       "typescript/no-misused-promises": "error",
     },
     options: {
@@ -82,6 +81,22 @@ export default defineConfig({
       typeAware: true,
     },
     overrides: [
+      {
+        files: ["apps/desktop/src/renderer/**", "apps/desktop/src/main/index.ts"],
+        rules: {
+          "typescript/no-floating-promises": [
+            "error",
+            {
+              ...floatingPromises,
+              ignoreVoid: false,
+              // The path is relative to the desktop package.
+              allowForKnownSafePromises: [
+                { from: "file", name: "Handled", path: "src/shared/handled.ts" },
+              ],
+            },
+          ],
+        },
+      },
       {
         files: ["apps/desktop/src/**"],
         rules: {

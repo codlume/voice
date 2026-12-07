@@ -11,6 +11,7 @@ import {
   smoothLevel,
   ticks,
 } from "./pillView.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const done = (outcome: Outcome) => pillView({ kind: "done", outcome }, "en");
 const transformDone = (outcome: TransformOutcome) =>
@@ -67,7 +68,7 @@ describe("pillView", () => {
     [kept("failed", false), "Not inserted. Copy it from Voice"],
     [kept("unconfirmed", false), "Not confirmed. Check the app"],
     [
-      { kind: "failed", message: "Set up the speech model in Voice first" },
+      { kind: "failed", message: fixtureText("Set up the speech model in Voice first") },
       "Set up the speech model in Voice first",
     ],
   ])("%j reads %s", (outcome, text) => {
@@ -140,7 +141,7 @@ describe("pillView for transforms", () => {
     [{ kind: "modelUnavailable", state: "failed" }, "Transform model failed. See Models"],
     [{ kind: "cancelled" }, "Cancelled. Text unchanged"],
     [
-      { kind: "failed", message: "The transform took too long. Text unchanged" },
+      { kind: "failed", message: fixtureText("The transform took too long. Text unchanged") },
       "The transform took too long. Text unchanged",
     ],
   ];

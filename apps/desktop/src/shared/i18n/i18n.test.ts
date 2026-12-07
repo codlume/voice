@@ -7,6 +7,7 @@ import {
   type MessageKey,
   type Messages,
   type PluralMessage,
+  type UiText,
 } from "./catalog.ts";
 import type { flowBar as englishFlowBar } from "./en/flowBar.ts";
 import { dateFormat, relativeDay } from "./format.ts";
@@ -20,6 +21,9 @@ const partial = { wordCount: { one: "{count} słowo", other: "{count} słowa" } 
 const extra = { ...polishFlowBar, flowBarNoSuchKey: "Brak" } satisfies Messages<
   typeof englishFlowBar
 >;
+
+// @ts-expect-error text that did not come from the catalog is not UiText
+const raw = "audio device configuration changed" satisfies UiText;
 
 describe("preferredLanguage", () => {
   test("takes the first system language on the list, by its language alone", () => {
@@ -100,6 +104,7 @@ describe("messages", () => {
     expect(t("en", "wordCount")).toBe("{count} words");
     expect(partial.wordCount.other).toBe("{count} słowa");
     expect(extra.flowBarNoSuchKey).toBe("Brak");
+    expect(raw).toBe("audio device configuration changed");
   });
 });
 
