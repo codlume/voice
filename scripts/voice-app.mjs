@@ -246,10 +246,6 @@ export function start(command, args, options) {
 
 const heldKeys = new Set();
 
-// A synthetic key left down keeps a hold-mode session recording with nobody dictating. The key
-// comes up when the caller releases it, and when the script is signalled or exits, so a throw
-// between the press and the release cannot strand it. `fnpost` is the binary to run; tests pass a
-// stand-in so nothing posts a real key.
 export function holdKey(fnpost, key) {
   if (!cleansUpOnExit) cleanUpOnExit();
   execFileSync(fnpost, [key, "down"], { stdio: "ignore" });
@@ -484,7 +480,6 @@ function cleanUpOnExit() {
   let shuttingDown = false;
   for (const signal of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
     process.prependListener(signal, () => {
-      // Before the script's own teardown, which can take seconds while the key would stay down.
       releaseHeldKeys();
       const scriptHandlesSignal = process.listenerCount(signal) > 1;
       if (shuttingDown || scriptHandlesSignal) return;

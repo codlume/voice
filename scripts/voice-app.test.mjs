@@ -423,7 +423,6 @@ test("only holdKey() in voice-app.mjs posts a key-down with fnpost", () => {
   );
 });
 
-// A script that holds a key through a stand-in fnpost, which logs its arguments and posts nothing.
 function scriptHoldingKey(t, afterPress) {
   const dir = mkdtempSync(join(tmpdir(), "voice-key-test-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
