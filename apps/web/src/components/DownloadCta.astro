@@ -14,7 +14,7 @@ const meta = stylex.attrs(ui.meta, onDark && ui.metaOnDark);
 ---
 
 <div {...stylex.attrs(ui.cta)}>
-  <a href={link.href} {...stylex.attrs(ui.button)}>{download.label}</a>
+  <a href={link.href} {...stylex.attrs(ui.button)} data-m-cta>{download.label}</a>
   <div>
     <p {...meta}>{link.meta}</p>
     <p {...meta}>{download.note}</p>

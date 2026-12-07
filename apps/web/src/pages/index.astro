@@ -11,6 +11,7 @@ import Targets from "../components/Targets.astro";
 import { downloadLink } from "../data/download.ts";
 import { hero } from "../data/hero.ts";
 import Page from "../layouts/Page.astro";
+import Thread from "../motion/Thread.astro";
 import { loadRelease } from "../release.ts";
 
 const download = downloadLink(await loadRelease());
@@ -28,4 +29,5 @@ const download = downloadLink(await loadRelease());
     <Faq />
     <Closing link={download} />
   </main>
+  <Thread />
 </Page>

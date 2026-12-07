@@ -1,0 +1,17 @@
+---
+import "./thread.css";
+---
+
+<div class="vt-thread" aria-hidden="true">
+  <div class="vt-thread-clip">
+    <div class="vt-thread-ink">
+      <svg class="vt-thread-svg" xmlns="http://www.w3.org/2000/svg" width="0" height="0"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { start } from "./thread.ts";
+
+  void start();
+</script>

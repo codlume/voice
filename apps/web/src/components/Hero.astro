@@ -21,16 +21,16 @@ const path = "M0 150C90 150 130 40 230 46S360 150 460 128S530 100 560 100";
 const copyLength = 640;
 ---
 
-<section {...stylex.attrs(styles.hero)} aria-labelledby="hero-title">
+<section {...stylex.attrs(styles.hero)} aria-labelledby="hero-title" data-m-section="hero">
   <div {...stylex.attrs(ui.container, ui.narrow, ui.center)}>
-    <p {...stylex.attrs(ui.eyebrow)}>{hero.eyebrow}</p>
-    <h1 id="hero-title" {...stylex.attrs(ui.display)}><Headline headline={hero.title} /></h1>
-    <p {...stylex.attrs(ui.lede, ui.ledeCentered)}>{hero.lede}</p>
+    <p {...stylex.attrs(ui.eyebrow)} data-m-eyebrow>{hero.eyebrow}</p>
+    <h1 id="hero-title" {...stylex.attrs(ui.display)} data-m-title><Headline headline={hero.title} /></h1>
+    <p {...stylex.attrs(ui.lede, ui.ledeCentered)} data-m-lede>{hero.lede}</p>
     <DownloadCta link={download} />
   </div>
 
-  <div {...stylex.attrs(ui.container, styles.stage)} role="img" aria-label={demo.label}>
-    <svg {...stylex.attrs(styles.speech)} viewBox="0 0 560 200" aria-hidden="true">
+  <div {...stylex.attrs(ui.container, styles.stage)} role="img" aria-label={demo.label} data-m-stage>
+    <svg {...stylex.attrs(styles.speech)} viewBox="0 0 560 200" aria-hidden="true" data-m-wave>
       <defs>
         <path id="hero-speech-path" d={path} />
         <linearGradient id="hero-speech-fade">
@@ -47,7 +47,7 @@ const copyLength = 640;
           <textPath href="#hero-speech-path" startOffset="0">
             <tspan textLength={copyLength} lengthAdjust="spacing">
               {demo.spoken.map((word) => (
-                <tspan {...stylex.attrs(word.filler && styles.filler)}>{`${word.text} `}</tspan>
+                <tspan {...stylex.attrs(word.filler && styles.filler)} data-m-spoken={word.filler ? "filler" : "word"}>{`${word.text} `}</tspan>
               ))}
             </tspan>
           </textPath>
@@ -55,7 +55,7 @@ const copyLength = 640;
       </g>
     </svg>
 
-    <div {...stylex.attrs(styles.voice)} aria-hidden="true">
+    <div {...stylex.attrs(styles.voice)} aria-hidden="true" data-m-voice>
       <span {...stylex.attrs(styles.key)}>
         <Keycap label={demo.key} held />
         <span {...stylex.attrs(styles.keyHint)}>{demo.keyHint}</span>
@@ -63,7 +63,7 @@ const copyLength = 640;
       <FlowBar label={demo.listening} state="listening" large live />
     </div>
 
-    <div {...stylex.attrs(styles.app)} aria-hidden="true">
+    <div {...stylex.attrs(styles.app)} aria-hidden="true" data-m-app>
       <div {...stylex.attrs(mock.window)}>
         <div {...stylex.attrs(mock.windowBar)}>
           <span {...stylex.attrs(mock.light)}></span>
@@ -73,7 +73,7 @@ const copyLength = 640;
         </div>
         <div {...stylex.attrs(mock.windowBody)}>
           <span {...stylex.attrs(mock.field)}>{demo.to}</span>
-          <p {...stylex.attrs(mock.typed)}>{demo.typed}<span {...stylex.attrs(mock.caret)}></span></p>
+          <p {...stylex.attrs(mock.typed)} data-m-typed>{demo.typed}<span {...stylex.attrs(mock.caret)}></span></p>
         </div>
       </div>
     </div>

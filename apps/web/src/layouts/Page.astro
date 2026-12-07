@@ -6,6 +6,7 @@ import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
 import { nav } from "../data/nav.ts";
 import { anchor, section } from "../data/sections.ts";
+import Micro from "../motion/Micro.astro";
 import { styles } from "../styles.ts";
 
 interface Props {
@@ -53,5 +54,6 @@ const image = new URL("/favicon.png", canonical).href;
     <Nav isHome={path === "/"} downloadHref={downloadHref} />
     <slot />
     <Footer />
+    <Micro />
   </body>
 </html>

@@ -6,6 +6,18 @@ interface Props {
 }
 
 const { headline } = Astro.props;
+let index = 0;
+const segments = headline.map((segment) => ({
+  italic: segment.italic,
+  parts: segment.text
+    .split(/(\s+)/)
+    .map((text) => (/^\s*$/.test(text) ? { text } : { text, style: `--m-w: ${index++}` })),
+}));
 ---
 
-{headline.map((segment) => (segment.italic ? <em>{segment.text}</em> : segment.text))}
+{
+  segments.map(({ italic, parts }) => {
+    const words = parts.map((part) => (part.style ? <span data-m-word style={part.style}>{part.text}</span> : part.text));
+    return italic ? <em>{words}</em> : words;
+  })
+}

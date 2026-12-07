@@ -1,0 +1,278 @@
+.vt-thread {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body {
+      position: relative;
+    }
+
+    #hero-speech-path,
+    [data-m-wave] use,
+    [data-m-wave] text,
+    [data-m-spoken],
+    .vt-tw::before {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75vh;
+    }
+
+    [data-m-wave] use {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-name: vt-track;
+    }
+
+    [data-m-wave] text {
+      animation-name: vt-drift;
+    }
+
+    /* Safari cannot animate the path's d, so the words stay on the curve; they leave early and the
+       line flattens under them on its own. */
+    [data-m-spoken="word"] {
+      animation-name: vt-absorb;
+      animation-range: 0 36vh;
+    }
+
+    [data-m-spoken="filler"] {
+      animation-name: vt-lift;
+      animation-range: 0 32vh;
+    }
+
+    @supports (d: path("M0 0")) {
+      #hero-speech-path {
+        animation-name: vt-flatten;
+      }
+
+      [data-m-spoken="word"] {
+        animation-range: 0 75vh;
+      }
+    }
+
+    .vt-tw {
+      position: relative;
+      z-index: 0;
+    }
+
+    .vt-tw::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0.08em -0.14em 0;
+      border-radius: 4px;
+      background: #ffd2a6;
+      transform-origin: left center;
+      animation-name: vt-ink;
+      animation-range: calc(10vh + var(--vt-i) * 4.5vh) calc(17vh + var(--vt-i) * 4.5vh);
+    }
+
+    @keyframes vt-flatten {
+      to {
+        d: path("M0 100C90 100 130 100 230 100S360 100 460 100S530 100 560 100");
+      }
+    }
+
+    @keyframes vt-track {
+      to {
+        scale: 1 0.22;
+      }
+    }
+
+    @keyframes vt-drift {
+      to {
+        translate: 80px 0;
+      }
+    }
+
+    @keyframes vt-absorb {
+      50% {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes vt-lift {
+      to {
+        opacity: 0;
+        baseline-shift: 40px;
+      }
+    }
+
+    @keyframes vt-ink {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+
+    .vt-thread {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow: clip;
+      pointer-events: none;
+    }
+
+    .vt-thread-clip,
+    .vt-thread-ink {
+      height: 100%;
+      will-change: translate;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+
+    .vt-thread-clip {
+      overflow: clip;
+      mask-image: linear-gradient(to top, transparent, #000 24vh);
+      animation-name: vt-wipe;
+    }
+
+    .vt-thread-ink {
+      animation-name: vt-counter-wipe;
+    }
+
+    @keyframes vt-wipe {
+      from {
+        translate: 0 calc(-100% + 60vh);
+      }
+      to {
+        translate: 0 -40vh;
+      }
+    }
+
+    @keyframes vt-counter-wipe {
+      from {
+        translate: 0 calc(100% - 60vh);
+      }
+      to {
+        translate: 0 40vh;
+      }
+    }
+
+    .vt-thread-svg {
+      display: block;
+      overflow: visible;
+    }
+
+    .vt-thread use {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .vt-paper .vt-halo {
+      stroke: #e7e1d6;
+      stroke-width: 7px;
+    }
+
+    .vt-paper .vt-line {
+      stroke: #1f1d1a;
+      stroke-width: 1.6px;
+    }
+
+    .vt-dark .vt-halo {
+      stroke: rgb(246 243 238 / 0.1);
+      stroke-width: 7px;
+    }
+
+    .vt-dark .vt-line {
+      stroke: #f6f3ee;
+      stroke-width: 1.6px;
+    }
+
+    [data-m-section]:not([data-m-section="hero"]) [data-m-title] {
+      view-timeline: --vt-title block;
+    }
+
+    [data-m-section]:not([data-m-section="hero"]) [data-m-word] {
+      display: inline-block;
+      transform-origin: 50% 60%;
+      animation: vt-condense linear both;
+      animation-timeline: --vt-title;
+      animation-range: entry calc(var(--m-w) * 4%) cover calc(42% + var(--m-w) * 1.5%);
+    }
+
+    @keyframes vt-condense {
+      from {
+        opacity: 0.18;
+        translate: calc(cos(var(--m-w) * 1.3) * 0.12em) calc(sin(var(--m-w) * 1.3) * 0.42em);
+        rotate: calc(cos(var(--m-w) * 1.3) * -9deg);
+        scale: 1.16 0.7;
+      }
+      55% {
+        opacity: 0.85;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+
+    :where([data-m-section]:not([data-m-section="hero"])) [data-m-flowbar] {
+      view-timeline: --vt-pill block;
+    }
+
+    :where([data-m-section]:not([data-m-section="hero"]))
+      [data-m-flowbar]
+      > span:first-child
+      > span {
+      animation: vt-breathe linear both;
+      animation-timeline: --vt-pill;
+      animation-range: cover calc(12% + var(--vt-k, 0) * 3.5%) cover
+        calc(58% + var(--vt-k, 0) * 3.5%);
+    }
+
+    [data-m-flowbar] > span:first-child > span:nth-child(2) {
+      --vt-k: 1;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(3) {
+      --vt-k: 2;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(4) {
+      --vt-k: 3;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(5) {
+      --vt-k: 4;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(6) {
+      --vt-k: 5;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(7) {
+      --vt-k: 6;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(8) {
+      --vt-k: 7;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(9) {
+      --vt-k: 8;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(10) {
+      --vt-k: 9;
+    }
+    [data-m-flowbar] > span:first-child > span:nth-child(11) {
+      --vt-k: 10;
+    }
+
+    @keyframes vt-breathe {
+      from {
+        scale: 1 0.25;
+      }
+      45% {
+        scale: 1 1.5;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}

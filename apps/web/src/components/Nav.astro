@@ -14,7 +14,7 @@ interface Props {
 const { isHome, downloadHref } = Astro.props;
 ---
 
-<header {...stylex.attrs(styles.header)}>
+<header {...stylex.attrs(styles.header)} data-m-nav>
   <nav {...stylex.attrs(styles.box)} aria-label="Main">
     <a href="/" {...stylex.attrs(styles.brand)} aria-label={nav.home} aria-current={isHome ? "page" : undefined}>
       <img src="/favicon.svg" alt="" width="30" height="30" {...stylex.attrs(styles.icon)} />
@@ -24,15 +24,15 @@ const { isHome, downloadHref } = Astro.props;
       {
         nav.links.map((link) => (
           <li>
-            <a href={anchor(link.section)} {...stylex.attrs(styles.link)}>
+            <a href={anchor(link.section)} {...stylex.attrs(styles.link)} data-m-link>
               {link.label}
             </a>
           </li>
         ))
       }
     </ul>
-    <a href={downloadHref} {...stylex.attrs(ui.button, ui.buttonCompact, styles.cta)}>{nav.cta}</a>
-    <details {...stylex.attrs(styles.menu, menuMarker)}>
+    <a href={downloadHref} {...stylex.attrs(ui.button, ui.buttonCompact, styles.cta)} data-m-cta>{nav.cta}</a>
+    <details {...stylex.attrs(styles.menu, menuMarker)} data-m-menu>
       <summary {...stylex.attrs(styles.menuButton)}>
         <span {...stylex.attrs(styles.menuIcon)} aria-hidden="true">
           <span {...stylex.attrs(styles.menuLine, styles.menuLineTop)}></span>
