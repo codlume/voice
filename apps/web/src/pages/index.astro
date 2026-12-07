@@ -11,14 +11,18 @@ import Targets from "../components/Targets.astro";
 import { downloadLink } from "../data/download.ts";
 import { hero } from "../data/hero.ts";
 import Page from "../layouts/Page.astro";
+import AfterHero from "../motion/AfterHero.astro";
+import { parseMotion } from "../motion/motion.ts";
 import { loadRelease } from "../release.ts";
 
+Astro.locals.motion = parseMotion(Astro.url.searchParams);
 const download = downloadLink(await loadRelease());
 ---
 
 <Page title={hero.pageTitle} description={hero.lede} path="/" downloadHref={download.href}>
   <main id="main">
     <Hero download={download} />
+    <AfterHero />
     <Targets />
     <Speed />
     <Steps />

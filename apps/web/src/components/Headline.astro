@@ -1,11 +1,30 @@
 ---
 import type { Headline } from "../data/headline.ts";
+import { motionOf } from "../motion/motion.ts";
 
 interface Props {
   headline: Headline;
 }
 
 const { headline } = Astro.props;
+// Animation prototypes stagger headlines word by word: an outer span per word to clip, an inner one to move.
+const split = motionOf(Astro.locals).anim !== null;
+let index = 0;
+const words = (text: string) =>
+  text
+    .split(/(\s+)/)
+    .map((part) =>
+      /^\s*$/.test(part) ? part : { text: part, style: `--m-w: ${index++}` },
+    );
 ---
 
-{headline.map((segment) => (segment.italic ? <em>{segment.text}</em> : segment.text))}
+{
+  split
+    ? headline.map((segment) => {
+        const parts = words(segment.text).map((part) =>
+          typeof part === "string" ? part : <span data-m-word style={part.style}><span data-m-word-inner>{part.text}</span></span>,
+        );
+        return segment.italic ? <em>{parts}</em> : parts;
+      })
+    : headline.map((segment) => (segment.italic ? <em>{segment.text}</em> : segment.text))
+}

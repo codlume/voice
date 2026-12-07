@@ -23,22 +23,22 @@ const demos = {
 } satisfies Record<FeatureDemo["kind"], unknown>;
 ---
 
-<section id={section.features} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="features-title">
+<section id={section.features} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="features-title" data-m-section="features">
   <div {...stylex.attrs(ui.container)}>
     <div {...stylex.attrs(ui.center)}>
-      <p {...stylex.attrs(ui.eyebrow)}>{features.eyebrow}</p>
-      <h2 id="features-title" {...stylex.attrs(ui.title)}><Headline headline={features.title} /></h2>
+      <p {...stylex.attrs(ui.eyebrow)} data-m-eyebrow>{features.eyebrow}</p>
+      <h2 id="features-title" {...stylex.attrs(ui.title)} data-m-title><Headline headline={features.title} /></h2>
     </div>
     <div {...stylex.attrs(styles.rows)}>
       {
         features.items.map((feature, index) => {
           const Demo = demos[feature.demo.kind];
           return (
-            <article id={feature.id} {...stylex.attrs(styles.row)} aria-labelledby={`${feature.id}-title`}>
-              <div {...stylex.attrs(styles.card, index % 2 === 1 && styles.cardEnd)} aria-hidden="true">
+            <article id={feature.id} {...stylex.attrs(styles.row)} aria-labelledby={`${feature.id}-title`} data-m-item style={`--m-i: ${index}`}>
+              <div {...stylex.attrs(styles.card, index % 2 === 1 && styles.cardEnd)} aria-hidden="true" data-m-media data-m-card>
                 <Demo demo={feature.demo} />
               </div>
-              <div {...stylex.attrs(styles.text)}>
+              <div {...stylex.attrs(styles.text)} data-m-copy>
                 <p {...stylex.attrs(styles.name)}>
                   {feature.name}
                   {feature.badge && <span {...stylex.attrs(styles.badge)}>{feature.badge}</span>}

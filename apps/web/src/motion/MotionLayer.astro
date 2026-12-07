@@ -1,0 +1,16 @@
+---
+import A from "./a/Layer.astro";
+import B from "./b/Layer.astro";
+import C from "./c/Layer.astro";
+import Micro from "./micro/Layer.astro";
+import { motionOf } from "./motion.ts";
+import Switcher from "./Switcher.astro";
+
+const { anim, micro } = motionOf(Astro.locals);
+---
+
+{anim === "a" && <A />}
+{anim === "b" && <B />}
+{anim === "c" && <C />}
+{micro && <Micro />}
+{(anim || micro) && <Switcher />}

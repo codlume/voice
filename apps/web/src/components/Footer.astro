@@ -6,7 +6,7 @@ import { styles } from "./Footer.styles.ts";
 import { ui } from "./ui.styles.ts";
 ---
 
-<footer {...stylex.attrs(styles.footer)}>
+<footer {...stylex.attrs(styles.footer)} data-m-section="footer">
   <div {...stylex.attrs(ui.container)}>
     <div {...stylex.attrs(styles.top)}>
       <p {...stylex.attrs(styles.tagline)}>{footer.tagline}</p>
@@ -29,7 +29,7 @@ import { ui } from "./ui.styles.ts";
         }
       </nav>
     </div>
-    <p {...stylex.attrs(styles.wordmark)} aria-hidden="true">{footer.wordmark}</p>
+    <p {...stylex.attrs(styles.wordmark)} aria-hidden="true" data-m-wordmark>{footer.wordmark}</p>
     <p {...stylex.attrs(styles.legal)}>{footer.legal}</p>
   </div>
 </footer>

@@ -8,18 +8,22 @@ import { styles } from "./Languages.styles.ts";
 import { ui } from "./ui.styles.ts";
 ---
 
-<section id={section.languages} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="languages-title">
+<section id={section.languages} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="languages-title" data-m-section="languages">
   <div {...stylex.attrs(ui.container, styles.layout)}>
     <div>
-      <p {...stylex.attrs(ui.eyebrow)}>{languages.eyebrow}</p>
-      <h2 id="languages-title" {...stylex.attrs(ui.title)}><Headline headline={languages.title} /></h2>
-      <p {...stylex.attrs(ui.lede)}>{languages.body}</p>
+      <p {...stylex.attrs(ui.eyebrow)} data-m-eyebrow>{languages.eyebrow}</p>
+      <h2 id="languages-title" {...stylex.attrs(ui.title)} data-m-title><Headline headline={languages.title} /></h2>
+      <p {...stylex.attrs(ui.lede)} data-m-lede>{languages.body}</p>
       <h3 {...stylex.attrs(styles.uiTitle)}>{languages.interface.title}</h3>
       <p {...stylex.attrs(styles.uiList)}>{new Intl.ListFormat("en", { type: "conjunction" }).format(languages.interface.items)}.</p>
     </div>
     <ul {...stylex.attrs(styles.chips)}>
-      <li {...stylex.attrs(ui.chip, styles.auto)}>{languages.autoDetect}</li>
-      {languages.dictation.map((language) => <li {...stylex.attrs(ui.chip)}>{language}</li>)}
+      <li {...stylex.attrs(ui.chip, styles.auto)} data-m-chip style="--m-i: 0">{languages.autoDetect}</li>
+      {languages.dictation.map((language, index) => (
+        <li {...stylex.attrs(ui.chip)} data-m-chip style={`--m-i: ${index + 1}`}>
+          {language}
+        </li>
+      ))}
     </ul>
   </div>
 </section>

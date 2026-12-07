@@ -6,6 +6,9 @@ import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
 import { nav } from "../data/nav.ts";
 import { anchor, section } from "../data/sections.ts";
+import { motionCss } from "../motion/css.ts";
+import MotionLayer from "../motion/MotionLayer.astro";
+import { motionOf } from "../motion/motion.ts";
 import { styles } from "../styles.ts";
 
 interface Props {
@@ -18,10 +21,12 @@ interface Props {
 const { title, description, path, downloadHref = anchor(section.download) } = Astro.props;
 const canonical = new URL(path, "https://voice.codlume.com/").href;
 const image = new URL("/favicon.png", canonical).href;
+const motion = motionOf(Astro.locals);
+const css = motionCss(motion);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-anim={motion.anim ?? undefined} data-micro={motion.micro ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,11 +52,13 @@ const image = new URL("/favicon.png", canonical).href;
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content="Voice app icon" />
     {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
+    {css && <style is:inline set:html={css} />}
   </head>
   <body {...stylex.attrs(styles.body)}>
     <a href="#main" {...stylex.attrs(styles.skip)}>{nav.skip}</a>
     <Nav isHome={path === "/"} downloadHref={downloadHref} />
     <slot />
     <Footer />
+    <MotionLayer />
   </body>
 </html>

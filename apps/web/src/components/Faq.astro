@@ -8,16 +8,16 @@ import { questionMarker, styles } from "./Faq.styles.ts";
 import { ui } from "./ui.styles.ts";
 ---
 
-<section id={section.faq} {...stylex.attrs(ui.sheet, ui.sheetDeep, styles.panel)} aria-labelledby="faq-title">
+<section id={section.faq} {...stylex.attrs(ui.sheet, ui.sheetDeep, styles.panel)} aria-labelledby="faq-title" data-m-section="faq" data-m-band>
   <div {...stylex.attrs(ui.container, styles.inner)}>
     <div {...stylex.attrs(ui.center)}>
-      <p {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark)}>{faq.eyebrow}</p>
-      <h2 id="faq-title" {...stylex.attrs(ui.title)}><Headline headline={faq.title} /></h2>
+      <p {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark)} data-m-eyebrow>{faq.eyebrow}</p>
+      <h2 id="faq-title" {...stylex.attrs(ui.title)} data-m-title><Headline headline={faq.title} /></h2>
     </div>
     <div {...stylex.attrs(styles.list)}>
       {
         faq.items.map((item, index) => (
-          <details name="faq" open={index === 0} {...stylex.attrs(styles.item, questionMarker)}>
+          <details name="faq" open={index === 0} {...stylex.attrs(styles.item, questionMarker)} data-m-faq data-m-item style={`--m-i: ${index}`}>
             <summary {...stylex.attrs(styles.question)}>
               {item.question}
               <span {...stylex.attrs(styles.icon)} aria-hidden="true">
@@ -25,7 +25,7 @@ import { ui } from "./ui.styles.ts";
                 <span {...stylex.attrs(styles.stroke, styles.strokeVertical)} />
               </span>
             </summary>
-            <p {...stylex.attrs(styles.answer)}>{item.answer}</p>
+            <p {...stylex.attrs(styles.answer)} data-m-answer>{item.answer}</p>
           </details>
         ))
       }

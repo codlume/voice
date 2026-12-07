@@ -11,4 +11,4 @@ interface Props {
 const { label, held = false } = Astro.props;
 ---
 
-<kbd {...stylex.attrs(mock.keycap, held && mock.keycapHeld)}>{label}</kbd>
+<kbd {...stylex.attrs(mock.keycap, held && mock.keycapHeld)} data-m-key>{label}</kbd>

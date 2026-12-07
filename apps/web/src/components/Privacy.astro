@@ -8,21 +8,21 @@ import { styles } from "./Privacy.styles.ts";
 import { ui } from "./ui.styles.ts";
 ---
 
-<section id={section.privacy} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="privacy-title">
+<section id={section.privacy} {...stylex.attrs(ui.section, styles.section)} aria-labelledby="privacy-title" data-m-section="privacy">
   <div {...stylex.attrs(ui.container)}>
-    <div {...stylex.attrs(styles.card)}>
+    <div {...stylex.attrs(styles.card)} data-m-card>
       <div {...stylex.attrs(styles.intro)}>
-        <p {...stylex.attrs(ui.eyebrow)}>{privacy.eyebrow}</p>
-        <h2 id="privacy-title" {...stylex.attrs(ui.title, styles.title)}><Headline headline={privacy.title} /></h2>
-        <p {...stylex.attrs(ui.lede)}>{privacy.body}</p>
+        <p {...stylex.attrs(ui.eyebrow)} data-m-eyebrow>{privacy.eyebrow}</p>
+        <h2 id="privacy-title" {...stylex.attrs(ui.title, styles.title)} data-m-title><Headline headline={privacy.title} /></h2>
+        <p {...stylex.attrs(ui.lede)} data-m-lede>{privacy.body}</p>
         <p {...stylex.attrs(styles.more)}>
-          <a href={privacy.link.href} {...stylex.attrs(ui.textLink)}>{privacy.link.label} <span aria-hidden="true">›</span></a>
+          <a href={privacy.link.href} {...stylex.attrs(ui.textLink)} data-m-link>{privacy.link.label} <span aria-hidden="true">›</span></a>
         </p>
       </div>
       <ul {...stylex.attrs(styles.points)}>
         {
-          privacy.points.map((point) => (
-            <li {...stylex.attrs(styles.point)}>
+          privacy.points.map((point, index) => (
+            <li {...stylex.attrs(styles.point)} data-m-item style={`--m-i: ${index}`}>
               <svg {...stylex.attrs(styles.icon)} width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
                 <circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="2" />
                 <path d="M8.5 14.5 12 18l7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />

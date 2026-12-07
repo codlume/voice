@@ -16,13 +16,13 @@ interface Props {
 const { link } = Astro.props;
 ---
 
-<section id={section.download} {...stylex.attrs(ui.sheet, ui.sheetInk, styles.panel)} aria-labelledby="download-title">
+<section id={section.download} {...stylex.attrs(ui.sheet, ui.sheetInk, styles.panel)} aria-labelledby="download-title" data-m-section="closing" data-m-band>
   <div {...stylex.attrs(ui.container, ui.center)}>
     <div {...stylex.attrs(styles.bar)} aria-hidden="true">
       <FlowBar label={download.closing.listening} state="listening" large />
     </div>
-    <h2 id="download-title" {...stylex.attrs(styles.title)}><Headline headline={download.closing.title} /></h2>
-    <p {...stylex.attrs(ui.lede, ui.ledeOnDark, ui.ledeCentered)}>{download.closing.body}</p>
+    <h2 id="download-title" {...stylex.attrs(styles.title)} data-m-title><Headline headline={download.closing.title} /></h2>
+    <p {...stylex.attrs(ui.lede, ui.ledeOnDark, ui.ledeCentered)} data-m-lede>{download.closing.body}</p>
     <DownloadCta link={link} onDark />
   </div>
 </section>

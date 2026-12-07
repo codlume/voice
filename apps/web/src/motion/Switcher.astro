@@ -1,0 +1,49 @@
+---
+import { animVariants, motionHref, motionOf } from "./motion.ts";
+
+const motion = motionOf(Astro.locals);
+const options = [null, ...animVariants].map((anim) => ({
+  label: anim ? anim.toUpperCase() : "Base",
+  href: motionHref({ ...motion, anim }),
+  current: motion.anim === anim,
+}));
+---
+
+<nav class="proto-switcher" aria-label="Animation prototype">
+  {
+    options.map((option) => (
+      <a href={option.href} aria-current={option.current ? "page" : undefined}>
+        {option.label}
+      </a>
+    ))
+  }
+  <a href={motionHref({ ...motion, micro: !motion.micro })} data-on={motion.micro ? "" : undefined}>
+    Micro {motion.micro ? "on" : "off"}
+  </a>
+</nav>
+
+<style is:inline>
+  .proto-switcher {
+    position: fixed;
+    z-index: 100;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(20 24 38 / 0.86);
+    font: 600 12px/1 system-ui, sans-serif;
+  }
+  .proto-switcher a {
+    padding: 8px 10px;
+    border-radius: 999px;
+    color: #f6f3ee;
+    text-decoration: none;
+  }
+  .proto-switcher a[aria-current="page"],
+  .proto-switcher a[data-on] {
+    background: #f6f3ee;
+    color: #141826;
+  }
+</style>

@@ -9,5 +9,9 @@ export default defineConfig({
   session: false,
   // Emit privacy.html rather than privacy/index.html, so Workers assets serve /privacy instead of redirecting to /privacy/.
   build: { format: "file", inlineStylesheets: "always" },
-  vite: { plugins: [stylex.vite({ useCSSLayers: true, lightningcssOptions: { minify: true } })] },
+  vite: {
+    // Motion prototypes ship scripts as files, since the CSP allows script-src 'self' and no inline code.
+    build: { assetsInlineLimit: 0 },
+    plugins: [stylex.vite({ useCSSLayers: true, lightningcssOptions: { minify: true } })],
+  },
 });

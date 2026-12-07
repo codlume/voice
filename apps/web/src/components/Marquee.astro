@@ -14,7 +14,7 @@ const { items, seconds, itemStyle, reverse = false } = Astro.props;
 ---
 
 <div {...stylex.attrs(marquee.viewport)}>
-  <div {...stylex.attrs(marquee.track, reverse && marquee.reverse)} style={`animation-duration: ${seconds}s`}>
+  <div {...stylex.attrs(marquee.track, reverse && marquee.reverse)} data-m-marquee style={`animation-duration: ${seconds}s`}>
     {
       [false, true].map((duplicate) => (
         <ul {...stylex.attrs(marquee.list)} aria-hidden={duplicate ? "true" : undefined}>

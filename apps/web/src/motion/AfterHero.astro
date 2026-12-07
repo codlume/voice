@@ -1,0 +1,12 @@
+---
+import A from "./a/AfterHero.astro";
+import B from "./b/AfterHero.astro";
+import C from "./c/AfterHero.astro";
+import { motionOf } from "./motion.ts";
+
+const { anim } = motionOf(Astro.locals);
+---
+
+{anim === "a" && <A />}
+{anim === "b" && <B />}
+{anim === "c" && <C />}
