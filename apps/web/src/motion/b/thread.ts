@@ -11,30 +11,6 @@ const $$ = (selector: string, root: ParentNode = document) => [
   ...root.querySelectorAll<HTMLElement>(selector),
 ];
 
-const pageBox = (rect: DOMRect): Box => ({
-  l: rect.left + scrollX,
-  t: rect.top + scrollY,
-  r: rect.right + scrollX,
-  b: rect.bottom + scrollY,
-});
-
-// Headline words are transformed by their own scroll animation, so measure their untransformed layout box.
-function layoutBox(el: HTMLElement): Box {
-  let l = 0;
-  let t = 0;
-  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) {
-    l += node.offsetLeft;
-    t += node.offsetTop;
-  }
-  return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
-}
-
-const textBoxes = (el: Element): Box[] => {
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  return [...range.getClientRects()].map(pageBox);
-};
-
 const union = (boxes: Box[]): Box | null =>
   boxes.length === 0
     ? null
@@ -46,6 +22,37 @@ const union = (boxes: Box[]): Box | null =>
       }));
 
 function build(svg: SVGSVGElement) {
+  // Every scroll or offset read makes the browser check layout, and headline words share their offset
+  // parents, so the scroll offset and each element's page position are read once per build.
+  const [left, top] = [scrollX, scrollY];
+  const pageBox = (rect: DOMRect): Box => ({
+    l: rect.left + left,
+    t: rect.top + top,
+    r: rect.right + left,
+    b: rect.bottom + top,
+  });
+  const textBoxes = (el: Element): Box[] => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].map(pageBox);
+  };
+  const origins = new Map<HTMLElement, Pt>();
+  const origin = (el: HTMLElement | null): Pt => {
+    if (!el) return [0, 0];
+    let at = origins.get(el);
+    if (!at) {
+      const [l, t] = origin(el.offsetParent as HTMLElement | null);
+      at = [l + el.offsetLeft, t + el.offsetTop];
+      origins.set(el, at);
+    }
+    return at;
+  };
+  // Headline words are transformed by their own scroll animation, so measure their untransformed layout box.
+  const layoutBox = (el: HTMLElement): Box => {
+    const [l, t] = origin(el);
+    return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
+  };
+
   const width = document.documentElement.clientWidth;
   const height = document.body.offsetHeight;
   const compact = width < 700;
@@ -179,7 +186,15 @@ function build(svg: SVGSVGElement) {
     pts.push([ex, ey]);
   }
 
-  const hidden = ([x, y]: Pt) => obstacles.some((o) => x > o.l && x < o.r && y > o.t && y < o.b);
+  // Obstacles are bucketed by height, so each point is tested against the few beside it, not all of them.
+  const rowHeight = 256;
+  const rows: Box[][] = [];
+  for (const o of obstacles) {
+    const last = Math.floor(o.b / rowHeight);
+    for (let i = Math.max(0, Math.floor(o.t / rowHeight)); i <= last; i++) (rows[i] ??= []).push(o);
+  }
+  const hidden = ([x, y]: Pt) =>
+    rows[Math.floor(y / rowHeight)]?.some((o) => x > o.l && x < o.r && y > o.t && y < o.b) ?? false;
   let d = "";
   let pen = false;
   for (const p of pts) {
@@ -234,12 +249,24 @@ function splitTyped() {
   text.replaceWith(fragment);
 }
 
-export function start() {
+// Sections below the fold are content-visibility: auto, so the first build's measurements would lay out
+// the whole page in one long task. Measuring one section per task first spreads that over short ones;
+// build then finds the layout already done.
+async function layOutSections() {
+  for (const section of $$("[data-m-section]")) {
+    section.firstElementChild?.getBoundingClientRect();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
+export async function start() {
   if (!CSS.supports("animation-timeline: scroll()")) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const svg = $<SVGSVGElement>(".b-thread-svg");
   if (!svg) return;
   splitTyped();
+  await document.fonts.ready.catch(() => {});
+  await layOutSections();
   let queued = false;
   const schedule = () => {
     if (queued) return;
@@ -249,7 +276,7 @@ export function start() {
       build(svg);
     });
   };
+  // A new observer reports once straight away, and that report is the first build.
   new ResizeObserver(schedule).observe(document.body);
   addEventListener("resize", schedule, { passive: true });
-  document.fonts.ready.then(schedule, schedule);
 }

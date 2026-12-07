@@ -1,14 +1,14 @@
 ---
 import type { Headline } from "../data/headline.ts";
-import { motionOf } from "../motion/motion.ts";
+import { motionOf, splitsHeadlines } from "../motion/motion.ts";
 
 interface Props {
   headline: Headline;
 }
 
 const { headline } = Astro.props;
-// Animation prototypes stagger headlines word by word: an outer span per word to clip, an inner one to move.
-const split = motionOf(Astro.locals).anim !== null;
+// Some animation prototypes stagger headlines word by word: an outer span per word to clip, an inner one to move.
+const split = splitsHeadlines(motionOf(Astro.locals));
 let index = 0;
 const words = (text: string) =>
   text

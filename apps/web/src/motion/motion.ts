@@ -16,6 +16,10 @@ export function parseMotion(params: URLSearchParams): Motion {
 
 export const motionOf = (locals: App.Locals): Motion => locals.motion ?? noMotion;
 
+// B and C animate headlines word by word. A does not, and the two spans per word are layout work
+// on every section, so only those variants get split headlines.
+export const splitsHeadlines = ({ anim }: Motion): boolean => anim === "b" || anim === "c";
+
 export function motionHref(motion: Motion): string {
   const params = new URLSearchParams();
   if (motion.anim) params.set("anim", motion.anim);

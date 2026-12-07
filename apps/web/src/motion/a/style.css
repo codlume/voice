@@ -543,6 +543,56 @@
       position: absolute;
     }
 
+    /* Gates. The scene holds about 160 scroll animations in these four groups, each one a
+       compositor layer, and the story starts just below the fold, so ungated the browser sets
+       all of them up in the first frame. Each group is skipped until the scrub nears the first
+       frame that shows it, and again once it has left; every range starts and ends while the
+       group is fully transparent or scaled to nothing. The declared value stays visible, so an
+       engine that cannot animate content-visibility renders everything. View timelines are
+       inactive until the first layout, so the time-based ha-boot holds the gates shut for the
+       first style pass. */
+    [data-anim="a"] :is(.ha-pill, .ha-words, .ha-wave, .ha-win) {
+      animation-name: ha-gate, ha-boot;
+      animation-duration: auto, 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both, none;
+      animation-timeline: --ha-story, auto;
+    }
+
+    [data-anim="a"] .ha-pill {
+      animation-range: contain 0% exit 100%;
+    }
+
+    [data-anim="a"] .ha-wave {
+      animation-range: contain 16% contain 63%;
+    }
+
+    [data-anim="a"] .ha-words {
+      animation-range: contain 20% contain 66%;
+    }
+
+    [data-anim="a"] .ha-win {
+      animation-range: contain 56% exit 100%;
+    }
+
+    @keyframes ha-gate {
+      0%,
+      100% {
+        content-visibility: hidden;
+      }
+      1%,
+      99% {
+        content-visibility: visible;
+      }
+    }
+
+    @keyframes ha-boot {
+      from,
+      to {
+        content-visibility: hidden;
+      }
+    }
+
     [data-anim="a"] .ha-glow {
       left: calc(30 * var(--u));
       top: calc(-90 * var(--u));
