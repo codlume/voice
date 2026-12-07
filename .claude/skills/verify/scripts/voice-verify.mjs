@@ -60,6 +60,7 @@ import {
   electronDependency,
   electronPath,
   evaluateInMain,
+  holdKey,
   landedText,
   modelFiles,
   optionalModelFiles,
@@ -271,13 +272,10 @@ function openSecondCopy(state, ...extraArgs) {
   return spawnSync(electronPath(), [".", ...extraArgs], { cwd: desktopDir, env, timeout: 30_000 });
 }
 
-const readKeyState = (key) =>
-  execFileSync(join(helperDir, ".build/debug/fnpost"), [key, "state"], {
-    encoding: "utf8",
-  }).trim();
+const fnpostBinary = join(helperDir, ".build/debug/fnpost");
 
-const postKeys = (...keys) =>
-  execFileSync(join(helperDir, ".build/debug/fnpost"), keys, { stdio: "ignore" });
+const readKeyState = (key) =>
+  execFileSync(fnpostBinary, [key, "state"], { encoding: "utf8" }).trim();
 
 function exclusiveDesktop(state, { recheckInstance = false } = {}) {
   const check = () => {
@@ -288,7 +286,7 @@ function exclusiveDesktop(state, { recheckInstance = false } = {}) {
   };
   const fnpost = (...keys) => {
     check();
-    postKeys(...keys);
+    execFileSync(fnpostBinary, keys, { stdio: "ignore" });
   };
   return { check, fnpost, keyState: readKeyState };
 }
@@ -1414,16 +1412,16 @@ const commands = {
     const key = mode === "toggle" ? settings.toggleHotkey : settings.hotkey;
     if (!key) fail("--key=toggle needs a toggle key: set Settings > Shortcuts > Toggle dictation");
     // A toggle session starts and ends on a tap, a press and release; a hold session spans the press.
-    let held = false;
+    let liftKey;
     const begin = () => {
       if (mode === "toggle") return fnpost(key);
-      fnpost(key, "down");
-      held = true;
+      checkAccess();
+      liftKey = holdKey(fnpostBinary, key);
     };
     const finish = () => {
       if (mode === "toggle") return fnpost(key);
-      fnpost(key, "up");
-      held = false;
+      checkAccess();
+      liftKey();
     };
     const snapshots = await snapshotStream(hub);
     const logOffset = statSync(state.logPath).size;
@@ -1564,7 +1562,7 @@ const commands = {
       }
     } finally {
       // Skips the contention check: a release cannot start a recording, and a held key must not outlive dictate.
-      if (held) postKeys(key, "up");
+      liftKey?.();
       if (!scenarioOwner || readState()?.scenarioOwner === scenarioOwner)
         rmSync(state.fakeMicrophonePath, { force: true });
       await target?.close();

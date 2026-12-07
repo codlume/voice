@@ -11,6 +11,7 @@ import {
   SECOND_CODE,
   USER,
   callbackUrl,
+  fakeClient,
   flush,
   harness,
 } from "./account.test-harness.ts";
@@ -121,6 +122,8 @@ type Step = typeof step extends fc.Arbitrary<infer T> ? T : never;
 const script = fc.record({
   available: fc.oneof(often(7, fc.constant(true)), often(1, fc.constant(false))),
   stored: fc.boolean(),
+  cachedIdentity: fc.boolean(),
+  firstLoadFails: fc.boolean(),
   steps: fc.array(step, { minLength: 1, maxLength: 60, size: "max" }),
 });
 
@@ -135,17 +138,31 @@ const seen = { lockedWithoutCookie: 0, openWithCookie: 0 };
 async function run({
   available,
   stored,
+  cachedIdentity,
+  firstLoadFails,
   steps,
 }: {
   available: boolean;
   stored: boolean;
+  cachedIdentity: boolean;
+  firstLoadFails: boolean;
   steps: Step[];
 }) {
+  const fake = fakeClient();
+  fake.setStored(stored);
+  let loads = 0;
   const h = harness({
     apiUrl: available ? API_URL : null,
     hasStoredAuthSession: () => stored,
+    fake,
+    createClient: async () => {
+      loads += 1;
+      if (firstLoadFails && loads === 1) throw new Error("client failed to load");
+      return fake.client;
+    },
   });
-  const { fake, account } = h;
+  const { account } = h;
+  if (!cachedIdentity) fake.setCached(null);
 
   const check = (after: Step | "start") => {
     const state = account.state;

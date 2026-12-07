@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -232,16 +232,32 @@ export async function evaluateInMain(inspectPort, expression) {
 // Every process this script starts leads its own group, so shutdown can signal the tools a
 // child spawned too and a terminal Ctrl+C reaches only this script.
 const children = new Set();
-let stopsChildrenOnSignal = false;
+let cleansUpOnExit = false;
 
 export function start(command, args, options) {
-  if (!stopsChildrenOnSignal) stopChildrenOnSignal();
+  if (!cleansUpOnExit) cleanUpOnExit();
   const child = spawn(command, args, { detached: true, ...options });
   children.add(child);
   child.on("error", () => children.delete(child));
   child.on("exit", () => children.delete(child));
   trackScratchChild(child);
   return child;
+}
+
+const heldKeys = new Set();
+
+export function holdKey(fnpost, key) {
+  if (!cleansUpOnExit) cleanUpOnExit();
+  execFileSync(fnpost, [key, "down"], { stdio: "ignore" });
+  const release = () => {
+    if (heldKeys.delete(release)) execFileSync(fnpost, [key, "up"], { stdio: "ignore" });
+  };
+  heldKeys.add(release);
+  return release;
+}
+
+function releaseHeldKeys() {
+  for (const release of heldKeys) release();
 }
 
 export async function stopChildren() {
@@ -458,11 +474,13 @@ export async function smokePackagedApp(app, { timeoutMs = 60_000 } = {}) {
   }
 }
 
-function stopChildrenOnSignal() {
-  stopsChildrenOnSignal = true;
+function cleanUpOnExit() {
+  cleansUpOnExit = true;
+  process.on("exit", releaseHeldKeys);
   let shuttingDown = false;
   for (const signal of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
     process.prependListener(signal, () => {
+      releaseHeldKeys();
       const scriptHandlesSignal = process.listenerCount(signal) > 1;
       if (shuttingDown || scriptHandlesSignal) return;
       shuttingDown = true;
