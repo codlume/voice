@@ -12,6 +12,7 @@ import { transitionHidden } from "./ConfirmDialog.tsx";
 import { Input, SearchField } from "./Input.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
+import { report } from "./report.ts";
 import {
   categoryLabel,
   pickerRows,
@@ -238,20 +239,21 @@ function Picker({
     document.getElementById(`${id}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [id, activeIndex]);
 
-  async function save(assignment: Assignment) {
-    const saved = await run(
+  function save(assignment: Assignment) {
+    void run(
       () => hubApi().editAssignments({ op: "place", assignment }),
       t(locale, "styleSaveFailed"),
-    );
-    if (saved) onDone();
+    ).then((saved) => {
+      if (saved) onDone();
+    }, report);
   }
 
   const pick = (row: PickerRow) =>
-    void save({ kind: "app", bundleId: row.bundleId, name: row.name, category });
+    save({ kind: "app", bundleId: row.bundleId, name: row.name, category });
 
   function addSite() {
     if (website.kind === "add" && !pending) {
-      void save({ kind: "site", host: website.host, category });
+      save({ kind: "site", host: website.host, category });
     }
   }
 

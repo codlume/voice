@@ -14,19 +14,17 @@ export function useSignOutConfirm(signInGate: boolean, signOut: () => void) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [recording, setRecording] = useState(false);
+  const openFor = (live: boolean) => {
+    setRecording(live);
+    setOpen(true);
+  };
   const ask = () => {
     if (!signInGate) return signOut();
     // Read when asked rather than subscribed, so the hub reads no meetings for a rare dialog.
     void hubApi()
       .getMeetings()
-      .then(
-        ({ meetings }) => liveMeeting(meetings) !== null,
-        () => false,
-      )
-      .then((live) => {
-        setRecording(live);
-        setOpen(true);
-      });
+      .then(({ meetings }) => liveMeeting(meetings) !== null)
+      .then(openFor, () => openFor(false));
   };
   const description = [
     t(locale, "account.signOutDialogDescription"),

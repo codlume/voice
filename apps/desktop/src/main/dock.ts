@@ -1,3 +1,4 @@
+import type { Handled } from "../shared/handled.ts";
 import type { Log } from "./diagnostics-scrub.ts";
 
 const DOCK_SHOW_SETTLE_MS = 1000;
@@ -11,7 +12,7 @@ export function createDockSync(deps: {
   // Leaving the Dock deactivates Voice, which would drop the open hub behind other apps.
   afterChange: () => void;
   log: Log;
-}): () => Promise<void> {
+}): () => Handled<void> {
   const { dock, showInDock, wait, afterChange, log } = deps;
   let change: Promise<void> = Promise.resolve();
   return () => {
@@ -31,6 +32,6 @@ export function createDockSync(deps: {
           level: "warn",
         }),
       );
-    return change;
+    return change as Handled<void>;
   };
 }

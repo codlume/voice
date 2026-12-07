@@ -16,10 +16,12 @@ afterEach(() => {
 
 function mount() {
   const commits: number[] = [];
-  const answers: ((ok: boolean) => void)[] = [];
+  const answers: PromiseWithResolvers<boolean>[] = [];
   const onCommit = (value: number) => {
     commits.push(value);
-    return new Promise<boolean>((resolve) => answers.push(resolve));
+    const answer = Promise.withResolvers<boolean>();
+    answers.push(answer);
+    return answer.promise;
   };
   const publish = (saved: number) =>
     root?.render(
@@ -53,8 +55,9 @@ function mount() {
     land: (value: number, ok = true) =>
       act(async () => {
         if (ok) publish(value);
-        answers.shift()?.(ok);
+        answers.shift()?.resolve(ok);
       }),
+    reject: () => act(async () => answers.shift()?.reject(new Error("main is gone"))),
   };
 }
 
@@ -79,4 +82,13 @@ test("a failed commit puts the thumb back on the saved value, and later saves st
   slider.press("ArrowRight");
   await slider.land(80);
   expect(slider.shown()).toBe(80);
+});
+
+test("a commit that rejects puts the thumb back on the saved value", async () => {
+  const slider = mount();
+  slider.press("ArrowRight");
+  expect(slider.shown()).toBe(80);
+
+  await slider.reject();
+  expect(slider.shown()).toBe(70);
 });

@@ -51,7 +51,7 @@ import {
 } from "./account.ts";
 import { activity, whenIdle, whenSpeechModelSettles, whenTranscriptArrives } from "./activity.ts";
 import { createCleanup, followSettings } from "./cleanup.ts";
-import type { Log } from "./diagnostics-scrub.ts";
+import { errorType, type Log } from "./diagnostics-scrub.ts";
 import { startDiagnostics } from "./diagnostics.ts";
 import { createDockSync } from "./dock.ts";
 import type * as SentryEntry from "./sentry.ts";
@@ -175,7 +175,9 @@ function receivesCallbackUrls(): boolean {
 const rendererDir = NodePath.join(__dirname, "../dist/renderer");
 
 function loadPage(window: BrowserWindow, page: Page) {
-  void window.loadURL(pageUrl(page, { development, env: process.env, rendererDir }));
+  window
+    .loadURL(pageUrl(page, { development, env: process.env, rendererDir }))
+    .catch((error: unknown) => console.log(`[voice] ${page}: load failed (${String(error)})`));
 }
 
 // A message sent while the hub is still loading would reach the old document and be lost.
@@ -357,6 +359,15 @@ async function main() {
   const log: Log = (message, entry) => {
     console.log(`[voice] ${message}`);
     if (entry) diagnostics.log(entry);
+  };
+  const background = (what: string, work: Promise<unknown>) => {
+    work.catch((error: unknown) =>
+      log(`${what} failed (${String(error)})`, {
+        message: "background task failed",
+        level: "warn",
+        attributes: { "task.name": what, "error.type": errorType(error) },
+      }),
+    );
   };
   const webPreferencesFor = (page: Page): WebPreferences => ({
     preload: NodePath.join(__dirname, `${page}-preload.cjs`),
@@ -632,7 +643,7 @@ async function main() {
     hub.on("focus", () => {
       helper.send({ type: "permissions.check" });
       refreshLoginItem();
-      void account.refresh();
+      background("account: refresh", account.refresh());
       history.expire();
       syncHotkeys();
     });
@@ -723,9 +734,10 @@ async function main() {
               requestRestart();
             } else {
               showHub();
-              void (state.updates.status.kind === "available"
-                ? updates.download()
-                : updates.check());
+              background(
+                "updates: tray action",
+                state.updates.status.kind === "available" ? updates.download() : updates.check(),
+              );
             }
           },
         },
@@ -837,7 +849,9 @@ async function main() {
       // The system prompt never reappears once denied; the user has to flip it in Settings.
       log(`permissions: opening System Settings for ${kind}`);
       // A test instance must not take over the desktop; the log line is its proof.
-      if (!testMode) void shell.openExternal(PERMISSION_PANES[kind]);
+      if (!testMode) {
+        background("permissions: System Settings", shell.openExternal(PERMISSION_PANES[kind]));
+      }
       return;
     }
     helper.send({ type: "permissions.request", kind });
@@ -986,10 +1000,12 @@ async function main() {
     updates.dispose();
     account.dispose();
     stopPermissionPolling();
-    void shutdown().then(() => {
-      lifecycle = "stopped";
-      app.quit();
-    });
+    shutdown()
+      .catch((error: unknown) => log(`quit: shutdown failed (${String(error)})`))
+      .finally(() => {
+        lifecycle = "stopped";
+        app.quit();
+      });
   });
 
   showHub();
@@ -999,8 +1015,8 @@ async function main() {
     log(`account: could not become the ${VOICE_URL_SCHEME} handler`);
   }
   updates.start();
-  void cleanup.loadIfDownloaded();
-  void transformModel.refresh();
+  background("cleanup: load", cleanup.loadIfDownloaded());
+  background("transform: refresh", transformModel.refresh());
   if (testMode) {
     Object.assign(globalThis, {
       voiceTest: {
@@ -1041,6 +1057,7 @@ if (refused.length > 0) {
   process.stderr.write(`[voice] refusing launch arguments ${refused.join(" ")}\n`);
   app.exit(1);
 } else if (app.requestSingleInstanceLock()) {
+  // oxlint-disable-next-line typescript/no-floating-promises -- a startup failure stays an unhandled rejection, which diagnostics reports.
   void main();
 } else {
   app.exit(0);

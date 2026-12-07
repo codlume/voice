@@ -19,6 +19,7 @@ import { Keys } from "./Keycap.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { RecordEditor, type Copy } from "./RecordList.tsx";
+import { report } from "./report.ts";
 import { Select } from "./Select.tsx";
 import { styles as settingsStyles } from "./settingsParts.tsx";
 import { meetingShortcutHolder, shortcutKeys } from "./shortcutCapture.ts";
@@ -401,7 +402,7 @@ function useLastTransform(): LastTransform | null {
       .getLastTransform()
       .then((first) => {
         if (!answerStale) setLast(first);
-      });
+      }, report);
     return () => {
       answerStale = true;
       unsubscribe();
