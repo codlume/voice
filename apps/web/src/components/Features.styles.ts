@@ -6,9 +6,9 @@ const wide = "@media (min-width: 900px)";
 const scrollDriven = "@supports (animation-timeline: view())";
 const motion = "@media (prefers-reduced-motion: no-preference)";
 
-const brighten = stylex.keyframes({
-  from: { opacity: 0.3, transform: "translateY(24px)" },
-  to: { opacity: 1, transform: "none" },
+const rise = stylex.keyframes({
+  from: { transform: "translateY(24px)" },
+  to: { transform: "none" },
 });
 
 export const styles = stylex.create({
@@ -24,7 +24,7 @@ export const styles = stylex.create({
     gridTemplateColumns: { default: "1fr", [wide]: "repeat(2, minmax(0, 1fr))" },
     alignItems: "center",
     gap: { default: 28, [wide]: 72 },
-    animationName: { default: null, [scrollDriven]: { default: null, [motion]: brighten } },
+    animationName: { default: null, [scrollDriven]: { default: null, [motion]: rise } },
     animationTimingFunction: "linear",
     animationFillMode: "both",
     animationDuration: { default: null, [scrollDriven]: "auto" },
