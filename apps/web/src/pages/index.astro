@@ -9,15 +9,14 @@ import Speed from "../components/Speed.astro";
 import Steps from "../components/Steps.astro";
 import Targets from "../components/Targets.astro";
 import { downloadLink } from "../data/download.ts";
+import { hero } from "../data/hero.ts";
 import Page from "../layouts/Page.astro";
 import { loadRelease } from "../release.ts";
 
 const download = downloadLink(await loadRelease());
-const description =
-  "Hold a shortcut, speak, and let go. Voice transcribes on your Mac and types the text into the app you were using.";
 ---
 
-<Page title="Voice: dictation for your Mac" description={description} path="/" downloadHref={download.href}>
+<Page title={hero.pageTitle} description={hero.lede} path="/" downloadHref={download.href}>
   <main id="main">
     <Hero download={download} />
     <Targets />

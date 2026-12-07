@@ -3,6 +3,7 @@ import type { Headline } from "./headline.ts";
 export type SpokenWord = { readonly text: string; readonly filler?: true };
 
 export const hero = {
+  pageTitle: "Voice: dictation for your Mac",
   eyebrow: "Dictation for Mac",
   title: [{ text: "Speak, " }, { text: "and it types.", italic: true }] satisfies Headline,
   lede: "Hold a shortcut, speak, and let go. Voice transcribes on your Mac and types the text into the app you were using.",
