@@ -449,8 +449,8 @@
       animation-name: ha-line-in, ha-line-out;
       animation-fill-mode: backwards, forwards;
       animation-range:
-        contain calc(var(--n) * 25% + var(--l) * 1.2%) contain
-          calc(var(--n) * 25% + 4.5% + var(--l) * 1.2%),
+        contain calc(var(--n) * 25% - 3% + var(--l) * 1%) contain
+          calc(var(--n) * 25% + 1.5% + var(--l) * 1%),
         contain calc(var(--n) * 25% + 23% + var(--l) * 0.6%) contain
           calc(var(--n) * 25% + 25% + var(--l) * 0.6%);
     }
@@ -460,13 +460,13 @@
       animation-name: ha-fade-in, ha-fade-out;
       animation-fill-mode: backwards, forwards;
       animation-range:
-        contain calc(var(--n) * 25% + 0.5%) contain calc(var(--n) * 25% + 4%),
+        contain calc(var(--n) * 25% - 2.5%) contain calc(var(--n) * 25% + 1.5%),
         contain calc(var(--n) * 25% + 23.5%) contain calc(var(--n) * 25% + 25%);
     }
 
     [data-anim="a"] .ha-copy {
       animation-range:
-        contain calc(var(--n) * 25% + 1%) contain calc(var(--n) * 25% + 5%),
+        contain calc(var(--n) * 25% - 2%) contain calc(var(--n) * 25% + 2.5%),
         contain calc(var(--n) * 25% + 23%) contain calc(var(--n) * 25% + 25%);
     }
 
