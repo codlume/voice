@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.23.0 (2026-12-07)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* test(account): generate restores with no cached identity or a failed client load by @hadrysm in https://github.com/codlume/voice/pull/535
+* fix(scripts): lift a held hotkey when a script throws or is signalled by @hadrysm in https://github.com/codlume/voice/pull/536
+* fix(desktop): brand UI failure text as UiText so raw text fails typecheck by @hadrysm in https://github.com/codlume/voice/pull/537
+* fix(lint): stop void from hiding a rejected promise in the renderer and main entry by @hadrysm in https://github.com/codlume/voice/pull/538
+* chore(deps): bump the github-actions group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/codlume/voice/pull/423
+* feat(web): redesign the marketing site and render it from typed data by @hadrysm in https://github.com/codlume/voice/pull/540
+* fix(web): say Voice needs a Google sign-in instead of no account by @hadrysm in https://github.com/codlume/voice/pull/541
+* ci: run PR Size on pull_request so it starts on a public repo by @hadrysm in https://github.com/codlume/voice/pull/542
+* feat(desktop): require sign-in on Stable builds too by @hadrysm in https://github.com/codlume/voice/pull/543
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.22.1...v0.23.0
+
 ## 0.22.1 (2026-12-05)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
