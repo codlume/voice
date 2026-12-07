@@ -1,2 +1,18 @@
 ---
+// Variant B, "Voice Thread": one decorative line that continues the hero's sound wave down the page.
+// The script measures the laid-out page and writes the path; CSS scroll timelines do all the motion.
 ---
+
+<div class="b-thread" aria-hidden="true">
+  <div class="b-thread-clip">
+    <div class="b-thread-ink">
+      <svg class="b-thread-svg" xmlns="http://www.w3.org/2000/svg" width="0" height="0"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { start } from "./thread.ts";
+
+  start();
+</script>

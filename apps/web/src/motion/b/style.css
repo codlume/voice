@@ -1,1 +1,276 @@
-/* Prototype b styles, inlined only when its switch is on. */
+/* Variant B, "Voice Thread". The hero's sound line flattens into a thread that draws itself down the page;
+   headings condense out of it. Without scroll timelines or with reduced motion nothing here applies. */
+html[data-anim="b"] .b-thread {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-anim="b"] body {
+      position: relative;
+    }
+
+    /* Hero: the wave settles as the hero leaves. Every keyframe ends somewhere new and starts from today's hero. */
+    html[data-anim="b"] #hero-speech-path,
+    html[data-anim="b"] [data-m-wave] use,
+    html[data-anim="b"] [data-m-wave] text,
+    html[data-anim="b"] [data-m-spoken],
+    html[data-anim="b"] .b-tw::before {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75vh;
+    }
+
+    html[data-anim="b"] #hero-speech-path {
+      animation-name: b-flatten;
+    }
+
+    html[data-anim="b"] [data-m-wave] use {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-name: b-track;
+    }
+
+    html[data-anim="b"] [data-m-wave] text {
+      animation-name: b-drift;
+    }
+
+    html[data-anim="b"] [data-m-spoken="word"] {
+      animation-name: b-absorb;
+    }
+
+    html[data-anim="b"] [data-m-spoken="filler"] {
+      animation-name: b-lift;
+      animation-range: 0 32vh;
+    }
+
+    html[data-anim="b"] .b-tw {
+      position: relative;
+      z-index: 0;
+    }
+
+    html[data-anim="b"] .b-tw::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0.08em -0.14em 0;
+      border-radius: 4px;
+      background: #ffd2a6;
+      transform-origin: left center;
+      animation-name: b-ink;
+      animation-range: calc(10vh + var(--b-i) * 4.5vh) calc(17vh + var(--b-i) * 4.5vh);
+    }
+
+    @keyframes b-flatten {
+      to {
+        d: path("M0 100C90 100 130 100 230 100S360 100 460 100S530 100 560 100");
+      }
+    }
+
+    @keyframes b-track {
+      to {
+        scale: 1 0.22;
+      }
+    }
+
+    @keyframes b-drift {
+      to {
+        translate: 80px 0;
+      }
+    }
+
+    @keyframes b-absorb {
+      50% {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes b-lift {
+      to {
+        opacity: 0;
+        baseline-shift: 40px;
+      }
+    }
+
+    @keyframes b-ink {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+
+    /* The thread: a full-page layer whose reveal edge rides 60% down the viewport. The clip box slides
+       down while its content slides up by the same amount, so the drawing is two composited translates. */
+    html[data-anim="b"] .b-thread {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow: clip;
+      pointer-events: none;
+    }
+
+    html[data-anim="b"] .b-thread-clip,
+    html[data-anim="b"] .b-thread-ink {
+      height: 100%;
+      will-change: translate;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+
+    html[data-anim="b"] .b-thread-clip {
+      overflow: clip;
+      mask-image: linear-gradient(to top, transparent, #000 24vh);
+      animation-name: b-wipe;
+    }
+
+    html[data-anim="b"] .b-thread-ink {
+      animation-name: b-unwipe;
+    }
+
+    @keyframes b-wipe {
+      from {
+        translate: 0 calc(-100% + 60vh);
+      }
+      to {
+        translate: 0 -40vh;
+      }
+    }
+
+    @keyframes b-unwipe {
+      from {
+        translate: 0 calc(100% - 60vh);
+      }
+      to {
+        translate: 0 40vh;
+      }
+    }
+
+    html[data-anim="b"] .b-thread-svg {
+      display: block;
+      overflow: visible;
+    }
+
+    html[data-anim="b"] .b-thread use {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    html[data-anim="b"] .b-paper .b-halo {
+      stroke: #e7e1d6;
+      stroke-width: 7px;
+    }
+
+    html[data-anim="b"] .b-paper .b-line {
+      stroke: #1f1d1a;
+      stroke-width: 1.6px;
+    }
+
+    html[data-anim="b"] .b-dark .b-halo {
+      stroke: rgb(246 243 238 / 0.1);
+      stroke-width: 7px;
+    }
+
+    html[data-anim="b"] .b-dark .b-line {
+      stroke: #f6f3ee;
+      stroke-width: 1.6px;
+    }
+
+    /* Headings condense out of the wave: words start as a loose, stretched sine row and settle into type. */
+    html[data-anim="b"] [data-m-section]:not([data-m-section="hero"]) [data-m-title] {
+      view-timeline: --b-title block;
+    }
+
+    html[data-anim="b"] [data-m-section]:not([data-m-section="hero"]) [data-m-word] {
+      display: inline-block;
+      transform-origin: 50% 60%;
+      animation: b-condense linear both;
+      animation-timeline: --b-title;
+      animation-range: entry calc(var(--m-w) * 4%) cover calc(42% + var(--m-w) * 1.5%);
+    }
+
+    @keyframes b-condense {
+      from {
+        opacity: 0.18;
+        translate: calc(cos(var(--m-w) * 1.3) * 0.12em) calc(sin(var(--m-w) * 1.3) * 0.42em);
+        rotate: calc(cos(var(--m-w) * 1.3) * -9deg);
+        scale: 1.16 0.7;
+      }
+      55% {
+        opacity: 0.85;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+
+    /* Flow Bar pills breathe as the thread passes: each bar swells in turn, left to right. */
+    html[data-anim="b"] [data-m-section]:not([data-m-section="hero"]) [data-m-flowbar] {
+      view-timeline: --b-pill block;
+    }
+
+    html[data-anim="b"]
+      [data-m-section]:not([data-m-section="hero"])
+      [data-m-flowbar]
+      > span:first-child
+      > span {
+      animation: b-breathe linear both;
+      animation-timeline: --b-pill;
+      animation-range: cover calc(12% + var(--b-k, 0) * 3.5%) cover calc(58% + var(--b-k, 0) * 3.5%);
+    }
+
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(2) {
+      --b-k: 1;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(3) {
+      --b-k: 2;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(4) {
+      --b-k: 3;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(5) {
+      --b-k: 4;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(6) {
+      --b-k: 5;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(7) {
+      --b-k: 6;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(8) {
+      --b-k: 7;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(9) {
+      --b-k: 8;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(10) {
+      --b-k: 9;
+    }
+    html[data-anim="b"] [data-m-flowbar] > span:first-child > span:nth-child(11) {
+      --b-k: 10;
+    }
+
+    @keyframes b-breathe {
+      from {
+        scale: 1 0.25;
+      }
+      45% {
+        scale: 1 1.5;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}
