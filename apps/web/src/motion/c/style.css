@@ -1,1 +1,574 @@
-/* Prototype c styles, inlined only when its switch is on. */
+/*
+ * Variant C, "Editorial Kinetic". Masked word reveals, dark bands that unfold from inset cards,
+ * parallax depth between media and copy, a pinned horizontal feature gallery on desktop, and a
+ * masked wordmark finale. Scroll-driven where supported; layer.ts adds one-shot reveals elsewhere.
+ * Every resting state below is the readable final state; only animated ranges hide anything.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Word masks: the outer span clips, the inner one moves. Padding plus negative margin widens the
+     clip so descenders and italic overhang are not shaved, without shifting layout. */
+  html[data-anim="c"] [data-m-word],
+  html[data-anim="c"] [data-m-word-inner] {
+    display: inline-block;
+  }
+  html[data-anim="c"] [data-m-word] {
+    overflow: clip;
+    padding: 0.12em 0.1em 0.2em;
+    margin: -0.12em -0.1em -0.2em;
+  }
+  html[data-anim="c"] #hero-title [data-m-word] {
+    overflow: visible;
+  }
+  /* Hero words drift sideways on scroll-out; keep that from widening the page. */
+  html[data-anim="c"] [data-m-section="hero"] {
+    overflow-x: clip;
+  }
+  html[data-anim="c"] [data-m-word-inner] {
+    transform-origin: 0 100%;
+  }
+  html[data-anim="c"] [data-m-band] {
+    transform-origin: 50% 0;
+  }
+  html[data-anim="c"] [data-m-band] > div {
+    transform-origin: 50% 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Headlines: each word rises out of its own mask with a slight swing, staggered by --m-w. */
+    html[data-anim="c"] [data-m-word] {
+      view-timeline: --c-word block;
+      --c-at: calc(min(var(--m-w), 8) * 2.4%);
+    }
+    html[data-anim="c"] [data-m-word-inner] {
+      animation: c-word-rise linear both;
+      animation-timeline: --c-word;
+      animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+      animation-range: cover calc(4% + var(--c-at)) cover calc(30% + var(--c-at));
+    }
+    /* Italic words lean the other way first, overshoot, and settle last. */
+    html[data-anim="c"] em [data-m-word-inner] {
+      animation-name: c-word-flourish;
+      animation-range: cover calc(8% + var(--c-at)) cover calc(40% + var(--c-at));
+    }
+
+    /* Hero: painted complete on the first frame, so it only has a scroll-out. Words drift apart
+       and up at different rates, the illustration separates into depth layers. */
+    html[data-anim="c"]
+      [data-m-section="hero"]
+      :is([data-m-eyebrow], [data-m-lede], [data-m-wave], [data-m-voice], [data-m-window]),
+    html[data-anim="c"] #hero-title [data-m-word],
+    html[data-anim="c"] #hero-title [data-m-word-inner] {
+      animation: c-hero-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+    html[data-anim="c"] #hero-title [data-m-word] {
+      animation-name: c-hero-word;
+      animation-range: 0 60vh;
+    }
+    html[data-anim="c"] #hero-title [data-m-word-inner] {
+      animation-name: none;
+    }
+    html[data-anim="c"] [data-m-section="hero"] [data-m-eyebrow] {
+      --c-y: -140px;
+      animation-range: 0 45vh;
+    }
+    html[data-anim="c"] [data-m-section="hero"] [data-m-lede] {
+      --c-y: -60px;
+      animation-range: 0 55vh;
+    }
+    html[data-anim="c"] [data-m-section="hero"] [data-m-wave] {
+      --c-y: -40px;
+      --c-r: -2deg;
+    }
+    html[data-anim="c"] [data-m-section="hero"] [data-m-voice] {
+      --c-y: -120px;
+    }
+    html[data-anim="c"] [data-m-section="hero"] [data-m-window] {
+      --c-y: -220px;
+      --c-r: 4deg;
+    }
+    /* Below 1120px the stage stacks vertically, so upper layers must outrun lower ones to spread
+       apart instead of colliding. */
+    @media (max-width: 1119px) {
+      html[data-anim="c"] [data-m-section="hero"] [data-m-wave] {
+        --c-y: -60px;
+      }
+      html[data-anim="c"] [data-m-section="hero"] [data-m-voice] {
+        --c-y: -25px;
+      }
+      html[data-anim="c"] [data-m-section="hero"] [data-m-window] {
+        --c-y: 20px;
+        --c-r: 3deg;
+      }
+    }
+
+    /* Section intros. */
+    html[data-anim="c"] [data-m-eyebrow] {
+      animation: c-lift linear both;
+      animation-timeline: view();
+      animation-range: cover 2% cover 22%;
+    }
+    html[data-anim="c"] [data-m-lede] {
+      animation: c-lift linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 32%;
+      --c-y: 36px;
+    }
+
+    /* Dark bands unfold from an inset card into full bleed, then sink back under the next sheet.
+       Their content rises into the card so the scale reads as a camera move, not a shrink. */
+    html[data-anim="c"] [data-m-band] {
+      animation: c-unfold linear both;
+      animation-timeline: view();
+    }
+    /* A band followed by another band lends its color to the gap beside the next one while that
+       one is still an inset card, so the seam reads as one unfolding out of the other. */
+    html[data-anim="c"] [data-m-band]:has(+ [data-m-band]) {
+      content-visibility: visible;
+      overflow-x: clip;
+    }
+    html[data-anim="c"] [data-m-band]:has(+ [data-m-band])::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 70vh;
+      background: inherit;
+      pointer-events: none;
+    }
+    html[data-anim="c"] [data-m-band] > div {
+      animation: c-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Cards and items. */
+    html[data-anim="c"] [data-m-item] {
+      --c-at: calc(min(var(--m-i), 4) * 3.5%);
+      animation: c-item linear both;
+      animation-timeline: view();
+      animation-timing-function: cubic-bezier(0.25, 0.7, 0.25, 1);
+      animation-range: cover calc(2% + var(--c-at)) cover calc(28% + var(--c-at));
+    }
+    html[data-anim="c"] [data-m-media],
+    html[data-anim="c"] [data-m-section="features"] [data-m-card] {
+      --c-tilt: -3deg;
+      --c-d: 110px;
+      animation: c-drift linear both;
+      animation-timeline: view();
+    }
+    html[data-anim="c"] [data-m-section="features"] [data-m-item]:nth-child(even) [data-m-card] {
+      --c-tilt: 3deg;
+    }
+    /* Stacked layouts keep media close to its copy. */
+    @media (max-width: 899px) {
+      html[data-anim="c"] :is([data-m-media], [data-m-section="features"] [data-m-card]) {
+        --c-d: 36px;
+      }
+    }
+    html[data-anim="c"] [data-m-copy] {
+      animation: c-drift-slow linear both;
+      animation-timeline: view();
+    }
+    html[data-anim="c"] [data-m-section="features"] [data-m-item] {
+      animation: none;
+    }
+    html[data-anim="c"] [data-m-section="privacy"] [data-m-card] {
+      animation: c-card-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* Language chips cascade in, each landing from a slightly different angle. */
+    html[data-anim="c"] :has(> [data-m-chip]) {
+      view-timeline: --c-chips block;
+    }
+    html[data-anim="c"] [data-m-chip] {
+      --c-at: calc(var(--m-i) * 1.1%);
+      --c-r: calc((mod(var(--m-i), 3) - 1) * 12deg);
+      animation: c-chip linear both;
+      animation-timeline: --c-chips;
+      animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1.15);
+      animation-range: cover calc(6% + var(--c-at)) cover calc(24% + var(--c-at));
+    }
+
+    /* Speed figures roll up out of a fixed window. clip-path moves with the element, so an inset
+       equal to the translate keeps the window still (2 small elements; nothing composited masks). */
+    html[data-anim="c"] [data-m-section="speed"] [data-m-item] {
+      view-timeline: --c-speed-card block;
+    }
+    html[data-anim="c"] [data-m-figure] {
+      animation: c-roll linear both;
+      animation-timeline: --c-speed-card;
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+      animation-range: cover 22% cover 46%;
+    }
+
+    /* Target ribbons tilt in like tape and straighten as they cross the viewport. */
+    html[data-anim="c"] [data-m-section="targets"] div:has(> [data-m-marquee]) {
+      --c-r: -3deg;
+      animation: c-ribbon linear both;
+      animation-timeline: view();
+    }
+    html[data-anim="c"] [data-m-section="targets"] div:has(> [data-m-marquee]) + div {
+      --c-r: -1.6deg;
+    }
+
+    /* Finale: the wordmark rises out of its own mask as one block and settles from a zoom, timed to
+       the last stretch of the page so it lands exactly as the scroll runs out. */
+    html[data-anim="c"] [data-m-wordmark] {
+      transform-origin: 50% 100%;
+      animation: c-finale linear both;
+      animation-timeline: scroll(root);
+      animation-timing-function: cubic-bezier(0.3, 0.6, 0.3, 1);
+      animation-range: calc(100% - min(420px, 45vh)) 100%;
+    }
+    /* The footer clips overflow, which makes it the scroller for view(); time it from outside. */
+    html[data-anim="c"] [data-m-section="footer"] {
+      view-timeline: --c-footer block;
+    }
+    html[data-anim="c"] [data-m-section="footer"] :is(nav > div, [data-m-wordmark] ~ p) {
+      --c-y: 40px;
+      animation: c-lift linear both;
+      animation-timeline: --c-footer;
+      animation-range: entry 0% entry 45%;
+    }
+    html[data-anim="c"] [data-m-section="footer"] nav > div:nth-child(2) {
+      animation-range: entry 5% entry 50%;
+    }
+    html[data-anim="c"] [data-m-section="footer"] nav > div:nth-child(3) {
+      animation-range: entry 10% entry 55%;
+    }
+    html[data-anim="c"] [data-m-section="footer"] [data-m-wordmark] ~ p {
+      animation-range: entry 60% entry 100%;
+    }
+
+    /* Desktop: the feature rows become a pinned horizontal gallery. The container grows a static
+       runway (set before first paint, so no shift); the sticky track is scrubbed along it and
+       pauses with each slide centered. */
+    @media (min-width: 1024px) {
+      html[data-anim="c"] [data-m-section="features"] {
+        content-visibility: visible;
+        overflow-x: clip;
+        padding-bottom: 0;
+      }
+      html[data-anim="c"] [data-m-section="features"] > div {
+        --c-slide: min(1080px, 76vw);
+        --c-gap: 6vw;
+        --c-unit: calc(var(--c-slide) + var(--c-gap));
+        view-timeline: --c-gallery block;
+      }
+      html[data-anim="c"] [data-m-section="features"] > div::after {
+        content: "";
+        display: block;
+        height: 420vh;
+      }
+      html[data-anim="c"] [data-m-section="features"] [data-m-item] {
+        flex: 0 0 var(--c-slide);
+      }
+      html[data-anim="c"] [data-m-section="features"] div:has(> [data-m-item]) {
+        position: sticky;
+        top: 0;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--c-gap);
+        width: max-content;
+        height: 100vh;
+        margin-top: 0;
+        margin-inline: calc(50% - 50vw);
+        padding-inline: calc((100vw - var(--c-slide)) / 2);
+        animation: c-gallery linear both;
+        animation-timeline: --c-gallery;
+        animation-range: contain 0% contain 100%;
+      }
+      html[data-anim="c"] [data-m-section="features"] [data-m-item] {
+        animation: c-slide linear both;
+        animation-timeline: --c-gallery;
+        animation-range: contain calc(var(--m-i) * 18% - 16.5%) contain
+          calc(var(--m-i) * 18% + 23.5%);
+      }
+      html[data-anim="c"] [data-m-section="features"] [data-m-item]:first-child {
+        animation-name: c-slide-first;
+      }
+      html[data-anim="c"] [data-m-section="features"] [data-m-item]:last-child {
+        animation-name: c-slide-last;
+      }
+      html[data-anim="c"] [data-m-section="features"] [data-m-card],
+      html[data-anim="c"] [data-m-section="features"] [data-m-copy] {
+        animation: none;
+      }
+    }
+
+    @keyframes c-word-rise {
+      from {
+        translate: 0 115%;
+        rotate: 7deg;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+      }
+    }
+    @keyframes c-word-flourish {
+      from {
+        translate: 0.25em 125%;
+        rotate: -10deg;
+        scale: 1.12;
+      }
+      65% {
+        translate: 0 -4%;
+        rotate: 2.5deg;
+        scale: 1.02;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+    @keyframes c-hero-out {
+      to {
+        translate: 0 var(--c-y, -80px);
+        rotate: var(--c-r, 0deg);
+        opacity: 0;
+      }
+    }
+    @keyframes c-hero-word {
+      to {
+        translate: calc((var(--m-w) - 1.5) * 120px) calc(-24px - var(--m-w) * 34px);
+        rotate: calc((var(--m-w) - 1.5) * 5deg);
+        opacity: 0;
+      }
+    }
+    @keyframes c-lift {
+      from {
+        translate: 0 var(--c-y, 18px);
+        opacity: 0;
+      }
+      to {
+        translate: 0 0;
+        opacity: 1;
+      }
+    }
+    @keyframes c-unfold {
+      entry 0% {
+        scale: 0.86;
+        translate: 0 0;
+      }
+      cover 42% {
+        scale: 1;
+        translate: 0 0;
+      }
+      exit 0% {
+        scale: 1;
+        translate: 0 0;
+      }
+      exit 100% {
+        scale: 0.93;
+        translate: 0 7%;
+      }
+    }
+    @keyframes c-settle {
+      from {
+        translate: 0 120px;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+    @keyframes c-item {
+      from {
+        translate: 0 80px;
+        rotate: 2deg;
+        opacity: 0;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        opacity: 1;
+      }
+    }
+    @keyframes c-drift {
+      from {
+        translate: 0 var(--c-d);
+        rotate: var(--c-tilt);
+      }
+      50% {
+        rotate: 0deg;
+      }
+      to {
+        translate: 0 calc(-1 * var(--c-d));
+        rotate: 0deg;
+      }
+    }
+    @keyframes c-drift-slow {
+      from {
+        translate: 0 40px;
+      }
+      to {
+        translate: 0 -30px;
+      }
+    }
+    @keyframes c-card-settle {
+      from {
+        translate: 0 90px;
+        scale: 0.94;
+        rotate: -1.5deg;
+      }
+      to {
+        translate: 0 0;
+        scale: 1;
+        rotate: 0deg;
+      }
+    }
+    @keyframes c-chip {
+      from {
+        translate: 0 1.6em;
+        rotate: var(--c-r);
+        scale: 0.7;
+        opacity: 0;
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+        opacity: 1;
+      }
+    }
+    @keyframes c-roll {
+      from {
+        translate: 0 100%;
+        clip-path: inset(-10% -5% 100% -5%);
+      }
+      to {
+        translate: 0 0;
+        clip-path: inset(-10% -5% -10% -5%);
+      }
+    }
+    @keyframes c-ribbon {
+      from {
+        rotate: var(--c-r);
+        scale: 1.08;
+      }
+      55% {
+        rotate: 0deg;
+        scale: 1;
+      }
+      to {
+        rotate: calc(var(--c-r) * -0.4);
+        scale: 1.04;
+      }
+    }
+    @keyframes c-finale {
+      from {
+        translate: 0 85%;
+        scale: 1.18 1.18;
+        clip-path: inset(-20% -10% 85% -10%);
+      }
+      to {
+        translate: 0 0;
+        scale: 1;
+        clip-path: inset(-20% -10% -20% -10%);
+      }
+    }
+    @keyframes c-gallery {
+      0%,
+      7% {
+        translate: 0 0;
+      }
+      18%,
+      25% {
+        translate: calc(-1 * var(--c-unit)) 0;
+      }
+      36%,
+      43% {
+        translate: calc(-2 * var(--c-unit)) 0;
+      }
+      54%,
+      61% {
+        translate: calc(-3 * var(--c-unit)) 0;
+      }
+      72%,
+      79% {
+        translate: calc(-4 * var(--c-unit)) 0;
+      }
+      90%,
+      100% {
+        translate: calc(-5 * var(--c-unit)) 0;
+      }
+    }
+    @keyframes c-slide {
+      from {
+        scale: 0.9;
+      }
+      40%,
+      60% {
+        scale: 1;
+      }
+      to {
+        scale: 0.9;
+      }
+    }
+    @keyframes c-slide-first {
+      0%,
+      60% {
+        scale: 1;
+      }
+      to {
+        scale: 0.9;
+      }
+    }
+    @keyframes c-slide-last {
+      from {
+        scale: 0.9;
+      }
+      40%,
+      to {
+        scale: 1;
+      }
+    }
+  }
+}
+
+/* One-shot fallback where scroll timelines are missing (Firefox). layer.ts sets .c-io on <html>
+   and marks elements with [data-c-in] as they enter; without JS none of this applies. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-anim="c"].c-io
+    :is(
+      [data-m-word]:not(#hero-title *) > [data-m-word-inner],
+      [data-m-item],
+      [data-m-chip],
+      [data-m-figure],
+      [data-m-wordmark],
+      [data-m-lede]:not([data-m-section="hero"] *)
+    ) {
+    transition:
+      translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+      rotate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.6s ease-out;
+    transition-delay: calc(var(--m-w, var(--m-i, 0)) * 55ms);
+  }
+  html[data-anim="c"].c-io [data-m-word]:not(#hero-title *):not([data-c-in]) > [data-m-word-inner] {
+    translate: 0 115%;
+    rotate: 7deg;
+  }
+  html[data-anim="c"].c-io
+    :is([data-m-item], [data-m-lede]:not([data-m-section="hero"] *)):not([data-c-in]) {
+    translate: 0 60px;
+    opacity: 0;
+  }
+  html[data-anim="c"].c-io [data-m-chip]:not([data-c-in]) {
+    translate: 0 1.4em;
+    scale: 0.7;
+    opacity: 0;
+  }
+  html[data-anim="c"].c-io :is([data-m-figure], [data-m-wordmark]):not([data-c-in]) {
+    translate: 0 40%;
+    scale: 1.08;
+    opacity: 0;
+  }
+}
