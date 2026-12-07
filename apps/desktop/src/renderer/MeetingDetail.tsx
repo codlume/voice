@@ -57,7 +57,7 @@ import {
   type RecordingCommand,
 } from "./meetingStatus.ts";
 import { pageStyles } from "./pageStyles.ts";
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { Skeleton } from "./Skeleton.tsx";
 import { surfaces } from "./surfaces.ts";
 import { color, icon, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
@@ -204,7 +204,7 @@ function DraftInput({
         else {
           void save(text).then((ok) => {
             if (ok) setDraft((current) => (current === text ? null : current));
-          }, report);
+          }, rethrowUncaught);
         }
         reverting.current = false;
       }}

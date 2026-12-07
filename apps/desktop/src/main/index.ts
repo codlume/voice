@@ -1057,8 +1057,10 @@ if (refused.length > 0) {
   process.stderr.write(`[voice] refusing launch arguments ${refused.join(" ")}\n`);
   app.exit(1);
 } else if (app.requestSingleInstanceLock()) {
-  // oxlint-disable-next-line typescript/no-floating-promises -- a startup failure stays an unhandled rejection, which diagnostics reports.
-  void main();
+  main().catch((error: unknown) => {
+    console.error("[voice] startup failed", error);
+    throw error;
+  });
 } else {
   app.exit(0);
 }

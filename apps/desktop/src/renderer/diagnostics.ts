@@ -1,4 +1,4 @@
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 
 const INTEGRATIONS: ReadonlySet<string> = new Set([
   "InboundFilters",
@@ -19,5 +19,5 @@ export function startRendererDiagnostics() {
         integrations: (defaults) => defaults.filter(({ name }) => INTEGRATIONS.has(name)),
       }),
     )
-    .catch(report);
+    .catch(rethrowUncaught);
 }

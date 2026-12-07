@@ -12,7 +12,7 @@ import { transitionHidden } from "./ConfirmDialog.tsx";
 import { Input, SearchField } from "./Input.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import {
   categoryLabel,
   pickerRows,
@@ -245,7 +245,7 @@ function Picker({
       t(locale, "styleSaveFailed"),
     ).then((saved) => {
       if (saved) onDone();
-    }, report);
+    }, rethrowUncaught);
   }
 
   const pick = (row: PickerRow) =>

@@ -19,7 +19,7 @@ import type { TranscriptRow } from "./meetingsView.ts";
 import { commandRefusal, promptView, statusView, type PromptCommand } from "./meetingStatus.ts";
 import { LocaleScope, useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { color, font, leading, radius, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
 import { useNow } from "./useNow.ts";
@@ -135,7 +135,10 @@ function useNotepadState(): NotepadSnapshot | null | undefined {
     const unsubscribe = notepadApi().onNotepad(setState);
     void notepadApi()
       .getNotepad()
-      .then((first) => setState((current) => (current === undefined ? first : current)), report);
+      .then(
+        (first) => setState((current) => (current === undefined ? first : current)),
+        rethrowUncaught,
+      );
     return unsubscribe;
   }, []);
   return state;

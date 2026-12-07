@@ -82,8 +82,6 @@ export default defineConfig({
     },
     overrides: [
       {
-        // `void` hides a rejection as well as it hides the promise, so here it only passes on a
-        // `Handled` one, which cannot reject. The path is relative to the desktop package.
         files: ["apps/desktop/src/renderer/**", "apps/desktop/src/main/index.ts"],
         rules: {
           "typescript/no-floating-promises": [
@@ -91,6 +89,7 @@ export default defineConfig({
             {
               ...floatingPromises,
               ignoreVoid: false,
+              // The path is relative to the desktop package.
               allowForKnownSafePromises: [
                 { from: "file", name: "Handled", path: "src/shared/handled.ts" },
               ],

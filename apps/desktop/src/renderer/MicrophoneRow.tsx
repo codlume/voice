@@ -14,7 +14,7 @@ import {
   microphoneTestStatus,
 } from "./microphoneTestView.ts";
 import { smoothLevel } from "./pillView.ts";
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { SettingTitle } from "./SettingTitle.tsx";
 import { styles as settingsStyles } from "./settingsParts.tsx";
 import { color, icon, motion, radius, space } from "./tokens.stylex.ts";
@@ -117,7 +117,7 @@ export function MicrophoneRow({
 
   useEffect(
     () => () => {
-      hubApi().stopMicrophoneTest().catch(report);
+      hubApi().stopMicrophoneTest().catch(rethrowUncaught);
     },
     [],
   );

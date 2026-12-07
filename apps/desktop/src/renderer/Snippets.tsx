@@ -12,7 +12,7 @@ import {
 import { Input } from "./Input.tsx";
 import { useLocale } from "./locale.tsx";
 import { CountedField, RecordList, type Copy } from "./RecordList.tsx";
-import { report } from "./report.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { surfaces } from "./surfaces.ts";
 import { Switch } from "./Switch.tsx";
 import { leading, snippetEditor, space, text } from "./tokens.stylex.ts";
@@ -51,7 +51,7 @@ export function Snippets({
 }) {
   const locale = useLocale();
   useEffect(() => {
-    loadSnippetEditor().catch(report);
+    loadSnippetEditor().catch(rethrowUncaught);
   }, []);
   return (
     <RecordList
