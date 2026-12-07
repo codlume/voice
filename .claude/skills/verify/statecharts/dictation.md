@@ -128,7 +128,7 @@ To check it, run `swift test --package-path native/voice-helper --filter "Access
 1. you press the key: Mic starting
 2. macOS refuses the microphone: Microphone is off. Click to allow
 
-The helper answers `capture.failed` with reason `permission`. Main ends the session `permissionMissing` rather than `failed`, keeps the Flow Bar up for 6 s (`IDLE_AFTER_PERMISSION_MS`), and asks the helper for permissions again so the tray's Allow item appears even with the Voice window hidden. Any other reason, or one this build does not know, still ends `failed` with the helper's message.
+The helper answers `capture.failed` with reason `permission`. Main ends the session `permissionMissing` rather than `failed`, keeps the Flow Bar up for 6 s (`IDLE_AFTER_PERMISSION_MS`), and asks the helper for permissions again so the tray's Allow item appears even with the Voice window hidden. Any other reason, or one this build does not know, still ends `failed` with a sentence from the catalog. The helper's own text goes to the log.
 
 To check it, run `pnpm --filter @voice/desktop exec vp test run src/main/session.test.ts src/main/dictation.test.ts src/renderer/pillView.test.ts src/renderer/PillCapsule.test.tsx`, and drive it live as [the Permissions feature map](../features/permissions.md) says.
 

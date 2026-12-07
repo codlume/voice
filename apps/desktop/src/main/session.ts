@@ -12,9 +12,9 @@ import type {
 import type { BundleId, Category } from "../shared/app-categories.ts";
 import type { DictationLanguage } from "../shared/dictation-language.ts";
 import type { Transcript } from "../shared/history.ts";
-import type { CaptureFailure } from "./protocol.ts";
+import type { CaptureFailure, TranscriptFailure } from "./protocol.ts";
 import type { TransformId } from "../shared/transforms.ts";
-import { uiText } from "./ui-text.ts";
+import { uiText, type PlainMessageKey } from "./ui-text.ts";
 import {
   finalRewrite,
   rewrite,
@@ -76,7 +76,7 @@ export type SessionEvent =
   | { type: "cancel" }
   | ({ type: "toggle"; id: string; asr: ModelStatus["state"] } & HotkeyTime)
   | { type: "captureStarted"; id: string }
-  | { type: "captureFailed"; id: string; reason: CaptureFailure; message: string }
+  | { type: "captureFailed"; id: string; reason: CaptureFailure }
   | { type: "captureStopped"; id: string }
   | {
       type: "transcript";
@@ -87,7 +87,7 @@ export type SessionEvent =
       destination: Destination | null;
       copyToClipboard: boolean;
     }
-  | { type: "transcriptFailed"; id: string; message: string }
+  | { type: "transcriptFailed"; id: string; reason: TranscriptFailure }
   | { type: "cleaned"; id: string; text: string }
   | { type: "cleanupFailed"; id: string }
   | { type: "insertResult"; id: string; method: InsertMethod; reason: InsertFailure | null }
@@ -133,6 +133,17 @@ export const IDLE_AFTER_PERMISSION_MS = 6000;
 // test-fixtures/helper-protocol.json, so a timeout means the text did not reach the app.
 export const INSERT_TIMEOUT_MS = 6500;
 export const COPY_TIMEOUT_MS = 2000;
+
+const CAPTURE_FAILURES: Record<Exclude<CaptureFailure, "permission">, PlainMessageKey> = {
+  device: "sessionMicrophoneFailed",
+  busy: "sessionCaptureFailed",
+  unknown: "sessionCaptureFailed",
+};
+
+const TRANSCRIPT_FAILURES: Record<TranscriptFailure, PlainMessageKey> = {
+  asrUnavailable: "asrLoadFailed",
+  unknown: "sessionTranscribeGaveUp",
+};
 
 export const idle: Session = { phase: "idle" };
 
@@ -303,7 +314,7 @@ export function step(state: Session, event: SessionEvent, now: number): Step {
         state.id,
         event.reason === "permission"
           ? { kind: "permissionMissing", permission: "microphone" }
-          : { kind: "failed", message: event.message },
+          : { kind: "failed", message: uiText(CAPTURE_FAILURES[event.reason]) },
       );
     }
     case "captureStopped": {
@@ -355,7 +366,10 @@ export function step(state: Session, event: SessionEvent, now: number): Step {
     }
     case "transcriptFailed": {
       if (state.phase !== "transcribing" && state.phase !== "recording") return same;
-      return finish(state.id, { kind: "failed", message: event.message });
+      return finish(state.id, {
+        kind: "failed",
+        message: uiText(TRANSCRIPT_FAILURES[event.reason]),
+      });
     }
     case "cleaned": {
       if (state.phase !== "cleaning") return same;

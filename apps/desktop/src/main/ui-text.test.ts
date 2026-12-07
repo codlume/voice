@@ -14,6 +14,7 @@ import { mainMeetings } from "../shared/i18n/en/main-meetings.ts";
 import { applicationMenuTemplate } from "./menu.ts";
 import { trayMenuTemplate, trayStatus } from "./tray.ts";
 import { setUiLocale, uiText } from "./ui-text.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 vi.mock("./ui-text.ts", async (original) => {
   const actual = await original<typeof import("./ui-text.ts")>();
@@ -61,7 +62,7 @@ const menus = () => [
 
 describe("main-process menus", () => {
   test("take every label from the catalog", () => {
-    vi.mocked(uiText).mockImplementation((key) => `⟦${key}⟧`);
+    vi.mocked(uiText).mockImplementation((key) => fixtureText(`⟦${key}⟧`));
     for (const label of menus()) {
       expect(label).toMatch(/^⟦\w+⟧$/u);
       expect(Object.keys(en)).toContain(label.slice(1, -1));
@@ -97,7 +98,7 @@ describe.each(translated)("main-process menus in %s", (language) => {
   afterEach(() => setUiLocale("en"));
 
   test("show the translated message for every label, with nothing left to fill in", () => {
-    vi.mocked(uiText).mockImplementation((key) => key);
+    vi.mocked(uiText).mockImplementation((key) => fixtureText(key));
     const keys = menus() as MessageKey[];
     vi.mocked(uiText).mockImplementation(catalogText);
     setUiLocale(language);

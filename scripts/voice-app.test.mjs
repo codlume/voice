@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -16,6 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { HELPER_PROTOCOL_VERSION } from "../apps/desktop/src/main/protocol.ts";
 import { withHelper } from "../native/voice-helper/scripts/helper.mjs";
@@ -32,6 +34,7 @@ import {
   processIdentity,
   smokeEnvironment,
   smokePackagedApp,
+  start,
   stopChildren,
 } from "./voice-app.mjs";
 
@@ -329,29 +332,170 @@ test("times out independently of a slow read and does not read again", async () 
   assert.equal(reads, 1);
 });
 
-test("a terminal hangup stops the children a script started", async (t) => {
-  const parent = spawn(
+async function scriptWithChild(t, setup = "") {
+  const script = spawn(
     process.execPath,
     [
       "--input-type=module",
       "-e",
-      `import { start, stopChildrenOnSignal } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
-stopChildrenOnSignal();
-console.log(start("sleep", ["300"], { stdio: "ignore" }).pid);
-setInterval(() => {}, 1000);`,
+      `import { start, stopChildren } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
+const keepAlive = setInterval(() => {}, 1000);
+${setup}
+console.log(start("sleep", ["300"], { stdio: "ignore" }).pid);`,
     ],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
-  const childPid = Number(String(await once(parent.stdout, "data")).trim());
+  const childPid = Number(String(await once(script.stdout, "data")).trim());
   t.after(() => {
-    for (const pid of [childPid, /** @type {number} */ (parent.pid)])
+    for (const pid of [-childPid, /** @type {number} */ (script.pid)])
       if (alive(pid)) process.kill(pid, "SIGKILL");
   });
-  assert.equal(alive(childPid), true);
-  parent.kill("SIGHUP");
-  const [code, signal] = await once(parent, "exit");
-  assert.equal(alive(childPid), false, "the child outlived the hangup");
-  assert.deepEqual({ code, signal }, { code: 129, signal: null });
+  assert.equal(alive(-childPid), true);
+  return { script, childPid };
+}
+
+for (const [signal, code] of /** @type {const} */ ([
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+])) {
+  test(`${signal} stops the children a script started without asking it to`, async (t) => {
+    const { script, childPid } = await scriptWithChild(t);
+    script.kill(signal);
+    const [exitCode, exitSignal] = await once(script, "exit");
+    assert.equal(alive(-childPid), false, `the child's process group outlived ${signal}`);
+    assert.deepEqual({ code: exitCode, signal: exitSignal }, { code, signal: null });
+  });
+}
+
+test("a script that listens for a signal itself stops its children its own way", async (t) => {
+  const { script, childPid } = await scriptWithChild(
+    t,
+    `process.once("SIGTERM", async () => {
+  await stopChildren();
+  clearInterval(keepAlive);
+});`,
+  );
+  script.kill("SIGTERM");
+  const [code, signal] = await once(script, "exit");
+  assert.equal(alive(-childPid), false);
+  assert.deepEqual({ code, signal }, { code: 0, signal: null });
+});
+
+test("stopping children finishes when one of them failed to start", { timeout: 5000 }, async () => {
+  start("voice-test-no-such-command", [], { stdio: "ignore" }).on("error", () => {});
+  await stopChildren();
+});
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+function scriptsMatching(pattern) {
+  return ["scripts", "native/voice-helper/scripts", ".claude/skills/verify/scripts"]
+    .flatMap((dir) =>
+      readdirSync(join(root, dir), { recursive: true }).map((file) => join(dir, String(file))),
+    )
+    .filter((file) => /(?<!\.test)\.[cm]?js$/.test(file) && file !== "scripts/voice-app.mjs")
+    .filter((file) => pattern.test(readFileSync(join(root, file), "utf8")));
+}
+
+test("only start() in voice-app.mjs spawns detached children", () => {
+  const stopsItsOwnChild = {
+    "scripts/smoke-resources.mjs": "the scratch lock holder exits on stdin EOF when its owner dies",
+    ".claude/skills/verify/scripts/voice-verify.mjs":
+      "a nested voice-verify command stops its own instance when its caller aborts it",
+  };
+  const detached = scriptsMatching(/detached:\s*true/).filter(
+    (file) => !(file in stopsItsOwnChild),
+  );
+  assert.deepEqual(
+    detached,
+    [],
+    `Start children with start() from scripts/voice-app.mjs, which stops their process groups when the script gets SIGINT, SIGTERM or SIGHUP. These spawn detached children it never stops: ${detached.join(", ")}`,
+  );
+});
+
+test("only holdKey() in voice-app.mjs posts a key-down with fnpost", () => {
+  const holders = scriptsMatching(/fnpost.*["'`]down["'`]/i);
+  assert.deepEqual(
+    holders,
+    [],
+    `Hold keys with holdKey() from scripts/voice-app.mjs, which lifts the key on throw and on SIGINT/SIGTERM/SIGHUP. These post a key-down themselves: ${holders.join(", ")}`,
+  );
+});
+
+function scriptHoldingKey(t, afterPress) {
+  const dir = mkdtempSync(join(tmpdir(), "voice-key-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fnpost = join(dir, "fnpost");
+  const log = join(dir, "keys.log");
+  writeFileSync(
+    fnpost,
+    `#!${process.execPath}
+require("node:fs").appendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(" ") + "\\n");
+`,
+    { mode: 0o755 },
+  );
+  const script = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { holdKey } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
+const release = holdKey(${JSON.stringify(fnpost)}, "fn");
+${afterPress}`,
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] },
+  );
+  t.after(() => {
+    if (script.exitCode === null && script.signalCode === null) script.kill("SIGKILL");
+  });
+  return { script, keys: () => readFileSync(log, "utf8").trim().split("\n") };
+}
+
+test("a script that throws while it holds a key lifts the key", async (t) => {
+  const { script, keys } = scriptHoldingKey(t, `throw new Error("after the press");`);
+  const [code] = await once(script, "exit");
+  assert.equal(code, 1);
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
+});
+
+test("releasing a held key twice lifts it once", async (t) => {
+  const { script, keys } = scriptHoldingKey(t, "release();\nrelease();");
+  const [code] = await once(script, "exit");
+  assert.equal(code, 0);
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
+});
+
+for (const [signal, code] of /** @type {const} */ ([
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+])) {
+  test(`${signal} lifts the key a script holds`, async (t) => {
+    const { script, keys } = scriptHoldingKey(
+      t,
+      `setInterval(() => {}, 1000);\nconsole.log("held");`,
+    );
+    await once(script.stdout, "data");
+    assert.deepEqual(keys(), ["fn down"]);
+    script.kill(signal);
+    const [exitCode, exitSignal] = await once(script, "exit");
+    assert.deepEqual(keys(), ["fn down", "fn up"]);
+    assert.deepEqual({ code: exitCode, signal: exitSignal }, { code, signal: null });
+  });
+}
+
+test("a script that handles a signal itself has its key lifted before its own teardown", async (t) => {
+  const { script, keys } = scriptHoldingKey(
+    t,
+    `setInterval(() => {}, 1000);
+process.once("SIGTERM", () => console.log("tearing down"));
+console.log("held");`,
+  );
+  await once(script.stdout, "data");
+  script.kill("SIGTERM");
+  assert.equal(String(await once(script.stdout, "data")).trim(), "tearing down");
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
 });
 
 function standInApp(t, body) {

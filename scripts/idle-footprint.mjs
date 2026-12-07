@@ -10,7 +10,6 @@ import {
   releaseUserData,
   repoDir,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 export const settleMs = 10_000;
@@ -173,6 +172,5 @@ async function main() {
 }
 
 if (import.meta.main) {
-  stopChildrenOnSignal();
   await main();
 }

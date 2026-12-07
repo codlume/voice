@@ -25,6 +25,8 @@ export const mainApp = {
   appRestarting: "Voice uruchamia się ponownie.",
   appClosing: "Voice się zamyka.",
   microphonesReconnecting: "Mikrofony są niedostępne, dopóki Voice ponownie się łączy.",
+  microphonesListFailed:
+    "Nie udało się pobrać listy mikrofonów. Otwórz Voice ponownie, aby spróbować jeszcze raz.",
   settingSaveFailed: "Nie udało się zapisać tego ustawienia. Spróbuj ponownie.",
   modelUninstallLoadingAsr: "Poczekaj, aż model mowy się wczyta.",
   modelUninstallLoadingCleanup: "Poczekaj, aż model korekty się wczyta.",
@@ -35,9 +37,12 @@ export const mainApp = {
   updatesDisabledDevelopment: "Uaktualnienia są wyłączone w wersjach deweloperskich.",
   updatesUnavailable: "Uaktualnienia są niedostępne w tej wersji.",
   asrLoadFailed: "Nie udało się wczytać modelu mowy",
+  cleanupLoadFailed: "Nie udało się wczytać modelu korekty",
   sessionAsrMissing: "Najpierw skonfiguruj model mowy w Voice",
   sessionAsrDownloading: "Model mowy jest jeszcze pobierany",
   sessionHelperStopped: "Proces pomocniczy Voice przestał działać",
   sessionHelperTimeout: "Proces pomocniczy Voice nie odpowiada",
   sessionTranscribeGaveUp: "Transkrypcja nie została ukończona",
+  sessionMicrophoneFailed: "Nie udało się użyć mikrofonu",
+  sessionCaptureFailed: "Nie udało się rozpocząć dyktowania",
 } as const satisfies Messages<typeof source>;

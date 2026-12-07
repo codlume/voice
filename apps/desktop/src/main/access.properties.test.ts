@@ -11,9 +11,11 @@ import {
   SECOND_CODE,
   USER,
   callbackUrl,
+  fakeClient,
   flush,
   harness,
 } from "./account.test-harness.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const fixedSeed = { seed: 20261204, numRuns: 2_000 };
 
@@ -120,6 +122,8 @@ type Step = typeof step extends fc.Arbitrary<infer T> ? T : never;
 const script = fc.record({
   available: fc.oneof(often(7, fc.constant(true)), often(1, fc.constant(false))),
   stored: fc.boolean(),
+  cachedIdentity: fc.boolean(),
+  firstLoadFails: fc.boolean(),
   steps: fc.array(step, { minLength: 1, maxLength: 60, size: "max" }),
 });
 
@@ -134,17 +138,31 @@ const seen = { lockedWithoutCookie: 0, openWithCookie: 0 };
 async function run({
   available,
   stored,
+  cachedIdentity,
+  firstLoadFails,
   steps,
 }: {
   available: boolean;
   stored: boolean;
+  cachedIdentity: boolean;
+  firstLoadFails: boolean;
   steps: Step[];
 }) {
+  const fake = fakeClient();
+  fake.setStored(stored);
+  let loads = 0;
   const h = harness({
     apiUrl: available ? API_URL : null,
     hasStoredAuthSession: () => stored,
+    fake,
+    createClient: async () => {
+      loads += 1;
+      if (firstLoadFails && loads === 1) throw new Error("client failed to load");
+      return fake.client;
+    },
   });
-  const { fake, account } = h;
+  const { account } = h;
+  if (!cachedIdentity) fake.setCached(null);
 
   const check = (after: Step | "start") => {
     const state = account.state;
@@ -268,7 +286,7 @@ describe("access under any order of account events", () => {
 });
 
 const accountState: fc.Arbitrary<AccountState> = fc.oneof(
-  fc.record({ kind: fc.constant("unavailable" as const), reason: fc.string() }),
+  fc.record({ kind: fc.constant("unavailable" as const), reason: fc.string().map(fixtureText) }),
   fc.constant({ kind: "restoring" as const }),
   fc.constant({ kind: "signedOut" as const }),
   fc.record({
@@ -285,7 +303,7 @@ const accountState: fc.Arbitrary<AccountState> = fc.oneof(
       "rejected" as const,
       "sessionEnded" as const,
     ),
-    message: fc.string(),
+    message: fc.string().map(fixtureText),
   }),
 );
 
@@ -300,7 +318,7 @@ describe("access for any account state", () => {
   test("an unavailable account is open with the gate on", () => {
     fc.assert(
       fc.property(
-        fc.string(),
+        fc.string().map(fixtureText),
         (reason) => accessFor({ kind: "unavailable", reason }, true) === "open",
       ),
       fixedSeed,

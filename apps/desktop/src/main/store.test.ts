@@ -6,6 +6,7 @@ import { idle, type Session } from "./session.ts";
 import { toSnapshot, type AppState } from "./store.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun, type TransformRun } from "./transform-run.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const reading: TransformRun = { phase: "reading", id: "r1", transformId: POLISH_ID };
 const transformDone: TransformRun = { phase: "done", id: "r1", outcome: { kind: "noSelection" } };
@@ -26,7 +27,7 @@ const state: AppState = {
     version: "0.0.1",
     installedChannel: "stable",
     channel: "stable",
-    status: { kind: "disabled", reason: "Test" },
+    status: { kind: "disabled", reason: fixtureText("Test") },
   },
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },

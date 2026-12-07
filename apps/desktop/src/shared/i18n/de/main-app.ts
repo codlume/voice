@@ -26,6 +26,8 @@ export const mainApp = {
   appClosing: "Voice wird beendet.",
   microphonesReconnecting:
     "Mikrofone sind nicht verfügbar, während Voice die Verbindung wiederherstellt.",
+  microphonesListFailed:
+    "Mikrofone konnten nicht aufgelistet werden. Öffne Voice erneut, um es noch einmal zu versuchen.",
   settingSaveFailed: "Diese Einstellung konnte nicht gespeichert werden. Versuche es erneut.",
   modelUninstallLoadingAsr: "Warte, bis das Sprachmodell fertig geladen ist.",
   modelUninstallLoadingCleanup: "Warte, bis das Bereinigungsmodell fertig geladen ist.",
@@ -36,9 +38,12 @@ export const mainApp = {
   updatesDisabledDevelopment: "Updates sind in Entwicklungs-Builds deaktiviert.",
   updatesUnavailable: "Updates sind in diesem Build nicht verfügbar.",
   asrLoadFailed: "Sprachmodell konnte nicht geladen werden",
+  cleanupLoadFailed: "Bereinigungsmodell konnte nicht geladen werden",
   sessionAsrMissing: "Richte zuerst das Sprachmodell in Voice ein",
   sessionAsrDownloading: "Das Sprachmodell wird noch heruntergeladen",
   sessionHelperStopped: "Voice-Hilfsprozess wurde beendet",
   sessionHelperTimeout: "Voice-Hilfsprozess antwortet nicht",
   sessionTranscribeGaveUp: "Transkription wurde nicht abgeschlossen",
+  sessionMicrophoneFailed: "Mikrofon konnte nicht verwendet werden",
+  sessionCaptureFailed: "Diktat konnte nicht gestartet werden",
 } as const satisfies Messages<typeof source>;

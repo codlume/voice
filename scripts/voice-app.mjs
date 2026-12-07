@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -232,8 +232,10 @@ export async function evaluateInMain(inspectPort, expression) {
 // Every process this script starts leads its own group, so shutdown can signal the tools a
 // child spawned too and a terminal Ctrl+C reaches only this script.
 const children = new Set();
+let cleansUpOnExit = false;
 
 export function start(command, args, options) {
+  if (!cleansUpOnExit) cleanUpOnExit();
   const child = spawn(command, args, { detached: true, ...options });
   children.add(child);
   child.on("error", () => children.delete(child));
@@ -242,12 +244,30 @@ export function start(command, args, options) {
   return child;
 }
 
+const heldKeys = new Set();
+
+export function holdKey(fnpost, key) {
+  if (!cleansUpOnExit) cleanUpOnExit();
+  execFileSync(fnpost, [key, "down"], { stdio: "ignore" });
+  const release = () => {
+    if (heldKeys.delete(release)) execFileSync(fnpost, [key, "up"], { stdio: "ignore" });
+  };
+  heldKeys.add(release);
+  return release;
+}
+
+function releaseHeldKeys() {
+  for (const release of heldKeys) release();
+}
+
 export async function stopChildren() {
   await Promise.all([...children].map(stopGroup));
 }
 
 export function stopGroup(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  // A child that failed to spawn has no pid and never exits.
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null)
+    return Promise.resolve();
   const exit = new Promise((resolve) => child.once("exit", resolve));
   signalGroup(child.pid, "SIGTERM");
   const force = setTimeout(() => signalGroup(child.pid, "SIGKILL"), 3000);
@@ -454,11 +474,15 @@ export async function smokePackagedApp(app, { timeoutMs = 60_000 } = {}) {
   }
 }
 
-export function stopChildrenOnSignal() {
+function cleanUpOnExit() {
+  cleansUpOnExit = true;
+  process.on("exit", releaseHeldKeys);
   let shuttingDown = false;
-  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-    process.on(signal, () => {
-      if (shuttingDown) return;
+  for (const signal of /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"])) {
+    process.prependListener(signal, () => {
+      releaseHeldKeys();
+      const scriptHandlesSignal = process.listenerCount(signal) > 1;
+      if (shuttingDown || scriptHandlesSignal) return;
       shuttingDown = true;
       void stopChildren().finally(() => process.exit(128 + constants.signals[signal]));
     });

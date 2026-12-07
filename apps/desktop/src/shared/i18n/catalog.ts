@@ -38,7 +38,10 @@ export type PlainMessageKey = {
   [K in MessageKey]: ParamsArg<K> extends [] ? K : never;
 }[MessageKey];
 
-export type Translate = <K extends MessageKey>(key: K, ...params: ParamsArg<K>) => string;
+declare const translated: unique symbol;
+export type UiText = string & { readonly [translated]: true };
+
+export type Translate = <K extends MessageKey>(key: K, ...params: ParamsArg<K>) => UiText;
 
 export function translator(catalog: Catalog, locale?: string): Translate {
   return ((key: MessageKey, values: Record<string, string | number> = {}) => {
@@ -63,4 +66,4 @@ export const t = <K extends MessageKey>(
   locale: string | undefined,
   key: K,
   ...params: ParamsArg<K>
-): string => translators(locale)(key, ...params);
+): UiText => translators(locale)(key, ...params);

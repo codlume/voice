@@ -84,14 +84,14 @@ const status = () => host.querySelector('[role="status"]')?.textContent;
 
 describe("History", () => {
   test("copies the cleaned text and says so", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(button(/^Copy dictation .*Meet Anna/));
     expect(api.copyHistoryEntry).toHaveBeenCalledWith("cleaned", "text");
     expect(status()).toBe("Copied");
   });
 
   test("offers the raw transcript only when cleanup changed it", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     expect(() => button(/^Copy raw transcript .*dentist/)).toThrow();
     await click(button(/^Copy raw transcript .*Meet Anna/));
     expect(api.copyHistoryEntry).toHaveBeenCalledWith("cleaned", "raw");
@@ -99,20 +99,20 @@ describe("History", () => {
   });
 
   test("clicking a row copies its text", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(row("dentist")!);
     expect(api.copyHistoryEntry).toHaveBeenCalledWith("missed", "text");
   });
 
   test("marks a transcript that was not inserted", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     const rows = [...host.querySelectorAll("li")].map((li) => li.textContent ?? "");
     expect(rows.find((text) => text.includes("dentist"))).toContain("Not inserted");
     expect(rows.find((text) => text.includes("Anna"))).not.toContain("Not inserted");
   });
 
   test("a transcript that was not inserted keeps one labelled Copy in view", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     const copies = [...row("dentist")!.querySelectorAll("button")].filter((b) =>
       b.getAttribute("aria-label")?.startsWith("Copy dictation"),
     );
@@ -123,7 +123,7 @@ describe("History", () => {
   });
 
   test("marks a transcript whose insertion was not confirmed, and never as not inserted", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     const rows = [...host.querySelectorAll("li")].map((li) => li.textContent ?? "");
     const coffee = rows.find((text) => text.includes("coffee"));
     expect(coffee).toContain("Not confirmed");
@@ -133,7 +133,7 @@ describe("History", () => {
   });
 
   test("a transcript whose insertion was not confirmed keeps one labelled Copy in view", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     const copies = [...row("coffee")!.querySelectorAll("button")].filter((b) =>
       b.getAttribute("aria-label")?.startsWith("Copy dictation"),
     );
@@ -144,7 +144,7 @@ describe("History", () => {
   });
 
   test("deletes one transcript", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(button(/^Delete dictation .*dentist/));
     expect(api.deleteHistoryEntry).toHaveBeenCalledWith("missed");
   });
@@ -153,7 +153,7 @@ describe("History", () => {
     api.copyHistoryEntry.mockRejectedValueOnce(
       new Error("Error invoking remote method 'voice:copyHistoryEntry': Error: Clipboard is busy."),
     );
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(button(/^Copy dictation .*Meet Anna/));
     expect(host.querySelector('[role="alert"]')?.textContent).toBe("Clipboard is busy.");
     expect(status()).toBe("");
@@ -162,7 +162,7 @@ describe("History", () => {
   test("a delete that fails after a later copy succeeded still says so", async () => {
     const slowDelete = Promise.withResolvers<void>();
     api.deleteHistoryEntry.mockReturnValueOnce(slowDelete.promise);
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(button(/^Delete dictation .*dentist/));
     await click(button(/^Copy dictation .*Meet Anna/));
     await act(async () =>
@@ -179,7 +179,7 @@ describe("History", () => {
   });
 
   test("a search does not hide the next dictation after the list empties", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     const search = host.querySelector<HTMLInputElement>('input[type="search"]');
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
@@ -189,13 +189,13 @@ describe("History", () => {
       search?.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(host.textContent).not.toContain("Meet Anna");
-    await render(<History history={{ ...history, entries: [] }} today={today} />);
-    await render(<History history={{ ...history, entries: [cleaned] }} today={today} />);
+    render(<History history={{ ...history, entries: [] }} today={today} />);
+    render(<History history={{ ...history, entries: [cleaned] }} today={today} />);
     expect(host.textContent).toContain("Meet Anna on Thursday.");
   });
 
   test("a new dictation renders its own row, and the rows keep their own entries", async () => {
-    await render(<History history={history} today={today} />);
+    render(<History history={history} today={today} />);
     await click(button(/^Copy dictation .*Meet Anna/));
     expect(row("Meet Anna")?.textContent).toContain("Copied");
     expect(row("dentist")?.textContent).not.toContain("Copied");
@@ -209,9 +209,7 @@ describe("History", () => {
       status: "inserted",
     };
     vi.mocked(timeLabel).mockClear();
-    await render(
-      <History history={{ ...history, entries: [added, edited, missed] }} today={today} />,
-    );
+    render(<History history={{ ...history, entries: [added, edited, missed] }} today={today} />);
     expect(timeLabel).toHaveBeenCalledTimes(2);
     expect(row("Meet Anna on Friday.")?.textContent).toContain("Copied");
     expect(row("Book the train.")?.textContent).not.toContain("Copied");
@@ -230,11 +228,11 @@ describe("History", () => {
         <History history={history} today={today} />
       </div>
     );
-    await render(page(1));
+    render(page(1));
     vi.mocked(timeLabel).mockClear();
-    await render(page(2));
+    render(page(2));
     expect(timeLabel).not.toHaveBeenCalled();
-    await render(<History history={{ ...history, entries: [missed] }} today={today} />);
+    render(<History history={{ ...history, entries: [missed] }} today={today} />);
     expect(timeLabel).toHaveBeenCalledTimes(1);
   });
 });

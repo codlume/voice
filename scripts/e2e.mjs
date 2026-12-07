@@ -7,6 +7,7 @@ import { fixturesDir } from "./fixtures.mjs";
 import { electronTarget, textEditTarget } from "./targets.mjs";
 import {
   assert,
+  holdKey,
   landedText,
   launchVoice,
   Page,
@@ -16,10 +17,10 @@ import {
   repoDir,
   snapshotStream,
   stopChildren,
-  stopChildrenOnSignal,
 } from "./voice-app.mjs";
 
 const helperDir = join(repoDir, "native/voice-helper");
+const fnpost = join(helperDir, ".build/debug/fnpost");
 const hotkey = "rightOption";
 
 const hasSpeech = (text) => text.includes("Anna") && text.includes("Thursday");
@@ -105,10 +106,6 @@ function activationType(pid) {
   return new RegExp(`pid = ${pid} .*?type="([^"]+)"`).exec(apps)?.[1];
 }
 
-function fnpost(...args) {
-  execFileSync(join(helperDir, ".build/debug/fnpost"), args, { stdio: "ignore" });
-}
-
 function wavDurationMs(buffer) {
   const tag = (at) => buffer.toString("ascii", at, at + 4);
   assert(tag(0) === "RIFF" && tag(8) === "WAVE", "fixture is not a RIFF WAVE file");
@@ -158,34 +155,38 @@ async function runCase(c, { snapshots, logs, hub, audioPath, targets }) {
   snapshots.skipToEnd();
   logs.skipToEnd();
 
-  fnpost(hotkey, "down");
+  const release = holdKey(fnpost, hotkey);
   const pressedAt = performance.now();
-  await snapshots.waitFor((s) => s.session.kind === "listening", {
-    timeoutMs: 5000,
-    label: `pill listening after ${hotkey} down`,
-  });
-  if (c.end === "audio") {
-    await logs.waitFor((line) => line.endsWith("helper info: test.audioFile ended"), {
-      timeoutMs: wavMs + 5000,
-      label: `${c.wav} (${Math.round(wavMs)} ms) to finish streaming`,
-    });
-  }
-  if (c.end === "escape") fnpost("escape");
-  else fnpost(hotkey, "up");
-  const heldMs = Math.round(performance.now() - pressedAt);
-
+  let heldMs;
   let snapshot;
-  if (c.end === "escape") {
-    snapshot = await snapshots.waitFor((s) => s.session.kind === "idle", {
+  try {
+    await snapshots.waitFor((s) => s.session.kind === "listening", {
       timeoutMs: 5000,
-      label: "pill idle after Escape",
+      label: `pill listening after ${hotkey} down`,
     });
-    fnpost(hotkey, "up");
-  } else {
-    snapshot = await snapshots.waitFor((s) => s.session.kind === "done", {
-      timeoutMs: 90_000,
-      label: "pill done",
-    });
+    if (c.end === "audio") {
+      await logs.waitFor((line) => line.endsWith("helper info: test.audioFile ended"), {
+        timeoutMs: wavMs + 5000,
+        label: `${c.wav} (${Math.round(wavMs)} ms) to finish streaming`,
+      });
+    }
+    if (c.end === "escape") execFileSync(fnpost, ["escape"], { stdio: "ignore" });
+    else release();
+    heldMs = Math.round(performance.now() - pressedAt);
+
+    if (c.end === "escape") {
+      snapshot = await snapshots.waitFor((s) => s.session.kind === "idle", {
+        timeoutMs: 5000,
+        label: "pill idle after Escape",
+      });
+    } else {
+      snapshot = await snapshots.waitFor((s) => s.session.kind === "done", {
+        timeoutMs: 90_000,
+        label: "pill done",
+      });
+    }
+  } finally {
+    release();
   }
   const outcome = snapshot.session.outcome ?? null;
   // A session without a transcript (escape, tooShort, empty) leaves the previous entry newest.
@@ -296,5 +297,4 @@ async function main() {
   }
 }
 
-stopChildrenOnSignal();
 await main();

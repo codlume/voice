@@ -1,6 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 
+import type { Handled } from "../shared/handled.ts";
 import { actionErrorMessage } from "./actionError.ts";
+
+type Run = (action: () => Promise<void>, fallback: string) => Handled<boolean>;
 
 /**
  * Runs main-process actions. Each run starts a new attempt and clears the last error; only the
@@ -24,7 +27,7 @@ export function useAction() {
     } finally {
       if (id === latest.current) setPending(false);
     }
-  }, []);
+  }, []) as Run;
 
   return { pending, error, run, clearError: () => setError("") };
 }

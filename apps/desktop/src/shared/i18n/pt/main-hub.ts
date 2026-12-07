@@ -24,6 +24,8 @@ export const mainHub = {
   folderChangeFailed: "Não foi possível alterar esta pasta. Tente novamente.",
   folderDeleteFailed: "Não foi possível excluir esta pasta. Tente novamente.",
   accountUnavailable: "As contas não estão disponíveis nesta versão.",
+  accountUnavailableDevelopment:
+    "Defina VOICE_API_URL para entrar a partir de uma versão de desenvolvimento.",
   accountPasteCode: "Cole o código inteiro exibido no navegador.",
   accountSignInBrowserFailed: "Não foi possível abrir o navegador para entrar.",
   accountSignInOffline: "Não foi possível acessar o servidor do Voice. Verifique sua conexão.",

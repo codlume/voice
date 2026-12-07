@@ -16,6 +16,38 @@ const ignorePatterns = [
   "apps/api/migrations/meta/**",
 ];
 
+const unadoptedTypeAwareRules = [
+  "typescript/consistent-return",
+  "typescript/no-array-delete",
+  "typescript/no-base-to-string",
+  "typescript/no-duplicate-type-constituents",
+  "typescript/no-for-in-array",
+  "typescript/no-generated-empty-object-type",
+  "typescript/no-implied-eval",
+  "typescript/no-meaningless-void-operator",
+  "typescript/no-misused-spread",
+  "typescript/no-redundant-type-constituents",
+  "typescript/no-unnecessary-boolean-literal-compare",
+  "typescript/no-unnecessary-template-expression",
+  "typescript/no-unnecessary-type-arguments",
+  "typescript/no-unnecessary-type-assertion",
+  "typescript/no-unnecessary-type-conversion",
+  "typescript/no-unnecessary-type-parameters",
+  "typescript/no-unsafe-enum-comparison",
+  "typescript/no-unsafe-type-assertion",
+  "typescript/no-unsafe-unary-minus",
+  "typescript/no-useless-default-assignment",
+  "typescript/require-array-sort-compare",
+  "typescript/restrict-template-expressions",
+  "typescript/unbound-method",
+];
+
+const floatingPromises = {
+  allowForKnownSafeCalls: [
+    { from: "package", package: "node:test", name: ["describe", "it", "suite", "test"] },
+  ],
+};
+
 export default defineConfig({
   test: {
     environment: "node",
@@ -39,11 +71,32 @@ export default defineConfig({
     rules: {
       "react-in-jsx-scope": "off",
       "eslint/no-await-in-loop": "off",
+      ...Object.fromEntries(unadoptedTypeAwareRules.map((rule) => [rule, "off"])),
+      "typescript/await-thenable": "error",
+      "typescript/no-floating-promises": ["error", floatingPromises],
+      "typescript/no-misused-promises": "error",
     },
     options: {
       reportUnusedDisableDirectives: "error",
+      typeAware: true,
     },
     overrides: [
+      {
+        files: ["apps/desktop/src/renderer/**", "apps/desktop/src/main/index.ts"],
+        rules: {
+          "typescript/no-floating-promises": [
+            "error",
+            {
+              ...floatingPromises,
+              ignoreVoid: false,
+              // The path is relative to the desktop package.
+              allowForKnownSafePromises: [
+                { from: "file", name: "Handled", path: "src/shared/handled.ts" },
+              ],
+            },
+          ],
+        },
+      },
       {
         files: ["apps/desktop/src/**"],
         rules: {

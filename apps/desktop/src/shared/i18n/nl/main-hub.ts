@@ -25,6 +25,8 @@ export const mainHub = {
   folderChangeFailed: "Kan deze map niet wijzigen. Probeer het opnieuw.",
   folderDeleteFailed: "Kan deze map niet verwijderen. Probeer het opnieuw.",
   accountUnavailable: "Accounts zijn niet beschikbaar in deze versie.",
+  accountUnavailableDevelopment:
+    "Stel VOICE_API_URL in om in te loggen vanuit een ontwikkelversie.",
   accountPasteCode: "Plak de hele code die in de browser staat.",
   accountSignInBrowserFailed: "Kan je browser niet openen om in te loggen.",
   accountSignInOffline: "Kan de Voice-server niet bereiken. Controleer je verbinding.",

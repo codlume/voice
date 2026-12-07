@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import type { AccountState } from "../shared/api.ts";
 import { accountName, accountRow, emailDecoy, initials } from "./accountView.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const separators = (text: string) =>
   [...text].flatMap((char, index) => ("@.-_".includes(char) ? [`${index}${char}`] : []));
@@ -17,11 +18,14 @@ describe("account view", () => {
 
   test("each state has its own row text", () => {
     const states: Exclude<AccountState, { kind: "signedIn" }>[] = [
-      { kind: "unavailable", reason: "Set VOICE_API_URL to sign in from a development build." },
+      {
+        kind: "unavailable",
+        reason: fixtureText("Set VOICE_API_URL to sign in from a development build."),
+      },
       { kind: "restoring" },
       { kind: "signedOut" },
       { kind: "signingIn", purpose: "signIn", phase: "browser" },
-      { kind: "error", reason: "rejected", message: "Sign-in was interrupted" },
+      { kind: "error", reason: "rejected", message: fixtureText("Sign-in was interrupted") },
     ];
     expect(states.map((state) => accountRow(state))).toEqual([
       {

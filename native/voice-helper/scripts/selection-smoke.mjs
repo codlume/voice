@@ -4,7 +4,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { stopChildrenOnSignal } from "../../../scripts/voice-app.mjs";
 import {
   clipboardChangeCount,
   clipboardKept,
@@ -102,7 +101,6 @@ function timings(helper, since) {
   return found;
 }
 
-stopChildrenOnSignal();
 const clipboardSaved = saveClipboard();
 process.once("exit", () => {
   if (restoreClipboard(clipboardSaved))

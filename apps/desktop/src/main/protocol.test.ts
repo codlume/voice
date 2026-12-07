@@ -67,7 +67,7 @@ describe("parseHelperEvent", () => {
       { ...transcript, target: { bundleId: "com.google.chrome", host: "mail.google.com" } },
       { ...transcript, target: { bundleId: "com.apple.mobilesms", host: null } },
       { ...transcript, text: "", audioMs: 40, asrMs: 0, speechMs: null, target: null },
-      { type: "transcript.failed", id: "a", message: "no model" },
+      { type: "transcript.failed", id: "a", reason: "asrUnavailable", message: "no model" },
       { type: "insert.result", id: "a", method: "accessibility", route: "direct" },
       { type: "insert.result", id: "a", method: "accessibility", route: "late" },
       {
@@ -169,6 +169,16 @@ describe("parseHelperEvent", () => {
       name: "maps a missing capture failure reason to unknown",
       input: { type: "capture.failed", id: "a", message: "m" },
       parsed: { type: "capture.failed", id: "a", reason: "unknown", message: "m" },
+    },
+    {
+      name: "maps an unknown transcript failure reason to unknown",
+      input: { type: "transcript.failed", id: "a", reason: "novel", message: "m" },
+      parsed: { type: "transcript.failed", id: "a", reason: "unknown", message: "m" },
+    },
+    {
+      name: "maps a missing transcript failure reason to unknown",
+      input: { type: "transcript.failed", id: "a", message: "m" },
+      parsed: { type: "transcript.failed", id: "a", reason: "unknown", message: "m" },
     },
     {
       name: "accepts a busy capture failure, which the helper reports while it still holds a capture",

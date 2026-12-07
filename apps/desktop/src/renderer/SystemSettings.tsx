@@ -16,7 +16,7 @@ import { CommitSlider } from "./CommitSlider.tsx";
 import { useLocale } from "./locale.tsx";
 import { PageAnimationPreview } from "./PageAnimationPreview.tsx";
 import { pageStyles } from "./pageStyles.ts";
-import { resetTo, Row, Section, Segmented, styles, update } from "./settingsParts.tsx";
+import { resetTo, Row, Section, Segmented, save, styles, update } from "./settingsParts.tsx";
 import { useAction } from "./useAction.ts";
 import { Switch } from "./Switch.tsx";
 import { hubApi } from "./voice.ts";
@@ -70,13 +70,14 @@ export function SystemSettings({
   // A theme change flips every color at once, and controls with color transitions would tween for
   // a few frames while the rest of the window snaps. Transitions stay off until the new scheme has
   // painted. Adapted from T3 Code's useTheme (MIT, see THIRD_PARTY_NOTICES.md).
-  const changeTheme = async (theme: Theme) => {
+  const changeTheme = (theme: Theme) => {
     const root = document.documentElement;
     root.classList.add("theme-switching");
-    await update(appearanceAction, { theme }, locale);
-    await nextFrame();
-    await nextFrame();
-    root.classList.remove("theme-switching");
+    const switched = () => root.classList.remove("theme-switching");
+    void save(appearanceAction, { theme }, locale)
+      .then(nextFrame)
+      .then(nextFrame)
+      .then(switched, switched);
   };
   const changePageAnimation = (pageAnimationMs: number) =>
     update(motionAction, { pageAnimationMs }, locale);
@@ -145,7 +146,9 @@ export function SystemSettings({
             <div {...stylex.props(audioStyles.amount)}>
               <CommitSlider
                 saved={settings.lowerAudioByPercent}
-                onCommit={changeLowerAudioBy}
+                onCommit={(lowerAudioByPercent) =>
+                  save(audioAction, { lowerAudioByPercent }, locale)
+                }
                 min={MIN_LOWER_AUDIO_PERCENT}
                 max={MAX_LOWER_AUDIO_PERCENT}
                 step={LOWER_AUDIO_STEP_PERCENT}
@@ -216,7 +219,7 @@ export function SystemSettings({
               <PageAnimationPreview />
               <CommitSlider
                 saved={settings.pageAnimationMs}
-                onCommit={changePageAnimation}
+                onCommit={(pageAnimationMs) => save(motionAction, { pageAnimationMs }, locale)}
                 min={MIN_PAGE_ANIMATION_MS}
                 max={MAX_PAGE_ANIMATION_MS}
                 step={PAGE_ANIMATION_STEP_MS}
