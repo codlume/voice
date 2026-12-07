@@ -61,6 +61,7 @@ const LOGS = {
   "cleanup partial": ["cleanup.chunks", "cleanup.cleaned", "cleanup.budget_ms"],
   "shutdown overran": ["shutdown.timeout_ms"],
   "dock update failed": [],
+  "background task failed": ["task.name", "error.type"],
   "account sign-in failed": ["error.type", "account.failure"],
   "account sign-in timed out": [],
   "account restore failed": ["error.type"],

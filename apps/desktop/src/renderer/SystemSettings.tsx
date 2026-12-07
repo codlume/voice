@@ -73,10 +73,11 @@ export function SystemSettings({
   const changeTheme = (theme: Theme) => {
     const root = document.documentElement;
     root.classList.add("theme-switching");
+    const switched = () => root.classList.remove("theme-switching");
     void save(appearanceAction, { theme }, locale)
       .then(nextFrame)
       .then(nextFrame)
-      .then(() => root.classList.remove("theme-switching"));
+      .then(switched, switched);
   };
   const changePageAnimation = (pageAnimationMs: number) =>
     update(motionAction, { pageAnimationMs }, locale);

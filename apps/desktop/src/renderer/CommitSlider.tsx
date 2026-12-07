@@ -105,13 +105,13 @@ export function CommitSlider({
         onValueChange={(next) => setSlider((current) => ({ ...current, value: next }))}
         onValueCommitted={(committed) => {
           setSlider((current) => ({ ...current, pending: committed }));
-          void onCommit(committed).then((ok) => {
+          const settle = (ok: boolean) =>
             setSlider((current) =>
               current.pending === committed
                 ? { ...current, value: ok ? current.value : current.saved, pending: null }
                 : current,
             );
-          });
+          void onCommit(committed).then(settle, () => settle(false));
         }}
         min={min}
         max={max}

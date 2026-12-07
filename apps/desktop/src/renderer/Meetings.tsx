@@ -51,6 +51,7 @@ import { commandRefusal, statusView, type RecordingCommand } from "./meetingStat
 import { helpAnchor } from "./help.ts";
 import { HelpTitle } from "./HelpPopover.tsx";
 import { pageStyles } from "./pageStyles.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { shortcutLabel } from "./shortcutCapture.ts";
 import { ProgressBar, Skeleton } from "./Skeleton.tsx";
 import {
@@ -548,8 +549,10 @@ function MeetingsPage({
   const asksForSetup = !setup.ready && (sidebar !== null || !opened);
   useEffect(() => {
     if (!asksForSetup) return;
-    void hubApi().watchMeetingPermissions(true);
-    return () => void hubApi().watchMeetingPermissions(false);
+    hubApi().watchMeetingPermissions(true).catch(rethrowUncaught);
+    return () => {
+      hubApi().watchMeetingPermissions(false).catch(rethrowUncaught);
+    };
   }, [asksForSetup]);
 
   const startMeeting = () =>
