@@ -15,17 +15,18 @@ import { ui } from "./ui.styles.ts";
   id={section.howItWorks}
   {...stylex.attrs(ui.sheet, ui.sheetPaper)}
   aria-labelledby="steps-title"
+  data-m-section="steps"
 >
   <div {...stylex.attrs(ui.container)}>
     <div {...stylex.attrs(ui.center)}>
-      <p {...stylex.attrs(ui.eyebrow)}>{steps.eyebrow}</p>
-      <h2 id="steps-title" {...stylex.attrs(ui.title)}><Headline headline={steps.title} /></h2>
+      <p {...stylex.attrs(ui.eyebrow)} data-m-eyebrow>{steps.eyebrow}</p>
+      <h2 id="steps-title" {...stylex.attrs(ui.title)} data-m-title><Headline headline={steps.title} /></h2>
     </div>
     <ol {...stylex.attrs(styles.list)}>
       {
         steps.items.map((step, index) => (
-          <li {...stylex.attrs(styles.step)}>
-            <div {...stylex.attrs(styles.stage)} aria-hidden="true">
+          <li {...stylex.attrs(styles.step)} data-m-item>
+            <div {...stylex.attrs(styles.stage)} aria-hidden="true" data-m-media>
               {step.demo.kind === "keys" && (
                 <div {...stylex.attrs(styles.keys)}>
                   {step.demo.keys.map((key, keyIndex) => (
