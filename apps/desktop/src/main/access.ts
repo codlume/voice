@@ -11,7 +11,7 @@ export const signInGateEnabled = ({
   development: boolean;
   release: ReleaseConfig | null;
   env: NodeJS.ProcessEnv;
-}) => release?.channel === "nightly" || (development && env.VOICE_SIGN_IN_GATE === "1");
+}) => release !== null || (development && env.VOICE_SIGN_IN_GATE === "1");
 
 export function createStartGuard(store: Store) {
   let hide: NodeJS.Timeout | undefined;
