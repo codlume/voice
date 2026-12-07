@@ -13,6 +13,7 @@ import {
   parseRestartRequest,
   restartRefusal,
 } from "./updates.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 type Feed = { version: string; releaseNotes?: string };
 
@@ -97,7 +98,9 @@ function setup(options: { disabled?: boolean; nightly?: boolean } = {}) {
     version: engine.installed,
     installedChannel: options.nightly ? "nightly" : "stable",
     channel: options.nightly ? "nightly" : "stable",
-    status: options.disabled ? { kind: "disabled", reason: "Development" } : { kind: "idle" },
+    status: options.disabled
+      ? { kind: "disabled", reason: fixtureText("Development") }
+      : { kind: "idle" },
   };
   const updates = createUpdates({
     loadEngine,

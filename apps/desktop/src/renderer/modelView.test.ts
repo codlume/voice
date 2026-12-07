@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { models } from "../shared/models.ts";
 import { activityOf, modelView } from "./modelView.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const [asr, cleanup, transform] = models;
 
@@ -77,7 +78,7 @@ describe("modelView", () => {
   });
 
   test("a failure shows its message and offers Retry or Uninstall", () => {
-    expect(modelView(asr, { state: "failed", message: "offline" }, idle)).toEqual({
+    expect(modelView(asr, { state: "failed", message: fixtureText("offline") }, idle)).toEqual({
       text: "offline",
       actions: [retry, uninstall],
     });
@@ -87,10 +88,9 @@ describe("modelView", () => {
     const dictating = { ...idle, activity: "dictation" } as const;
     const locked = { action: "Uninstall", disabled: true };
     expect(modelView(asr, { state: "ready" }, dictating).actions).toEqual([locked]);
-    expect(modelView(asr, { state: "failed", message: "offline" }, dictating).actions).toEqual([
-      retry,
-      locked,
-    ]);
+    expect(
+      modelView(asr, { state: "failed", message: fixtureText("offline") }, dictating).actions,
+    ).toEqual([retry, locked]);
     expect(modelView(cleanup, { state: "ready" }, dictating).actions).toEqual([uninstall]);
     expect(modelView(transform, { state: "ready" }, dictating).actions).toEqual([uninstall]);
     expect(modelView(asr, { state: "missing" }, dictating).actions).toEqual([install]);

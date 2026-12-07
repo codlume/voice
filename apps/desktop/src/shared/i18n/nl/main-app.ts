@@ -25,6 +25,8 @@ export const mainApp = {
   appRestarting: "Voice wordt herstart.",
   appClosing: "Voice wordt gesloten.",
   microphonesReconnecting: "Microfoons zijn niet beschikbaar terwijl Voice opnieuw verbindt.",
+  microphonesListFailed:
+    "Kan microfoons niet weergeven. Open Voice opnieuw om het nog eens te proberen.",
   settingSaveFailed: "Kan deze instelling niet bewaren. Probeer het opnieuw.",
   modelUninstallLoadingAsr: "Wacht tot het spraakmodel klaar is met laden.",
   modelUninstallLoadingCleanup: "Wacht tot het opschoonmodel klaar is met laden.",
@@ -35,9 +37,12 @@ export const mainApp = {
   updatesDisabledDevelopment: "Updates zijn uitgeschakeld in ontwikkelversies.",
   updatesUnavailable: "Updates zijn niet beschikbaar in deze versie.",
   asrLoadFailed: "Spraakmodel kan niet worden geladen",
+  cleanupLoadFailed: "Opschoonmodel kan niet worden geladen",
   sessionAsrMissing: "Stel eerst het spraakmodel in in Voice",
   sessionAsrDownloading: "Het spraakmodel wordt nog gedownload",
   sessionHelperStopped: "Voice-helper is gestopt",
   sessionHelperTimeout: "Voice-helper reageert niet",
   sessionTranscribeGaveUp: "Transcriptie is niet voltooid",
+  sessionMicrophoneFailed: "Kan de microfoon niet gebruiken",
+  sessionCaptureFailed: "Dicteren kan niet starten",
 } as const satisfies Messages<typeof source>;

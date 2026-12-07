@@ -19,6 +19,7 @@ import {
 } from "../shared/meetings.ts";
 import { Meetings } from "./Meetings.tsx";
 import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -1256,7 +1257,10 @@ describe("Set up Meetings", () => {
 
     await render({
       ...setUp,
-      models: { ...setUp.models, transform: { state: "failed", message: "The download stalled." } },
+      models: {
+        ...setUp.models,
+        transform: { state: "failed", message: fixtureText("The download stalled.") },
+      },
     });
     expect(text()).toContain("The download stalled.");
     await click(document.querySelector("[aria-label='Retry Summary model']")!);

@@ -23,6 +23,7 @@ export const mainHub = {
   folderChangeFailed: "Impossibile modificare questa cartella. Riprova.",
   folderDeleteFailed: "Impossibile eliminare questa cartella. Riprova.",
   accountUnavailable: "Gli account non sono disponibili in questa build.",
+  accountUnavailableDevelopment: "Imposta VOICE_API_URL per accedere da una build di sviluppo.",
   accountPasteCode: "Incolla l'intero codice mostrato nel browser.",
   accountSignInBrowserFailed: "Impossibile aprire il browser per accedere.",
   accountSignInOffline: "Impossibile raggiungere il server di Voice. Controlla la connessione.",

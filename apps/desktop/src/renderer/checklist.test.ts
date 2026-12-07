@@ -5,13 +5,14 @@ import { DEFAULT_TRANSFORMS } from "../shared/transforms.ts";
 import { dictationLanguages } from "../shared/dictation-language.ts";
 import { DEFAULT_STYLES } from "../shared/style.ts";
 import { checklist, meetingsChecklist, summaryModelRow } from "./checklist.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const fresh: Snapshot = {
   updates: {
     version: "0.0.1",
     installedChannel: "stable",
     channel: "stable",
-    status: { kind: "disabled", reason: "Test" },
+    status: { kind: "disabled", reason: fixtureText("Test") },
   },
   session: { kind: "idle" },
   permissions: {
@@ -108,7 +109,7 @@ describe("checklist", () => {
       type: "installModel",
       id: "cleanup",
     });
-    const failed = row(withAsr({ state: "failed", message: "offline" }), "asr");
+    const failed = row(withAsr({ state: "failed", message: fixtureText("offline") }), "asr");
     expect(failed.actions[0]?.command).toEqual({ type: "installModel", id: "asr" });
   });
 
@@ -172,7 +173,7 @@ describe("checklist", () => {
   });
 
   test("a failed model shows its message and offers Retry", () => {
-    const r = row(withAsr({ state: "failed", message: "Network unreachable" }), "asr");
+    const r = row(withAsr({ state: "failed", message: fixtureText("Network unreachable") }), "asr");
     expect(r.status).toEqual({ kind: "failed", text: "Network unreachable" });
     expect(r.actions.map((a) => a.label)).toEqual(["Retry"]);
   });
@@ -350,7 +351,9 @@ describe("summaryModelRow", () => {
         command: { type: "uninstallModel", id: "transform" },
       },
     ]);
-    expect(withTransform({ state: "failed", message: "Offline" })?.actions[0]?.label).toBe("Retry");
+    expect(
+      withTransform({ state: "failed", message: fixtureText("Offline") })?.actions[0]?.label,
+    ).toBe("Retry");
   });
 
   test.each<ModelStatus>([{ state: "installed" }, { state: "loading" }, { state: "ready" }])(

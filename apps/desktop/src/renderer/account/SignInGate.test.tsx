@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import type { AccountState, HubApi, Hotkey } from "../../shared/api.ts";
 import { DEFAULT_MEETING_SHORTCUT } from "../../shared/meetings.ts";
 import { gateScreen, SignInGate, type GateScreen } from "./SignInGate.tsx";
+import { fixtureText } from "../../shared/testing/ui-text.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -13,7 +14,7 @@ const signedOut: AccountState = { kind: "signedOut" };
 const waiting: AccountState = { kind: "signingIn", purpose: "signIn", phase: "browser" };
 const finishing: AccountState = { kind: "signingIn", purpose: "signIn", phase: "finishing" };
 const failed = (reason: "browser" | "offline" | "rejected" | "sessionEnded", message = "") =>
-  ({ kind: "error", reason, message }) satisfies AccountState;
+  ({ kind: "error", reason, message: fixtureText(message) }) satisfies AccountState;
 const malformed = "Paste the whole code shown in the browser.";
 
 let root: Root | null = null;
@@ -113,7 +114,12 @@ describe("gateScreen", () => {
     ["the session ended", failed("sessionEnded", "Ended"), false, { kind: "sessionEnded" }],
     // Open access never shows the gate; a stale snapshot still lands somewhere sensible.
     ["restoring", { kind: "restoring" }, true, { kind: "finishing" }],
-    ["unavailable", { kind: "unavailable", reason: "No API" }, false, { kind: "welcome" }],
+    [
+      "unavailable",
+      { kind: "unavailable", reason: fixtureText("No API") },
+      false,
+      { kind: "welcome" },
+    ],
     [
       "signed in",
       { kind: "signedIn", id: "a", name: "A", firstName: "A", lastName: "", email: "a@x.io" },
@@ -131,7 +137,7 @@ describe("gateScreen", () => {
     ["waiting on the browser again", waiting, false, { kind: "waiting" }],
     [
       "unavailable after an attempt",
-      { kind: "unavailable", reason: "No API" },
+      { kind: "unavailable", reason: fixtureText("No API") },
       false,
       {
         kind: "welcome",

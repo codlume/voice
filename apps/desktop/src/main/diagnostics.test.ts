@@ -16,6 +16,7 @@ import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import { createStore } from "./store.ts";
 import { noAutoApply } from "./testing/no-auto-apply.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 // The Sentry SDK's main module parses the Electron version at load.
 type IpcHandler = (event: { sender: unknown }, data: unknown) => void;
@@ -98,7 +99,7 @@ describe("sessionSpan", () => {
       ],
     ),
     [
-      { kind: "failed", message: `Transcription failed for "${RAW}"` },
+      { kind: "failed", message: fixtureText(`Transcription failed for "${RAW}"`) },
       { outcome: "failed", "dictation.language": "en", "asr.state": "warm" },
     ],
     [{ kind: "empty" }, { outcome: "empty", "dictation.language": "en", "asr.state": "warm" }],
@@ -127,14 +128,16 @@ describe("sessionSpan", () => {
       attributes: { outcome: "empty", "dictation.language": "pl", "asr.state": "warm" },
       measurements: { startMs: 40 },
     });
-    expect(sessionSpan(report({ kind: "failed", message: "No model" }, null))).toEqual({
-      name: "dictation.session",
-      op: "dictation.session",
-      startTime: 1_790_000_001_050,
-      endTime: 1_790_000_001_050,
-      attributes: { outcome: "failed" },
-      measurements: {},
-    });
+    expect(sessionSpan(report({ kind: "failed", message: fixtureText("No model") }, null))).toEqual(
+      {
+        name: "dictation.session",
+        op: "dictation.session",
+        startTime: 1_790_000_001_050,
+        endTime: 1_790_000_001_050,
+        attributes: { outcome: "failed" },
+        measurements: {},
+      },
+    );
   });
 });
 
@@ -191,7 +194,7 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
       version: "0.0.1",
       installedChannel: "stable",
       channel: "stable",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     session: idle,
     transform: idleRun,

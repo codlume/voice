@@ -18,6 +18,7 @@ import type { TransformRequest, TransformResult } from "./transform-model.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { GENERATE_GRACE_MS, READ_TIMEOUT_MS, generateBudgetMs, idleRun } from "./transform-run.ts";
 import { createTransforms, followTransformSettings } from "./transforms.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 type Selection =
   | { outcome: "selected"; text: string; via?: "accessibility" | "copy" }
@@ -47,7 +48,7 @@ function harness(opts: Options = {}) {
       version: "0.0.1",
       installedChannel: "stable",
       channel: "stable",
-      status: { kind: "disabled", reason: "Test" },
+      status: { kind: "disabled", reason: fixtureText("Test") },
     },
     session: opts.session ?? idle,
     transform: idleRun,
@@ -360,7 +361,7 @@ describe("createTransforms", () => {
   test.each<[ModelStatus, string]>([
     [{ state: "missing" }, "missing"],
     [{ state: "downloading", progress: 0.2 }, "downloading"],
-    [{ state: "failed", message: "x" }, "failed"],
+    [{ state: "failed", message: fixtureText("x") }, "failed"],
   ])("with the model %j the run ends at once, without a read or a load", (model, state) => {
     const h = harness({ model });
     h.press();

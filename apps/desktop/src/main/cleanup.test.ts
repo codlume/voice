@@ -16,6 +16,7 @@ import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun } from "./transform-run.ts";
 import { createStore } from "./store.ts";
 import { noAutoApply } from "./testing/no-auto-apply.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const style: CleanupStyle = { style: "veryCasual", layout: "email" };
 const request: Required<CleanRequest> = {
@@ -107,10 +108,12 @@ function fakeModule(behavior: Behavior = {}) {
 describe("createCleanup", () => {
   let dir: string;
   let statuses: ModelStatus[];
+  let logs: string[];
   let enabled: boolean;
   beforeEach(async () => {
     dir = await mkdtemp(NodePath.join(tmpdir(), "voice-cleanup-"));
     statuses = [];
+    logs = [];
     enabled = true;
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
@@ -120,7 +123,7 @@ describe("createCleanup", () => {
       modelsDir: dir,
       shouldLoad,
       onStatus: (s) => statuses.push(s),
-      log: () => {},
+      log: (line) => logs.push(line),
       ...fake,
     });
 
@@ -246,7 +249,7 @@ describe("createCleanup", () => {
     fake.calls.lost[0]!("engine stopped");
     finishWarmUp();
     await loading;
-    expect(statuses.at(-1)).toEqual({ state: "failed", message: "engine stopped" });
+    expect(statuses.at(-1)).toEqual({ state: "failed", message: "Cleanup model failed to load" });
     expect(cleanup.loaded()).toBe(false);
   });
 
@@ -265,19 +268,23 @@ describe("createCleanup", () => {
     const fake = fakeModule(behavior);
     const cleanup = start(fake);
     await cleanup.loadIfDownloaded();
-    expect(statuses.at(-1)).toEqual({ state: "failed", message: "cannot fork" });
+    expect(statuses.at(-1)).toEqual({ state: "failed", message: "Cleanup model failed to load" });
     delete behavior.createError;
     await cleanup.install();
     expect(cleanup.loaded()).toBe(true);
     expect(statuses.at(-1)).toEqual({ state: "ready" });
   });
 
-  test("a load failure reports failed with the error message", async () => {
+  test("a load failure reports failed in the app's words and logs the error", async () => {
     await writeFile(NodePath.join(dir, S1_MINI_FILE), "weights");
     const fake = fakeModule({ loadError: "bad gguf" });
     const cleanup = start(fake);
     await cleanup.loadIfDownloaded();
-    expect(statuses).toEqual([{ state: "loading" }, { state: "failed", message: "bad gguf" }]);
+    expect(statuses).toEqual([
+      { state: "loading" },
+      { state: "failed", message: "Cleanup model failed to load" },
+    ]);
+    expect(logs).toEqual(["cleanup: load failed (bad gguf)"]);
     expect(fake.calls.cleans).toEqual([]);
     expect(fake.calls.disposes).toBe(1);
     await expect(cleanup.clean("hi", style, request)).rejects.toThrow();
@@ -537,7 +544,7 @@ describe("createCleanup", () => {
     const fake = fakeModule({ downloadError: "offline" });
     const cleanup = start(fake);
     await cleanup.install();
-    expect(statuses.at(-1)).toEqual({ state: "failed", message: "offline" });
+    expect(statuses.at(-1)).toEqual({ state: "failed", message: "Could not install S1-mini." });
     expect(fake.calls.loads).toBe(0);
   });
 
@@ -555,12 +562,12 @@ describe("createCleanup", () => {
       expect(statuses).toEqual([{ state: "missing" }, { state: "missing" }]);
     });
 
-    test("a removal failure reports failed with the error message", async () => {
+    test("a removal failure reports failed in the app's words", async () => {
       const cleanup = start(fakeModule({ removeError: "permission denied" }));
 
       await cleanup.uninstall();
 
-      expect(statuses).toEqual([{ state: "failed", message: "permission denied" }]);
+      expect(statuses).toEqual([{ state: "failed", message: "Could not uninstall S1-mini." }]);
     });
 
     test("frees a loaded model so cleaning stops", async () => {
@@ -593,7 +600,7 @@ describe("followSettings", () => {
         version: "0.0.1",
         installedChannel: "stable",
         channel: "stable",
-        status: { kind: "disabled", reason: "Test" },
+        status: { kind: "disabled", reason: fixtureText("Test") },
       },
       session: idle,
       transform: idleRun,

@@ -40,6 +40,7 @@ import { sampleMeetings, type MeetingFixtures } from "./testing/meetingsFixtures
 import { PillCapsule } from "./PillCapsule.tsx";
 import { PrimitivePreview, uiScenes } from "./previewPrimitives.tsx";
 import { usePillSnapshot, useSnapshot } from "./useSnapshot.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const ada = {
   id: "ada-id",
@@ -117,11 +118,11 @@ const pillScenes: Record<string, PillState> = {
     source: "helper",
   }),
   secureInput: done({ kind: "notInserted", reason: "secureInput", copied: true, source: "helper" }),
-  noModel: done({ kind: "failed", message: "Set up the speech model in Voice first" }),
+  noModel: done({ kind: "failed", message: fixtureText("Set up the speech model in Voice first") }),
   micBlocked: done({ kind: "permissionMissing", permission: "microphone" }),
   longFailure: done({
     kind: "failed",
-    message: "The speech model stopped unexpectedly while transcribing this recording",
+    message: fixtureText("The speech model stopped unexpectedly while transcribing this recording"),
   }),
   transforming: { kind: "transforming", loading: false },
   transformLoading: { kind: "transforming", loading: true },
@@ -203,8 +204,8 @@ const updateScenes: Record<string, UpdateStatus> = {
   ready: { kind: "ready", version: "1.5.0", notes: releaseNotes },
   "ready-skipped-releases": { kind: "ready", version: "1.5.0", notes: skippedReleaseNotes },
   "ready-no-notes": { kind: "ready", version: "1.5.0", notes: { releases: [], more: false } },
-  failed: { kind: "failed", message: "Could not check for updates. Try again." },
-  disabled: { kind: "disabled", reason: "Updates are available in packaged builds." },
+  failed: { kind: "failed", message: fixtureText("Could not check for updates. Try again.") },
+  disabled: { kind: "disabled", reason: fixtureText("Updates are available in packaged builds.") },
 };
 
 type HubScene = Snapshot & {
@@ -240,7 +241,7 @@ const hubScenes: Record<string, HubScene> = {
     ...ready,
     microphoneTest: {
       kind: "failed",
-      message: "The microphone test stopped while Voice reconnected. Test again.",
+      message: fixtureText("The microphone test stopped while Voice reconnected. Test again."),
     },
   },
   "microphone-denied": { ...ready, permissions: { ...ready.permissions, microphone: "denied" } },
@@ -260,7 +261,7 @@ const hubScenes: Record<string, HubScene> = {
     ...ready,
     microphones: {
       kind: "unavailable",
-      message: "Could not list microphones. Reopen Voice to try again.",
+      message: fixtureText("Could not list microphones. Reopen Voice to try again."),
     },
   },
   fresh: { ...base, history: [] },
@@ -269,7 +270,10 @@ const hubScenes: Record<string, HubScene> = {
     permissions: { microphone: "granted", accessibility: "denied", systemAudio: "notDetermined" },
     models: {
       asr: { state: "downloading", progress: 0.42 },
-      cleanup: { state: "failed", message: "Download interrupted. Check your connection." },
+      cleanup: {
+        state: "failed",
+        message: fixtureText("Download interrupted. Check your connection."),
+      },
       transform: { state: "missing" },
     },
   },
@@ -415,14 +419,14 @@ const hubScenes: Record<string, HubScene> = {
     account: {
       kind: "error",
       reason: "offline",
-      message: "Could not reach the Voice server. Check your connection.",
+      message: fixtureText("Could not reach the Voice server. Check your connection."),
     },
   },
   "account-unavailable": {
     ...ready,
     account: {
       kind: "unavailable",
-      reason: "Set VOICE_API_URL to sign in from a development build.",
+      reason: fixtureText("Set VOICE_API_URL to sign in from a development build."),
     },
   },
   "gate-welcome": gated({ kind: "signedOut" }),
@@ -431,13 +435,13 @@ const hubScenes: Record<string, HubScene> = {
   "gate-failed": gated({
     kind: "error",
     reason: "browser",
-    message: "Could not open your browser. Copy the sign-in link instead.",
+    message: fixtureText("Could not open your browser. Copy the sign-in link instead."),
   }),
-  "gate-offline": gated({ kind: "error", reason: "offline", message: "fetch failed" }),
+  "gate-offline": gated({ kind: "error", reason: "offline", message: fixtureText("fetch failed") }),
   "gate-session-ended": gated({
     kind: "error",
     reason: "sessionEnded",
-    message: "Your sign-in expired or was revoked.",
+    message: fixtureText("Your sign-in expired or was revoked."),
   }),
   "gate-signed-in": gated({ kind: "signedIn", ...ada }),
 };

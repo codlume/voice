@@ -12,6 +12,7 @@ import {
   type RestartPrompt,
   type UpdateCard,
 } from "./updateStatus.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 function cardText(card: UpdateCard | null) {
   if (card === null) return null;
@@ -70,12 +71,12 @@ describe("update controls", () => {
     const statuses: UpdateStatus[] = [
       { kind: "idle" },
       { kind: "current" },
-      { kind: "failed", message: "Connection timed out" },
+      { kind: "failed", message: fixtureText("Connection timed out") },
       { kind: "available", version: "1.5.0", notes: noNotes },
       { kind: "checking" },
       { kind: "downloading", version: "1.5.0", notes: noNotes, percent: 48.4 },
       { kind: "installing", version: "1.5.0" },
-      { kind: "disabled", reason: "Only packaged builds update" },
+      { kind: "disabled", reason: fixtureText("Only packaged builds update") },
     ];
     expect(statuses.map((status) => updateButton(status, idle))).toEqual([
       { action: "check", label: "Check for updates" },
@@ -93,12 +94,12 @@ describe("update controls", () => {
   });
 
   test("status text keeps useful failure and disabled reasons visible", () => {
-    expect(updateStatusText({ kind: "failed", message: "Connection timed out" })).toBe(
+    expect(updateStatusText({ kind: "failed", message: fixtureText("Connection timed out") })).toBe(
       "Connection timed out",
     );
-    expect(updateStatusText({ kind: "disabled", reason: "Only packaged builds update" })).toBe(
-      "Only packaged builds update",
-    );
+    expect(
+      updateStatusText({ kind: "disabled", reason: fixtureText("Only packaged builds update") }),
+    ).toBe("Only packaged builds update");
     expect(updateStatusText({ kind: "available", version: "1.5.0", notes: noNotes })).toBe(
       "Version 1.5.0 is available",
     );
@@ -116,8 +117,8 @@ describe("update controls", () => {
       { kind: "downloading", version: "1.5.0", notes: oneNote, percent: 48.4 },
       { kind: "ready", version: "1.5.0", notes: oneNote },
       { kind: "installing", version: "1.5.0" },
-      { kind: "failed", message: "Connection timed out" },
-      { kind: "disabled", reason: "Only packaged builds update" },
+      { kind: "failed", message: fixtureText("Connection timed out") },
+      { kind: "disabled", reason: fixtureText("Only packaged builds update") },
     ];
     expect(statuses.map((status) => cardText(updateCard(status, "")))).toEqual([
       null,

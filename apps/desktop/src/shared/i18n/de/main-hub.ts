@@ -26,6 +26,8 @@ export const mainHub = {
   folderChangeFailed: "Dieser Ordner konnte nicht geändert werden. Versuche es erneut.",
   folderDeleteFailed: "Dieser Ordner konnte nicht gelöscht werden. Versuche es erneut.",
   accountUnavailable: "Konten sind in diesem Build nicht verfügbar.",
+  accountUnavailableDevelopment:
+    "Setze VOICE_API_URL, um dich in einem Entwicklungs-Build anzumelden.",
   accountPasteCode: "Füge den vollständigen Code aus dem Browser ein.",
   accountSignInBrowserFailed: "Dein Browser konnte für die Anmeldung nicht geöffnet werden.",
   accountSignInOffline: "Der Voice-Server ist nicht erreichbar. Prüfe deine Verbindung.",

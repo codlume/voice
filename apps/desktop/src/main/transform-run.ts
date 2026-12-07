@@ -72,12 +72,10 @@ function finish(id: string, outcome: TransformOutcome): Step {
   };
 }
 
-const failed = (message: string): TransformOutcome => ({
+const failedWith = (key: PlainMessageKey): TransformOutcome => ({
   kind: "failed",
-  message,
+  message: uiText(key),
 });
-
-const failedWith = (key: PlainMessageKey) => failed(uiText(key));
 
 function generateFailure(failure: GenerateFailure): TransformOutcome {
   switch (failure.kind) {
@@ -172,7 +170,7 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     }
     case "helperExited": {
       if (state.phase === "reading" || state.phase === "generating") {
-        return finish(state.id, failed(uiText("sessionHelperStopped")));
+        return finish(state.id, failedWith("sessionHelperStopped"));
       }
       if (state.phase === "inserting") {
         return finish(state.id, { kind: "notInserted", reason: "failed" });
@@ -181,8 +179,7 @@ export function step(state: TransformRun, event: TransformEvent): Step {
     }
     case "timedOut": {
       if (state.phase !== event.phase) return same;
-      if (state.phase === "reading")
-        return finish(state.id, failed(uiText("sessionHelperTimeout")));
+      if (state.phase === "reading") return finish(state.id, failedWith("sessionHelperTimeout"));
       if (state.phase === "generating") return finish(state.id, failedWith("transformTimedOut"));
       return finish(state.id, { kind: "notInserted", reason: "failed" });
     }
