@@ -10,6 +10,7 @@ import { DEFAULT_TRANSFORMS } from "../shared/transforms.ts";
 import type { ChecklistRow } from "./checklist.ts";
 import { Home } from "./Home.tsx";
 import { SetupChecklist } from "./SetupChecklist.tsx";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -70,7 +71,7 @@ const ready: Snapshot = {
     version: "0.0.1",
     installedChannel: "stable",
     channel: "stable",
-    status: { kind: "disabled", reason: "Test" },
+    status: { kind: "disabled", reason: fixtureText("Test") },
   },
   session: { kind: "idle" },
   permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },

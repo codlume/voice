@@ -7,6 +7,7 @@ import { idle, type Session } from "./session.ts";
 import { createStore, type AppState } from "./store.ts";
 import { noMeetingFocus } from "./meeting-focus.ts";
 import { idleRun, type TransformRun } from "./transform-run.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const recording: Session = { phase: "recording", id: "s1", mode: "hold", pressedAt: 0 };
 const dictationDone: Session = {
@@ -47,7 +48,7 @@ const busy: AppState = {
     version: "0.0.1",
     installedChannel: "stable",
     channel: "stable",
-    status: { kind: "disabled", reason: "Test" },
+    status: { kind: "disabled", reason: fixtureText("Test") },
   },
   microphones: { kind: "loading" },
   microphoneTest: { kind: "off" },
@@ -135,7 +136,7 @@ describe("whenSpeechModelSettles", () => {
       setAsr(store, { state: "ready" });
       expect(task).toHaveBeenCalledOnce();
 
-      setAsr(store, { state: "failed", message: "gone" });
+      setAsr(store, { state: "failed", message: fixtureText("gone") });
       vi.advanceTimersByTime(5000);
       expect(task).toHaveBeenCalledOnce();
     } finally {
@@ -150,7 +151,7 @@ describe("whenSpeechModelSettles", () => {
     });
     const task = vi.fn();
     whenSpeechModelSettles(store, 2000, task);
-    setAsr(store, { state: "failed", message: "Speech model failed to load" });
+    setAsr(store, { state: "failed", message: fixtureText("Speech model failed to load") });
     expect(task).toHaveBeenCalledOnce();
   });
 

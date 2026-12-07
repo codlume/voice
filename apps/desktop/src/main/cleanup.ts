@@ -3,10 +3,12 @@ import type { ModelSource } from "@voice/cleanup/download";
 
 import type { ModelStatus } from "../shared/api.ts";
 import { wantsS1Mini } from "../shared/dictation-language.ts";
+import { modelById } from "../shared/models.ts";
 import { createS1MiniProcess, type CleanupEngine } from "./cleanup-engine.ts";
 import { forkUtility } from "./engine-process.ts";
 import { dictating } from "./session.ts";
 import type { AppState } from "./store.ts";
+import { uiText } from "./ui-text.ts";
 
 export type CleanupModule = Pick<
   typeof import("@voice/cleanup/download"),
@@ -57,6 +59,7 @@ const WARM_UP_TEXT = "um so this is a quick warm up";
 const WARM_UP_STYLE: CleanupStyle = { style: "formal", layout: "general" };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const { name } = modelById.cleanup;
 
 type Model =
   | { phase: "none" }
@@ -133,7 +136,8 @@ export function createCleanup(options: CleanupOptions): Cleanup {
           if (!owns(candidate)) return;
           model = { phase: "none" };
           if (!warmedUp) {
-            options.onStatus({ state: "failed", message: lostMessage });
+            options.log(`cleanup: model lost while loading (${lostMessage})`);
+            options.onStatus({ state: "failed", message: uiText("cleanupLoadFailed") });
             return;
           }
           options.log(`cleanup: model lost (${lostMessage}), reloading`);
@@ -149,7 +153,8 @@ export function createCleanup(options: CleanupOptions): Cleanup {
         model = { phase: "none" };
         await created.dispose();
       }
-      options.onStatus({ state: "failed", message: message(error) });
+      options.log(`cleanup: load failed (${message(error)})`);
+      options.onStatus({ state: "failed", message: uiText("cleanupLoadFailed") });
       return;
     }
     if (!owns(created)) return;
@@ -193,7 +198,11 @@ export function createCleanup(options: CleanupOptions): Cleanup {
             });
           } catch (error) {
             if (!controller.signal.aborted) {
-              options.onStatus({ state: "failed", message: message(error) });
+              options.log(`cleanup: download failed (${message(error)})`);
+              options.onStatus({
+                state: "failed",
+                message: uiText("models.installFailed", { name }),
+              });
             }
             return;
           }
@@ -211,7 +220,11 @@ export function createCleanup(options: CleanupOptions): Cleanup {
         try {
           await module.removeModel({ dir: options.modelsDir, source: module.source });
         } catch (error) {
-          options.onStatus({ state: "failed", message: message(error) });
+          options.log(`cleanup: uninstall failed (${message(error)})`);
+          options.onStatus({
+            state: "failed",
+            message: uiText("models.uninstallFailed", { name }),
+          });
           return;
         }
         options.onStatus({ state: "missing" });

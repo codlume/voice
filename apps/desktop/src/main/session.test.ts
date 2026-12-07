@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test } from "vite-plus/test";
 
 import type { ModelStatus } from "../shared/api.ts";
 import type { DictionaryEntry } from "../shared/dictionary.ts";
@@ -18,9 +18,11 @@ import {
   type Session,
   type SessionEvent,
 } from "./session.ts";
-import { uiText } from "./ui-text.ts";
+import { setUiLocale, uiText } from "./ui-text.ts";
 
 const ID = "s1";
+
+afterEach(() => setUiLocale("en"));
 
 function run(events: [SessionEvent, number][], from: Session = idle) {
   let state = from;
@@ -289,31 +291,26 @@ describe("hold and release", () => {
     }
   });
 
-  test("capture failure ends the session failed with the helper's message", () => {
-    const { state, effects } = run([
-      down(0),
-      [{ type: "captureFailed", id: ID, reason: "device", message: "no mic" }, 60],
-    ]);
-    expect(state).toEqual({
-      phase: "done",
-      id: ID,
-      outcome: { kind: "failed", message: "no mic" },
-    });
+  test.each([
+    ["device", "Could not use the microphone"],
+    ["busy", "Dictation could not start"],
+    ["unknown", "Dictation could not start"],
+  ] as const)("a %s capture failure ends the session failed, reading %j", (reason, message) => {
+    const { state, effects } = run([down(0), [{ type: "captureFailed", id: ID, reason }, 60]]);
+    expect(state).toEqual({ phase: "done", id: ID, outcome: { kind: "failed", message } });
     expect(effects).toEqual([{ type: "scheduleIdle", id: ID, ms: IDLE_AFTER_OTHER_MS }]);
+  });
+
+  test("a failure reads in the app language", () => {
+    setUiLocale("pl");
+    const { state } = run([down(0), [{ type: "captureFailed", id: ID, reason: "device" }, 60]]);
+    expect(state).toMatchObject({ outcome: { message: "Nie udało się użyć mikrofonu" } });
   });
 
   test("a refused microphone ends the session asking for it, and stays up long enough to click", () => {
     const { state, effects } = run([
       down(0),
-      [
-        {
-          type: "captureFailed",
-          id: ID,
-          reason: "permission",
-          message: "microphone access is not granted",
-        },
-        40,
-      ],
+      [{ type: "captureFailed", id: ID, reason: "permission" }, 40],
     ]);
     expect(state).toEqual({
       phase: "done",
@@ -473,27 +470,26 @@ describe("transcript", () => {
     });
   });
 
-  test("transcription failure ends failed", () => {
+  test.each([
+    ["asrUnavailable", "Speech model failed to load"],
+    ["unknown", "Transcription did not finish"],
+  ] as const)("a %s transcription failure ends failed, reading %j", (reason, message) => {
     const { state } = run([
       ...toTranscribing,
-      [{ type: "transcriptFailed", id: ID, message: "asr down" }, 2000],
+      [{ type: "transcriptFailed", id: ID, reason }, 2000],
     ]);
-    expect(state).toEqual({
-      phase: "done",
-      id: ID,
-      outcome: { kind: "failed", message: "asr down" },
-    });
+    expect(state).toEqual({ phase: "done", id: ID, outcome: { kind: "failed", message } });
   });
 
   test("transcription failure while still recording ends failed instead of listening forever", () => {
     const { state } = run([
       ...toRecording,
-      [{ type: "transcriptFailed", id: ID, message: "asr down" }, 2000],
+      [{ type: "transcriptFailed", id: ID, reason: "unknown" }, 2000],
     ]);
     expect(state).toEqual({
       phase: "done",
       id: ID,
-      outcome: { kind: "failed", message: "asr down" },
+      outcome: { kind: "failed", message: "Transcription did not finish" },
     });
   });
 });
@@ -1220,7 +1216,7 @@ describe("idle and stale events", () => {
   test("events for a stale session id are dropped", () => {
     const stale: SessionEvent[] = [
       { type: "captureStarted", id: "old" },
-      { type: "captureFailed", id: "old", reason: "unknown", message: "x" },
+      { type: "captureFailed", id: "old", reason: "unknown" },
       { type: "insertResult", id: "old", method: "paste", reason: null },
     ];
     for (const event of stale) {
@@ -1345,9 +1341,13 @@ describe("idle and stale events", () => {
       copyToClipboard: false,
     });
     expect(
-      run([...toOverdue, [{ type: "transcriptFailed", id: ID, message: "asr broke" }, 50_000]])
+      run([...toOverdue, [{ type: "transcriptFailed", id: ID, reason: "asrUnavailable" }, 50_000]])
         .state,
-    ).toEqual({ phase: "done", id: ID, outcome: { kind: "failed", message: "asr broke" } });
+    ).toEqual({
+      phase: "done",
+      id: ID,
+      outcome: { kind: "failed", message: "Speech model failed to load" },
+    });
     expect(run([...toOverdue, [{ type: "helperExited" }, 50_000]]).state).toEqual({
       phase: "done",
       id: ID,

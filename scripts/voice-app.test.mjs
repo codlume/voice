@@ -387,25 +387,115 @@ test("stopping children finishes when one of them failed to start", { timeout: 5
   await stopChildren();
 });
 
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+function scriptsMatching(pattern) {
+  return ["scripts", "native/voice-helper/scripts", ".claude/skills/verify/scripts"]
+    .flatMap((dir) =>
+      readdirSync(join(root, dir), { recursive: true }).map((file) => join(dir, String(file))),
+    )
+    .filter((file) => /(?<!\.test)\.[cm]?js$/.test(file) && file !== "scripts/voice-app.mjs")
+    .filter((file) => pattern.test(readFileSync(join(root, file), "utf8")));
+}
+
 test("only start() in voice-app.mjs spawns detached children", () => {
-  const root = fileURLToPath(new URL("../", import.meta.url));
   const stopsItsOwnChild = {
     "scripts/smoke-resources.mjs": "the scratch lock holder exits on stdin EOF when its owner dies",
     ".claude/skills/verify/scripts/voice-verify.mjs":
       "a nested voice-verify command stops its own instance when its caller aborts it",
   };
-  const detached = ["scripts", "native/voice-helper/scripts", ".claude/skills/verify/scripts"]
-    .flatMap((dir) =>
-      readdirSync(join(root, dir), { recursive: true }).map((file) => join(dir, String(file))),
-    )
-    .filter((file) => /(?<!\.test)\.[cm]?js$/.test(file))
-    .filter((file) => /detached:\s*true/.test(readFileSync(join(root, file), "utf8")))
-    .filter((file) => file !== "scripts/voice-app.mjs" && !(file in stopsItsOwnChild));
+  const detached = scriptsMatching(/detached:\s*true/).filter(
+    (file) => !(file in stopsItsOwnChild),
+  );
   assert.deepEqual(
     detached,
     [],
     `Start children with start() from scripts/voice-app.mjs, which stops their process groups when the script gets SIGINT, SIGTERM or SIGHUP. These spawn detached children it never stops: ${detached.join(", ")}`,
   );
+});
+
+test("only holdKey() in voice-app.mjs posts a key-down with fnpost", () => {
+  const holders = scriptsMatching(/fnpost.*["'`]down["'`]/i);
+  assert.deepEqual(
+    holders,
+    [],
+    `Hold keys with holdKey() from scripts/voice-app.mjs, which lifts the key on throw and on SIGINT/SIGTERM/SIGHUP. These post a key-down themselves: ${holders.join(", ")}`,
+  );
+});
+
+function scriptHoldingKey(t, afterPress) {
+  const dir = mkdtempSync(join(tmpdir(), "voice-key-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fnpost = join(dir, "fnpost");
+  const log = join(dir, "keys.log");
+  writeFileSync(
+    fnpost,
+    `#!${process.execPath}
+require("node:fs").appendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(" ") + "\\n");
+`,
+    { mode: 0o755 },
+  );
+  const script = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { holdKey } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
+const release = holdKey(${JSON.stringify(fnpost)}, "fn");
+${afterPress}`,
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] },
+  );
+  t.after(() => {
+    if (script.exitCode === null && script.signalCode === null) script.kill("SIGKILL");
+  });
+  return { script, keys: () => readFileSync(log, "utf8").trim().split("\n") };
+}
+
+test("a script that throws while it holds a key lifts the key", async (t) => {
+  const { script, keys } = scriptHoldingKey(t, `throw new Error("after the press");`);
+  const [code] = await once(script, "exit");
+  assert.equal(code, 1);
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
+});
+
+test("releasing a held key twice lifts it once", async (t) => {
+  const { script, keys } = scriptHoldingKey(t, "release();\nrelease();");
+  const [code] = await once(script, "exit");
+  assert.equal(code, 0);
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
+});
+
+for (const [signal, code] of /** @type {const} */ ([
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+])) {
+  test(`${signal} lifts the key a script holds`, async (t) => {
+    const { script, keys } = scriptHoldingKey(
+      t,
+      `setInterval(() => {}, 1000);\nconsole.log("held");`,
+    );
+    await once(script.stdout, "data");
+    assert.deepEqual(keys(), ["fn down"]);
+    script.kill(signal);
+    const [exitCode, exitSignal] = await once(script, "exit");
+    assert.deepEqual(keys(), ["fn down", "fn up"]);
+    assert.deepEqual({ code: exitCode, signal: exitSignal }, { code, signal: null });
+  });
+}
+
+test("a script that handles a signal itself has its key lifted before its own teardown", async (t) => {
+  const { script, keys } = scriptHoldingKey(
+    t,
+    `setInterval(() => {}, 1000);
+process.once("SIGTERM", () => console.log("tearing down"));
+console.log("held");`,
+  );
+  await once(script.stdout, "data");
+  script.kill("SIGTERM");
+  assert.equal(String(await once(script.stdout, "data")).trim(), "tearing down");
+  assert.deepEqual(keys(), ["fn down", "fn up"]);
 });
 
 function standInApp(t, body) {

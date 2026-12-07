@@ -25,6 +25,8 @@ export const mainHub = {
   folderChangeFailed: "No se pudo cambiar esta carpeta. Inténtalo de nuevo.",
   folderDeleteFailed: "No se pudo eliminar esta carpeta. Inténtalo de nuevo.",
   accountUnavailable: "Las cuentas no están disponibles en esta compilación.",
+  accountUnavailableDevelopment:
+    "Define VOICE_API_URL para iniciar sesión desde una compilación de desarrollo.",
   accountPasteCode: "Pega el código completo que aparece en el navegador.",
   accountSignInBrowserFailed: "No se pudo abrir el navegador para iniciar sesión.",
   accountSignInOffline: "No se pudo conectar con el servidor de Voice. Comprueba tu conexión.",

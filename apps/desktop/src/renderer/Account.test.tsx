@@ -7,6 +7,7 @@ import type { AccountState } from "../shared/api.ts";
 import { AccountSettings } from "./Account.tsx";
 import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
 import { sampleMeetings } from "./testing/meetingsFixtures.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -61,7 +62,10 @@ afterEach(() => {
 
 describe("account settings", () => {
   test("unavailable accounts show the reason and no way to sign in", async () => {
-    const { host } = await render({ kind: "unavailable", reason: "Set VOICE_API_URL to sign in." });
+    const { host } = await render({
+      kind: "unavailable",
+      reason: fixtureText("Set VOICE_API_URL to sign in."),
+    });
 
     expect(host.querySelector("h2")?.textContent).toBe("Accounts are unavailable");
     expect(host.textContent).toContain("Set VOICE_API_URL to sign in.");

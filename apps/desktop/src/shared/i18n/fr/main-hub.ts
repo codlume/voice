@@ -24,6 +24,8 @@ export const mainHub = {
   folderChangeFailed: "Impossible de modifier ce dossier. Réessayez.",
   folderDeleteFailed: "Impossible de supprimer ce dossier. Réessayez.",
   accountUnavailable: "Les comptes ne sont pas disponibles dans cette version.",
+  accountUnavailableDevelopment:
+    "Définissez VOICE_API_URL pour vous connecter depuis une version de développement.",
   accountPasteCode: "Collez le code complet affiché dans le navigateur.",
   accountSignInBrowserFailed: "Impossible d’ouvrir votre navigateur pour la connexion.",
   accountSignInOffline: "Impossible de joindre le serveur Voice. Vérifiez votre connexion.",

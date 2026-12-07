@@ -1146,6 +1146,7 @@
       "parsed": {
         "type": "transcript.failed",
         "id": "s1",
+        "reason": "asrUnavailable",
         "message": "Synthetic ASR failure"
       },
       "required": ["type", "id", "message"]
