@@ -1,0 +1,28 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { type DownloadLink, download } from "../data/download.ts";
+import { section } from "../data/sections.ts";
+import DownloadCta from "./DownloadCta.astro";
+import FlowBar from "./FlowBar.astro";
+import Headline from "./Headline.astro";
+import { styles } from "./Closing.styles.ts";
+import { ui } from "./ui.styles.ts";
+
+interface Props {
+  link: DownloadLink;
+}
+
+const { link } = Astro.props;
+---
+
+<section id={section.download} {...stylex.attrs(ui.sheet, ui.sheetInk, styles.panel)} aria-labelledby="download-title">
+  <div {...stylex.attrs(ui.container, ui.center)}>
+    <div {...stylex.attrs(styles.bar)} aria-hidden="true">
+      <FlowBar label={download.closing.listening} state="listening" large />
+    </div>
+    <h2 id="download-title" {...stylex.attrs(styles.title)}><Headline headline={download.closing.title} /></h2>
+    <p {...stylex.attrs(ui.lede, ui.ledeOnDark, ui.ledeCentered)}>{download.closing.body}</p>
+    <DownloadCta link={link} onDark />
+  </div>
+</section>

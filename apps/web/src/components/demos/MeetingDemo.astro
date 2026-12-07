@@ -1,0 +1,30 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import { demo as s } from "./demo.styles.ts";
+import { styles } from "./MeetingDemo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "meeting" }>;
+}
+
+const { demo } = Astro.props;
+---
+
+<div {...stylex.attrs(s.stack, s.surface, styles.panel)}>
+  <p {...stylex.attrs(styles.title)}>{demo.title}</p>
+  {
+    demo.lines.map((line) => (
+      <div {...stylex.attrs(styles.line)}>
+        <span {...stylex.attrs(styles.speaker, line.speaker === "You" ? styles.you : styles.others)}>
+          {line.speaker}
+        </span>
+        <p {...stylex.attrs(s.text)}>{line.text}</p>
+      </div>
+    ))
+  }
+  <div {...stylex.attrs(s.row, styles.actions)}>
+    {demo.actions.map((action) => <span {...stylex.attrs(s.chip)}>{action}</span>)}
+  </div>
+</div>

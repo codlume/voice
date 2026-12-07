@@ -1,0 +1,31 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import { demo as s } from "./demo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "transform" }>;
+}
+
+const { demo } = Astro.props;
+---
+
+<div {...stylex.attrs(s.stack)}>
+  <div {...stylex.attrs(s.surface)}>
+    <p {...stylex.attrs(s.text)}><span {...stylex.attrs(s.selected)}>{demo.before}</span></p>
+  </div>
+  <div {...stylex.attrs(s.row)}>
+    {
+      demo.transforms.map((transform, index) => (
+        <span {...stylex.attrs(s.chip, index === 0 && s.chipActive)}>
+          <kbd {...stylex.attrs(s.keys)}>{transform.keys}</kbd>
+          {transform.name}
+        </span>
+      ))
+    }
+  </div>
+  <div {...stylex.attrs(s.surface)}>
+    <p {...stylex.attrs(s.text)}>{demo.after}</p>
+  </div>
+</div>

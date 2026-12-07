@@ -1,0 +1,56 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { section } from "../data/sections.ts";
+import { steps } from "../data/steps.ts";
+import FlowBar from "./FlowBar.astro";
+import Headline from "./Headline.astro";
+import Keycap from "./Keycap.astro";
+import { styles } from "./Steps.styles.ts";
+import { mock } from "./mock.styles.ts";
+import { ui } from "./ui.styles.ts";
+---
+
+<section
+  id={section.howItWorks}
+  {...stylex.attrs(ui.sheet, ui.sheetPaper)}
+  aria-labelledby="steps-title"
+>
+  <div {...stylex.attrs(ui.container)}>
+    <div {...stylex.attrs(ui.center)}>
+      <p {...stylex.attrs(ui.eyebrow)}>{steps.eyebrow}</p>
+      <h2 id="steps-title" {...stylex.attrs(ui.title)}><Headline headline={steps.title} /></h2>
+    </div>
+    <ol {...stylex.attrs(styles.list)}>
+      {
+        steps.items.map((step, index) => (
+          <li {...stylex.attrs(styles.step)}>
+            <div {...stylex.attrs(styles.stage)} aria-hidden="true">
+              {step.demo.kind === "keys" && (
+                <div {...stylex.attrs(styles.keys)}>
+                  {step.demo.keys.map((key, keyIndex) => (
+                    <Keycap label={key} held={keyIndex === 0} />
+                  ))}
+                </div>
+              )}
+              {step.demo.kind === "listen" && <FlowBar label={step.demo.state} state="listening" large />}
+              {step.demo.kind === "insert" && (
+                <div {...stylex.attrs(styles.insert)}>
+                  <div {...stylex.attrs(mock.window)}>
+                    <div {...stylex.attrs(mock.windowBody)}>
+                      <p {...stylex.attrs(styles.insertText)}>{step.demo.text}</p>
+                    </div>
+                  </div>
+                  <FlowBar label={step.demo.state} state="done" />
+                </div>
+              )}
+            </div>
+            <p {...stylex.attrs(styles.number)} aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
+            <h3 {...stylex.attrs(ui.subtitle)}>{step.title}</h3>
+            <p {...stylex.attrs(styles.body)}>{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

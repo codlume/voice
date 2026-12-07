@@ -1,0 +1,28 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { marquee } from "./marquee.styles.ts";
+
+interface Props {
+  items: readonly string[];
+  seconds: number;
+  itemStyle: stylex.StyleXStyles;
+  reverse?: boolean;
+}
+
+const { items, seconds, itemStyle, reverse = false } = Astro.props;
+---
+
+<div {...stylex.attrs(marquee.viewport)}>
+  <div {...stylex.attrs(marquee.track, reverse && marquee.reverse)} style={`animation-duration: ${seconds}s`}>
+    {
+      [false, true].map((duplicate) => (
+        <ul {...stylex.attrs(marquee.list)} aria-hidden={duplicate ? "true" : undefined}>
+          {items.map((item) => (
+            <li {...stylex.attrs(itemStyle)}>{item}</li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>

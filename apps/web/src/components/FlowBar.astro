@@ -1,0 +1,40 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { mock } from "./mock.styles.ts";
+
+interface Props {
+  label: string;
+  state: "listening" | "done";
+  large?: boolean;
+}
+
+const { label, state, large = false } = Astro.props;
+const heights = [0.35, 0.6, 0.9, 0.55, 1, 0.7, 0.45, 0.8, 0.5, 0.95, 0.4];
+const bars = large ? heights : heights.slice(0, 7);
+---
+
+<span {...stylex.attrs(mock.pill, large && mock.pillLarge)}>
+  <span {...stylex.attrs(mock.bars, large && mock.barsLarge)} aria-hidden="true">
+    {
+      bars.map((height, index) => (
+        <span
+          {...stylex.attrs(mock.bar, state === "done" && mock.barStill)}
+          style={`height: ${height * 100}%; animation-delay: ${index * -0.17}s`}
+        />
+      ))
+    }
+  </span>
+  {
+    state === "listening" ? (
+      <span {...stylex.attrs(mock.dot)} aria-hidden="true" />
+    ) : (
+      <span {...stylex.attrs(mock.check)} aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 6.5 5 9l4.5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    )
+  }
+  {label}
+</span>

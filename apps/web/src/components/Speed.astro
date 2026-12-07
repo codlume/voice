@@ -1,0 +1,47 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { speed } from "../data/speed.ts";
+import FlowBar from "./FlowBar.astro";
+import Headline from "./Headline.astro";
+import Marquee from "./Marquee.astro";
+import { styles } from "./Speed.styles.ts";
+import { ui } from "./ui.styles.ts";
+---
+
+<section {...stylex.attrs(ui.sheet, ui.sheetDeep, styles.panel)} aria-labelledby="speed-title">
+  <div {...stylex.attrs(ui.container)}>
+    <div {...stylex.attrs(ui.center, styles.intro)}>
+      <h2 id="speed-title" {...stylex.attrs(ui.title)}><Headline headline={speed.title} /></h2>
+      <p {...stylex.attrs(ui.lede, ui.ledeOnDark, ui.ledeCentered)}>{speed.body}</p>
+    </div>
+    <div {...stylex.attrs(styles.cards)}>
+      <article {...stylex.attrs(styles.card, styles.typing)}>
+        <h3 {...stylex.attrs(styles.label)}>{speed.typing.label}</h3>
+        <p {...stylex.attrs(styles.figure)}>
+          {speed.typing.figure}
+          <span {...stylex.attrs(styles.unit)}>{speed.typing.unit}</span>
+        </p>
+        <div {...stylex.attrs(styles.ticker)} aria-hidden="true">
+          <Marquee items={[speed.typing.ticker]} seconds={70} itemStyle={styles.tickerItem} />
+        </div>
+        <div {...stylex.attrs(styles.bar, styles.keys)} aria-hidden="true">
+          {speed.typing.keys.map((key) => <kbd {...stylex.attrs(styles.key)}>{key}</kbd>)}
+        </div>
+      </article>
+      <article {...stylex.attrs(styles.card, styles.speaking)}>
+        <h3 {...stylex.attrs(styles.label)}>{speed.speaking.label}</h3>
+        <p {...stylex.attrs(styles.figure)}>
+          <em>{speed.speaking.figure}</em>
+          <span {...stylex.attrs(styles.unit)}>{speed.speaking.unit}</span>
+        </p>
+        <div {...stylex.attrs(styles.ticker)} aria-hidden="true">
+          <Marquee items={[speed.speaking.ticker]} seconds={18} itemStyle={styles.tickerItem} />
+        </div>
+        <div {...stylex.attrs(styles.bar)} aria-hidden="true">
+          <FlowBar label={speed.speaking.listening} state="listening" />
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

@@ -19,7 +19,7 @@ const a = stylex.attrs(styles.link);
   description="The terms for using the Voice Mac app, the Voice website, and Voice accounts."
   path="/terms"
 >
-  <main {...stylex.attrs(styles.prose)}>
+  <main id="main" {...stylex.attrs(styles.prose)}>
     <h1 {...stylex.attrs(styles.headline)}>Terms of Service</h1>
     <p {...stylex.attrs(styles.updated)}>
       Last updated <time datetime={TERMS_UPDATED}>{TERMS_UPDATED}</time>

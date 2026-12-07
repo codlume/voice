@@ -1,0 +1,34 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { faq } from "../data/faq.ts";
+import { section } from "../data/sections.ts";
+import Headline from "./Headline.astro";
+import { questionMarker, styles } from "./Faq.styles.ts";
+import { ui } from "./ui.styles.ts";
+---
+
+<section id={section.faq} {...stylex.attrs(ui.sheet, ui.sheetDeep, styles.panel)} aria-labelledby="faq-title">
+  <div {...stylex.attrs(ui.container, styles.inner)}>
+    <div {...stylex.attrs(ui.center)}>
+      <p {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark)}>{faq.eyebrow}</p>
+      <h2 id="faq-title" {...stylex.attrs(ui.title)}><Headline headline={faq.title} /></h2>
+    </div>
+    <div {...stylex.attrs(styles.list)}>
+      {
+        faq.items.map((item, index) => (
+          <details name="faq" open={index === 0} {...stylex.attrs(styles.item, questionMarker)}>
+            <summary {...stylex.attrs(styles.question)}>
+              {item.question}
+              <span {...stylex.attrs(styles.icon)} aria-hidden="true">
+                <span {...stylex.attrs(styles.stroke)} />
+                <span {...stylex.attrs(styles.stroke, styles.strokeVertical)} />
+              </span>
+            </summary>
+            <p {...stylex.attrs(styles.answer)}>{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import { demo as s } from "./demo.styles.ts";
+import { styles } from "./StyleDemo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "style" }>;
+}
+
+const { demo } = Astro.props;
+---
+
+<div {...stylex.attrs(s.stack, s.surface, styles.panel)}>
+  {
+    demo.categories.map((category) => (
+      <div {...stylex.attrs(styles.category)}>
+        <p {...stylex.attrs(s.caption)}>{category.name}</p>
+        <div {...stylex.attrs(styles.segments)}>
+          {demo.tones.map((tone) => (
+            <span {...stylex.attrs(styles.segment, tone === category.tone && styles.active)}>{tone}</span>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>

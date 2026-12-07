@@ -1,0 +1,14 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import { mock } from "./mock.styles.ts";
+
+interface Props {
+  label: string;
+  held?: boolean;
+}
+
+const { label, held = false } = Astro.props;
+---
+
+<kbd {...stylex.attrs(mock.keycap, held && mock.keycapHeld)}>{label}</kbd>

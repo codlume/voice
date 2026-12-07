@@ -1,0 +1,11 @@
+---
+import type { Headline } from "../data/headline.ts";
+
+interface Props {
+  headline: Headline;
+}
+
+const { headline } = Astro.props;
+---
+
+{headline.map((segment) => (segment.italic ? <em>{segment.text}</em> : segment.text))}

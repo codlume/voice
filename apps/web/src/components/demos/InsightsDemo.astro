@@ -1,0 +1,36 @@
+---
+import * as stylex from "@stylexjs/stylex";
+
+import type { FeatureDemo } from "../../data/features.ts";
+import { demo as s } from "./demo.styles.ts";
+import { styles } from "./InsightsDemo.styles.ts";
+
+interface Props {
+  demo: Extract<FeatureDemo, { kind: "insights" }>;
+}
+
+const { demo } = Astro.props;
+---
+
+<div {...stylex.attrs(s.stack)}>
+  <div {...stylex.attrs(styles.stats)}>
+    {
+      demo.stats.map((stat) => (
+        <div {...stylex.attrs(s.surface, styles.stat)}>
+          <p {...stylex.attrs(s.caption)}>{stat.label}</p>
+          <p {...stylex.attrs(styles.value)}>{stat.value}</p>
+        </div>
+      ))
+    }
+  </div>
+  <div {...stylex.attrs(s.surface, styles.chart)}>
+    {
+      demo.bars.map((height, index) => (
+        <span
+          {...stylex.attrs(styles.bar, index === demo.bars.length - 1 && styles.today)}
+          style={`height: ${height}%`}
+        />
+      ))
+    }
+  </div>
+</div>

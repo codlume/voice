@@ -1,0 +1,80 @@
+import * as stylex from "@stylexjs/stylex";
+
+import { color, font, radius, space } from "../tokens.stylex.ts";
+
+const wide = "@media (min-width: 900px)";
+
+export const styles = stylex.create({
+  panel: { paddingBottom: `calc(${radius.panel} + ${space.section})` },
+  intro: { maxWidth: 860, marginInline: "auto" },
+  cards: {
+    display: "grid",
+    gridTemplateColumns: { default: "1fr", [wide]: "minmax(0, 1fr) minmax(0, 1.7fr)" },
+    gap: space.lg,
+    marginTop: { default: 48, [wide]: 72 },
+  },
+  card: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    gap: space.lg,
+    minWidth: 0,
+    paddingBlock: { default: 28, [wide]: 36 },
+    paddingInline: { default: 24, [wide]: 36 },
+    borderWidth: 2,
+    borderStyle: "solid",
+    borderRadius: radius.xl,
+    overflow: "hidden",
+  },
+  typing: { borderColor: color.lineOnDark, color: color.onDark },
+  speaking: { borderColor: color.ink, backgroundColor: color.cream, color: color.ink },
+  label: {
+    margin: 0,
+    fontSize: 14,
+    fontWeight: 600,
+    letterSpacing: "0.08em",
+    textTransform: "uppercase",
+  },
+  figure: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    columnGap: space.md,
+    margin: 0,
+    fontFamily: font.serif,
+    fontSize: "clamp(48px, 6vw, 72px)",
+    lineHeight: 1,
+    letterSpacing: "-0.03em",
+  },
+  unit: {
+    fontFamily: font.sans,
+    fontSize: 15,
+    fontWeight: 500,
+    letterSpacing: 0,
+    opacity: 0.75,
+  },
+  ticker: { marginInline: { default: -24, [wide]: -36 } },
+  tickerItem: {
+    flexShrink: 0,
+    paddingInlineEnd: 48,
+    fontSize: { default: 18, [wide]: 20 },
+    fontWeight: 500,
+    whiteSpace: "nowrap",
+  },
+  bar: { marginTop: "auto" },
+  keys: { display: "flex", gap: 6 },
+  key: {
+    display: "grid",
+    placeItems: "center",
+    width: 40,
+    height: 40,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderStyle: "solid",
+    borderColor: color.lineOnDark,
+    borderRadius: 10,
+    fontFamily: font.sans,
+    fontSize: 14,
+    fontWeight: 600,
+  },
+});
