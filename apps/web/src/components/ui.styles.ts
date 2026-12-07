@@ -115,6 +115,8 @@ export const ui = stylex.create({
   },
   sheet: {
     position: "relative",
+    contentVisibility: "auto",
+    containIntrinsicSize: "auto 900px",
     marginTop: `calc(-1 * ${radius.panel})`,
     borderTopLeftRadius: radius.panel,
     borderTopRightRadius: radius.panel,
@@ -124,7 +126,12 @@ export const ui = stylex.create({
   sheetInk: { backgroundColor: color.ink },
   sheetDeep: { backgroundColor: color.deep },
   sheetPaper: { backgroundColor: color.page, color: color.ink },
-  section: { position: "relative", paddingBlock: space.section },
+  section: {
+    position: "relative",
+    paddingBlock: space.section,
+    contentVisibility: "auto",
+    containIntrinsicSize: "auto 900px",
+  },
   textLink: {
     display: "inline-flex",
     alignItems: "center",
