@@ -387,6 +387,37 @@ test("stopping children finishes when one of them failed to start", { timeout: 5
   await stopChildren();
 });
 
+test(
+  "a script exits after stopping a child whose stderr a process outside its group still holds",
+  { timeout: 10_000 },
+  async (t) => {
+    const script = spawn(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `import { createInterface } from "node:readline";
+import { announcedPorts, start, stopGroup } from ${JSON.stringify(import.meta.resolve("./voice-app.mjs"))};
+const child = start("sh", ["-c", "perl -MPOSIX -e 'setsid(); print STDERR \\"escaped $$\\\\nDevTools listening on ws://127.0.0.1:9/x\\\\n\\"; sleep 60' & exec sleep 300"], { stdio: ["ignore", "ignore", "pipe"] });
+createInterface({ input: child.stderr }).on("line", (line) => {
+  if (line.startsWith("escaped ")) console.log(line.slice(8));
+});
+await announcedPorts(child, ["DevTools"]);
+await stopGroup(child);`,
+      ],
+      { stdio: ["ignore", "pipe", "inherit"] },
+    );
+    const escapedPid = Number(String(await once(script.stdout, "data")).trim());
+    t.after(() => {
+      for (const pid of [escapedPid, /** @type {number} */ (script.pid)])
+        if (alive(pid)) process.kill(pid, "SIGKILL");
+    });
+    const [code] = await once(script, "exit");
+    assert.equal(alive(escapedPid), true, "the descendant outside the group exited first");
+    assert.equal(code, 0);
+  },
+);
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 function scriptsMatching(pattern) {
