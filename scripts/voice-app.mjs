@@ -239,7 +239,12 @@ export function start(command, args, options) {
   const child = spawn(command, args, { detached: true, ...options });
   children.add(child);
   child.on("error", () => children.delete(child));
-  child.on("exit", () => children.delete(child));
+  // Chrome's updater leaves Chrome's process group and holds Chrome's pipes open after Chrome exits.
+  child.on("exit", () => {
+    children.delete(child);
+    for (const stream of child.stdio)
+      /** @type {import("node:net").Socket | null} */ (stream)?.unref();
+  });
   trackScratchChild(child);
   return child;
 }
