@@ -412,8 +412,9 @@ await stopGroup(child);`,
       for (const pid of [escapedPid, /** @type {number} */ (script.pid)])
         if (alive(pid)) process.kill(pid, "SIGKILL");
     });
-    await once(script, "exit");
+    const [code] = await once(script, "exit");
     assert.equal(alive(escapedPid), true, "the descendant outside the group exited first");
+    assert.equal(code, 0);
   },
 );
 
