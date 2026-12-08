@@ -77,7 +77,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
 }
 
 @MainActor
-@Suite struct MeetingFinalPassTests {
+@Suite(.serialized) struct MeetingFinalPassTests {
     let lines = EmittedLines()
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-final-\(UUID().uuidString)")
 
@@ -247,7 +247,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
 }
 
 @MainActor
-@Suite struct MeetingPartialTests {
+@Suite(.serialized) struct MeetingPartialTests {
     @Test func theOtherSideHeardThroughTheSpeakersShowsNoPartialAsTheUser() async throws {
         let lines = EmittedLines()
         let output = lines.output()
@@ -356,7 +356,7 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
 }
 
 @MainActor
-@Suite struct MeetingLiveGateTests {
+@Suite(.serialized) struct MeetingLiveGateTests {
     let lines = EmittedLines()
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-live-\(UUID().uuidString)")
 
