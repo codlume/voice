@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.24.0 (2026-12-08)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* feat(web): animate the home page with a voice thread and keycap micro-interactions by @hadrysm in https://github.com/codlume/voice/pull/544
+* fix(web): allow the Cloudflare Web Analytics beacon in the CSP by @hadrysm in https://github.com/codlume/voice/pull/546
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.23.0...v0.24.0
+
 ## 0.23.0 (2026-12-07)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
