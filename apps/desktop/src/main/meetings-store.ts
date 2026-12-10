@@ -84,6 +84,15 @@ const SEARCH_SLICE_MS = 8;
 
 class LeftAlone extends Error {}
 
+// Builds before `naming` drop a speaker without `name`, so a downgrade keeps the user's renames.
+const stored = (meeting: Meeting) => ({
+  ...meeting,
+  speakers: meeting.speakers.map((speaker) => ({
+    ...speaker,
+    name: speaker.naming.kind === "confirmed" ? speaker.naming.name : null,
+  })),
+});
+
 const envelope = (body: object) => `${JSON.stringify({ version: VERSION, ...body })}\n`;
 
 async function readJson(file: string): Promise<Record<string, unknown> | null> {
@@ -157,7 +166,9 @@ export function createMeetingsStore(options: {
 
   async function writeMeeting(meeting: Meeting) {
     await mkdir(meetingDir(meeting.id), { recursive: true, mode: DIR_MODE });
-    await writeFileAtomic(meetingFile(meeting.id), envelope({ meeting }), { mode: FILE_MODE });
+    await writeFileAtomic(meetingFile(meeting.id), envelope({ meeting: stored(meeting) }), {
+      mode: FILE_MODE,
+    });
   }
 
   async function writeFolders(next: readonly Folder[]) {

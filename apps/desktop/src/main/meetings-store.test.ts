@@ -762,7 +762,7 @@ describe("saved speakers and attendees", () => {
     ]);
   });
 
-  test("an old meeting is saved back with naming in place of the name", async () => {
+  test("an old meeting is saved back with naming, and a name older builds can read", async () => {
     await writeRaw({ speakers: [speaker(1, { name: "Anna" })] });
     const { store } = await relaunch();
     await store.update(A, (saved) => ({ ...saved, notes: "follow up" }));
@@ -770,7 +770,12 @@ describe("saved speakers and attendees", () => {
 
     const onDisk = JSON.parse(await readFile(meetingFile(), "utf8"));
     expect(onDisk.meeting.speakers).toEqual([
-      { id: "s1", label: "Speaker 1", naming: { kind: "confirmed", name: "Anna", personId: null } },
+      {
+        id: "s1",
+        label: "Speaker 1",
+        naming: { kind: "confirmed", name: "Anna", personId: null },
+        name: "Anna",
+      },
     ]);
     expect(onDisk.meeting.attendees).toBeNull();
   });
@@ -813,6 +818,13 @@ describe("saved speakers and attendees", () => {
     const { store } = await relaunch();
     await store.update(A, (saved) => ({ ...saved, notes: "follow up" }));
     await store.settled();
+    const onDisk = JSON.parse(await readFile(meetingFile(), "utf8"));
+    expect(onDisk.meeting.speakers.map(({ name }: { name: unknown }) => name)).toEqual([
+      null,
+      null,
+      null,
+      "Priya",
+    ]);
     expect((await loadedMeeting())?.speakers).toEqual(speakers);
   });
 
