@@ -91,17 +91,14 @@ function drawThread(svg: SVGSVGElement) {
       ]);
     }
   };
-  const descend = (x: number, to: number, side: number) => {
+  const descend = (x: number, to: number, swing: number) => {
     const from = at()[1];
     if (to <= from) return;
     const n = Math.max(2, Math.ceil((to - from) / 10));
     for (let i = 1; i <= n; i++) {
       const t = i / n;
       const y = from + (to - from) * t;
-      pts.push([
-        x + side * sway * Math.sin(((y - from) / 620) * Math.PI * 2) * Math.sin(Math.PI * t),
-        y,
-      ]);
+      pts.push([x + swing * Math.sin(((y - from) / 620) * Math.PI * 2) * Math.sin(Math.PI * t), y]);
     }
   };
   const wave = (toX: number, toY: number, waveAmp = amp) => {
@@ -128,10 +125,10 @@ function drawThread(svg: SVGSVGElement) {
   cubic([laneL, startY], [laneL, startY], [laneL, startY + corner]);
 
   let dir = 1;
-  const cross = (cy: number, tilt: number, waveAmp = amp) => {
+  const cross = (cy: number, tilt: number, waveAmp = amp, swing = sway) => {
     const a = dir > 0 ? laneL : laneR;
     const b = dir > 0 ? laneR : laneL;
-    descend(a, cy - tilt - corner, dir);
+    descend(a, cy - tilt - corner, dir * swing);
     cubic([a, cy - tilt], [a, cy - tilt], [a + dir * corner, cy - tilt]);
     wave(b - dir * corner, cy + tilt, waveAmp);
     cubic([b, cy + tilt], [b, cy + tilt], [b, cy + tilt + corner]);
@@ -145,10 +142,10 @@ function drawThread(svg: SVGSVGElement) {
     const anchor = union(words.length ? words : eyebrow ? textBoxes(eyebrow) : []);
     if (!anchor) continue;
     const tilt = Math.min(compact ? 14 : 26, (anchor.b - anchor.t) * 0.35);
-    const floor = $("[data-m-floor]", section);
-    const lowestEnd = floor ? pageBox(floor.getBoundingClientRect()).t - pad - amp : Infinity;
-    const cy = Math.min((anchor.t + anchor.b) / 2, lowestEnd);
-    cross(cy, Math.min(tilt, lowestEnd - cy));
+    if ("mCrossAbove" in section.dataset) {
+      // Crossing above the anchor can leave the lane run into it too short to sway without a kink.
+      cross((pageBox(section.getBoundingClientRect()).t + anchor.t - pad) / 2, tilt, amp, 0);
+    } else cross((anchor.t + anchor.b) / 2, tilt);
     const rows = $$("[data-m-item]", section)
       .map((el) => pageBox(el.getBoundingClientRect()))
       .toSorted((x, y) => x.t - y.t);
@@ -167,7 +164,7 @@ function drawThread(svg: SVGSVGElement) {
     const room = Math.abs(ex - a) - corner;
     const rho = Math.max(10, Math.min(40, room * 0.22));
     const cx = ex - dir * (rho * 2.2);
-    descend(a, ey - corner, dir);
+    descend(a, ey - corner, dir * sway);
     cubic([a, ey], [a, ey], [a + dir * corner, ey]);
     wave(cx, ey);
     const n = 64;
