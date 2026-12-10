@@ -87,7 +87,6 @@ const fold = (text) =>
 const majority = (words) =>
   Object.entries(words).reduce((best, entry) => (entry[1] > best[1] ? entry : best));
 
-// Scores the app's speaker clusters and names against the system turns each segment overlaps most.
 export function scoreSpeakers(turns, segments, speakers) {
   const system = turns.filter((turn) => turn.source === "system");
   const clusters = {};
@@ -151,7 +150,6 @@ const hits = (items, field) => ({
   total: items.length,
 });
 
-// Scores the app's summary markdown against a test-fixtures/meetings answer key.
 export function scoreSummary(key, markdown, speakerOf) {
   const s = sections(markdown, speakerOf);
   const decisions = key.decisions.map((d) => ({

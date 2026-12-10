@@ -234,6 +234,7 @@ const OPEN_POPUP =
 
 // Meeting fixtures play this many times faster than real time.
 const MEETING_FIXTURE_SPEED = 8;
+const MEETING_FIXTURE_BYTES_PER_MS = (16_000 * 2) / 1000;
 
 async function pollAsync(check, timeoutMs, label) {
   const deadline = Date.now() + timeoutMs;
@@ -1277,9 +1278,10 @@ const commands = {
     }
     const turnsPath = join(fixturesDir, mic.replace(/-mic(-[\w-]+)?\.wav$/, "-turns.json"));
     const turns = existsSync(turnsPath) ? JSON.parse(readFileSync(turnsPath, "utf8")) : null;
-    // 16 kHz mono Int16 audio, played at the fixture speed.
     const playMs = Math.max(
-      ...fixtures.map(([path]) => statSync(path).size / 32 / MEETING_FIXTURE_SPEED),
+      ...fixtures.map(
+        ([path]) => statSync(path).size / MEETING_FIXTURE_BYTES_PER_MS / MEETING_FIXTURE_SPEED,
+      ),
     );
     const hub = await connect("hub");
     const logOffset = statSync(state.logPath).size;

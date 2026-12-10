@@ -1,7 +1,3 @@
-// Speaks a keyed meeting (test-fixtures/meetings/<name>.txt) into keyed-<name>-mic.wav,
-// keyed-<name>-system.wav and keyed-<name>-turns.json in the gitignored audio fixtures dir. You is on
-// the mic and every other speaker on system audio, each with its own `say` voice, turns end to end
-// with a short gap. Zosia is the only Polish voice, so Polish speakers differ by pitch.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,6 +11,7 @@ const meetingsDir = fileURLToPath(new URL("../../../../test-fixtures/meetings/",
 const RATE = 16000;
 const GAP_SECONDS = 0.45;
 
+// Zosia is the only Polish `say` voice, so Polish speakers differ by pitch.
 const voices = {
   en: {
     you: ["Daniel", 1],
@@ -150,7 +147,6 @@ async function generate(turns, voiceFor, prefix) {
   }
 }
 
-/** Generates the fixture's audio unless it is current; returns the file names in fixturesDir. */
 export async function keyedMeeting(name) {
   const textPath = join(meetingsDir, `${name}.txt`);
   const keyPath = join(meetingsDir, `${name}.key.json`);
