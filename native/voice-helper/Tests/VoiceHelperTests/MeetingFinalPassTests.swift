@@ -85,7 +85,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
 
     private func pass(
         diarize: @escaping MeetingFinalPass.Diarize, dictating: @escaping () -> Bool = { false },
-        fail: Bool = false, decoded: @escaping (Int) -> Void = { _ in }
+        fail: Bool = false, decoded: @escaping (Int) -> Void = { _ in }, log: ((String) -> Void)? = nil
     ) -> MeetingFinalPass {
         let output = lines.output()
         return MeetingFinalPass(output: output, decode: { samples, _ in
@@ -96,7 +96,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
             return loud
                 ? [TimedWord(text: "Hello", startMs: 0, endMs: seconds / 2), TimedWord(text: "everyone", startMs: seconds / 2, endMs: seconds)]
                 : [TimedWord(text: "Hi", startMs: 0, endMs: 2000), TimedWord(text: "again", startMs: 3000, endMs: 4500)]
-        }, diarize: diarize, newDetector: { nil }, isDictating: dictating, idle: .milliseconds(5))
+        }, diarize: diarize, newDetector: { nil }, isDictating: dictating, idle: .milliseconds(5), log: log)
     }
 
     private func finalized() async throws -> [[String: Any]] {
@@ -131,6 +131,19 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         #expect(speakers.first?["embedding"] as? [Double] == voiceprint.map(Double.init))
         #expect(speakers.last?["embedding"] is NSNull, "no clean voiceprint for the second voice")
         #expect(speakers.allSatisfy { $0["voiceModel"] as? String == "synthetic-diarizer@1" })
+    }
+
+    @Test func aTestRunLogsEachVoiceprintForAVerifyRunToRead() async throws {
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await writeMeeting(in: dir)
+        var logged: [String] = []
+        let run = pass(diarize: { _ in
+            Diarization(turns: [SpeakerTurn(speaker: "S4", startMs: 3000, endMs: 5000), SpeakerTurn(speaker: "S1", startMs: 6000, endMs: 7500)],
+                        voiceprints: ["S4": voiceprint], voiceModel: "synthetic-diarizer@1")
+        }, log: { logged.append($0) })
+        await run.run(id: "m1", dir: dir, baseMs: 0, language: .en)
+        _ = try await finalized()
+        #expect(logged == ["meeting m1 speaker 0 spoke 2000 ms, voiceprint: \(voiceprint)", "meeting m1 speaker 1 spoke 1500 ms, voiceprint: none"])
     }
 
     @Test func theOtherSideHeardThroughTheSpeakersIsNotTranscribedAsTheUser() async throws {
