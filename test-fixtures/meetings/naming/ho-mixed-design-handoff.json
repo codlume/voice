@@ -1,0 +1,255 @@
+{
+  "id": "ho-mixed-design-handoff",
+  "set": "held-out",
+  "language": "mixed",
+  "covers": [
+    "language-switch",
+    "split-speaker",
+    "email-only-attendee",
+    "self-introduction",
+    "vocative",
+    "greeting-vocative",
+    "thanked-not-previous",
+    "attendees",
+    "diacritics-dropped",
+    "unnameable-attendee"
+  ],
+  "attendees": [
+    {
+      "name": "Adam Kaczmarek",
+      "email": "a.kaczmarek@kodex.pl"
+    },
+    {
+      "name": "Michał Zieliński",
+      "email": "m.zielinski@kodex.pl"
+    },
+    {
+      "name": "Joanna Wójcik",
+      "email": "j.wojcik@kodex.pl"
+    },
+    {
+      "name": "Kamil Dąbrowski",
+      "email": "k.dabrowski@kodex.pl"
+    },
+    {
+      "name": "liam.walsh@polarstudio.co",
+      "email": "liam.walsh@polarstudio.co"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 700,
+      "endMs": 8154,
+      "speaker": "you",
+      "text": "Cześć, to zaczynajmy. Liam ma dołączyć za parę minut, więc najpierw nasze sprawy po polsku, a potem przełączymy się na angielski."
+    },
+    {
+      "startMs": 8715,
+      "endMs": 17053,
+      "speaker": 1,
+      "text": "Okej. To ja szybko. Ten build z wczoraj przeszedł, ale mamy flaky testy na CI, znowu te same, e2e do checkoutu."
+    },
+    {
+      "startMs": 17427,
+      "endMs": 20832,
+      "speaker": "you",
+      "text": "Michale, to jest coś, co trzeba fixować przed release'em?"
+    },
+    {
+      "startMs": 21629,
+      "endMs": 27046,
+      "speaker": 1,
+      "text": "Nie, nie blokuje, ale chciałbym to ogarnac w tym tygodniu, bo to juz trzeci raz."
+    },
+    {
+      "startMs": 27907,
+      "endMs": 31411,
+      "speaker": 5,
+      "text": "Mogę na to spojrzeć, i tak siedzę w tych testach."
+    },
+    {
+      "startMs": 32705,
+      "endMs": 33493,
+      "speaker": 1,
+      "text": "Super, dzięki."
+    },
+    {
+      "startMs": 35081,
+      "endMs": 38609,
+      "speaker": "you",
+      "text": "Dobra. Asiu, jak design system, są już nowe tokeny?"
+    },
+    {
+      "startMs": 39682,
+      "endMs": 45932,
+      "speaker": 2,
+      "text": "Tak, eee, tokeny są w Figmie, kolory i spacing. Typografia jeszcze nie, bo czekam na feedback od Liama."
+    },
+    {
+      "startMs": 46869,
+      "endMs": 47319,
+      "speaker": null,
+      "text": "Aha."
+    },
+    {
+      "startMs": 48353,
+      "endMs": 54219,
+      "speaker": 2,
+      "text": "I mam pytanie do Michała, czy wy te tokeny bierzecie automatycznie, czy ktoś je przepisuje ręcznie?"
+    },
+    {
+      "startMs": 54681,
+      "endMs": 59526,
+      "speaker": 1,
+      "text": "Na razie ręcznie, ale chcemy to zautomatyzować, jest na to ticket w backlogu."
+    },
+    {
+      "startMs": 60164,
+      "endMs": 64570,
+      "speaker": 5,
+      "text": "Ja bym to wziął po release'ie, to jest jakiś dzień roboty, max dwa."
+    },
+    {
+      "startMs": 65475,
+      "endMs": 65925,
+      "speaker": null,
+      "text": "Mhm."
+    },
+    {
+      "startMs": 66495,
+      "endMs": 69164,
+      "speaker": 3,
+      "text": "Hi, sorry I'm late, can you hear me?"
+    },
+    {
+      "startMs": 70174,
+      "endMs": 73522,
+      "speaker": "you",
+      "text": "Yes, hi! We hear you fine. Okay, switching to English."
+    },
+    {
+      "startMs": 73966,
+      "endMs": 81950,
+      "speaker": 3,
+      "text": "Great, thanks. So, for those who don't know me, this is Liam from Polar Studio, I'm doing the typography and the icon set."
+    },
+    {
+      "startMs": 82273,
+      "endMs": 86057,
+      "speaker": "you",
+      "text": "Welcome. Joanna had a question about the type scale, I think."
+    },
+    {
+      "startMs": 87537,
+      "endMs": 95860,
+      "speaker": 4,
+      "text": "Yes, hi Liam. So, um, the question is whether we keep the sixteen pixel base or go down to fifteen for the dense tables."
+    },
+    {
+      "startMs": 96675,
+      "endMs": 103835,
+      "speaker": 3,
+      "text": "I'd keep sixteen for body and do a separate dense style for tables. I'll put both in the file today."
+    },
+    {
+      "startMs": 104508,
+      "endMs": 106513,
+      "speaker": 4,
+      "text": "Perfect, that's exactly what I needed."
+    },
+    {
+      "startMs": 107370,
+      "endMs": 112968,
+      "speaker": 1,
+      "text": "And the icons, Liam, are they going to be SVG or an icon font?"
+    },
+    {
+      "startMs": 113778,
+      "endMs": 119694,
+      "speaker": 3,
+      "text": "SVG, definitely. I'll export them with a consistent viewBox so you can just drop them in."
+    },
+    {
+      "startMs": 120721,
+      "endMs": 121501,
+      "speaker": 1,
+      "text": "Okay, good."
+    },
+    {
+      "startMs": 123133,
+      "endMs": 130611,
+      "speaker": "you",
+      "text": "Joanna, can you set up the handoff in Figma once Liam's files are in, so Michał's team has one place to look?"
+    },
+    {
+      "startMs": 131447,
+      "endMs": 136074,
+      "speaker": 4,
+      "text": "Sure, I'll do it by Friday. Liam, just ping me when it's uploaded."
+    },
+    {
+      "startMs": 136806,
+      "endMs": 137476,
+      "speaker": 3,
+      "text": "Will do."
+    },
+    {
+      "startMs": 139080,
+      "endMs": 143922,
+      "speaker": 5,
+      "text": "One question from me, sorry, do the icons come with dark mode variants?"
+    },
+    {
+      "startMs": 144851,
+      "endMs": 149313,
+      "speaker": 3,
+      "text": "They're single color, so you can just tint them with the current color."
+    },
+    {
+      "startMs": 149834,
+      "endMs": 151324,
+      "speaker": 5,
+      "text": "Ah, okay, makes sense."
+    },
+    {
+      "startMs": 152208,
+      "endMs": 154075,
+      "speaker": "you",
+      "text": "Great. Thanks, Liam, thanks everyone."
+    },
+    {
+      "startMs": 154548,
+      "endMs": 155273,
+      "speaker": 3,
+      "text": "Thanks, bye!"
+    },
+    {
+      "startMs": 155797,
+      "endMs": 156950,
+      "speaker": 2,
+      "text": "Dzięki, na razie."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Michał Zieliński", "Michał"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Joanna Wójcik", "Joanna", "Asia"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Liam Walsh", "Liam", "liam.walsh@polarstudio.co"],
+      "nameable": true
+    },
+    "4": {
+      "accept": ["Joanna Wójcik", "Joanna", "Asia"],
+      "nameable": true
+    },
+    "5": {
+      "accept": ["Kamil Dąbrowski", "Kamil"],
+      "nameable": false
+    }
+  }
+}
