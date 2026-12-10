@@ -8,6 +8,7 @@ let package = Package(
         .executable(name: "voice-helper", targets: ["VoiceHelper"]),
         .executable(name: "fnpost", targets: ["FnPost"]),
         .executable(name: "disclaim", targets: ["Disclaim"]),
+        .executable(name: "voice-calibrate", targets: ["VoiceCalibrate"]),
     ],
     dependencies: [
         .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.6"),
@@ -26,7 +27,9 @@ let package = Package(
         ),
         .executableTarget(name: "FnPost"),
         .executableTarget(name: "Disclaim"),
+        .executableTarget(name: "VoiceCalibrate"),
         .testTarget(name: "VoiceHelperCoreTests", dependencies: ["VoiceHelperCore"]),
         .testTarget(name: "VoiceHelperTests", dependencies: ["VoiceHelper"], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "VoiceCalibrateTests", dependencies: ["VoiceCalibrate"]),
     ]
 )
