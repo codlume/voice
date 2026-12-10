@@ -1,0 +1,141 @@
+{
+  "id": "en-email-only-manager",
+  "language": "en",
+  "covers": [
+    "email-only-attendee",
+    "possessive-not-intro",
+    "self-intro",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Anna Fischer", "email": "anna.fischer@globex.com" },
+    { "name": "m.oconnor@globex.com", "email": "m.oconnor@globex.com" },
+    { "name": "Sam Rivera", "email": "s.rivera@globex.com" }
+  ],
+  "turns": [
+    {
+      "startMs": 1280,
+      "endMs": 6280,
+      "speaker": "you",
+      "text": "Hi everyone, thanks for joining. Quick intros first, since this is a new group."
+    },
+    {
+      "startMs": 7520,
+      "endMs": 15010,
+      "speaker": 1,
+      "text": "Sure. So, I'm Anna's manager, I run the analytics team. I mostly wanted to sit in on this one."
+    },
+    {
+      "startMs": 16800,
+      "endMs": 21700,
+      "speaker": 2,
+      "text": "And, uh, Anna here. I'm the one who actually built the dashboard."
+    },
+    { "startMs": 22170, "endMs": 23020, "speaker": null, "text": "Ha." },
+    {
+      "startMs": 23690,
+      "endMs": 31040,
+      "speaker": 3,
+      "text": "Hi, I'm Mike O'Connor, from procurement. I'm the one asking for all the, uh, all the licensing numbers."
+    },
+    {
+      "startMs": 31860,
+      "endMs": 35550,
+      "speaker": "you",
+      "text": "Great. So, Mike, you wanted a cost breakdown per seat?"
+    },
+    {
+      "startMs": 37410,
+      "endMs": 43320,
+      "speaker": 3,
+      "text": "Exactly. Right now we pay for forty seats and I think we use maybe twenty-five."
+    },
+    {
+      "startMs": 44190,
+      "endMs": 49930,
+      "speaker": 2,
+      "text": "I can pull that from the usage logs. It's about a day of work."
+    },
+    {
+      "startMs": 51180,
+      "endMs": 57580,
+      "speaker": 1,
+      "text": "Anna, can you prioritize that over the churn report? The churn report can wait a week."
+    },
+    {
+      "startMs": 58860,
+      "endMs": 61740,
+      "speaker": 2,
+      "text": "Yeah, that's fine. I'll have it by Thursday."
+    },
+    {
+      "startMs": 63550,
+      "endMs": 66220,
+      "speaker": "you",
+      "text": "Sam, does that work for you budget-wise?"
+    },
+    {
+      "startMs": 68090,
+      "endMs": 73450,
+      "speaker": 1,
+      "text": "It does. If we can drop fifteen seats, that pays for the new warehouse tier."
+    },
+    { "startMs": 75400, "endMs": 76670, "speaker": 3, "text": "That's the hope." },
+    { "startMs": 77040, "endMs": 77860, "speaker": null, "text": "Mm." },
+    {
+      "startMs": 78620,
+      "endMs": 85300,
+      "speaker": 2,
+      "text": "One thing, though. Some of the inactive seats are, um, service accounts. We can't just remove those."
+    },
+    { "startMs": 86320, "endMs": 87210, "speaker": 3, "text": "How many?" },
+    {
+      "startMs": 88040,
+      "endMs": 91520,
+      "speaker": 2,
+      "text": "Five, I think. I'll flag them in the report."
+    },
+    {
+      "startMs": 92140,
+      "endMs": 94690,
+      "speaker": "you",
+      "text": "Perfect. Sam, anything else from your side?"
+    },
+    {
+      "startMs": 96340,
+      "endMs": 101490,
+      "speaker": 1,
+      "text": "Just that I'd like to see the report before it goes to finance."
+    },
+    {
+      "startMs": 102580,
+      "endMs": 105400,
+      "speaker": 2,
+      "text": "Sure, I'll send it to you first."
+    },
+    {
+      "startMs": 106170,
+      "endMs": 109860,
+      "speaker": "you",
+      "text": "And Mike, you'll take it to the vendor after that?"
+    },
+    {
+      "startMs": 110590,
+      "endMs": 115450,
+      "speaker": 3,
+      "text": "Yep. Renewal is at the end of the month, so the timing works."
+    },
+    { "startMs": 117300, "endMs": 118580, "speaker": "you", "text": "Great. Thanks, everyone." },
+    { "startMs": 118940, "endMs": 119830, "speaker": 3, "text": "Thanks, bye." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Sam Rivera", "Sam"], "nameable": true },
+    "2": { "accept": ["Anna Fischer", "Anna"], "nameable": true },
+    "3": {
+      "accept": ["m.oconnor@globex.com", "M. Oconnor", "M. O'Connor", "Mike O'Connor", "Mike"],
+      "nameable": true
+    }
+  }
+}

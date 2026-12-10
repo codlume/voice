@@ -1,0 +1,138 @@
+{
+  "id": "en-addressee-not-next",
+  "language": "en",
+  "covers": [
+    "addressee-not-next",
+    "mic-addresses",
+    "cluster-addresses",
+    "self-intro",
+    "thanks",
+    "name-as-common-word",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Lena Park", "email": "lena.park@hooli.com" },
+    { "name": "Mark Chen", "email": "mark.chen@hooli.com" },
+    { "name": "Jordan Ellis", "email": "j.ellis@hooli.com" },
+    { "name": "Chris Bauer", "email": "c.bauer@hooli.com" }
+  ],
+  "turns": [
+    {
+      "startMs": 1190,
+      "endMs": 5850,
+      "speaker": "you",
+      "text": "Hey folks, let's start. We've got the launch checklist to go through."
+    },
+    {
+      "startMs": 6660,
+      "endMs": 10880,
+      "speaker": 2,
+      "text": "Hey, Mark here. I've got the checklist open, I can share."
+    },
+    {
+      "startMs": 11320,
+      "endMs": 16330,
+      "speaker": "you",
+      "text": "Please do. Okay, first item, the pricing page. What do you think, Lena?"
+    },
+    {
+      "startMs": 18260,
+      "endMs": 23250,
+      "speaker": 1,
+      "text": "It's done from the design side. Copy is still with legal, though."
+    },
+    {
+      "startMs": 23800,
+      "endMs": 27350,
+      "speaker": "you",
+      "text": "Can we mark that as blocked on legal, then?"
+    },
+    {
+      "startMs": 28080,
+      "endMs": 31020,
+      "speaker": 1,
+      "text": "Yeah, mark it blocked. I'll chase them today."
+    },
+    {
+      "startMs": 32840,
+      "endMs": 36990,
+      "speaker": 2,
+      "text": "Done. Next is the onboarding emails. Jordan, are those scheduled?"
+    },
+    {
+      "startMs": 38260,
+      "endMs": 46150,
+      "speaker": 3,
+      "text": "Sorry, jumping in before Jordan answers. I changed the email provider config yesterday, so they might need to be rescheduled."
+    },
+    { "startMs": 48120, "endMs": 50270, "speaker": 2, "text": "Oh, okay. Good to know." },
+    { "startMs": 51410, "endMs": 52080, "speaker": null, "text": "Mm." },
+    {
+      "startMs": 53380,
+      "endMs": 62410,
+      "speaker": 4,
+      "text": "Yeah, so that's actually what I was going to say. Two of them failed to schedule after the change, I'm redoing them now."
+    },
+    {
+      "startMs": 63660,
+      "endMs": 66240,
+      "speaker": "you",
+      "text": "Thanks, Jordan. How long will that take?"
+    },
+    { "startMs": 66960, "endMs": 68720, "speaker": 4, "text": "An hour, maybe less." },
+    {
+      "startMs": 69820,
+      "endMs": 74120,
+      "speaker": "you",
+      "text": "Great. Chris, is the provider change going to affect anything else?"
+    },
+    {
+      "startMs": 74730,
+      "endMs": 80390,
+      "speaker": 3,
+      "text": "Shouldn't. It was just the sending domain. But I'll, uh, I'll double-check the password reset flow."
+    },
+    {
+      "startMs": 82070,
+      "endMs": 85310,
+      "speaker": 1,
+      "text": "Please do. That one broke last time, too."
+    },
+    {
+      "startMs": 86180,
+      "endMs": 90810,
+      "speaker": 2,
+      "text": "Okay, next item, the status page. Lena, did you get the new logo?"
+    },
+    { "startMs": 92520, "endMs": 94210, "speaker": 1, "text": "I did, it's uploaded." },
+    {
+      "startMs": 96110,
+      "endMs": 102170,
+      "speaker": 2,
+      "text": "Cool. Last thing is the announcement post. That's on me, it's drafted, it just needs a review."
+    },
+    {
+      "startMs": 103960,
+      "endMs": 106510,
+      "speaker": "you",
+      "text": "I can review it. Send it over."
+    },
+    { "startMs": 107380, "endMs": 108250, "speaker": 2, "text": "Will do." },
+    { "startMs": 109620, "endMs": 110190, "speaker": null, "text": "Okay." },
+    {
+      "startMs": 111330,
+      "endMs": 116800,
+      "speaker": "you",
+      "text": "So, pricing blocked on legal, Jordan rescheduling emails, Chris checking password reset. Anything I missed?"
+    },
+    { "startMs": 117940, "endMs": 119250, "speaker": 3, "text": "No, that's it." },
+    { "startMs": 120270, "endMs": 121210, "speaker": 4, "text": "All good." },
+    { "startMs": 122120, "endMs": 123010, "speaker": "you", "text": "Thanks, everyone." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Lena Park", "Lena"], "nameable": true },
+    "2": { "accept": ["Mark Chen", "Mark"], "nameable": true },
+    "3": { "accept": ["Chris Bauer", "Chris"], "nameable": true },
+    "4": { "accept": ["Jordan Ellis", "Jordan"], "nameable": true }
+  }
+}

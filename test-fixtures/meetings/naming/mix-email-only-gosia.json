@@ -1,0 +1,148 @@
+{
+  "id": "mix-email-only-gosia",
+  "language": "mixed",
+  "covers": [
+    "email-only-attendee",
+    "self-intro",
+    "vocative",
+    "thanks",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees",
+    "asr-no-diacritics"
+  ],
+  "attendees": [
+    { "name": "g.mazur@acme.pl", "email": "g.mazur@acme.pl" },
+    { "name": "John Peters", "email": "john.peters@northwind.com" },
+    { "name": "Piotr Zawadzki", "email": "p.zawadzki@acme.pl" },
+    { "name": "Wojciech Lis", "email": "w.lis@acme.pl" }
+  ],
+  "turns": [
+    {
+      "startMs": 890,
+      "endMs": 3360,
+      "speaker": "you",
+      "text": "Okay, we're recording. Hi John, welcome."
+    },
+    {
+      "startMs": 4480,
+      "endMs": 14240,
+      "speaker": 1,
+      "text": "Thanks, glad to be here. I'm John, by the way, for anyone who doesn't know me. I handle the account on the Northwind side."
+    },
+    {
+      "startMs": 14610,
+      "endMs": 18010,
+      "speaker": 2,
+      "text": "Hi John, Gosia Mazur here, I'm the QA lead."
+    },
+    { "startMs": 19230, "endMs": 19930, "speaker": 4, "text": "Hello." },
+    { "startMs": 21210, "endMs": 24050, "speaker": 3, "text": "Hi, I'm Piotr, I'm the tech lead." },
+    {
+      "startMs": 24530,
+      "endMs": 31940,
+      "speaker": 1,
+      "text": "Great. So, the reason I asked for this call: we've had three bug reports from users about the invoice export."
+    },
+    {
+      "startMs": 33440,
+      "endMs": 37380,
+      "speaker": 3,
+      "text": "Yes, we saw them. Gosia, you reproduced it yesterday, right?"
+    },
+    {
+      "startMs": 38160,
+      "endMs": 46670,
+      "speaker": 2,
+      "text": "Yes, two of the three. The third one I couldn't reproduce, it might be, um, a browser extension on their side."
+    },
+    { "startMs": 48270, "endMs": 50370, "speaker": 1, "text": "What's causing the first two?" },
+    {
+      "startMs": 51020,
+      "endMs": 53110,
+      "speaker": 3,
+      "text": "Wojtku, wytlumaczysz? Ty to debugowales."
+    },
+    {
+      "startMs": 53820,
+      "endMs": 66680,
+      "speaker": 4,
+      "text": "Sure. So, the export uses the user's locale for number formatting, and with Polish locale we get a comma instead of a dot. The parser on your side, uh, chokes on it."
+    },
+    {
+      "startMs": 67430,
+      "endMs": 72250,
+      "speaker": 1,
+      "text": "Ah, that makes sense. Most of our affected users are in Poland."
+    },
+    {
+      "startMs": 73030,
+      "endMs": 78150,
+      "speaker": 4,
+      "text": "We can force a fixed format in the export. It's a small change."
+    },
+    {
+      "startMs": 80020,
+      "endMs": 83380,
+      "speaker": 3,
+      "text": "Dzięki, Wojtek. John, would that work for you?"
+    },
+    {
+      "startMs": 84820,
+      "endMs": 88070,
+      "speaker": 1,
+      "text": "Yes, as long as the old files still open."
+    },
+    {
+      "startMs": 88870,
+      "endMs": 93760,
+      "speaker": 2,
+      "text": "I'll test it with old files too. I have a set from last month."
+    },
+    { "startMs": 95080, "endMs": 95920, "speaker": null, "text": "Mm-hm." },
+    { "startMs": 96620, "endMs": 98730, "speaker": 1, "text": "When could this be live?" },
+    {
+      "startMs": 99180,
+      "endMs": 101370,
+      "speaker": 3,
+      "text": "Gosiu, ile potrzebujesz na testy?"
+    },
+    {
+      "startMs": 101950,
+      "endMs": 104870,
+      "speaker": 2,
+      "text": "Dwa dni. Sorry, John, two days for testing."
+    },
+    {
+      "startMs": 106470,
+      "endMs": 110680,
+      "speaker": 3,
+      "text": "So, the fix this week, testing early next week, release on Wednesday."
+    },
+    { "startMs": 112370, "endMs": 113920, "speaker": 1, "text": "That's great. Thanks, Piotr." },
+    { "startMs": 114530, "endMs": 116510, "speaker": 4, "text": "I'll start on it today." },
+    {
+      "startMs": 118280,
+      "endMs": 120540,
+      "speaker": "you",
+      "text": "Okay, thanks everyone. I'll send notes."
+    },
+    { "startMs": 121830, "endMs": 122800, "speaker": 1, "text": "Bye, thanks." }
+  ],
+  "clusters": {
+    "1": { "accept": ["John Peters", "John"], "nameable": true },
+    "2": {
+      "accept": [
+        "g.mazur@acme.pl",
+        "G. Mazur",
+        "Gosia Mazur",
+        "Gosia",
+        "Małgorzata Mazur",
+        "Małgorzata"
+      ],
+      "nameable": true
+    },
+    "3": { "accept": ["Piotr Zawadzki", "Piotr", "Piotrek"], "nameable": true },
+    "4": { "accept": ["Wojciech Lis", "Wojciech", "Wojtek"], "nameable": true }
+  }
+}

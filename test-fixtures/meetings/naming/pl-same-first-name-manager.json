@@ -1,0 +1,129 @@
+{
+  "id": "pl-same-first-name-manager",
+  "language": "pl",
+  "covers": [
+    "same-first-name",
+    "possessive-not-intro",
+    "self-intro",
+    "vocative",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Anna Kowalska", "email": "a.kowalska@biuro.pl" },
+    { "name": "Anna Nowak", "email": "anna.nowak@biuro.pl" },
+    { "name": "Paweł Mazur", "email": "p.mazur@biuro.pl" }
+  ],
+  "turns": [
+    {
+      "startMs": 1860,
+      "endMs": 7590,
+      "speaker": "you",
+      "text": "Dzień dobry, dziękuję, że znaleźliście czas. Zanim zaczniemy, krótka runda przedstawień, bo nie wszyscy się znamy."
+    },
+    {
+      "startMs": 9530,
+      "endMs": 14810,
+      "speaker": 1,
+      "text": "Dobra, to ja. Odpowiadam za dział sprzedaży, jestem szefem Anny, tej od raportów."
+    },
+    {
+      "startMs": 16270,
+      "endMs": 20010,
+      "speaker": 3,
+      "text": "A ja jestem Ania, właśnie ta od raportów. Ania Nowak."
+    },
+    {
+      "startMs": 21150,
+      "endMs": 26460,
+      "speaker": 2,
+      "text": "Cześć, tu Ania Kowalska, ja jestem z finansów. Dwie Anie na jednym callu, będzie zabawnie."
+    },
+    {
+      "startMs": 27180,
+      "endMs": 32210,
+      "speaker": "you",
+      "text": "No właśnie. Dobra, pierwszy temat: raport kwartalny. Aniu, ty od raportów, kiedy będzie gotowy?"
+    },
+    {
+      "startMs": 33120,
+      "endMs": 36500,
+      "speaker": 3,
+      "text": "Wersja robocza w piątek. Finalna, eee, po zamknięciu miesiąca."
+    },
+    {
+      "startMs": 37340,
+      "endMs": 41580,
+      "speaker": 1,
+      "text": "Piątek jest okej. Ja jeszcze muszę to przejrzeć przed wysyłką do zarządu."
+    },
+    {
+      "startMs": 42140,
+      "endMs": 44740,
+      "speaker": "you",
+      "text": "Pawle, ile czasu potrzebujesz na przegląd?"
+    },
+    { "startMs": 45110, "endMs": 46350, "speaker": 1, "text": "Dzień, maksymalnie dwa." },
+    {
+      "startMs": 47480,
+      "endMs": 53280,
+      "speaker": 2,
+      "text": "A ja potrzebuję danych kosztowych z tego raportu do budżetu. Ania, możesz mi to wysłać osobno?"
+    },
+    {
+      "startMs": 54760,
+      "endMs": 57270,
+      "speaker": 3,
+      "text": "Jasne, wyślę ci arkusz jutro rano."
+    },
+    { "startMs": 59010, "endMs": 59710, "speaker": 2, "text": "Dzięki." },
+    { "startMs": 60520, "endMs": 61370, "speaker": null, "text": "Mhm." },
+    {
+      "startMs": 63120,
+      "endMs": 66790,
+      "speaker": "you",
+      "text": "Drugi temat, budżet na przyszły rok. To pytanie do finansów."
+    },
+    {
+      "startMs": 67170,
+      "endMs": 73860,
+      "speaker": 2,
+      "text": "Tak, więc wstępnie zakładamy wzrost o pięć procent. Ale to zależy od, od tego, co powie zarząd."
+    },
+    {
+      "startMs": 74410,
+      "endMs": 77540,
+      "speaker": 1,
+      "text": "Sprzedaż potrzebuje więcej. Ja bym walczył o dziesięć."
+    },
+    {
+      "startMs": 78670,
+      "endMs": 81300,
+      "speaker": 2,
+      "text": "Pawle, dziesięć to nierealne przy obecnych kosztach."
+    },
+    { "startMs": 81850, "endMs": 83970, "speaker": 1, "text": "Wiem, wiem. Ale spróbować można." },
+    {
+      "startMs": 85350,
+      "endMs": 87980,
+      "speaker": 3,
+      "text": "Ja mogę przygotować symulację dla obu wariantów."
+    },
+    {
+      "startMs": 89570,
+      "endMs": 95740,
+      "speaker": "you",
+      "text": "Świetnie. To Ania Nowak robi symulację, Ania Kowalska sprawdza koszty, a Paweł przegląda raport. Zgadza się?"
+    },
+    { "startMs": 96300, "endMs": 97200, "speaker": 1, "text": "Zgadza się." },
+    { "startMs": 97570, "endMs": 98270, "speaker": 2, "text": "Tak." },
+    { "startMs": 99800, "endMs": 100730, "speaker": 3, "text": "Tak, pasuje." },
+    { "startMs": 101640, "endMs": 102630, "speaker": "you", "text": "Dziękuję wszystkim." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Paweł Mazur", "Paweł"], "nameable": true },
+    "2": { "accept": ["Anna Kowalska", "Ania Kowalska"], "nameable": true },
+    "3": { "accept": ["Anna Nowak", "Ania Nowak"], "nameable": true }
+  }
+}
