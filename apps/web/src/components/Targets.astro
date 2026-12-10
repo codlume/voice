@@ -14,7 +14,7 @@ const copies = Math.ceil(widestViewport / narrowestRowWidth) + 1;
 
 <section {...stylex.attrs(ui.sheet, ui.sheetInk, styles.band)} aria-labelledby="targets-title" data-m-section="targets" data-m-band>
   <h2 id="targets-title" {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark, ui.center)} data-m-eyebrow>{targets.eyebrow}</h2>
-  <div {...stylex.attrs(styles.rows)}>
+  <div {...stylex.attrs(styles.rows)} data-m-floor>
     <Marquee items={targets.items.slice(0, half)} seconds={40} itemStyle={styles.chip} copies={copies} />
     <Marquee items={targets.items.slice(half)} seconds={46} itemStyle={styles.chip} copies={copies} reverse />
   </div>
