@@ -1,0 +1,291 @@
+[00:00:02] You: Dobra, jesteśmy wszyscy? Widzę cztery kafelki, czyli chyba tak.
+[00:00:06] Speaker 1: Jestem, jestem. Tylko kamerę mam wyłączoną, bo mi się laptop grzeje jak piekarnik.
+[00:00:12] Speaker 2: Ja też jestem. Cześć.
+[00:00:16] Speaker 3: Hi everyone. Can you hear me okay? My connection has been a bit flaky this morning.
+[00:00:22] You: Yes, we can hear you fine. Trochę cię tnie, ale jest okej. Sorry, I mean, it's a bit choppy, but it's fine.
+[00:00:31] Speaker 3: Great. I'm working from a café today, the internet at home is down again.
+[00:00:37] Speaker 2: O, to współczuję. U mnie w zeszłym tygodniu też dwa dni nie było netu, bo ktoś przekopał kabel na osiedlu.
+[00:00:45] Speaker 1: Klasyka. Koparka zawsze wygrywa.
+[00:00:49] You: Yyy, a jak tam po weekendzie? Ktoś coś robił ciekawego?
+[00:00:53] Speaker 1: Ja byłem w górach, w Szczyrku. Znaczy, miało być na nartach, ale śniegu było tyle, co kot napłakał.
+[00:01:01] Speaker 2: Ha, to jak u nas w ogródku. Ja cały weekend siedziałam z młodym, bo miał gorączkę. Już jest lepiej, ale dalej nie chodzi do przedszkola.
+[00:01:10] You: Ojej. Zdrowia dla niego.
+[00:01:13] Speaker 2: Dzięki. Jakby co, to może mi tu wpaść w tle, więc przepraszam z góry.
+[00:01:20] Speaker 3: Sorry, I lost you for a second. What was that about the mountains?
+[00:01:25] Speaker 1: Oh, I was in the mountains this weekend. Skiing. Well, trying to ski. There was almost no snow.
+[00:01:33] Speaker 3: Ha, that sounds like Ireland every winter. We don't even try.
+[00:01:38] Speaker 1: No, u nas też już chyba nie ma sensu próbować. Znaczy, w tym roku na pewno nie.
+[00:01:45] Speaker 2: A co to za kawiarnia, że on tam pracuje? Bo w tle słychać ekspres co chwilę.
+[00:01:53] You: Ha, faktycznie. Is that a coffee machine in the background?
+[00:01:57] Speaker 3: Yes, sorry. It's a tiny place, the barista is right next to me. I'll mute when I'm not talking.
+[00:02:05] You: No worries. Dobra, to może zaczynajmy, bo mamy tylko pół godziny, a tematów jest sporo.
+[00:02:11] You: Dwie rzeczy dzisiaj. Po pierwsze release dwa cztery, czyli co wchodzi, kiedy deployujemy i jak to zabezpieczamy. Po drugie planowanie kolejnego sprintu, tego, który zaczyna się szesnastego.
+[00:02:21] You: For you, two things. Release two point four, and then planning for the next sprint. I'll switch to English when it concerns you, and you just stop us if you get lost, okay?
+[00:02:34] Speaker 3: Sounds good. I'll shout if I need a translation.
+[00:02:38] Speaker 2: Spokojnie, będziemy mówić wolno. Znaczy, postaramy się.
+[00:02:42] You: No to release. Co mamy na stagingu w tej chwili?
+[00:02:47] Speaker 1: Na stagingu jest wszystko poza wyszukiwarką. Eksport do CSV jest zmergowany, poprawki do powiadomień SMS też, i jeszcze ten fix do strefy czasowej przy rezerwacjach.
+[00:02:56] You: Ten z tym, że wizyty się przesuwały o godzinę po zmianie czasu?
+[00:03:02] Speaker 1: Dokładnie ten. Klient, znaczy Medicor, zgłaszał to już trzy razy, więc chciałbym, żeby to w końcu poszło na produkcję.
+[00:03:10] Speaker 2: No i to ja testowałam w zeszłym tygodniu, działa. Tylko, yyy, zmiana czasu jest dopiero pod koniec marca, więc na prawdziwych danych tego jeszcze nie zobaczymy.
+[00:03:20] You: Ale na stagingu przestawiałaś zegar, tak?
+[00:03:23] Speaker 2: Tak, ustawiłam datę na dwudziestego dziewiątego marca i przeklikałam wszystkie rezerwacje. Wszystko się zgadza.
+[00:03:30] You: Super. A eksport do CSV?
+[00:03:33] Speaker 2: Eksport działa, ale jest jeden bug. Jak pacjent ma przecinek w nazwisku, znaczy w adresie, to się kolumny rozjeżdżają. Założyłam ticket wczoraj.
+[00:03:42] Speaker 1: To jest pięć minut roboty, brakuje cudzysłowów. Zrobię dzisiaj PR-a.
+[00:03:47] Speaker 3: Is that the CSV export? I saw the ticket. Is it the quotes?
+[00:03:52] Speaker 1: Yes, the quotes. Missing quotes around the address field. I'll fix it today.
+[00:03:58] Speaker 3: Okay, cool. Just checking it's not my code.
+[00:04:03] Speaker 1: Ha, nie, tym razem to moje. This time it's mine.
+[00:04:08] Speaker 2: A jak już będzie PR, to dajcie znać, to od razu przetestuję na stagingu, bo mam ten plik z przecinkami pod ręką.
+[00:04:17] Speaker 1: Jasne, wrzucę ci link na Slacku, jak tylko się zbuduje.
+[00:04:22] You: Okej. To teraz termin. Ja bym chciał zdeployować całość jak najszybciej, żeby nie trzymać tego fixu ze strefą czasową na stagingu.
+[00:04:30] Speaker 1: Czyli kiedy? Bo obecny sprint kończy się w piątek trzynastego.
+[00:04:35] Speaker 2: Piątek trzynastego, no to pięknie. Idealny dzień na deploy.
+[00:04:40] You: Ha, nie jestem przesądny. Zróbmy tak, deploy na produkcję w piątek, trzynastego marca, po południu, jak już ruch spadnie. Wtedy wszystko z tego sprintu się zmieści.
+[00:04:50] Speaker 1: Okej, piątek trzynasty, zapisuję.
+[00:04:53] You: So, for you, the release goes to production on Friday the thirteenth, in the afternoon.
+[00:04:59] Speaker 3: Friday the thirteenth, brave choice. Okay, noted.
+[00:05:03] You: Dobra, to teraz wyszukiwarka. Okay, the new search. Where are we with it?
+[00:05:09] Speaker 3: The backend is basically done. What's left is the frontend filters and some performance work, because on the big clinics it's still slow.
+[00:05:18] You: How slow?
+[00:05:20] Speaker 3: For the biggest clinic, the first query takes about three seconds. After that it's cached.
+[00:05:27] Speaker 1: Trzy sekundy to dużo. Znaczy, na liście wizyt ludzie klikają szybko i trzy sekundy to jest wieczność.
+[00:05:34] Speaker 2: No, recepcjonistki nas zjedzą. One mają tam kolejkę pacjentów przy okienku.
+[00:05:39] You: Did you add an index on the appointments table?
+[00:05:44] Speaker 3: Not yet. I was worried the migration could lock the table on production.
+[00:05:49] Speaker 1: Create the index concurrently, in Postgres it doesn't block the writes.
+[00:05:55] Speaker 3: Right, good point. That should bring it under half a second.
+[00:06:01] You: Dobra. Ale ja mam inną wątpliwość. Wyszukiwarka to jest duża zmiana w UI, nie? Recepcja przyzwyczaiła się do starej listy. Jak to wrzucimy wszystkim naraz i coś się wysypie, to będzie płacz.
+[00:06:12] Speaker 2: No właśnie. Pamiętacie, jak zmieniliśmy kalendarz w zeszłym roku? Przez tydzień było tyle supportu, że nie robiłam nic innego.
+[00:06:20] Speaker 1: Pamiętam. To może wrzucić to za feature flagiem?
+[00:06:24] You: Też o tym myślałem. Mamy już tego Unleasha postawionego, tak?
+[00:06:29] Speaker 1: Mamy, tylko nikt z niego jeszcze na serio nie korzystał. Jest jeden feature flag na testy i tyle.
+[00:06:37] You: Okay, let me ask you. Can you put the new search behind a feature flag? We have Unleash already set up.
+[00:06:45] Speaker 3: Sure, that's easy. The old list stays as the fallback. On or off by default?
+[00:06:52] You: Off. Domyślnie wyłączony. And then we turn it on step by step.
+[00:06:56] Speaker 2: A jak to stopniowo? Per klinika, czy per użytkownik?
+[00:07:01] Speaker 1: Unleash umie procentowo, na użytkowników. Ale może lepiej per klinika, bo jak w jednej recepcji połowa ma nową, a połowa starą, to będą się kłócić, gdzie co jest.
+[00:07:12] Speaker 2: Ha, no. "U mnie jest inaczej niż u ciebie." Znam to.
+[00:07:17] You: Per klinika ma sens. How hard is it to do it per clinic and not per user?
+[00:07:25] Speaker 3: Not hard. I can pass the clinic ID as context and roll out on that.
+[00:07:31] You: Okej. Ile procent na start?
+[00:07:34] Speaker 1: Ja bym dał dziesięć procent klinik w pierwszym tygodniu. Albo nawet mniej, pięć.
+[00:07:40] Speaker 2: Pięć to jest, ile, trzy kliniki? To nic nie pokaże.
+[00:07:45] Speaker 1: No, trochę mało. Dziesięć to jest jakieś sześć, siedem klinik.
+[00:07:50] Speaker 2: A mogę zaproponować, żeby Medicor Wola był w tej pierwszej grupie? Oni sami pytali o wyszukiwarkę i mają fajną kierowniczkę recepcji, która zgłasza błędy porządnie, ze screenshotami.
+[00:08:00] You: To jest dobry pomysł. Can we force one specific clinic into the first group, on top of the percentage?
+[00:08:08] Speaker 3: Yes, I can add a constraint for a list of clinic IDs. Just send me the ID.
+[00:08:16] Speaker 2: Wyślę ci. I'll send you the ID on Slack.
+[00:08:20] Speaker 3: Perfect.
+[00:08:22] Speaker 1: A jeszcze pytanie, czy ten feature flag wchodzi do release'u dwa cztery, czy idzie osobno?
+[00:08:29] You: No właśnie. Bo jak wyszukiwarka będzie za flagą, to możemy ją spokojnie zdeployować razem z resztą, nawet jak nie jest idealna. Wyłączona nikomu nie przeszkadza.
+[00:08:38] Speaker 2: Pod warunkiem, że flaga naprawdę działa. Bo jak się okaże, że wyłączona flaga i tak coś zmienia w starej liście...
+[00:08:47] Speaker 1: To trzeba przetestować obie ścieżki na stagingu. Z flagą włączoną i wyłączoną.
+[00:08:52] Speaker 2: No dobra, to dopiszę do scenariuszy testowych.
+[00:08:56] You: Let me just check with you. If the flag is off, the old list works exactly like today, no changes at all?
+[00:09:04] Speaker 3: Exactly. Only the new index is shared, and it even makes the old list a bit faster.
+[00:09:12] Speaker 1: To nawet lepiej. Czyli jak flaga jest wyłączona, to dla recepcji nic się nie zmienia, tylko lista szybciej się ładuje.
+[00:09:20] Speaker 2: No to tego nikt nie zauważy, a jak zauważy, to się ucieszy.
+[00:09:26] You: Dobra, to ja nie widzę powodu, żeby czekać. A, jeszcze wyłączanie. Jak coś pójdzie nie tak, to ktoś musi umieć to wyłączyć bez deployu.
+[00:09:35] Speaker 1: Z panelu Unleasha, jedno kliknięcie. Mogę dać dostęp tobie i jej, bo ona jest na supporcie.
+[00:09:42] Speaker 2: O, to by mi się przydało. Wtedy w nocy nie muszę nikogo budzić.
+[00:09:48] You: Okej. To ustalamy tak. Nowa wyszukiwarka wchodzi do release'u dwa cztery, ale za feature flagiem, domyślnie wyłączonym. Na start włączamy dziesięć procent klinik plus Medicor Wola, i potem co tydzień zwiększamy, jak nie będzie problemów.
+[00:10:01] Speaker 2: Zapisuję.
+[00:10:03] You: In short: search behind a flag, off by default, ten percent of clinics plus Medicor Wola first.
+[00:10:10] Speaker 3: Got it. Ten percent per clinic, plus one forced clinic. Makes sense.
+[00:10:15] You: Kiedy możesz to mieć gotowe? Bo jak ma wejść do release'u, to musi być na stagingu dużo wcześniej.
+[00:10:22] Speaker 1: On nie mówi po polsku. Znaczy, wiesz, mówisz do niego po polsku.
+[00:10:28] You: Ha, sorry. I said, if it goes into the release, it has to be on staging well before. When can you open the PR?
+[00:10:37] Speaker 3: The flag and the index are quick, the filters maybe two days. I can finish the search with the flag and open the pull request by this Friday.
+[00:10:48] You: This Friday, the sixth?
+[00:10:50] Speaker 3: Yes, Friday the sixth. End of day my time.
+[00:10:55] Speaker 1: To u nas będzie już wieczór. No trudno, zrobię review w poniedziałek rano.
+[00:11:02] You: Okay, Friday the sixth for the pull request. Thanks.
+[00:11:06] Speaker 2: A dokumentacja API? Bo Medicor ma tę swoją integrację z aplikacją mobilną i oni będą chcieli korzystać z nowego endpointu wyszukiwania.
+[00:11:14] You: No tak, dokumentacja. Kto to zrobi?
+[00:11:18] Speaker 2: Mogę ja. Znaczy, ja i tak piszę im changelogi, to dopiszę nowy endpoint do dokumentacji w Swaggerze.
+[00:11:25] You: Dobra, to ty aktualizujesz dokumentację API. Dzięki.
+[00:11:29] Speaker 2: Tylko będę potrzebowała przykładowych requestów i odpowiedzi, bo sama tego nie wymyślę.
+[00:11:34] You: Could you send her some example requests and responses for the new search endpoint? She'll update the API docs.
+[00:11:42] Speaker 3: Sure, I'll drop some examples in the ticket.
+[00:11:46] You: Dobra, skoro jesteśmy przy PR-ach. Chciałem pogadać o code review, bo ostatnio mieliśmy dwie wpadki.
+[00:11:52] Speaker 1: Ten hotfix z SMS-ami?
+[00:11:56] You: Między innymi. Ten hotfix z SMS-ami poszedł na produkcję z jednym approve'em, po pięciu minutach, i wysłał pacjentom przypomnienia o wizytach z zeszłego roku.
+[00:12:05] Speaker 2: O matko, nie przypominaj. Odbierałam telefony cały dzień. Jedna pani dzwoniła trzy razy, bo myślała, że ma trzy wizyty.
+[00:12:13] Speaker 1: No to ja ten PR approve'owałem, przyznaję się. Był piątek, była szesnasta i, yyy, no, wyglądało niewinnie.
+[00:12:20] You: Nie szukam winnych. Chodzi mi o proces. Teraz wystarczy jeden approve, żeby zmergować do maina. I to jest za mało.
+[00:12:28] Speaker 3: Sorry, are we talking about the SMS incident?
+[00:12:32] You: Yes. Right now one approval is enough to merge to main. I think that's not enough.
+[00:12:39] Speaker 3: I agree. In my last job we had two approvals for everything and it was fine.
+[00:12:46] Speaker 1: Dwa approve'y na wszystko? Nawet na literówkę w tekście?
+[00:12:50] Speaker 2: No a na literówkę to co, szybko się klika. Dwie minuty.
+[00:12:56] Speaker 1: No, w sumie. Tylko boję się, że PR-y będą wisieć po trzy dni, bo nikt nie ma czasu.
+[00:13:04] You: To jest realne ryzyko. Ale można ustalić, że review ma pierwszeństwo przed nowym ticketem. Jak ktoś cię prosi o review, to robisz to tego samego dnia.
+[00:13:13] Speaker 3: And with the time difference, my afternoon PRs are ready for you in the morning.
+[00:13:20] Speaker 1: Jaka różnica czasu? Przecież to jest godzina.
+[00:13:24] Speaker 3: Sorry?
+[00:13:26] Speaker 1: Sorry, I said, it's only one hour difference, Dublin and Warsaw.
+[00:13:32] Speaker 3: Ha, true, but I start late and finish late. So it's more like three hours in practice.
+[00:13:39] Speaker 2: Ha, to się nazywa elastyczny czas pracy.
+[00:13:43] You: Dobra, a hotfixy? Jak w nocy leży produkcja, to nie będziemy czekać na drugą osobę.
+[00:13:49] Speaker 1: Dla hotfixów jeden approve, ale wtedy obowiązkowo drugi review po fakcie, następnego dnia.
+[00:13:55] Speaker 2: Mi się to podoba.
+[00:13:58] You: Okej. To ustalamy. Od teraz każdy PR do maina wymaga code review od dwóch osób, czyli dwa approve'y. Wyjątek to hotfix na produkcję, tam wystarczy jeden, ale drugi review robimy następnego dnia.
+[00:14:10] You: For you: two approvals per pull request now, hotfixes one plus a review the next day.
+[00:14:17] Speaker 3: Perfect, that works for me.
+[00:14:20] Speaker 1: Okej. To ustawię to w GitHubie, w branch protection, żeby nikt nie zapomniał.
+[00:14:26] You: Tak, ustaw. Wtedy nawet w piątek o szesnastej się nie da.
+[00:14:31] Speaker 1: Ha, no dobra, zasłużyłem.
+[00:14:34] Speaker 2: Przepraszam, sekundę, młody coś woła.
+[00:14:38] You: Jasne, jasne.
+[00:14:39] Speaker 2: Już jestem. Chciał soku. Bardzo pilna sprawa.
+[00:14:44] Speaker 3: Everything okay?
+[00:14:46] Speaker 2: Yes, yes, my son wanted juice. Very urgent.
+[00:14:51] Speaker 3: Ha, the most urgent ticket of the day.
+[00:14:55] You: Dobra. Następna rzecz to rollback. Co robimy, jak po deployu coś się wysypie?
+[00:15:01] Speaker 1: No teraz to wygląda tak, że ktoś zauważa, pisze na Slacku, i potem ja ręcznie robię rollback do poprzedniego obrazu. To trwa, yyy, z dziesięć minut, jak wszystko idzie dobrze.
+[00:15:12] Speaker 2: A jak cię nie ma?
+[00:15:16] Speaker 1: No to dłużej. Dużo dłużej.
+[00:15:19] You: No właśnie. I przy SMS-ach to nikt nie zauważył przez dwie godziny, bo błędów w logach nie było, tylko pacjenci dzwonili.
+[00:15:27] Speaker 3: Do we have any automatic rollback in the pipeline? I haven't seen one.
+[00:15:33] Speaker 1: No, we don't. It's manual. We have Grafana and some alerts, but the alerts only send a message on Slack.
+[00:15:41] Speaker 3: The pipeline could roll back automatically if the error rate goes above some threshold right after the deploy.
+[00:15:49] You: Ile to jest roboty? How much work is that?
+[00:15:53] Speaker 3: Depends on how fancy. A simple version, maybe a day.
+[00:15:58] Speaker 1: Ja bym to zrobił sam, bo znam ten pipeline. Ale musimy ustalić próg. Jaki error rate?
+[00:16:05] Speaker 2: A ile mamy normalnie?
+[00:16:08] Speaker 1: Normalnie to jest jakieś zero przecinek trzy procent, zero przecinek pięć. Głównie timeouty z bramki SMS.
+[00:16:15] You: To może jeden procent?
+[00:16:18] Speaker 1: Jeden procent to będą fałszywe alarmy. Jak bramka SMS ma gorszy dzień, to od razu skacze do jednego.
+[00:16:26] Speaker 3: I'd go with two percent over fifteen minutes, not a single spike.
+[00:16:31] Speaker 1: Dwa procent przez piętnaście minut. No, to brzmi rozsądnie.
+[00:16:36] Speaker 2: Ale to złapie tylko błędy, które widać w logach. SMS-y z zeszłego roku i tak by przeszły.
+[00:16:43] You: Prawda. Tego nie załatwimy automatem, od tego jest review. Ale chociaż połowę problemów złapie.
+[00:16:49] Speaker 2: No dobra, lepsze to niż nic.
+[00:16:53] You: Okej, to decyzja. Po każdym deployu na produkcję, jeśli error rate przekroczy dwa procent w ciągu piętnastu minut, robimy automatyczny rollback do poprzedniej wersji. Bez pytania nikogo.
+[00:17:03] You: So, decision. Automatic rollback if the error rate goes above two percent within fifteen minutes after a deploy.
+[00:17:10] Speaker 3: Yes, good.
+[00:17:13] Speaker 1: Okej. To ja skonfiguruję ten alert w Grafanie i automatyczny rollback w pipelinie. Do poniedziałku, żeby było gotowe przed deployem.
+[00:17:21] You: Super. Do poniedziałku, dziewiątego.
+[00:17:24] Speaker 3: If you need help with the pipeline part, ping me.
+[00:17:29] Speaker 1: Thanks, I will. Może w ogóle zrobimy to razem, w czwartek.
+[00:17:34] You: Dobra, i ostatnia rzecz przy release, czyli on-call. Kto ma dyżur w tygodniu po deployu?
+[00:17:41] Speaker 2: Według grafiku to ja, ale ja nie umiem zrobić rollbacku. Znaczy, umiem kliknąć w Unleashu, ale nic więcej.
+[00:17:48] Speaker 1: No to bez sensu. Na tydzień po release powinien być ktoś z backendu.
+[00:17:54] You: What about you? Are you okay to be on-call?
+[00:17:58] Speaker 3: Sorry, my contract doesn't include on-call, unfortunately.
+[00:18:02] You: Okay, no problem, I understand.
+[00:18:06] Speaker 1: Dobra, to ja wezmę. Mam dyżur on-call przez cały tydzień po release, a ty się zamienisz ze mną na kwiecień.
+[00:18:14] Speaker 2: Jasne, biorę kwiecień. Dzięki.
+[00:18:17] You: Okej, czyli on-call po release masz ty, cały tydzień. Telefon naładowany, laptop przy łóżku.
+[00:18:23] Speaker 1: Ha, laptop przy łóżku to już u mnie standard.
+[00:18:28] Speaker 3: So, he's on-call after the release?
+[00:18:32] You: Yes, he's on-call the whole week after the release. She takes April instead.
+[00:18:37] Speaker 3: Good.
+[00:18:40] Speaker 2: A mogę jeszcze o staging? Bo on się ostatnio sypie co drugi dzień. Wczoraj znowu baza leżała pół dnia i nie mogłam nic testować.
+[00:18:49] Speaker 1: Wiem, to przez ten dysk. Zamówiłem większy, ale jeszcze go nie podpięli.
+[00:18:54] You: Wiesz co, jakby staging dalej się sypał do przyszłego poniedziałku, to w sumie moglibyśmy zrobić code freeze na cały tydzień przed deployem. Nic nowego nie wchodzi, tylko testy i fixy. Ale to tak gdybam, na razie nie ma potrzeby.
+[00:19:08] Speaker 1: No, code freeze to by była ostateczność. Mam nadzieję, że dysk podepną w czwartek.
+[00:19:15] Speaker 3: Sorry, what was that about a code freeze?
+[00:19:19] You: Just thinking out loud. If staging keeps breaking, maybe a code freeze for a week before the release. But not now, it's just an idea.
+[00:19:28] Speaker 3: Okay. Personally I'd rather avoid it, but I get it.
+[00:19:33] Speaker 2: Dobra, to czekam na ten dysk i trzymam kciuki.
+[00:19:38] You: Okej. To release mamy mniej więcej ogarnięty. Teraz sprint. Sprint planning, quickly. Co mamy na górze backlogu?
+[00:19:45] Speaker 2: Na górze backlogu jest integracja ze Stripe, czyli płatności online za wizyty. Potem przypomnienia przez WhatsAppa, eksport do PDF-a i ten nieszczęsny dark mode, o który prosi jeden lekarz.
+[00:19:56] Speaker 1: Dark mode dla jednego lekarza. Ha.
+[00:20:00] Speaker 2: No, ale on pisze co tydzień. Bardzo grzecznie, ale co tydzień.
+[00:20:05] You: Dark mode odkładamy, nie w tym kwartale. Stripe to jest duża rzecz. Ile to wyceniliście?
+[00:20:12] Speaker 1: Na refinemencie wyszło trzynaście punktów. Ale ja szczerze myślę, że więcej, bo jest jeszcze cała historia z fakturami i zwrotami.
+[00:20:20] Speaker 3: The checkout is simple. The webhooks and refunds are where it gets messy.
+[00:20:26] You: Ile mamy velocity? Ostatnie sprinty?
+[00:20:29] Speaker 2: Średnio dwadzieścia jeden punktów. Ostatni był dwadzieścia cztery, ale to był wyjątek, bo nikt nie chorował.
+[00:20:36] Speaker 1: I nikt nie miał dyżuru, to też ma znaczenie. Jak mam on-call, to połowa dnia mi schodzi na patrzenie w Grafanę.
+[00:20:44] You: A ile nam zostaje po releasie? Bo pierwsze dni sprintu i tak pójdą na pilnowanie produkcji.
+[00:20:51] Speaker 1: No, realnie, jak odejmiemy dyżur, fixy po release i ten rollout wyszukiwarki, to zostaje może dziesięć, dwanaście punktów.
+[00:20:59] Speaker 2: Czyli Stripe się nie zmieści.
+[00:21:02] Speaker 1: Nie zmieści się. Albo zmieści się połowa, a połowa integracji z płatnościami na produkcji to jest najgorsze, co może być.
+[00:21:10] Speaker 3: Agreed. Half a payment integration is worse than none.
+[00:21:15] You: A klient? Medicor chciał płatności na kwiecień.
+[00:21:18] Speaker 2: Chciał na kwiecień, ale z tego, co pamiętam, to mówili "najlepiej w kwietniu", a nie "musi być". Mogę to z nimi potwierdzić przy okazji.
+[00:21:28] You: Dobra. To decyzja. Integracja ze Stripe wypada z tego sprintu, przesuwamy ją na następny sprint, ten od trzydziestego marca. W tym sprincie skupiamy się na release, rolloucie wyszukiwarki i małych rzeczach.
+[00:21:39] You: Stripe moves to the next sprint, the one starting March thirtieth. This sprint is the release, the search rollout and small stuff.
+[00:21:48] Speaker 3: Makes sense. That gives me time to read the Stripe docs properly too.
+[00:21:54] Speaker 1: A mi na spokojnie przemyśleć te webhooki.
+[00:21:58] You: Dobra, to ja założę tickety na Stripe w backlogu, rozbite na mniejsze kawałki, czyli checkout, webhooki, zwroty i statusy płatności. Zrobię to do jutra.
+[00:22:07] You: I'll create the Stripe tickets by tomorrow, split into smaller pieces. Can you have a look at them after?
+[00:22:14] Speaker 3: Sure, tag me on them.
+[00:22:18] Speaker 2: A te przypomnienia przez WhatsAppa? To bierzemy czy nie?
+[00:22:23] Speaker 1: To zależy od tego, czy Meta zatwierdzi nam szablony wiadomości. Ostatnio czekaliśmy na to dwa tygodnie.
+[00:22:30] You: To bierzemy do sprintu, ale jako stretch. Jak szablony nie przyjdą, to nie ma dramatu.
+[00:22:36] Speaker 2: Okej, oznaczę jako stretch goal.
+[00:22:39] Speaker 3: What's the WhatsApp thing?
+[00:22:42] Speaker 2: Reminders for patients by WhatsApp, instead of SMS. It's a stretch goal, if Meta approves the templates.
+[00:22:50] Speaker 3: Ah, okay, got it.
+[00:22:53] Speaker 1: A PDF? To jest mała rzecz, trzy punkty.
+[00:22:57] You: PDF bierzemy normalnie. To jest proste i Medicor czeka na to od stycznia.
+[00:23:03] Speaker 2: To ja to wrzucę do sprintu od razu po spotkaniu.
+[00:23:08] Speaker 1: Słuchajcie, a jeszcze jedna rzecz, która mi chodzi po głowie. Heroku. Rachunek za luty przyszedł i znowu jest drożej, prawie dwa tysiące dolarów.
+[00:23:17] You: Ile? Dwa tysiące?
+[00:23:20] Speaker 1: Tysiąc dziewięćset czterdzieści. Głównie baza i te workery od SMS-ów.
+[00:23:25] Speaker 3: That's expensive. Have you thought about moving to AWS? You'd probably pay half.
+[00:23:30] Speaker 1: Myślałem o AWS, tak. Ale migracja to nie jest weekend. Bazę trzeba przenieść, pipeline przepisać, monitoring.
+[00:23:37] Speaker 2: I jeszcze to, że Medicor ma w umowie, że dane są w Unii. Na Heroku mamy region europejski, ale na AWS też trzeba by to dobrze ustawić.
+[00:23:48] You: Frankfurt by był, to nie problem. Ale ja nie wiem, czy to się opłaca. Oszczędzimy może tysiąc dolarów miesięcznie, a migracja zje nam pewnie cały sprint, jak nie dwa.
+[00:23:59] Speaker 3: True. You'd need maybe a year to pay it back in engineering time.
+[00:24:05] Speaker 1: No, coś koło tego. Może mniej, jak rachunek dalej będzie rósł.
+[00:24:10] You: Wiecie co, ja tego dzisiaj nie zdecyduję. Nie mam liczb. Zostawmy to otwarte i wrócimy do tego za dwa tygodnie, na retro albo na osobnym spotkaniu.
+[00:24:19] Speaker 1: Okej. Czyli na razie nic w tej sprawie nie robię, tak? Żeby było jasne.
+[00:24:26] You: Na razie nic. Nie ma decyzji. We're not deciding on AWS today, we'll come back to it in two weeks.
+[00:24:34] Speaker 3: Fair enough.
+[00:24:37] Speaker 2: Słuchajcie, ja wrócę jeszcze do terminu deployu, bo teraz mi się wszystko poukładało. Jak deployujemy w piątek trzynastego po południu, a automatyczny rollback łapie tylko pierwsze piętnaście minut, to przez cały weekend nikt na to nie patrzy, poza dyżurem.
+[00:24:50] Speaker 1: No i to ja jestem tym dyżurem. Dzięki bardzo.
+[00:24:55] Speaker 2: No właśnie. A w poniedziałek rano recepcje otwierają o siódmej i jak coś będzie nie tak, to wszystkie naraz do mnie dzwonią.
+[00:25:04] Speaker 3: Also, sorry, I'm off on Friday the thirteenth. Family thing. So I can't help if the search breaks.
+[00:25:12] You: Oh, okay. Good that you say it now.
+[00:25:16] Speaker 1: To może środa? W środę jest najmniejszy ruch w systemie, bo dużo przychodni ma krótsze godziny. I mamy jeszcze czwartek i piątek, żeby łapać błędy na spokojnie.
+[00:25:26] Speaker 2: Środa jedenastego. Mi pasuje. Tylko wtedy ja muszę skończyć testy regresyjne wcześniej.
+[00:25:31] You: Dobra, ja też wolę środę. To zmieniamy. Deploy release'u dwa cztery na produkcję w środę, jedenastego marca, rano, o dziewiątej. Nie w piątek.
+[00:25:41] You: Change of plan. The release goes to production on Wednesday the eleventh, nine in the morning. Not Friday.
+[00:25:48] Speaker 3: Great, much better for me.
+[00:25:51] Speaker 1: Wednesday, super. To dla mnie też lepiej, bo dyżur zaczynam od razu w środę i mam cały tydzień.
+[00:25:59] Speaker 2: To ja w takim razie przeprowadzę pełne testy regresyjne na stagingu, z flagą włączoną i wyłączoną, do wtorku dziesiątego, do końca dnia. Ale wyszukiwarka musi być na stagingu najpóźniej w poniedziałek rano.
+[00:26:10] You: Did you get that? She needs the search on staging on Monday morning at the latest, for the regression tests.
+[00:26:19] Speaker 3: Yes. If the PR is up on Friday, and he reviews it on Monday morning...
+[00:26:25] Speaker 1: Two reviews now. Pamiętaj, dwa approve'y.
+[00:26:29] Speaker 3: Right, two approvals now. So someone else needs to be the second reviewer.
+[00:26:35] You: Ja zrobię drugie review. I'll be the second reviewer, Monday morning.
+[00:26:40] Speaker 3: Okay, then it's fine.
+[00:26:43] Speaker 2: I jeszcze jedno. Bo jak ja mam regresję do wtorku, to tej dokumentacji API do wtorku już nie zrobię. Nie dam rady wszystkiego.
+[00:26:52] You: No tak. To kto?
+[00:26:55] Speaker 1: Ja nie, ja mam rollback, branch protection i dyżur.
+[00:27:00] You: Would you be able to take over the API docs for the new search endpoint? You know the endpoint best anyway.
+[00:27:08] Speaker 3: Yes, that makes more sense, I wrote the endpoint. I'll update the OpenAPI docs by Tuesday.
+[00:27:15] Speaker 2: O, super, dzięki. Thank you. To ja nie robię dokumentacji, tylko testy.
+[00:27:21] You: Dokładnie. Dokumentacja przechodzi na niego.
+[00:27:24] Speaker 3: With the examples I promised.
+[00:27:27] You: Dobra, a ja w takim razie przygotuję release notes dla Medicora, po polsku, co wchodzi w dwa cztery, czyli wyszukiwarka, CSV i fix strefy czasowej. I wyślę im do wtorku, żeby wiedzieli dzień wcześniej.
+[00:27:39] Speaker 2: Napisz im też, że wyszukiwarka będzie włączana stopniowo. Bo jak jedna klinika ma, a druga nie, to zaczną do mnie dzwonić.
+[00:27:48] You: Dobry punkt, dopiszę.
+[00:27:50] Speaker 1: I że w środę rano może być chwila przerwy. Znaczy, nie powinno być, ale lepiej uprzedzić.
+[00:27:58] You: Okej, to też.
+[00:28:00] You: Dobra, mamy jeszcze trzy minuty. Szybkie podsumowanie, najpierw po polsku, potem po angielsku.
+[00:28:05] You: Deploy dwa cztery w środę jedenastego o dziewiątej, nie w piątek. Wyszukiwarka za feature flagiem, domyślnie wyłączona, dziesięć procent klinik plus Medicor Wola na start. Dwa approve'y na każdy PR do maina, poza hotfixami. Automatyczny rollback przy dwóch procentach błędów w piętnaście minut. Stripe przechodzi na następny sprint.
+[00:28:22] Speaker 2: Zgadza się.
+[00:28:25] You: Zadania. Ty robisz alert i automatyczny rollback do poniedziałku, plus masz dyżur on-call cały tydzień po release.
+[00:28:32] Speaker 1: Tak.
+[00:28:34] You: Ty robisz testy regresyjne na stagingu do wtorku, do końca dnia.
+[00:28:39] Speaker 2: Tak jest.
+[00:28:42] You: Ja zakładam tickety na Stripe do jutra i wysyłam release notes do Medicora do wtorku.
+[00:28:48] You: For you: search pull request by Friday the sixth, API docs by Tuesday, release on Wednesday the eleventh.
+[00:28:55] Speaker 3: Yes, all clear.
+[00:28:58] Speaker 1: A Heroku i AWS?
+[00:29:01] You: Otwarte. Wracamy do tego za dwa tygodnie. Code freeze też nie robimy, chyba że staging dalej będzie leżał.
+[00:29:08] Speaker 2: Okej. To ja jeszcze dzisiaj wyślę ID kliniki Medicor Wola. I'll send you the clinic ID today.
+[00:29:15] Speaker 3: Thanks.
+[00:29:18] Speaker 1: Dobra, to ja lecę robić tego PR-a z cudzysłowami w CSV, póki pamiętam.
+[00:29:23] You: Leć. Dzięki wszystkim. Thanks everyone.
+[00:29:26] Speaker 3: Thanks, bye. Good luck with the snow next time.
+[00:29:32] Speaker 1: Ha, thanks. Maybe next year.
+[00:29:35] Speaker 2: Pa, trzymajcie się. Ja idę sprawdzić, co młody robi, bo jest podejrzanie cicho.
+[00:29:41] You: Ha, to zawsze zły znak. Na razie.

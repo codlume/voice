@@ -15,6 +15,7 @@ import {
   resolveSpeakerTokens,
   type Meeting,
   type MeetingId,
+  type Speaker,
   type SpeakerId,
   type Summary,
   type TranscriptEntry,
@@ -94,7 +95,8 @@ function meeting(overrides: Partial<Meeting> = {}): Meeting {
     folderIds: [],
     notes: "ship today",
     summary: { kind: "none" },
-    speakers: [{ id: "s1" as SpeakerId, label: "Speaker 1", name: null }],
+    speakers: [{ id: "s1" as SpeakerId, label: "Speaker 1", naming: { kind: "unnamed" } }],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "present" },
     transcriptRevision: 0,
@@ -444,9 +446,17 @@ describe("generateTitle", () => {
 });
 
 test("summaryInput names the mic You, speakers by their name, an unknown voice Others, and drops blank segments", () => {
-  const speakers = [
-    { id: "s1" as SpeakerId, label: "Speaker 1", name: "Ana" },
-    { id: "s2" as SpeakerId, label: "Speaker 2", name: "Ana" },
+  const speakers: Speaker[] = [
+    {
+      id: "s1" as SpeakerId,
+      label: "Speaker 1",
+      naming: { kind: "confirmed", name: "Ana", personId: null },
+    },
+    {
+      id: "s2" as SpeakerId,
+      label: "Speaker 2",
+      naming: { kind: "confirmed", name: "Ana", personId: null },
+    },
   ];
   const { lines, speakers: read } = summaryInput(
     [
