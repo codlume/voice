@@ -207,14 +207,14 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalized" })
     }
 
-    @Test func speakersThatCouldNotBeToldApartFailThePassInsteadOfMergingIntoOneVoice() async throws {
+    @Test func aDiarizerThatFailsStillDeliversTheFinalTranscriptAsOneVoice() async throws {
         defer { try? FileManager.default.removeItem(at: dir) }
         try await writeMeeting(in: dir)
-        await pass(diarize: { _ in throw MeetingFinalizeError(reason: .speakerModels, message: "speaker detection is not downloaded") })
-            .run(id: "m1", dir: dir, baseMs: 0, language: .en)
-        let failed = try await lines.wait(for: "meeting.finalizeFailed")
-        #expect(failed.last?["reason"] as? String == "speakerModels")
-        #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalized" })
+        await pass(diarize: { _ in throw Unavailable() }).run(id: "m1", dir: dir, baseMs: 0, language: .en)
+        let segments = try await finalized()
+        #expect(segments.map { $0["text"] as? String } == ["Hello everyone", "Hi", "again"])
+        #expect(segments.allSatisfy { $0["speaker"] is NSNull })
+        #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalizeFailed" })
     }
 
     @Test func eachRunOfSpeechIsDecodedOnItsOwnAndTheSilenceBetweenNeverReachesTheModel() async throws {
