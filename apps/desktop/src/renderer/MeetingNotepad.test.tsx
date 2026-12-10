@@ -30,6 +30,7 @@ const meeting: Meeting = {
   notes: "",
   summary: { kind: "none" },
   speakers: [],
+  attendees: null,
   finalPassFailed: null,
   audio: { kind: "present" },
   transcriptRevision: 0,
@@ -186,7 +187,7 @@ describe("the notepad", () => {
     const done = {
       ...meeting,
       status: { kind: "ready" },
-      speakers: [{ id: s1, label: "Speaker 1", name: null }],
+      speakers: [{ id: s1, label: "Speaker 1", naming: { kind: "unnamed" } }],
     } satisfies Meeting;
     const { push } = fakeNotepad({ meeting: done, prompt: null }, [
       { ...said("a", "Ship it Friday", "system"), speakerId: s1 } as TranscriptEntry,
@@ -196,7 +197,13 @@ describe("the notepad", () => {
     push({
       meeting: {
         ...done,
-        speakers: [{ id: s1, label: "Speaker 1", name: "Ann" }],
+        speakers: [
+          {
+            id: s1,
+            label: "Speaker 1",
+            naming: { kind: "confirmed", name: "Ann", personId: null },
+          },
+        ],
       },
       prompt: null,
     });
@@ -219,7 +226,7 @@ describe("the notepad", () => {
         meeting: {
           ...meeting,
           status: { kind: "ready" },
-          speakers: [{ id: s1, label: "Speaker 1", name: null }],
+          speakers: [{ id: s1, label: "Speaker 1", naming: { kind: "unnamed" } }],
           transcriptRevision: 1,
         },
         prompt: null,

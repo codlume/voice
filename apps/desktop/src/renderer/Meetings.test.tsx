@@ -51,6 +51,7 @@ function meeting(
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "present" },
     transcriptRevision: 0,
@@ -66,8 +67,12 @@ const summary = (markdown: string) => ({
 const PRIYA = "s1" as SpeakerId;
 const TOM = "s2" as SpeakerId;
 const syncSpeakers: Speaker[] = [
-  { id: PRIYA, label: "Speaker 1", name: "Priya Shah" },
-  { id: TOM, label: "Speaker 2", name: null },
+  {
+    id: PRIYA,
+    label: "Speaker 1",
+    naming: { kind: "confirmed", name: "Priya Shah", personId: null },
+  },
+  { id: TOM, label: "Speaker 2", naming: { kind: "unnamed" } },
 ];
 const syncSummary =
   "{{speaker:s1}} agreed to ship the export fix.\n\n### Decisions\n- Ship on Thursday\n\n### Next Steps\n- **{{speaker:s2}}**\n  - Draft the launch email";

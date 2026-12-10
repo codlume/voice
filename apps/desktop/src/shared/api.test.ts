@@ -13,6 +13,7 @@ const meeting: Meeting = {
   notes: "",
   summary: { kind: "none" },
   speakers: [],
+  attendees: null,
   finalPassFailed: null,
   audio: { kind: "present" },
   transcriptRevision: 0,

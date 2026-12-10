@@ -24,7 +24,7 @@ const at = (day: number, hour: number) => new Date(2026, 9, day, hour, 0).getTim
 const named = (id: string, label: string, name: string | null): Speaker => ({
   id: id as SpeakerId,
   label,
-  name: name === null ? null : name,
+  naming: name === null ? { kind: "unnamed" } : { kind: "confirmed", name, personId: null },
 });
 
 function meeting(id: string, startedAt: number, patch: Partial<Meeting> = {}): Meeting {
@@ -38,6 +38,7 @@ function meeting(id: string, startedAt: number, patch: Partial<Meeting> = {}): M
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "present" },
     transcriptRevision: 0,

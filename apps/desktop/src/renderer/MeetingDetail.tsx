@@ -19,6 +19,7 @@ import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
   closedMs,
   isLive,
+  shownName,
   speakerLabel,
   titleText,
   type Folder,
@@ -398,7 +399,7 @@ function SpeakerChip({
             speaker: speakerLabel(speaker, locale),
           })}
           placeholder={speakerLabel(speaker, locale)}
-          saved={speaker.name ?? ""}
+          saved={shownName(speaker) ?? ""}
           save={(name) =>
             action.run(
               () => hubApi().renameMeetingSpeaker(meetingId, speaker.id, name),

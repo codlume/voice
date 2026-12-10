@@ -67,6 +67,7 @@ function meetingAt(status: MeetingStatus, overrides: Partial<Meeting> = {}): Mee
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     transcriptRevision: 0,
     ...overrides,
