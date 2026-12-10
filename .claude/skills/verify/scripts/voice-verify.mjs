@@ -36,7 +36,8 @@ import {
 import { clickExpression, visible } from "./click-expression.mjs";
 import { parseDictateFlags } from "./dictate-flags.mjs";
 import { keyEvents } from "./key-events.mjs";
-import { scoreMeeting } from "./meeting-score.mjs";
+import { keyedMeeting } from "./meeting-audio.mjs";
+import { scoreMeeting, scoreSpeakers, scoreSummary } from "./meeting-score.mjs";
 import {
   expectedLanding,
   freshLast,
@@ -233,6 +234,7 @@ const OPEN_POPUP =
 
 // Meeting fixtures play this many times faster than real time.
 const MEETING_FIXTURE_SPEED = 8;
+const MEETING_FIXTURE_BYTES_PER_MS = (16_000 * 2) / 1000;
 
 async function pollAsync(check, timeoutMs, label) {
   const deadline = Date.now() + timeoutMs;
@@ -1251,14 +1253,21 @@ const commands = {
   },
 
   async meeting() {
-    const [mic = "meeting-mic.wav", ...flags] = args.filter(
+    const [source = "meeting-mic.wav", ...flags] = args.filter(
       (arg) => !arg.startsWith("--scenario-owner="),
     );
-    const unknown = flags.find((flag) => flag !== "--no-system" && !flag.startsWith("--system="));
-    if (unknown) fail(`unknown meeting flag ${unknown}; use --system=<file> or --no-system`);
+    const unknown = flags.find(
+      (flag) => !["--no-system", "--summary"].includes(flag) && !flag.startsWith("--system="),
+    );
+    if (unknown)
+      fail(`unknown meeting flag ${unknown}; use --system=<file>, --no-system or --summary`);
+    const keyed = source.endsWith(".wav") ? null : await keyedMeeting(source);
+    const mic = keyed?.mic ?? source;
     const withSystem = !flags.includes("--no-system");
+    const withSummary = flags.includes("--summary");
     const system =
       flags.find((flag) => flag.startsWith("--system="))?.slice("--system=".length) ??
+      keyed?.system ??
       "meeting-system.wav";
     const state = requireInstance();
     if (!state.meetingMicPath) fail("this instance was launched before meeting support; relaunch");
@@ -1269,6 +1278,11 @@ const commands = {
     }
     const turnsPath = join(fixturesDir, mic.replace(/-mic(-[\w-]+)?\.wav$/, "-turns.json"));
     const turns = existsSync(turnsPath) ? JSON.parse(readFileSync(turnsPath, "utf8")) : null;
+    const playMs = Math.max(
+      ...fixtures.map(
+        ([path]) => statSync(path).size / MEETING_FIXTURE_BYTES_PER_MS / MEETING_FIXTURE_SPEED,
+      ),
+    );
     const hub = await connect("hub");
     const logOffset = statSync(state.logPath).size;
     const newLog = () =>
@@ -1316,7 +1330,7 @@ const commands = {
           await watchLive();
           return endedFixtures() >= fixtures.length ? true : undefined;
         },
-        180_000,
+        playMs + 60_000,
         "meeting fixtures to finish",
       );
       const liveBeforeStop = live.size;
@@ -1328,7 +1342,7 @@ const commands = {
           const kind = await status();
           return ["ready", "confirmingShort"].includes(kind) ? kind : undefined;
         },
-        120_000,
+        120_000 + playMs,
         "meeting to finish",
       );
       if (finished === "confirmingShort") {
@@ -1339,6 +1353,24 @@ const commands = {
           "kept meeting to finish",
         );
       }
+      let summary = null;
+      if (withSummary) {
+        const asked = await call(`window.voice.generateMeetingSummary(${id})`);
+        if (asked.kind !== "ok") fail(`generateMeetingSummary: ${JSON.stringify(asked)}`);
+        const summaryStartedAt = performance.now();
+        const written = await pollAsync(
+          () =>
+            call(`window.voice.getMeetings().then((s) => {
+              const meeting = s.meetings.find((m) => m.id === ${id});
+              const done = meeting.status.kind !== "summarizing" &&
+                ["ready", "failed"].includes(meeting.summary.kind);
+              return done ? meeting.summary : undefined;
+            })`),
+          900_000,
+          "meeting summary",
+        );
+        summary = { ms: Math.round(performance.now() - summaryStartedAt), ...written };
+      }
       const detail = await call(`window.voice.getMeeting(${id})`);
       const folder = join(state.userData, "meetings", started.id);
       const finalSegments = detail.transcript.filter((entry) => entry.kind === "segment");
@@ -1347,6 +1379,9 @@ const commands = {
       const youLatency = liveSegments
         .filter((entry) => entry.source === "mic")
         .map((entry) => Math.round(entry.arrivedMs - entry.endMs / MEETING_FIXTURE_SPEED));
+      const speakerScore = turns && scoreSpeakers(turns, finalSegments, detail.meeting.speakers);
+      const speakerOf = (speakerId) =>
+        speakerId === "you" ? "You" : speakerScore?.clusters[speakerId]?.speaker;
       const result = {
         mic,
         system: withSystem && system,
@@ -1359,10 +1394,22 @@ const commands = {
         firstYouLineMs: liveSegments.find((entry) => entry.source === "mic")?.arrivedMs ?? null,
         youLatencyMs: youLatency,
         filesAfter: readdirSync(folder).toSorted(),
-        speakers: detail.meeting.speakers.map((speaker) => `${speaker.id}: ${speaker.label}`),
+        speakers: detail.meeting.speakers.map(
+          (speaker) => `${speaker.id}: ${speaker.name ?? speaker.label}`,
+        ),
         ...(turns && {
           live: scoreMeeting(turns, liveSegments),
           final: scoreMeeting(turns, finalSegments),
+          speakerScore,
+        }),
+        ...(summary && {
+          summary: {
+            ...summary,
+            ...(summary.kind === "ready" &&
+              keyed?.key && {
+                score: scoreSummary(keyed.key, summary.summary.markdown, speakerOf),
+              }),
+          },
         }),
         liveTranscript: liveSegments.map(
           (entry) =>
