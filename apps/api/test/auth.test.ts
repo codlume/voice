@@ -565,12 +565,12 @@ describe("rate limiting", () => {
   });
 
   it("keys sign-in starts on the user, not on one shared bucket (catches the electron plugin fetching the Worker's own /sign-in/social through Cloudflare)", async () => {
-    const crowd = freshIp();
-    const statuses = new Set<number>();
-    for (let attempt = 0; attempt < 100; attempt++) statuses.add((await startSignIn(crowd)).status);
-    statuses.add((await startSignIn(freshIp())).status);
+    // Better Auth allows 3 /sign-in requests per 10 s per key, so a shared bucket refuses the fourth.
+    for (let user = 0; user < 4; user++) expect((await startSignIn(freshIp())).status).toBe(302);
 
-    expect([...statuses]).toEqual([302]);
+    expect(
+      await count("select count(*) as n from rate_limit where key like '%|/sign-in/social'"),
+    ).toBe(0);
   });
 
   it("answers a junk path with a 404 that mints no rate_limit row (catches a wildcard auth route in front of a limiter keyed on the raw path)", async () => {
@@ -696,7 +696,7 @@ describe("a sign-in start that a web page opened", () => {
 
   it("does not consume the IP's own sign-in bucket (catches a gate that answers after the limiter counted the request)", async () => {
     const ip = freshIp();
-    for (let attempt = 0; attempt < 100; attempt++)
+    for (let attempt = 0; attempt < 3; attempt++)
       expect((await worker(startUrl(), fromPage("cross-site"), ip)).headers.get("location")).toBe(
         "/#start-in-voice",
       );
