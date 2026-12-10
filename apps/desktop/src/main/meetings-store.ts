@@ -14,6 +14,7 @@ import {
   refile,
   searchMeeting,
   spokenText,
+  type Attendee,
   type Folder,
   type FolderDraft,
   type FolderId,
@@ -28,9 +29,12 @@ import {
   type MeetingsState,
   type MeetingSource,
   type MeetingStatus,
+  type NameReason,
+  type PersonId,
   type Span,
   type Speaker,
   type SpeakerId,
+  type SpeakerName,
   type Summary,
   type SummaryState,
   type TranscriptEntry,
@@ -651,6 +655,7 @@ function parseMeeting(raw: unknown): ParsedMeeting | null {
     notes: raw.notes,
     summary,
     speakers: Array.isArray(raw.speakers) ? raw.speakers.flatMap(parseSpeaker) : [],
+    attendees: parseAttendees(raw.attendees),
     finalPassFailed,
     audio: parseAudio(raw.audio),
     transcriptRevision: raw.transcriptRevision as number,
@@ -659,9 +664,45 @@ function parseMeeting(raw: unknown): ParsedMeeting | null {
 
 function parseSpeaker(raw: unknown): Speaker[] {
   if (!isRecord(raw) || !isText(raw.id) || !isText(raw.label)) return [];
-  const speaker = { id: raw.id as SpeakerId, label: raw.label };
-  if (raw.name !== null && !isText(raw.name)) return [];
-  return [{ ...speaker, name: raw.name }];
+  const naming = "naming" in raw ? parseNaming(raw.naming) : legacyNaming(raw.name);
+  return [{ id: raw.id as SpeakerId, label: raw.label, naming: naming ?? { kind: "unnamed" } }];
+}
+
+const legacyNaming = (name: unknown): SpeakerName | null =>
+  isText(name) ? { kind: "confirmed", name, personId: null } : null;
+
+const reasonKinds: readonly NameReason["kind"][] = [
+  "introduced",
+  "addressed",
+  "thanked",
+  "attendee",
+  "voice",
+];
+
+function parseReason(raw: unknown): NameReason[] {
+  if (!isRecord(raw) || (raw.atMs !== null && !isTime(raw.atMs))) return [];
+  const kind = reasonKinds.find((known) => known === raw.kind);
+  return kind ? [{ kind, atMs: raw.atMs }] : [];
+}
+
+function parseNaming(raw: unknown): SpeakerName | null {
+  if (!isRecord(raw)) return null;
+  if (raw.kind === "unnamed") return { kind: "unnamed" };
+  if (!isText(raw.name) || (raw.personId !== null && !isText(raw.personId))) return null;
+  const named = { name: raw.name, personId: raw.personId as PersonId | null };
+  if (raw.kind === "confirmed") return { kind: "confirmed", ...named };
+  if (raw.kind !== "suggested" && raw.kind !== "auto") return null;
+  if (!Array.isArray(raw.reasons)) return null;
+  return { kind: raw.kind, ...named, reasons: raw.reasons.flatMap(parseReason) };
+}
+
+function parseAttendees(raw: unknown): Attendee[] | null {
+  if (!Array.isArray(raw)) return null;
+  return raw.flatMap((item): Attendee[] =>
+    isRecord(item) && isText(item.name) && (item.email === null || isText(item.email))
+      ? [{ name: item.name, email: item.email }]
+      : [],
+  );
 }
 
 function parseFolders(raw: unknown): Folder[] {

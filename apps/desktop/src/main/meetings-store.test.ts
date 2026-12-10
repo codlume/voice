@@ -12,7 +12,9 @@ import {
   type MeetingId,
   type MeetingsChange,
   type MeetingsState,
+  type PersonId,
   type Segment,
+  type Speaker,
   type SpeakerId,
   type TranscriptEntry,
 } from "../shared/meetings.ts";
@@ -53,6 +55,7 @@ function meeting(id: MeetingId, overrides: Partial<Meeting> = {}): Meeting {
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "gone" },
     transcriptRevision: 0,
@@ -146,13 +149,18 @@ describe("meetings store", () => {
     const first = harness();
     await first.loaded;
     const s1 = "s1" as SpeakerId;
-    await seed(first.store, meeting(A, { speakers: [{ id: s1, label: "Speaker 1", name: null }] }));
+    await seed(
+      first.store,
+      meeting(A, { speakers: [{ id: s1, label: "Speaker 1", naming: { kind: "unnamed" } }] }),
+    );
     const said: Segment = { ...segment("x", "Hi"), source: "system", speakerId: s1 };
     await first.store.append(A, [said]);
     await first.store.update(A, (saved) => renameSpeaker(saved, s1, "  Ania "));
 
     const second = await relaunch();
-    expect(second.store.get(A)?.speakers).toEqual([{ id: s1, label: "Speaker 1", name: "Ania" }]);
+    expect(second.store.get(A)?.speakers).toEqual([
+      { id: s1, label: "Speaker 1", naming: { kind: "confirmed", name: "Ania", personId: null } },
+    ]);
     expect(await second.store.transcript(A)).toEqual([said]);
   });
 
@@ -202,7 +210,9 @@ describe("meetings store", () => {
     await loaded;
     await seed(store, meeting(A));
     await store.append(A, [segment("live", "helo wrld")]);
-    const speakers = [{ id: "s1" as SpeakerId, label: "Speaker 1", name: null }];
+    const speakers: Speaker[] = [
+      { id: "s1" as SpeakerId, label: "Speaker 1", naming: { kind: "unnamed" } },
+    ];
     const seen: TranscriptEntry[][] = [];
     const replaced = await store.replaceTranscript(A, (current, transcript) => {
       seen.push(transcript);
@@ -249,7 +259,10 @@ describe("meetings store", () => {
       })),
       store.update(A, (m) => ({ ...m, title: "Roadmap" })),
       store.upsert(A, (m) => ({
-        meeting: m && { ...m, speakers: [{ id: s1, label: "Speaker 1", name: null }] },
+        meeting: m && {
+          ...m,
+          speakers: [{ id: s1, label: "Speaker 1", naming: { kind: "unnamed" } }],
+        },
         mustPersist: false,
       })),
       store.update(A, (m) => renameSpeaker(m, s1, "Ania")),
@@ -259,7 +272,9 @@ describe("meetings store", () => {
       folderIds: [folder.id],
       notes: "ship it",
       title: "Roadmap",
-      speakers: [{ id: s1, label: "Speaker 1", name: "Ania" }],
+      speakers: [
+        { id: s1, label: "Speaker 1", naming: { kind: "confirmed", name: "Ania", personId: null } },
+      ],
     };
     expect(store.get(A)).toMatchObject(expected);
     expect((await relaunch()).store.get(A)).toMatchObject(expected);
@@ -445,7 +460,10 @@ describe("meetings store", () => {
     const { store, loaded } = harness();
     await loaded;
     const s1 = "s1" as SpeakerId;
-    await seed(store, meeting(A, { speakers: [{ id: s1, label: "Speaker 1", name: null }] }));
+    await seed(
+      store,
+      meeting(A, { speakers: [{ id: s1, label: "Speaker 1", naming: { kind: "unnamed" } }] }),
+    );
     const said = (id: string, text: string): Segment => ({
       ...segment(id, text),
       source: "system",
@@ -475,7 +493,7 @@ describe("meetings store", () => {
     await seed(
       store,
       meeting(A, {
-        speakers: [{ id: s2, label: "Speaker 2", name: null }],
+        speakers: [{ id: s2, label: "Speaker 2", naming: { kind: "unnamed" } }],
         summary: {
           kind: "ready",
           summary: { markdown: "{{speaker:you}} owns the budget.", coversUntilMs: 1 },
@@ -712,5 +730,168 @@ describe("meetings store", () => {
     const entries: TranscriptEntry[] = await store.transcript(A);
     expect(entries).toEqual([]);
     expect(store.state().meetings.map(({ id }) => id)).toEqual([A]);
+  });
+});
+
+const meetingFile = () => NodePath.join(meetingDir(A), "meeting.json");
+
+async function writeRaw(fields: Record<string, unknown>) {
+  const { attendees: _attendees, ...saved } = meeting(A);
+  await mkdir(meetingDir(A), { recursive: true });
+  await writeFile(meetingFile(), JSON.stringify({ version: 1, meeting: { ...saved, ...fields } }));
+}
+
+const speaker = (n: number, fields: Record<string, unknown>) => ({
+  id: `s${n}`,
+  label: `Speaker ${n}`,
+  ...fields,
+});
+
+const loadedMeeting = async () => (await relaunch()).store.get(A);
+
+describe("saved speakers and attendees", () => {
+  test("a speaker saved with only a name loads as the user's rename, and a null or missing name as unnamed", async () => {
+    await writeRaw({
+      speakers: [speaker(1, { name: "Anna" }), speaker(2, { name: null }), speaker(3, {})],
+    });
+
+    expect((await loadedMeeting())?.speakers).toEqual([
+      { id: "s1", label: "Speaker 1", naming: { kind: "confirmed", name: "Anna", personId: null } },
+      { id: "s2", label: "Speaker 2", naming: { kind: "unnamed" } },
+      { id: "s3", label: "Speaker 3", naming: { kind: "unnamed" } },
+    ]);
+  });
+
+  test("an old meeting is saved back with naming in place of the name", async () => {
+    await writeRaw({ speakers: [speaker(1, { name: "Anna" })] });
+    const { store } = await relaunch();
+    await store.update(A, (saved) => ({ ...saved, notes: "follow up" }));
+    await store.settled();
+
+    const onDisk = JSON.parse(await readFile(meetingFile(), "utf8"));
+    expect(onDisk.meeting.speakers).toEqual([
+      { id: "s1", label: "Speaker 1", naming: { kind: "confirmed", name: "Anna", personId: null } },
+    ]);
+    expect(onDisk.meeting.attendees).toBeNull();
+  });
+
+  test("every kind of naming survives a save and a relaunch", async () => {
+    const speakers: Speaker[] = [
+      { id: "s1" as SpeakerId, label: "Speaker 1", naming: { kind: "unnamed" } },
+      {
+        id: "s2" as SpeakerId,
+        label: "Speaker 2",
+        naming: {
+          kind: "suggested",
+          name: "Ola",
+          personId: null,
+          reasons: [{ kind: "addressed", atMs: 4200 }],
+        },
+      },
+      {
+        id: "s3" as SpeakerId,
+        label: "Speaker 3",
+        naming: {
+          kind: "auto",
+          name: "Tom",
+          personId: "person-tom" as PersonId,
+          reasons: [
+            { kind: "introduced", atMs: 1000 },
+            { kind: "attendee", atMs: null },
+          ],
+        },
+      },
+      {
+        id: "s4" as SpeakerId,
+        label: "Speaker 4",
+        naming: { kind: "confirmed", name: "Priya", personId: "person-priya" as PersonId },
+      },
+    ];
+    await writeRaw({ speakers });
+    expect((await loadedMeeting())?.speakers).toEqual(speakers);
+
+    const { store } = await relaunch();
+    await store.update(A, (saved) => ({ ...saved, notes: "follow up" }));
+    await store.settled();
+    expect((await loadedMeeting())?.speakers).toEqual(speakers);
+  });
+
+  test("a speaker whose naming does not parse is kept unnamed, and bad reasons are dropped", async () => {
+    await writeRaw({
+      speakers: [
+        speaker(1, { naming: { kind: "famous", name: "Ann", personId: null } }),
+        speaker(2, { naming: { kind: "confirmed", name: 7, personId: null } }),
+        speaker(3, { naming: { kind: "auto", name: "Ann", personId: 3, reasons: [] } }),
+        speaker(4, { naming: { kind: "suggested", name: "Ann", personId: null } }),
+        speaker(5, { naming: "Ann" }),
+        speaker(6, { name: 42 }),
+        speaker(7, {
+          naming: {
+            kind: "suggested",
+            name: "Ann",
+            personId: null,
+            reasons: [
+              { kind: "thanked", atMs: 900 },
+              { kind: "guessed", atMs: 900 },
+              { kind: "voice", atMs: -1 },
+              { kind: "voice" },
+              "introduced",
+            ],
+          },
+        }),
+        { id: "s8", name: "No label" },
+      ],
+    });
+
+    const unnamed = { naming: { kind: "unnamed" } };
+    expect((await loadedMeeting())?.speakers).toEqual([
+      speaker(1, unnamed),
+      speaker(2, unnamed),
+      speaker(3, unnamed),
+      speaker(4, unnamed),
+      speaker(5, unnamed),
+      speaker(6, unnamed),
+      {
+        id: "s7",
+        label: "Speaker 7",
+        naming: {
+          kind: "suggested",
+          name: "Ann",
+          personId: null,
+          reasons: [{ kind: "thanked", atMs: 900 }],
+        },
+      },
+    ]);
+  });
+
+  test("a meeting saved without attendees, or with attendees that are not a list, has none", async () => {
+    await writeRaw({});
+    expect((await loadedMeeting())?.attendees).toBeNull();
+
+    await writeRaw({ attendees: { name: "Ann" } });
+    expect((await loadedMeeting())?.attendees).toBeNull();
+  });
+
+  test("attendees survive a save and a relaunch, and entries that do not parse are dropped", async () => {
+    await writeRaw({
+      attendees: [
+        { name: "Ann Lee", email: "ann@example.com" },
+        { name: "Tom", email: null },
+        { name: "No email field" },
+        { name: 5, email: null },
+        { email: "nameless@example.com" },
+        "Priya",
+      ],
+    });
+    const kept = [
+      { name: "Ann Lee", email: "ann@example.com" },
+      { name: "Tom", email: null },
+    ];
+    expect((await loadedMeeting())?.attendees).toEqual(kept);
+
+    const { store } = await relaunch();
+    await store.update(A, (saved) => ({ ...saved, notes: "follow up" }));
+    await store.settled();
+    expect((await loadedMeeting())?.attendees).toEqual(kept);
   });
 });
