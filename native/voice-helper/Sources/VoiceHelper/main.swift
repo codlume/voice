@@ -57,7 +57,8 @@ final class Helper {
         self.voiceDetection = voiceDetection
         let finalPass = MeetingFinalPass(output: output, decode: { try await transcriber.decodeMeeting($0, language: $1) },
                                          diarize: { try await diarizer.diarization(of: $0) },
-                                         newDetector: { await voiceDetection.detector() }, isDictating: { capture.isDictating })
+                                         newDetector: { await voiceDetection.detector() }, isDictating: { capture.isDictating },
+                                         log: testMode ? { output.log(.info, $0) } : nil)
         meetings = Meetings(output: output, devices: devices, source: .resolve(environment: environment),
                             decode: { try await transcriber.decodeMeeting($0, language: $1) },
                             newDetector: { await voiceDetection.detector() }, finalPass: finalPass, isDictating: { capture.isDictating },

@@ -341,15 +341,19 @@ final class MeetingFinalPass {
     private let newDetector: MeetingTranscription.NewDetector
     private let isDictating: () -> Bool
     private let idle: Duration
+    private let log: ((String) -> Void)?
 
+    /// `log` is for test mode only: it receives each speaker's voiceprint, which the desktop does
+    /// not keep, so a verify run can read it.
     init(output: Output, decode: @escaping DecodeWords, diarize: @escaping Diarize, newDetector: @escaping MeetingTranscription.NewDetector,
-         isDictating: @escaping () -> Bool, idle: Duration = .milliseconds(300)) {
+         isDictating: @escaping () -> Bool, idle: Duration = .milliseconds(300), log: ((String) -> Void)? = nil) {
         self.output = output
         self.decode = decode
         self.diarize = diarize
         self.newDetector = newDetector
         self.isDictating = isDictating
         self.idle = idle
+        self.log = log
     }
 
     func run(id: String, dir: URL, baseMs: Double, language: DictationLanguage) async {
@@ -370,6 +374,9 @@ final class MeetingFinalPass {
             let transcript = FinalTranscript.segments(mic: mic, system: system, turns: diarization?.turns)
             let speakers = diarization.map { FinalTranscript.speakers(numbers: transcript.numbers, diarization: $0) } ?? []
             output.emit(.meetingFinalized(id: id, segments: transcript.segments, speakers: speakers))
+            for speaker in speakers {
+                log?("meeting \(id) speaker \(speaker.speaker) spoke \(Int(speaker.speechMs.rounded())) ms, voiceprint: \(speaker.embedding.map { "\($0)" } ?? "none")")
+            }
         } catch is CancellationError {
             return
         } catch {
