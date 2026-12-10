@@ -8,16 +8,17 @@ interface Props {
   seconds: number;
   itemStyle: stylex.StyleXStyles;
   reverse?: boolean;
+  copies?: number;
 }
 
-const { items, seconds, itemStyle, reverse = false } = Astro.props;
+const { items, seconds, itemStyle, reverse = false, copies = 2 } = Astro.props;
 ---
 
 <div {...stylex.attrs(marquee.viewport)}>
-  <div {...stylex.attrs(marquee.track, reverse && marquee.reverse)} data-m-marquee style={`animation-duration: ${seconds}s`}>
+  <div {...stylex.attrs(marquee.track, reverse && marquee.reverse)} data-m-marquee style={`animation-duration: ${seconds}s; --marquee-copies: ${copies}`}>
     {
-      [false, true].map((duplicate) => (
-        <ul {...stylex.attrs(marquee.list)} aria-hidden={duplicate ? "true" : undefined}>
+      Array.from({ length: copies }, (_, copy) => (
+        <ul {...stylex.attrs(marquee.list)} aria-hidden={copy > 0 ? "true" : undefined}>
           {items.map((item) => (
             <li {...stylex.attrs(itemStyle)}>{item}</li>
           ))}

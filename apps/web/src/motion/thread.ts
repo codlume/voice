@@ -144,7 +144,11 @@ function drawThread(svg: SVGSVGElement) {
     const eyebrow = $("[data-m-eyebrow]", section);
     const anchor = union(words.length ? words : eyebrow ? textBoxes(eyebrow) : []);
     if (!anchor) continue;
-    cross((anchor.t + anchor.b) / 2, Math.min(compact ? 14 : 26, (anchor.b - anchor.t) * 0.35));
+    const tilt = Math.min(compact ? 14 : 26, (anchor.b - anchor.t) * 0.35);
+    const floor = $("[data-m-floor]", section);
+    const lowestEnd = floor ? pageBox(floor.getBoundingClientRect()).t - pad - amp : Infinity;
+    const cy = Math.min((anchor.t + anchor.b) / 2, lowestEnd);
+    cross(cy, Math.min(tilt, lowestEnd - cy));
     const rows = $$("[data-m-item]", section)
       .map((el) => pageBox(el.getBoundingClientRect()))
       .toSorted((x, y) => x.t - y.t);
