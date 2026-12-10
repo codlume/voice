@@ -333,7 +333,7 @@ final class MeetingTranscription {
 @MainActor
 final class MeetingFinalPass {
     typealias DecodeWords = (_ samples: [Float], _ language: DictationLanguage) async throws -> [TimedWord]
-    typealias Diarize = (_ url: URL) async throws -> [SpeakerTurn]?
+    typealias Diarize = (_ url: URL) async throws -> Diarization?
 
     private let output: Output
     private let decode: DecodeWords
@@ -356,21 +356,20 @@ final class MeetingFinalPass {
         do {
             let mic = try await words(of: .mic, id: id, in: dir, baseMs: baseMs, language: language)
             let system = try await words(of: .system, id: id, in: dir, baseMs: baseMs, language: language)
-            var turns: [SpeakerTurn]?
+            var diarization: Diarization?
             if !system.isEmpty {
                 try await dictationDone()
                 do {
-                    turns = try await diarize(MeetingSource.system.file(in: dir))?.map {
-                        SpeakerTurn(speaker: $0.speaker, startMs: baseMs + $0.startMs, endMs: baseMs + $0.endMs)
-                    }
+                    diarization = try await diarize(MeetingSource.system.file(in: dir))?.shifted(by: baseMs)
                 } catch {
                     try Task.checkCancellation()
                     output.log(.error, "meeting \(id) final pass: speakers left as one voice: \(error.localizedDescription)")
                 }
             }
             try Task.checkCancellation()
-            let segments = FinalTranscript.segments(mic: mic, system: system, turns: turns)
-            output.emit(.meetingFinalized(id: id, segments: segments))
+            let transcript = FinalTranscript.segments(mic: mic, system: system, turns: diarization?.turns)
+            let speakers = diarization.map { FinalTranscript.speakers(numbers: transcript.numbers, diarization: $0) } ?? []
+            output.emit(.meetingFinalized(id: id, segments: transcript.segments, speakers: speakers))
         } catch is CancellationError {
             return
         } catch {

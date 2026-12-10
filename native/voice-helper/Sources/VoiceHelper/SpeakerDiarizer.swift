@@ -65,7 +65,7 @@ final class SpeakerDiarizer {
         reportStatus()
     }
 
-    func turns(in url: URL) async throws -> [SpeakerTurn]? {
+    func diarization(of url: URL) async throws -> Diarization? {
         guard Self.supported else {
             output.log(.info, "meeting speakers left as one voice: diarization needs macOS 15")
             return nil
@@ -78,19 +78,26 @@ final class SpeakerDiarizer {
         let cache = cache
         let fetcher = fetcher
         do {
-            let result = try await Task.detached(priority: .utility) {
+            let (result, voiceprints) = try await Task.detached(priority: .utility) {
                 try await cache.prepare(download: false, fetcher: fetcher)
-                let manager = OfflineDiarizerManager(config: OfflineDiarizerConfig(exclusiveSegments: true))
+                var config = OfflineDiarizerConfig(exclusiveSegments: true)
+                config.exposeChunkEmbeddings = true
+                let manager = OfflineDiarizerManager(config: config)
                 manager.initialize(models: try await OfflineDiarizerModels.load(from: directory))
-                return try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
+                let result = try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
+                return (result, SpeakerUtilities.cleanEmbeddingsBySpeaker(result))
             }.value
             if failure != nil {
                 failure = nil
                 reportStatus()
             }
-            return result.segments.map {
-                SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
-            }
+            return Diarization(
+                turns: result.segments.map {
+                    SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
+                },
+                // The wire carries exactly 256 finite values; anything else leaves its voice without a voiceprint.
+                voiceprints: voiceprints.filter { $0.value.count == 256 && $0.value.allSatisfy(\.isFinite) },
+                voiceModel: "\(ModelManifest.diarizer.repository)@\(ModelManifest.diarizer.revision)")
         } catch let error as ModelCacheError {
             failure = Self.message(for: error)
             reportStatus()

@@ -206,7 +206,7 @@ public struct TranscriptTarget: Equatable, Sendable {
 
 /// Wire version the helper announces in `ready`. The desktop rejects any other value, and
 /// `test-fixtures/helper-protocol.json` pins it for both sides' contract tests.
-public let helperProtocolVersion = 24
+public let helperProtocolVersion = 25
 
 public enum HelperEvent: Equatable, Sendable {
     case microphonesChanged(devices: [Microphone], defaultUid: String?)
@@ -255,8 +255,9 @@ public enum HelperEvent: Equatable, Sendable {
     /// What a source said since its last segment, which may still change; empty clears it. For the
     /// live view only.
     case meetingPartial(id: String, source: MeetingSource, text: String)
-    /// The final pass over the files, in meeting time. Its speakers number the system voices.
-    case meetingFinalized(id: String, segments: [FinalSegment])
+    /// The final pass over the files, in meeting time. Segment speakers number the system voices,
+    /// and `speakers` has one entry per number: empty when system audio was not diarized.
+    case meetingFinalized(id: String, segments: [FinalSegment], speakers: [FinalSpeaker])
     /// The final pass could not finish; the live transcript and the audio stay as they are.
     case meetingFinalizeFailed(id: String, reason: MeetingFinalizeFailure, message: String)
     /// The speaker detection models: once after `ready`, and whenever they change.
@@ -276,7 +277,7 @@ private enum Key: String, CodingKey {
     case transforms, transformId, keycode, modifiers, outcome, via, route, clipboardSaveMs
     case uptimeMs, hotkeyUptimeMs, asrState
     case systemAudio, dir, baseMs, fromMs, mic, system, source, endMs, failure, meeting, segments
-    case speaker, atMs, keepOnClipboard, ms, start
+    case speaker, atMs, keepOnClipboard, ms, start, speakers, embedding, voiceModel
     case optionCharacters, character
 }
 
@@ -541,10 +542,11 @@ extension HelperEvent: Encodable {
             try c.encode(id, forKey: .id)
             try c.encode(source, forKey: .source)
             try c.encode(text, forKey: .text)
-        case .meetingFinalized(let id, let segments):
+        case .meetingFinalized(let id, let segments, let speakers):
             try c.encode("meeting.finalized", forKey: .type)
             try c.encode(id, forKey: .id)
             try c.encode(segments, forKey: .segments)
+            try c.encode(speakers, forKey: .speakers)
         case .meetingFinalizeFailed(let id, let reason, let message):
             try c.encode("meeting.finalizeFailed", forKey: .type)
             try c.encode(id, forKey: .id)
@@ -613,6 +615,16 @@ extension FinalSegment: Encodable {
         try c.encode(finite(endMs), forKey: .endMs)
         try c.encode(text, forKey: .text)
         try c.encode(speaker, forKey: .speaker)
+    }
+}
+
+extension FinalSpeaker: Encodable {
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(speaker, forKey: .speaker)
+        try c.encode(finite(speechMs), forKey: .speechMs)
+        try c.encode(embedding, forKey: .embedding)
+        try c.encode(voiceModel, forKey: .voiceModel)
     }
 }
 

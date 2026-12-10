@@ -31,6 +31,42 @@ public struct SpeakerTurn: Equatable, Sendable {
     }
 }
 
+/// One run of the diarizer over system audio. `voiceprints` holds a voice's embedding under its
+/// turns' cluster name, only for voices with enough clean speech to trust. `voiceModel` names the
+/// model that made them: voiceprints from different models must never be compared.
+public struct Diarization: Sendable {
+    public let turns: [SpeakerTurn]
+    public let voiceprints: [String: [Float]]
+    public let voiceModel: String
+
+    public init(turns: [SpeakerTurn], voiceprints: [String: [Float]], voiceModel: String) {
+        self.turns = turns
+        self.voiceprints = voiceprints
+        self.voiceModel = voiceModel
+    }
+
+    public func shifted(by ms: Double) -> Diarization {
+        Diarization(turns: turns.map { SpeakerTurn(speaker: $0.speaker, startMs: $0.startMs + ms, endMs: $0.endMs + ms) },
+                    voiceprints: voiceprints, voiceModel: voiceModel)
+    }
+}
+
+/// A numbered system voice of the final transcript: how long the diarizer heard it, and its
+/// voiceprint, nil when there was too little clean speech to trust one.
+public struct FinalSpeaker: Equatable, Sendable {
+    public let speaker: Int
+    public let speechMs: Double
+    public let embedding: [Float]?
+    public let voiceModel: String
+
+    public init(speaker: Int, speechMs: Double, embedding: [Float]?, voiceModel: String) {
+        self.speaker = speaker
+        self.speechMs = speechMs
+        self.embedding = embedding
+        self.voiceModel = voiceModel
+    }
+}
+
 /// A segment of the final transcript. `speaker` numbers the voices on system audio 0, 1, … in
 /// the order they first speak; nil on the mic, and on system audio nobody could tell apart.
 public struct FinalSegment: Equatable, Sendable {
@@ -91,7 +127,9 @@ public enum FinalTranscript {
     }
 
     /// `turns` is nil when there was no diarization, which leaves every system speaker nil.
-    public static func segments(mic: [TimedWord], system: [TimedWord], turns: [SpeakerTurn]?) -> [FinalSegment] {
+    /// `numbers` maps each cluster that got words to its speaker number.
+    public static func segments(mic: [TimedWord], system: [TimedWord], turns: [SpeakerTurn]?)
+        -> (segments: [FinalSegment], numbers: [String: Int]) {
         let systemRuns = group(system, speakers: turns.map { assign(system, to: $0) })
         var numbers: [String: Int] = [:]
         let named = systemRuns.map { run in
@@ -103,7 +141,17 @@ public enum FinalTranscript {
             return FinalSegment(source: .system, startMs: run.startMs, endMs: run.endMs, text: run.text, speaker: number)
         }
         let mine = group(mic, speakers: nil).map { FinalSegment(source: .mic, startMs: $0.startMs, endMs: $0.endMs, text: $0.text, speaker: nil) }
-        return (named + mine).sorted { $0.startMs < $1.startMs }
+        return ((named + mine).sorted { $0.startMs < $1.startMs }, numbers)
+    }
+
+    /// The numbered voices of a diarized transcript in number order. A cluster that got no words
+    /// has no number and is left out.
+    public static func speakers(numbers: [String: Int], diarization: Diarization) -> [FinalSpeaker] {
+        numbers.map { cluster, number in
+            let speechMs = diarization.turns.filter { $0.speaker == cluster }.reduce(0) { $0 + $1.endMs - $1.startMs }
+            return FinalSpeaker(speaker: number, speechMs: speechMs, embedding: diarization.voiceprints[cluster],
+                                voiceModel: diarization.voiceModel)
+        }.sorted { $0.speaker < $1.speaker }
     }
 
     private struct Run {

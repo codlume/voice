@@ -134,7 +134,7 @@ struct ModelIntegrityTests {
         let diarizer = SpeakerDiarizer(modelsDir: dir, output: Output(fd: FileHandle.nullDevice.fileDescriptor))
         #expect(diarizer.state == .ready, "ready is a stat check until a run hashes the files")
         do {
-            _ = try await diarizer.turns(in: dir.appendingPathComponent("system.pcm"))
+            _ = try await diarizer.diarization(of: dir.appendingPathComponent("system.pcm"))
             Issue.record("expected speaker detection to fail")
         } catch let error as ModelCacheError {
             #expect(error.localizedDescription.contains("damaged"), Comment(rawValue: error.localizedDescription))
@@ -150,7 +150,7 @@ struct ModelIntegrityTests {
         try Data("{}".utf8).write(to: dir.appendingPathComponent("plda-parameters.json"))
         let diarizer = SpeakerDiarizer(modelsDir: dir, output: Output(fd: FileHandle.nullDevice.fileDescriptor))
         do {
-            _ = try await diarizer.turns(in: dir.appendingPathComponent("system.pcm"))
+            _ = try await diarizer.diarization(of: dir.appendingPathComponent("system.pcm"))
             Issue.record("expected speaker detection to fail")
         } catch let error as ModelCacheError {
             #expect(error.localizedDescription.contains("plda-parameters.json"), Comment(rawValue: error.localizedDescription))
