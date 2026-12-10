@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 
 const scroll = stylex.keyframes({
   from: { transform: "translateX(0)" },
-  to: { transform: "translateX(-50%)" },
+  to: { transform: "translateX(calc(-100% / var(--marquee-copies)))" },
 });
 
 export const marquee = stylex.create({
