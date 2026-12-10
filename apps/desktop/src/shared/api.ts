@@ -463,6 +463,10 @@ export type HubApi = WindowApi & {
   renameMeeting(id: MeetingId, title: string): Promise<void>;
   /** Names one of the meeting's speakers everywhere it shows; a blank name brings back "Speaker N". */
   renameMeetingSpeaker(id: MeetingId, speakerId: SpeakerId, name: string): Promise<void>;
+  /** Keeps a suggested or automatic name as the user's own. */
+  confirmSpeaker(id: MeetingId, speakerId: SpeakerId): Promise<void>;
+  /** Drops a suggested or automatic name, bringing back "Speaker N". */
+  rejectSpeakerSuggestion(id: MeetingId, speakerId: SpeakerId): Promise<void>;
   updateMeetingNotes(id: MeetingId, notes: string): Promise<void>;
   /** Deletes the meeting with its transcript, notes and any audio. */
   deleteMeeting(id: MeetingId): Promise<void>;
@@ -578,6 +582,8 @@ export const Channel = {
   getMeeting: "voice:getMeeting",
   renameMeeting: "voice:renameMeeting",
   renameMeetingSpeaker: "voice:renameMeetingSpeaker",
+  confirmSpeaker: "voice:confirmSpeaker",
+  rejectSpeakerSuggestion: "voice:rejectSpeakerSuggestion",
   updateMeetingNotes: "voice:updateMeetingNotes",
   deleteMeeting: "voice:deleteMeeting",
   createFolder: "voice:createFolder",

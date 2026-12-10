@@ -29,6 +29,7 @@ function meeting(n: number, status: MeetingStatus, patch: Partial<Meeting> = {})
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "present" },
     transcriptRevision: 0,

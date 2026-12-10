@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test, vi, type Mock } from "vite-plus/test
 import { DEFAULT_SETTINGS, type HubApi, type Snapshot } from "../shared/api.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
+  type Attendee,
   type Folder,
   type FolderId,
   type Meeting,
@@ -15,6 +16,7 @@ import {
   type OpenMeetingRequest,
   type Speaker,
   type SpeakerId,
+  type SpeakerName,
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import { Meetings } from "./Meetings.tsx";
@@ -51,6 +53,7 @@ function meeting(
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "present" },
     transcriptRevision: 0,
@@ -66,8 +69,12 @@ const summary = (markdown: string) => ({
 const PRIYA = "s1" as SpeakerId;
 const TOM = "s2" as SpeakerId;
 const syncSpeakers: Speaker[] = [
-  { id: PRIYA, label: "Speaker 1", name: "Priya Shah" },
-  { id: TOM, label: "Speaker 2", name: null },
+  {
+    id: PRIYA,
+    label: "Speaker 1",
+    naming: { kind: "confirmed", name: "Priya Shah", personId: null },
+  },
+  { id: TOM, label: "Speaker 2", naming: { kind: "unnamed" } },
 ];
 const syncSummary =
   "{{speaker:s1}} agreed to ship the export fix.\n\n### Decisions\n- Ship on Thursday\n\n### Next Steps\n- **{{speaker:s2}}**\n  - Draft the launch email";
@@ -144,8 +151,30 @@ function fakeMain(meetings: Meeting[], folders: Folder[] = []) {
     state: { meetings, folders, settings: DEFAULT_MEETINGS_SETTINGS },
     transcripts: { [id(1)]: transcript },
   });
+  const naming =
+    (change: (naming: SpeakerName) => SpeakerName) =>
+    async (meetingId: MeetingId, speakerId: SpeakerId) => {
+      const detail = await main.api.getMeeting(meetingId);
+      if (!detail) return;
+      const speakers = detail.meeting.speakers.map((speaker) =>
+        speaker.id === speakerId ? { ...speaker, naming: change(speaker.naming) } : speaker,
+      );
+      main.publish({ ...detail.meeting, speakers });
+    };
   const api = {
     ...spied(main.api),
+    confirmSpeaker: vi.fn(
+      naming((name) =>
+        name.kind === "suggested" || name.kind === "auto"
+          ? { kind: "confirmed", name: name.name, personId: name.personId }
+          : name,
+      ),
+    ),
+    rejectSpeakerSuggestion: vi.fn(
+      naming((name) =>
+        name.kind === "suggested" || name.kind === "auto" ? { kind: "unnamed" } : name,
+      ),
+    ),
     requestPermission: vi.fn(async () => {}),
     downloadSpeakerModel: vi.fn(async () => {}),
     watchMeetingPermissions: vi.fn(async () => {}),
@@ -615,26 +644,21 @@ describe("a meeting", () => {
     await waitForText("Speaker 2");
     await click(byText("Transcript"));
     await waitForText("I will draft the email");
-    const field = document.querySelector<HTMLInputElement>(
-      "input[aria-label='Name for Speaker 2']",
-    )!;
-    await act(async () => field.focus());
+    const field = await openRename("Speaker 2", "Speaker 2");
     await type(field, "Tom Becker");
-    await act(async () => {
-      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    });
+    await press(field, "Enter");
     expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Tom Becker");
-    await waitForText("Tom Becker");
+    await vi.waitFor(() => expect(nameField("Speaker 2")).toBeNull());
+    expect(speakerChip("Speaker 2").textContent).toBe("Tom Becker");
     expect(text()).not.toContain("Speaker 2I will draft");
     await click(byText("Summary"));
     await vi.waitFor(async () => {
       await settle();
-      const marks = [...document.querySelectorAll("mark")].map((mark) => mark.textContent);
-      expect(marks).toEqual(["Priya Shah", "Tom Becker"]);
+      expect(marks()).toEqual(["Priya Shah", "Tom Becker"]);
     });
   });
 
-  test("Escape puts back the title and a speaker's name without saving them", async () => {
+  test("Escape puts back the title and closes a speaker's name without saving them", async () => {
     const main = await openSync();
     const title = document.querySelector<HTMLInputElement>("input[aria-label='Meeting title']")!;
     await act(async () => title.focus());
@@ -643,16 +667,13 @@ describe("a meeting", () => {
     expect(title.value).toBe("Weekly product sync");
     expect(main.renameMeeting).not.toHaveBeenCalled();
 
-    await click(byText("Transcript"));
-    await waitForText("I will draft the email");
-    const name = document.querySelector<HTMLInputElement>(
-      "input[aria-label='Name for Speaker 1']",
-    )!;
-    await act(async () => name.focus());
+    const name = await openRename("Priya Shah", "Speaker 1");
+    expect(name.value).toBe("Priya Shah");
     await type(name, "Wrong");
     await press(name, "Escape");
-    expect(name.value).toBe("Priya Shah");
+    await vi.waitFor(() => expect(nameField("Speaker 1")).toBeNull());
     expect(main.renameMeetingSpeaker).not.toHaveBeenCalled();
+    expect((await openRename("Priya Shah", "Speaker 1")).value).toBe("Priya Shah");
   });
 
   test("a title main writes while the user types it does not replace the draft", async () => {
@@ -996,6 +1017,153 @@ describe("a meeting", () => {
     expect(text()).toContain("Summaries use Gemma 4 E2B by Google (3.1 GB).");
     await click(byText("Download"));
     expect(main.installModel).toHaveBeenCalledWith("transform");
+  });
+});
+
+const speakerChip = (label: string) =>
+  document.querySelector<HTMLElement>(`[role=group][aria-label='${label}']`)!;
+const nameField = (label: string) =>
+  document.querySelector<HTMLInputElement>(`input[aria-label='Name for ${label}']`);
+const marks = () => [...document.querySelectorAll("mark")].map((mark) => mark.textContent);
+
+async function openRename(shown: string, label: string) {
+  await click(document.querySelector(`button[aria-label='Rename ${shown}']`)!);
+  await vi.waitFor(() => expect(nameField(label)).not.toBeNull());
+  return nameField(label)!;
+}
+
+const choiceGroup = "[role=group][aria-label='Names from this meeting']";
+const choices = () =>
+  [...document.querySelectorAll(`${choiceGroup} button`)].map((choice) => choice.textContent);
+
+/** Weekly product sync with Speaker 2 named as given; Speaker 1 is Priya Shah, confirmed. */
+async function openNamed(naming: SpeakerName, attendees: Attendee[] | null = null) {
+  const main = fakeMain([
+    meeting(1, "Weekly product sync", hoursAgo(0), {
+      summary: summary(syncSummary),
+      speakers: [syncSpeakers[0]!, { id: TOM, label: "Speaker 2", naming }],
+      attendees,
+    }),
+  ]);
+  await render();
+  await click(byText("Weekly product sync"));
+  await waitForText("All meetings");
+  return main;
+}
+
+const tomek: SpeakerName = {
+  kind: "suggested",
+  name: "Tomek",
+  personId: null,
+  reasons: [{ kind: "introduced", atMs: 5000 }],
+};
+const autoTom: SpeakerName = {
+  kind: "auto",
+  name: "Tom Becker",
+  personId: null,
+  reasons: [{ kind: "attendee", atMs: null }],
+};
+
+describe("speaker chips", () => {
+  test("accepting a suggestion keeps the name, on the chip and in the summary", async () => {
+    const main = await openNamed(tomek);
+    expect(speakerChip("Speaker 2").textContent).toBe("Tomek?AcceptNot Tomek");
+    expect(marks()).toEqual(["Priya Shah", "Speaker 2"]);
+    await click(byText("Accept"));
+    expect(main.confirmSpeaker).toHaveBeenCalledWith(id(1), TOM);
+    expect(speakerChip("Speaker 2").textContent).toBe("Tomek");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Rename Tomek");
+    expect(marks()).toEqual(["Priya Shah", "Tomek"]);
+  });
+
+  test("rejecting a suggestion brings back Speaker N", async () => {
+    const main = await openNamed(tomek);
+    await click(byText("Not Tomek"));
+    expect(main.rejectSpeakerSuggestion).toHaveBeenCalledWith(id(1), TOM);
+    expect(speakerChip("Speaker 2").textContent).toBe("Speaker 2");
+    expect(text()).not.toContain("Tomek");
+  });
+
+  test("an automatic name shows as auto until undone, which brings back Speaker N", async () => {
+    const main = await openNamed(autoTom);
+    expect(speakerChip("Speaker 2").textContent).toBe("Tom BeckerautoUndo");
+    expect(speakerChip("Speaker 2").querySelector("[title='Named automatically']")).not.toBeNull();
+    expect(marks()).toEqual(["Priya Shah", "Tom Becker"]);
+    await click(byText("Undo"));
+    expect(main.rejectSpeakerSuggestion).toHaveBeenCalledWith(id(1), TOM);
+    expect(speakerChip("Speaker 2").textContent).toBe("Speaker 2");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Rename Speaker 2");
+    expect(marks()).toEqual(["Priya Shah", "Speaker 2"]);
+  });
+
+  test.each([
+    { kind: "unnamed", naming: { kind: "unnamed" }, shown: "Speaker 2", prefilled: "" },
+    { kind: "suggested", naming: tomek, shown: "Tomek?", prefilled: "" },
+    { kind: "auto", naming: autoTom, shown: "Tom Becker", prefilled: "Tom Becker" },
+    {
+      kind: "confirmed",
+      naming: { kind: "confirmed", name: "Tom", personId: null },
+      shown: "Tom",
+      prefilled: "Tom",
+    },
+  ] satisfies {
+    kind: SpeakerName["kind"];
+    naming: SpeakerName;
+    shown: string;
+    prefilled: string;
+  }[])(
+    "renaming a speaker named $kind from its popover shows the name everywhere",
+    async ({ naming, shown, prefilled }) => {
+      const main = await openNamed(naming);
+      const field = await openRename(shown, "Speaker 2");
+      expect(field.value).toBe(prefilled);
+      await type(field, "Thomas");
+      await click(byText("Save"));
+      expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Thomas");
+      await vi.waitFor(() => expect(nameField("Speaker 2")).toBeNull());
+      expect(speakerChip("Speaker 2").textContent).toBe("Thomas");
+      expect(marks()).toEqual(["Priya Shah", "Thomas"]);
+      await click(byText("Transcript"));
+      await waitForText("Thomas00:05I will draft the email");
+    },
+  );
+
+  test("the popover offers attendees, then the meeting's names, once each, and names in one click", async () => {
+    const main = await openNamed({ kind: "unnamed" }, [
+      { name: "priya shah", email: null },
+      { name: "Ola Kowalska", email: "ola@example.com" },
+    ]);
+    await openRename("Speaker 2", "Speaker 2");
+    expect(choices()).toEqual(["priya shah", "Ola Kowalska"]);
+    await click(byText("Ola Kowalska", `${choiceGroup} button`));
+    expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Ola Kowalska");
+    await vi.waitFor(() => expect(nameField("Speaker 2")).toBeNull());
+    expect(speakerChip("Speaker 2").textContent).toBe("Ola Kowalska");
+  });
+
+  test("a name already used in the meeting is one click, and the speaker's own name is not offered", async () => {
+    const main = await openNamed(tomek);
+    await openRename("Tomek?", "Speaker 2");
+    expect(choices()).toEqual(["Priya Shah"]);
+    await click(byText("Priya Shah", `${choiceGroup} button`));
+    expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Priya Shah");
+  });
+
+  test("the popover asks who the speaker is with a line they said and its time, read only once opened", async () => {
+    const main = await openNamed({ kind: "unnamed" });
+    expect(main.getMeeting).not.toHaveBeenCalled();
+    await openRename("Speaker 2", "Speaker 2");
+    expect(main.getMeeting).toHaveBeenCalledWith(id(1));
+    await waitForText("Who is Speaker 2?");
+    await waitForText("00:05I will draft the email");
+  });
+
+  test("a naming main cannot save says why on the chip", async () => {
+    const main = await openNamed(tomek);
+    main.confirmSpeaker.mockRejectedValueOnce(new Error("disk full"));
+    await click(byText("Accept"));
+    await vi.waitFor(() => expect(alertText()).toBe("disk full"));
+    expect(speakerChip("Speaker 2").textContent).toBe("Tomek?AcceptNot Tomek");
   });
 });
 

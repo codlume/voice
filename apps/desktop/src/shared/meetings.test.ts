@@ -14,6 +14,7 @@ import {
   resolveSpeakerTokens,
   retitle,
   searchMeeting,
+  speakerDisplayName,
   spokenText,
   type Folder,
   type FolderId,
@@ -22,6 +23,7 @@ import {
   type MeetingStatus,
   type MeetingsState,
   type SpeakerId,
+  type SpeakerName,
   type TranscriptEntry,
 } from "./meetings.ts";
 import { speakerToken } from "@voice/cleanup/summary";
@@ -41,6 +43,7 @@ const meeting = (id: MeetingId, createdAt: number, overrides: Partial<Meeting> =
   notes: "",
   summary: { kind: "none" },
   speakers: [],
+  attendees: null,
   finalPassFailed: null,
   audio: { kind: "present" },
   transcriptRevision: 0,
@@ -57,6 +60,9 @@ const folders: Folder[] = [
   },
   { id: MANUAL, name: "Clients", createdAt: 0, kind: "manual" },
 ];
+
+const shown = (naming: SpeakerName) =>
+  speakerDisplayName({ id: "s3" as SpeakerId, label: "Speaker 3", naming });
 
 describe("meetings", () => {
   test("ids are UUIDs only, so none can name a path outside its folder", () => {
@@ -153,8 +159,17 @@ describe("meetings", () => {
     expect(resolveSpeakerTokens(markdown, renamed.speakers)).toBe(
       "Tom owns it, with You and Others.",
     );
-    expect(renameSpeaker(renamed, s2, "  ").speakers[1]?.name).toBeNull();
+    expect(renamed.speakers[1]?.naming).toEqual({ kind: "confirmed", name: "Tom", personId: null });
+    expect(renameSpeaker(renamed, s2, "  ").speakers[1]?.naming).toEqual({ kind: "unnamed" });
     expect(renameSpeaker(renamed, "s7" as SpeakerId, "Ann")).toBe(renamed);
+  });
+
+  test("a speaker shows a name Voice is sure of or the user gave, and its label otherwise", () => {
+    const reasons = [{ kind: "introduced", atMs: 1200 }] as const;
+    expect(shown({ kind: "unnamed" })).toBe("Speaker 3");
+    expect(shown({ kind: "suggested", name: "Ola", personId: null, reasons })).toBe("Speaker 3");
+    expect(shown({ kind: "auto", name: "Ola", personId: null, reasons })).toBe("Ola");
+    expect(shown({ kind: "confirmed", name: "Tom", personId: null })).toBe("Tom");
   });
 });
 
@@ -208,7 +223,13 @@ describe("searchMeeting", () => {
   const ola = "s1" as SpeakerId;
   const met = meeting(A, 1, {
     title: "Wyjazd do Łodzi",
-    speakers: [{ id: ola, label: "Speaker 1", name: "Ola Żółć" }],
+    speakers: [
+      {
+        id: ola,
+        label: "Speaker 1",
+        naming: { kind: "confirmed", name: "Ola Żółć", personId: null },
+      },
+    ],
     summary: {
       kind: "ready",
       summary: {

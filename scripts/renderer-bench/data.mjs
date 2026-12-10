@@ -134,9 +134,12 @@ export function meetings(rand, count, now) {
           rand() < 0.6
             ? { kind: "ready", summary: { markdown, coversUntilMs: minutes * MINUTE } }
             : { kind: "none" },
-        speakers: people
-          .slice(1, 4)
-          .map((name, n) => ({ id: name, label: `Speaker ${n + 1}`, name })),
+        speakers: people.slice(1, 4).map((name, n) => ({
+          id: name,
+          label: `Speaker ${n + 1}`,
+          naming: { kind: "confirmed", name, personId: null },
+        })),
+        attendees: null,
         finalPassFailed: null,
         transcriptRevision: 0,
       })
