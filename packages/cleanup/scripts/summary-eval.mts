@@ -54,21 +54,26 @@ type Input = {
   fixture: string;
   lines: TranscriptLine[];
   speakers: Speaker[];
+  owners: Speaker[];
   notes: string;
   synthetic: boolean;
 };
 
 function readInput(arg: string): Input {
-  const [fixture = "", path] = arg.split("=");
-  if (!path) {
+  const split = arg.indexOf("=");
+  if (split === -1) {
+    const parsed = parseFixtureText(readFileSync(join(FIXTURES, `${arg}.txt`), "utf8"));
     return {
-      name: fixture,
-      fixture,
-      ...parseFixtureText(readFileSync(join(FIXTURES, `${fixture}.txt`), "utf8")),
-      notes: readKey(fixture).notes,
+      name: arg,
+      fixture: arg,
+      ...parsed,
+      owners: parsed.speakers,
+      notes: readKey(arg).notes,
       synthetic: true,
     };
   }
+  const fixture = arg.slice(0, split);
+  const path = arg.slice(split + 1);
   const meetingFile = join(dirname(path), "meeting.json");
   const meeting = existsSync(meetingFile)
     ? (JSON.parse(readFileSync(meetingFile, "utf8")) as {
@@ -76,10 +81,17 @@ function readInput(arg: string): Input {
         notes?: unknown;
       })
     : {};
+  const parsed = parseTranscriptNdjson(readFileSync(path, "utf8"), meeting.speakers);
+  // The model sees speaker names; the key names owners by the label the app stored.
+  const owners = parsed.speakers.map((speaker) => ({
+    ...speaker,
+    label: meeting.speakers?.find(({ id }) => id === speaker.id)?.label ?? speaker.label,
+  }));
   return {
     name: `${fixture}@app`,
     fixture,
-    ...parseTranscriptNdjson(readFileSync(path, "utf8"), meeting.speakers),
+    ...parsed,
+    owners,
     notes: typeof meeting.notes === "string" ? meeting.notes : "",
     synthetic: false,
   };
@@ -331,7 +343,7 @@ for (const input of inputs) {
       run: index,
       totalMs: Math.round(performance.now() - start),
       steps,
-      output: result.ok ? fromSummary(result.summary, input.lines, input.speakers) : null,
+      output: result.ok ? fromSummary(result.summary, input.lines, input.owners) : null,
       ...(result.ok ? {} : { failure: result.failure.kind }),
     };
     runs.push(run);
