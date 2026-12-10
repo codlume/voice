@@ -217,7 +217,7 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
       const live = (await store.transcript(id)).flatMap((entry) =>
         entry.kind === "segment" ? [{ ...entry, speaker: null }] : [],
       );
-      h.emit({ type: "meeting.finalized", id, segments: segments ?? live });
+      h.emit({ type: "meeting.finalized", id, segments: segments ?? live, speakers: [] });
       await h.settle();
     },
     async finish(id: MeetingId) {
@@ -283,7 +283,7 @@ async function quitBeforeAudioDelete(recordedMs: number) {
   await h.recorder.stop(id);
   await h.drained(id);
   disk.nextAudioDelete = "hangs";
-  h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS });
+  h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS, speakers: [] });
   await vi.waitFor(() => expect(disk.nextAudioDelete).toBe("works"));
   expect(existsSync(NodePath.join(h.folder(id), "mic.pcm"))).toBe(true);
   return h.onDisk(id);
@@ -578,7 +578,7 @@ describe("meeting recorder", () => {
     await h.recorder.stop(id);
     await h.drained(id);
     await h.drained(id);
-    h.emit({ type: "meeting.finalized", id, segments: [] });
+    h.emit({ type: "meeting.finalized", id, segments: [], speakers: [] });
     await vi.waitFor(() => expect(seen).toBeDefined());
 
     await h.recorder.remove(id);
@@ -1131,7 +1131,7 @@ describe("meeting recorder", () => {
     await h.recorder.stop(id);
     await h.drained(id);
     disk.nextAudioDelete = "throws";
-    h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS });
+    h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS, speakers: [] });
     await running;
     expect(h.store.get(id)).toMatchObject({
       status: { kind: "summarizing" },
@@ -2507,7 +2507,7 @@ describe("meeting recorder", () => {
     await h.segment(id, "mic", 0, TEN_WORDS);
     await h.recorder.stop(id);
     await h.drained(id);
-    h.emit({ type: "meeting.finalized", id, segments: [] });
+    h.emit({ type: "meeting.finalized", id, segments: [], speakers: [] });
     await running;
     h.recorder.dispose();
     await h.settle();
