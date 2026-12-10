@@ -525,9 +525,16 @@ const getSessionFrom = (ip: string | null, headers: Record<string, string> = {})
 
 const startSignIn = (ip: string) => worker(startUrl(), { redirect: "manual" }, ip);
 
-describe("rate limiting", () => {
-  const limited = [...Array<number>(100).fill(200), 429];
+const ipOneRequestFromTheLimit = async () => {
+  const ip = freshIp();
+  const { max } = (await createAuth(env, waitUntil).$context).rateLimit;
+  await env.DB.prepare("insert into rate_limit (id, key, count, last_request) values (?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), `${ip}|/get-session`, max - 1, Date.now())
+    .run();
+  return ip;
+};
 
+describe("rate limiting", () => {
   it("is on although NODE_ENV is unset, as on a real Worker (catches Better Auth's NODE_ENV default)", async () => {
     expect(process.env.NODE_ENV).toBeUndefined();
     const implicit = betterAuth({ baseURL: base, secret: env.BETTER_AUTH_SECRET });
@@ -537,22 +544,21 @@ describe("rate limiting", () => {
       storage: "database",
     });
 
-    const ip = freshIp();
-    const statuses = [];
-    for (let attempt = 0; attempt < limited.length; attempt++)
-      statuses.push(await getSessionFrom(ip));
+    const ip = await ipOneRequestFromTheLimit();
+    const statuses = [await getSessionFrom(ip), await getSessionFrom(ip)];
 
-    expect(statuses.map((response) => response.status)).toEqual(limited);
-    expect(statuses.at(-1)?.headers.get("X-Retry-After")).toMatch(/^\d+$/);
+    expect(statuses.map((response) => response.status)).toEqual([200, 429]);
+    expect(statuses[1]?.headers.get("X-Retry-After")).toMatch(/^\d+$/);
     expect((await getSessionFrom(freshIp())).status).toBe(200);
   });
 
   it("keys only on cf-connecting-ip (catches a spoofable x-forwarded-for key)", async () => {
+    const ip = await ipOneRequestFromTheLimit();
     const statuses = [];
-    for (let attempt = 0; attempt < limited.length; attempt++)
-      statuses.push((await getSessionFrom(null, { "x-forwarded-for": freshIp() })).status);
+    for (let attempt = 0; attempt < 2; attempt++)
+      statuses.push((await getSessionFrom(ip, { "x-forwarded-for": freshIp() })).status);
 
-    expect(statuses).toEqual(limited);
+    expect(statuses).toEqual([200, 429]);
   });
 
   it("lets one IP start sign-in four times within 10 s (catches Better Auth's 3-per-10 s /sign-in rule turning the fourth init-oauth-proxy into a 500)", async () => {
@@ -575,15 +581,12 @@ describe("rate limiting", () => {
 
   it("answers a junk path with a 404 that mints no rate_limit row (catches a wildcard auth route in front of a limiter keyed on the raw path)", async () => {
     const ip = freshIp();
-    const statuses = new Set<number>();
-    for (let i = 0; i < 150; i++)
-      statuses.add(
-        (await worker(`${base}/api/auth/callback/x${i}`, { redirect: "manual" }, ip)).status,
-      );
-    for (let i = 0; i < 50; i++)
-      statuses.add((await worker(`${base}/api/auth/nope-${i}`, { method: "POST" }, ip)).status);
+    const statuses = [
+      (await worker(`${base}/api/auth/callback/x`, { redirect: "manual" }, ip)).status,
+      (await worker(`${base}/api/auth/nope`, { method: "POST" }, ip)).status,
+    ];
 
-    expect([...statuses]).toEqual([404]);
+    expect(statuses).toEqual([404, 404]);
     expect(await bucketsOf(ip)).toEqual([]);
   });
 
