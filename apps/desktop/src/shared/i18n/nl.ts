@@ -5,6 +5,7 @@ import { home } from "./nl/home.ts";
 import { mainApp } from "./nl/main-app.ts";
 import { mainHub } from "./nl/main-hub.ts";
 import { mainMeetings } from "./nl/main-meetings.ts";
+import { meetingSpeakers } from "./nl/meeting-speakers.ts";
 import { meetings } from "./nl/meetings.ts";
 import { onboarding } from "./nl/onboarding.ts";
 import { records } from "./nl/records.ts";
@@ -50,4 +51,5 @@ export const nl = {
   ...mainApp,
   ...mainHub,
   ...mainMeetings,
+  ...meetingSpeakers,
 } as const satisfies Catalog;
