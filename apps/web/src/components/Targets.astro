@@ -7,12 +7,15 @@ import { styles } from "./Targets.styles.ts";
 import { ui } from "./ui.styles.ts";
 
 const half = Math.ceil(targets.items.length / 2);
+const widestViewport = 5120;
+const narrowestRowWidth = 970;
+const copies = Math.ceil(widestViewport / narrowestRowWidth) + 1;
 ---
 
 <section {...stylex.attrs(ui.sheet, ui.sheetInk, styles.band)} aria-labelledby="targets-title" data-m-section="targets" data-m-band>
   <h2 id="targets-title" {...stylex.attrs(ui.eyebrow, ui.eyebrowOnDark, ui.center)} data-m-eyebrow>{targets.eyebrow}</h2>
   <div {...stylex.attrs(styles.rows)}>
-    <Marquee items={targets.items.slice(0, half)} seconds={40} itemStyle={styles.chip} />
-    <Marquee items={targets.items.slice(half)} seconds={46} itemStyle={styles.chip} reverse />
+    <Marquee items={targets.items.slice(0, half)} seconds={40} itemStyle={styles.chip} copies={copies} />
+    <Marquee items={targets.items.slice(half)} seconds={46} itemStyle={styles.chip} copies={copies} reverse />
   </div>
 </section>
