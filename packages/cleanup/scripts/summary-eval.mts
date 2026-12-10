@@ -99,8 +99,6 @@ type Run = {
 
 async function judge(input: Input, extras: readonly string[]): Promise<number> {
   if (extras.length === 0) return 0;
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("--judge needs ANTHROPIC_API_KEY");
   const transcript = input.lines
     .map(
       ({ speaker, text }) => `${input.speakers.find(({ id }) => id === speaker)?.label}: ${text}`,
@@ -110,7 +108,7 @@ async function judge(input: Input, extras: readonly string[]): Promise<number> {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": apiKey,
+      "x-api-key": process.env.ANTHROPIC_API_KEY!,
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
@@ -288,6 +286,10 @@ if (values.rescore) {
   process.exit(0);
 }
 
+if (values.judge && !process.env.ANTHROPIC_API_KEY) {
+  console.error("--judge needs ANTHROPIC_API_KEY");
+  process.exit(1);
+}
 const inputs = (positionals.length > 0 ? positionals : keyedFixtures()).map(readInput);
 const runCount = Number(values.runs);
 mkdirSync(values.out, { recursive: true });
