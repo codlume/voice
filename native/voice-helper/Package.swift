@@ -27,7 +27,7 @@ let package = Package(
         ),
         .executableTarget(name: "FnPost"),
         .executableTarget(name: "Disclaim"),
-        .executableTarget(name: "VoiceCalibrate"),
+        .executableTarget(name: "VoiceCalibrate", dependencies: [.product(name: "FluidAudio", package: "FluidAudio")]),
         .testTarget(name: "VoiceHelperCoreTests", dependencies: ["VoiceHelperCore"]),
         .testTarget(name: "VoiceHelperTests", dependencies: ["VoiceHelper"], swiftSettings: [.swiftLanguageMode(.v5)]),
         .testTarget(name: "VoiceCalibrateTests", dependencies: ["VoiceCalibrate"]),
