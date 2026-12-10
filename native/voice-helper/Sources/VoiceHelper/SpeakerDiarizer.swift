@@ -84,7 +84,7 @@ final class SpeakerDiarizer {
         do {
             let result = try await Task.detached(priority: .utility) {
                 try await cache.prepare(download: false, fetcher: fetcher)
-                let manager = OfflineDiarizerManager()
+                let manager = OfflineDiarizerManager(config: OfflineDiarizerConfig(exclusiveSegments: true))
                 manager.initialize(models: try await OfflineDiarizerModels.load(from: directory))
                 return try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
             }.value
