@@ -1,0 +1,1021 @@
+[00:00:00] You: Okay, I think we're recording. Can everyone hear me?
+[00:00:06] Speaker 2: Yep, loud and clear.
+[00:00:09] Speaker 1: Yes.
+[00:00:11] Speaker 4: Mhm, yeah.
+[00:00:13] Speaker 3: Hang on, my camera's frozen but the audio's fine. Can you hear me?
+[00:00:20] You: We can hear you.
+[00:00:24] Speaker 3: Okay, good. The camera can stay frozen, honestly, it's a flattering frame.
+[00:00:31] Speaker 5: Hi, sorry, sorry, I was in the other link. There are two links in the invite.
+[00:00:39] You: Oh no, are there? Which one did you, uh, which one did you use first?
+[00:00:48] Speaker 5: The one at the bottom. From the old recurring invite. It was just me in there for like three minutes, staring at myself.
+[00:00:59] Speaker 1: That sounds like a very peaceful meeting.
+[00:01:04] Speaker 5: Best meeting I've had all week.
+[00:01:08] You: I'll fix the invite after. Okay, so that's, one, two, three, five of you plus me, that's everyone.
+[00:01:18] Speaker 2: Six. We're six.
+[00:01:21] You: Six, yes, that's what I meant. The math is off to a strong start.
+[00:01:28] Speaker 4: Did everyone survive the snow?
+[00:01:32] Speaker 3: Survive is a strong word. My street hasn't been plowed since Monday. I've been working from the kitchen because the home office is, it's the cold room.
+[00:01:46] You: Mhm.
+[00:01:48] Speaker 4: We lost power for like four hours on Tuesday night. My kid thought it was the best thing that ever happened. Candles, board games, the whole thing.
+[00:02:01] Speaker 2: Right.
+[00:02:03] Speaker 1: Which game?
+[00:02:06] Speaker 4: Uh, some dragon game she got for her birthday. The rules are like thirty pages. We played it wrong for an hour and then she corrected us.
+[00:02:19] Speaker 3: Yeah.
+[00:02:21] Speaker 2: That's how every board game goes.
+[00:02:25] Speaker 5: Did you get the power back?
+[00:02:30] Speaker 4: Around midnight. The fridge made a noise I've never heard before. Like a sigh.
+[00:02:37] Speaker 1: That's the fridge being relieved.
+[00:02:41] Speaker 2: Same, honestly. Same.
+[00:02:44] Speaker 3: Did anyone else get the email from the building about the, um, the parking garage?
+[00:02:52] Speaker 5: The one that says they're "reimagining" it?
+[00:02:57] Speaker 3: Yes! What does that mean? It's a garage. It holds cars.
+[00:03:03] Speaker 5: I think it means it's going to cost more.
+[00:03:09] Speaker 1: It always means it's going to cost more.
+[00:03:14] You: Okay, okay. Um, real quick before we start, has anyone not seen the doc? The planning doc, I sent it Tuesday.
+[00:03:25] Speaker 3: I saw it. I read like, half of it.
+[00:03:30] Speaker 2: I read all of it. I left comments. There are, there are a lot of comments, sorry.
+[00:03:39] You: No, that's good, that's what it's for. Okay. So this is the Q1 planning session. We have two hours, which sounds like a lot, but last time we ran out of time and pricing got pushed three weeks, so I want to actually get through everything.
+[00:04:02] Speaker 5: Okay.
+[00:04:04] Speaker 1: Please. Pricing has been in limbo since October.
+[00:04:09] You: I know. I know. So, agenda. Roadmap first, the Q1 priorities. Then hiring. Then the incident review for the November eighteenth outage. Then pricing. Then the OCR vendor decision, because the Inkbridge renewal is coming up. Then the offsite, and then wrap-up.
+[00:04:29] Speaker 1: Uh-huh.
+[00:04:31] Speaker 5: Is the offsite still on the agenda? I thought, uh, I thought that was kind of in question.
+[00:04:41] You: It's on the agenda. Whether it's on the calendar is a separate question. We'll get there.
+[00:04:49] Speaker 2: Can we, um, can we make sure the incident review gets real time? Last time it got squeezed to the end and we kind of hand-waved the follow-ups.
+[00:05:03] Speaker 3: Mhm.
+[00:05:05] You: Yes. I'm protecting twenty minutes for it. If anything runs long it'll be the roadmap debate, and I'll cut that.
+[00:05:16] Speaker 4: The roadmap debate is the fun part though.
+[00:05:21] You: That's exactly why I'll cut it.
+[00:05:25] Speaker 3: Okay, wait, one thing. Can I drop at like, five to? I have a call with Halden Logistics at, uh, no, no, sorry, that's tomorrow. Ignore me. I'm here the whole time.
+[00:05:41] Speaker 4: Yep.
+[00:05:43] You: Great. Also, I'm taking notes in the doc, but I'm also typing my own stuff, so if I go quiet it's that, not that I'm ignoring you.
+[00:05:57] Speaker 5: Right.
+[00:05:58] Speaker 1: We'll assume you're ignoring us.
+[00:06:02] You: Fair. Okay. Roadmap.
+[00:06:05] You: So, um, the short version is we have four big candidates for Q1 and we can do maybe two of them properly. Multi-currency reimbursements, the NetSuite integration, the Android redesign, and SSO, well, SSO and SCIM, which is the enterprise ask.
+[00:06:24] Speaker 1: Mhm.
+[00:06:26] Speaker 2: Two, if we're honest. Two and some small stuff.
+[00:06:32] You: Can you say why two? Just so everyone has the same number in their head.
+[00:06:40] Speaker 2: Sure. So we're nine engineers. Minus whoever's on call, which right now is one person a week out of three people, which is its own problem, we'll get there in the incident part. And then the follow-ups from November eighteenth are like, I don't know, three weeks of work for two people. So realistically it's six, six and a half people of real roadmap capacity.
+[00:07:10] Speaker 3: Right.
+[00:07:12] Speaker 1: And that's before anyone takes holiday in January.
+[00:07:17] Speaker 2: Right, before holidays. So two big things, plus bugs, plus the small asks that always show up.
+[00:07:25] Speaker 4: The small asks are never small.
+[00:07:30] Speaker 2: They're never small. That's why I count them.
+[00:07:34] Speaker 3: Can I go first? Because I have, uh, I have actual deals on this.
+[00:07:42] You: Go.
+[00:07:44] Speaker 3: So NetSuite. I have three deals that are basically stuck on it. Brookmere Dental Group, Tollan Freight, and Ashgrove Clinics. Together that's eighty-four thousand in ARR. And they're not, it's not a "nice to have" for them. Their finance teams close the books in NetSuite, and if we don't sync, they're re-keying every expense report.
+[00:08:10] Speaker 2: Yeah.
+[00:08:11] Speaker 4: Eighty-four total, or eighty-four each?
+[00:08:15] Speaker 3: Total. Eighty-four total. Tollan's the biggest, about thirty-eight.
+[00:08:20] Speaker 1: And how real are they? Like, what stage?
+[00:08:25] Speaker 3: Tollan is in procurement. They literally said, if NetSuite is on the roadmap with a date, they sign. Brookmere is, um, earlier. Ashgrove is, honestly, Ashgrove is a maybe.
+[00:08:39] Speaker 5: Okay.
+[00:08:41] Speaker 1: So thirty-eight real, forty-six hopeful.
+[00:08:45] Speaker 3: That's, I mean, that's a mean way to put it, but yes.
+[00:08:51] Speaker 1: I'm the finance person. It's my job to be mean.
+[00:08:57] Speaker 4: It's in the job description.
+[00:09:01] Speaker 1: Literally. Line three.
+[00:09:03] Speaker 3: So my ask is NetSuite first. Like, number one for Q1.
+[00:09:10] You: Okay. Let's hear the others before we, before anyone argues. Multi-currency.
+[00:09:16] Speaker 2: Can I, actually, can I respond to the NetSuite thing first? Because it's related.
+[00:09:24] You: Go ahead.
+[00:09:26] Speaker 2: So the problem with NetSuite first is NetSuite has subsidiaries, and subsidiaries have their own base currency. Tollan for example has a Canadian entity and a Mexican entity. So the second we sync to NetSuite, we need to know what currency an expense was in, what rate we used, and what it is in the subsidiary's currency.
+[00:09:52] Speaker 3: Okay.
+[00:09:54] Speaker 2: And right now we don't store any of that. We store one amount and one currency code that's basically always the company's currency. So if we build NetSuite first, we either build a hack for currency inside the NetSuite connector, or we tell Tollan it doesn't work for their Canadian people.
+[00:10:18] You: Uh-huh.
+[00:10:20] Speaker 4: Which they would notice. Like, immediately.
+[00:10:24] Speaker 2: Yeah. And then in Q2 we'd build real multi-currency and redo the connector. I've, um, I've done that exact thing at my last job and it was miserable.
+[00:10:38] Speaker 1: Mhm.
+[00:10:40] Speaker 3: How long would multi-currency take, then? Like, if we did it first?
+[00:10:46] Speaker 2: The core of it, the data model, the rate source, the reimbursement math, six weeks for three people. Maybe seven. Then NetSuite on top is another five-ish.
+[00:11:00] Speaker 4: Yep.
+[00:11:02] Speaker 3: So NetSuite lands, what, late March?
+[00:11:06] Speaker 2: Late March if nothing goes wrong. Mid-April if something goes wrong. Something usually goes wrong.
+[00:11:14] Speaker 1: Can I add a number? Because I pulled this yesterday.
+[00:11:19] You: Please.
+[00:11:21] Speaker 1: So last month, twenty-three percent of all expense lines across all customers had a receipt in a different currency than the company's. Twenty-three percent. And right now people are converting by hand. Some of them are doing it wrong, and then reimbursements are wrong, and then we get the tickets.
+[00:11:45] Speaker 4: Right.
+[00:11:47] Speaker 5: We do get the tickets. It's the number two category in support. A hundred and forty tickets in November about currency. People are screenshotting conversion websites and attaching the screenshot to the receipt.
+[00:12:03] You: Mhm.
+[00:12:04] Speaker 4: Oh no.
+[00:12:07] Speaker 5: Some of them crop it badly, so you can see their browser tabs. I've seen some things.
+[00:12:16] Speaker 2: I don't want to know.
+[00:12:19] Speaker 5: You don't.
+[00:12:22] You: Okay so that's, that's actually a pretty strong case. It's not just new deals, it's the existing base.
+[00:12:31] Speaker 3: I mean, I'm not saying multi-currency isn't important. I'm saying I have a deal that closes if I can give them a date.
+[00:12:42] You: Could you give Tollan a date if multi-currency is first and NetSuite is right behind it?
+[00:12:51] Speaker 3: Um. Maybe? If the date is real. If it's "Q1, maybe Q2", no. If it's "end of March, here's the beta", maybe.
+[00:13:02] Speaker 2: I wouldn't promise end of March to a customer. I'd say April.
+[00:13:09] Speaker 3: April is... April is fine, probably, if it's a real April.
+[00:13:15] Speaker 2: It'll be a real April. A late April, maybe.
+[00:13:20] Speaker 3: A real, late April. I'll take it.
+[00:13:25] Speaker 1: What's their budget cycle? Do they sign before or after their fiscal year?
+[00:13:32] Speaker 3: Their fiscal year starts in April, actually. So, uh, okay, that kind of works.
+[00:13:40] Speaker 4: Can I bring up Android before we lock anything? Because I feel like it always gets bumped.
+[00:13:48] You: Yes, go.
+[00:13:51] Speaker 4: So the Android app is at three point six stars. iOS is at four point seven. And the reviews are, they're mostly about two things. The receipt camera crashes on some Samsung phones, and the whole thing just looks like it's from 2019.
+[00:14:11] Speaker 1: Right.
+[00:14:13] Speaker 2: It is from 2019.
+[00:14:16] Speaker 3: Wait, really?
+[00:14:18] Speaker 2: The navigation, yes. We patched everything else around it.
+[00:14:24] Speaker 4: Right. So the redesign I proposed is the full thing. New navigation, new capture flow, offline mode for receipts. It's about eight weeks with two people.
+[00:14:37] Speaker 2: Eight weeks of two mobile people we don't, um, we have one and a half mobile people.
+[00:14:46] Speaker 4: I know. I know. That's the problem every quarter.
+[00:14:51] Speaker 3: How much revenue is Android, actually? Like, what share of users?
+[00:14:57] Speaker 1: Thirty-one percent of active mobile users. But mobile is like, mostly receipt capture. The money is in the web app, where the approvals and the reimbursements happen.
+[00:15:11] Speaker 3: Yeah.
+[00:15:12] Speaker 4: But the first experience a new employee has with us is the phone. If the phone is bad, the employee hates us, and then the admin hears about it.
+[00:15:27] Speaker 5: Okay.
+[00:15:28] You: That's fair. That's a fair point.
+[00:15:33] Speaker 5: The camera crash specifically is about thirty tickets a month.
+[00:15:38] Speaker 2: The crash is small. I'm pretty sure it's the camera library we use, on Android 14 on certain Samsung models. That's, that's like a week. That's not a redesign.
+[00:15:53] You: Uh-huh.
+[00:15:54] Speaker 4: Okay, so we could split it? Crash fix now, redesign later?
+[00:16:01] You: Let me try to say where I think we are, and then you tell me if I'm wrong.
+[00:16:10] Speaker 3: Uh oh.
+[00:16:12] You: So, multi-currency first, because NetSuite can't really ship without it, and because it's twenty-three percent of expense lines and our number two ticket category. NetSuite second, starting as soon as the currency model is in. Android redesign probably not Q1. SSO, I'm, I don't know yet.
+[00:16:34] Speaker 2: Mhm.
+[00:16:36] Speaker 3: Can NetSuite start in parallel? Like, someone starts on the auth and the connector shell while the currency stuff is being built?
+[00:16:47] Speaker 2: Yeah, actually, that's reasonable. The OAuth and the mapping UI don't depend on currency. One person could start in week three.
+[00:16:58] Speaker 3: Okay. Then I'm, yeah, I'm fine with that. I'll stop fighting.
+[00:17:04] Speaker 1: Write that down, the day sales stopped fighting.
+[00:17:09] Speaker 3: For one item. Temporarily.
+[00:17:12] You: Okay. So, decided. Multi-currency reimbursements are the top priority for Q1, number one. NetSuite is second, and it starts as soon as the currency model lands, with one person on the connector shell from week three.
+[00:17:32] Speaker 4: Yep.
+[00:17:34] Speaker 2: Agreed.
+[00:17:36] Speaker 4: Yeah.
+[00:17:38] Speaker 1: Agreed.
+[00:17:40] Speaker 2: I'll write the multi-currency tech spec. Rate source, when we lock the FX rate, rounding rules, the whole thing. I'll have it by January ninth. I'd do it sooner but, um, holidays.
+[00:17:55] Speaker 5: Right.
+[00:17:57] You: January ninth is fine. Can you include what we do about historical expenses? Like, do we convert old ones?
+[00:18:07] Speaker 2: We don't, I'd say we don't touch old ones. But yes, I'll put it in the spec so we decide it explicitly.
+[00:18:17] Speaker 1: And put in where the rates come from, because if we use a paid feed that's a cost line I need.
+[00:18:28] Speaker 2: Will do. There's a free one from the central bank data, but it's daily only. I'll compare.
+[00:18:36] Speaker 4: Okay so, Android.
+[00:18:39] You: Yeah. Android.
+[00:18:41] Speaker 4: I'm, look, I get the capacity thing. I'm not going to pretend I have two mobile engineers hiding somewhere. But if we push it, I want it to be a real push, not a "someday".
+[00:18:58] Speaker 1: Mhm.
+[00:19:00] You: What would a real push look like to you?
+[00:19:05] Speaker 4: It's on the Q2 plan with names on it. And in Q1 we fix the camera crash, because that's the thing driving the one-star reviews.
+[00:19:17] Speaker 2: I can do that. The crash fix is in Q1 for sure.
+[00:19:24] Speaker 1: Does the redesign need anything from me? Like budget for a contractor?
+[00:19:30] Speaker 4: No, I'd rather do it in-house. Contractors on mobile, we tried that, it was, uh, it was not great.
+[00:19:40] Speaker 3: The calendar app thing.
+[00:19:43] Speaker 4: The calendar app thing. We don't talk about it.
+[00:19:48] You: Okay. So the Android redesign moves out of Q1, to Q2, with names on it. Q1 gets the receipt camera crash fix only.
+[00:20:01] Speaker 4: Okay. Yes. I can live with that.
+[00:20:06] Speaker 2: Agreed.
+[00:20:09] Speaker 5: Can I flag to customers that the crash fix is coming? People ask every day.
+[00:20:18] Speaker 2: Say "January". Don't say a date.
+[00:20:22] Speaker 5: "January." Got it. Vague but honest.
+[00:20:27] You: And for multi-currency, Speaker 4, design side, what do you need?
+[00:20:34] Speaker 4: The reimbursement screen is the hard part. Like, how do you show "you spent four hundred pesos, the company reimburses you nineteen dollars and something", without people thinking we stole their money.
+[00:20:52] Speaker 2: Right.
+[00:20:54] Speaker 1: Show the rate. Always show the rate.
+[00:20:59] Speaker 4: Yes, but where. On mobile there's no room.
+[00:21:05] Speaker 4: Okay, I'll do the mockups for the multi-currency reimbursement flow. Web first, then the mobile receipt view. Before the holidays, so Speaker 2 has them for the spec.
+[00:21:21] Speaker 3: Yeah.
+[00:21:23] Speaker 2: That would help a lot, actually. Even rough ones.
+[00:21:30] Speaker 4: They'll be rough. They'll be, like, honest wireframes.
+[00:21:36] Speaker 5: Can I see them too? Because support will have to explain it, and if I can't explain it from the screen, people will email us.
+[00:21:50] Speaker 4: Yes. I'll put you on the review.
+[00:21:56] Speaker 5: Thank you. Last time I found out about the new approvals screen from a customer.
+[00:22:05] Speaker 4: That was, okay, that was one time.
+[00:22:11] Speaker 2: It was two times.
+[00:22:14] Speaker 4: It was two times. Fine. You're on the review.
+[00:22:21] Speaker 3: Can I go back to NetSuite for one second? I want to make sure I can actually tell Tollan something.
+[00:22:33] You: Sure.
+[00:22:35] Speaker 3: If I say "NetSuite beta in April", is that, can I say that?
+[00:22:44] Speaker 2: You can say "planned for April, beta first". Don't say GA.
+[00:22:51] Speaker 3: Okay. And I want to send the product folks a list so we know who to beta with, because I think there are more than three.
+[00:23:06] Speaker 1: There are probably more that churned because of it, too.
+[00:23:13] Speaker 3: Oh, definitely. Pinecrest left in, uh, August, and I'm almost sure that was NetSuite.
+[00:23:22] You: Can you pull that? Like the whole list, not just the three.
+[00:23:30] Speaker 3: Yeah, I'll pull the list of deals blocked on NetSuite, with ARR and stage, and the ones we lost over it. By next Thursday.
+[00:23:42] You: Perfect.
+[00:23:44] Speaker 1: Include the ones that are just "interested", but mark them separately. Otherwise the number gets inflated.
+[00:23:53] Speaker 3: Yes, boss.
+[00:23:55] Speaker 3: Oh, and, um, while we're on enterprise stuff. SSO. I keep getting asked about SSO on Pro.
+[00:24:04] Speaker 2: Here we go.
+[00:24:07] Speaker 3: Three prospects this month asked if they can get SSO without going to Business. And SCIM, one of them asked about SCIM.
+[00:24:18] Speaker 1: SSO is our main reason to upgrade to Business. If we put it on Pro, what's left in Business?
+[00:24:28] Speaker 3: The approval workflows, the audit log, the, uh, the dedicated support.
+[00:24:34] Speaker 1: Nobody upgrades for the audit log.
+[00:24:38] Speaker 2: And SCIM is not small. SSO is mostly config, SCIM is real provisioning work. That's weeks.
+[00:24:47] Speaker 4: Isn't SSO kind of table stakes now, though? Even small companies use Google login for everything.
+[00:24:56] Speaker 1: Google login we already have, on every plan. This is SAML.
+[00:25:02] Speaker 4: Oh, okay. Right. Different thing.
+[00:25:06] You: Okay. I don't think we're going to settle this right now, and it's tied to pricing anyway. Let's park SSO and come back to it in the pricing section.
+[00:25:20] Speaker 5: Okay.
+[00:25:22] Speaker 3: Fine. But I'm writing it down so we actually come back to it.
+[00:25:29] You: Please do. Okay. Anything else on roadmap that's going to bite us if we don't say it now?
+[00:25:39] Speaker 5: Just, the, um, the export to CSV thing that customers keep asking for. Is that small stuff?
+[00:25:48] Speaker 2: That's small stuff. That's a few days. I'll put it in the bug and small-asks bucket.
+[00:25:56] You: Okay. Let's move on. Hiring.
+[00:26:00] You: Okay. Hiring. So we have three asks in the doc. Speaker 2 wants a senior backend engineer, Speaker 4 wants a product designer, and Speaker 5 wants a support lead.
+[00:26:17] Speaker 2: Uh-huh.
+[00:26:19] Speaker 1: And the budget supports two. Maybe. Two if they start in February.
+[00:26:27] Speaker 5: Of course.
+[00:26:30] Speaker 1: I'm sorry. I'm not making it up. Q1 revenue is tracking fine, but not "three new senior salaries" fine.
+[00:26:41] You: What's the actual number? Like, what's the gap if we did all three?
+[00:26:49] Speaker 1: All three, fully loaded, starting February, is about a hundred and ten thousand for the quarter. Two of them is about seventy-five. I have room for roughly seventy.
+[00:27:06] Speaker 3: Mhm.
+[00:27:08] Speaker 2: So even two is over.
+[00:27:12] Speaker 1: Two is a little over. I can find five. I can't find forty.
+[00:27:20] Speaker 4: Can I make the designer case quickly?
+[00:27:26] You: Go.
+[00:27:28] Speaker 4: I'm the only designer. Right now I'm doing web, mobile, the marketing site, and the pricing page, which we're about to change. If multi-currency is the top priority, it needs real design work. I can't do that and the Android stuff and the website all at once.
+[00:27:53] Speaker 3: Yep.
+[00:27:56] Speaker 2: That's true, I've seen your calendar.
+[00:28:00] Speaker 4: My calendar is a crime scene.
+[00:28:05] Speaker 5: I've seen it. It's color-coded and it's still a crime scene.
+[00:28:12] Speaker 2: The backend case is basically the same. We have one person who really understands the ledger code, and that's the code multi-currency touches. If they get sick, we stop.
+[00:28:29] Speaker 5: Right.
+[00:28:31] Speaker 3: Bus factor of one.
+[00:28:35] Speaker 2: Bus factor of one. And I don't want to say it out loud, but they also have a lot of vacation saved.
+[00:28:48] Speaker 5: Okay, and support. Can I make my case?
+[00:28:54] You: Of course.
+[00:28:56] Speaker 5: We're four people. Tickets went from about nine hundred a month in the summer to almost thirteen hundred in November. Part of that is the outage, sure. But part of it is just growth. And right now I'm the lead and I'm also answering tickets, so nobody's actually looking at why the tickets happen.
+[00:29:26] You: Mhm.
+[00:29:28] Speaker 1: How much of November was the outage?
+[00:29:33] Speaker 5: About two hundred. So call it eleven hundred without it.
+[00:29:40] Speaker 2: And currency is a hundred and forty of those, which we're about to fix.
+[00:29:49] Speaker 5: Hopefully fix. Fixes create tickets too.
+[00:29:53] Speaker 4: That's very true. Every new screen is a new ticket.
+[00:30:00] You: Okay. Let me, um, let me think out loud for a second.
+[00:30:08] You: The roadmap we just agreed is multi-currency and NetSuite. Both need backend, both need design. Support helps us scale, but it doesn't unblock the roadmap.
+[00:30:23] Speaker 5: I mean, it unblocks me.
+[00:30:27] You: It does. I'm not saying it doesn't matter.
+[00:30:33] Speaker 1: What if support is a Q2 hire? Like, explicitly. Not "later". April.
+[00:30:40] Speaker 5: If it's April with a real req, I can do that. If it's "let's see in April", I'm going to be very annoyed in April.
+[00:30:55] Speaker 1: April with a real req, if Q1 revenue lands where it's tracking.
+[00:31:03] Speaker 5: Okay. That's, that's a condition, but okay.
+[00:31:08] Speaker 3: And maybe if the currency tickets actually drop, support has more breathing room anyway.
+[00:31:17] Speaker 5: Maybe. We'll see.
+[00:31:20] You: Okay, so decided. In Q1 we open two roles, a senior backend engineer and a product designer. The support lead is frozen until April, and in April it's a real req, assuming revenue holds.
+[00:31:36] Speaker 3: Right.
+[00:31:38] Speaker 2: Agreed.
+[00:31:40] Speaker 4: Yes, thank you.
+[00:31:43] Speaker 5: Agreed. Reluctantly. Write "reluctantly".
+[00:31:46] You: I'll write "reluctantly".
+[00:31:49] Speaker 2: Can I, um, can I propose something on the backend hire? Because senior backend people take forever to find.
+[00:31:59] You: Sure.
+[00:32:01] Speaker 2: There's an agency, Harbor Talent. A friend used them for a platform hire and they had three good candidates in two weeks. We could use them for this one.
+[00:32:15] Speaker 4: Yeah.
+[00:32:17] Speaker 1: What's the fee?
+[00:32:20] Speaker 2: Twenty-two percent of first-year salary.
+[00:32:23] Speaker 1: So that's, what, thirty-five thousand? For one hire?
+[00:32:28] Speaker 2: Roughly, yeah.
+[00:32:30] Speaker 1: That's half of the room I just said I have.
+[00:32:36] Speaker 3: Recruiters are expensive. We used one at my last company and, honestly, half the candidates were just, uh, people already on the job boards.
+[00:32:48] Speaker 4: Which we can find ourselves.
+[00:32:52] Speaker 2: I mean, we can, but we haven't. The last backend role took five months.
+[00:33:00] You: The last backend role we also didn't really try on. Nobody posted it anywhere except the careers page.
+[00:33:09] Speaker 2: That's, okay, that's fair.
+[00:33:12] You: I'd rather we do the referral bonus properly. Like, three thousand for a hire, and everyone actually posts it.
+[00:33:22] Speaker 1: Three thousand I can do. Thirty-five I can't.
+[00:33:27] Speaker 2: Fine. No agency. But if we're at zero candidates in February, I'm bringing it back.
+[00:33:35] You: That's fair. If it's February and nothing, bring it back. But for now, no Harbor Talent.
+[00:33:44] Speaker 3: I'll post it in the sales Slack communities, there are a lot of engineers hanging around in those, weirdly.
+[00:33:53] Speaker 2: Thank you.
+[00:33:56] You: Okay. And the reqs themselves. I need to get those approved.
+[00:34:02] You: I'll get both reqs, the backend one and the designer one, approved with Marta in people ops. This week. I'll copy Speaker 1 so the budget piece is clear.
+[00:34:18] Speaker 5: Okay.
+[00:34:20] Speaker 1: Thanks. Tell her the start months, she always asks.
+[00:34:26] You: February for both. If we're lucky.
+[00:34:30] Speaker 1: Okay, and now the uncomfortable part.
+[00:34:35] Speaker 4: Oh no.
+[00:34:37] Speaker 5: Can you also tell her the support one is April? So it's on her radar, not a surprise.
+[00:34:48] You: Yes. I'll mention it as a planned April req.
+[00:34:54] Speaker 5: Thank you.
+[00:34:56] Speaker 1: Two hires is about seventy-five, and I said I have about seventy. So I need five thousand from somewhere, and honestly more like fifteen, because hires never start on the first of the month, and there's equipment.
+[00:35:16] You: Uh-huh.
+[00:35:18] Speaker 3: Where are you going to take it from?
+[00:35:23] Speaker 1: The biggest discretionary thing in Q1 is the offsite. It's budgeted at forty-five.
+[00:35:31] Speaker 5: Oh, come on.
+[00:35:34] Speaker 1: I know. I know.
+[00:35:38] Speaker 4: The offsite is the only time we see each other in person.
+[00:35:45] Speaker 1: I know. I'm just saying where the money is.
+[00:35:51] Speaker 2: I mean, between a designer and three days in a hotel, I'd take the designer. Sorry.
+[00:36:00] Speaker 4: I'd take the designer too, obviously. It's my designer.
+[00:36:06] Speaker 3: Could we do a smaller offsite? Like, just a day somewhere local?
+[00:36:14] Speaker 1: A day somewhere local is still a few thousand, with travel for the remote people.
+[00:36:23] You: Okay. Look. If it's the offsite or the designer, it's the designer. I don't love it.
+[00:36:32] Speaker 5: Nobody loves it.
+[00:36:35] You: So, okay. No offsite this year. We cancel it and put the money into the designer hire.
+[00:36:45] Speaker 1: Okay. Thank you. I'll move it in the sheet.
+[00:36:51] Speaker 5: Can we at least do a dinner? Like, a team dinner, cities where people are?
+[00:37:00] You: Let's talk about it in the offsite section. Which is now kind of the not-offsite section.
+[00:37:09] Speaker 3: The un-offsite.
+[00:37:12] Speaker 4: The onsite.
+[00:37:14] You: Okay. Interview process. Speaker 2, you wanted to change something.
+[00:37:21] Speaker 2: Do we still want the interview loop to be four rounds? Because that's part of why the last hire took so long.
+[00:37:33] Speaker 3: Four rounds is a lot.
+[00:37:37] Speaker 2: It's a lot. Recruiter screen, hiring manager, live coding, then the team chat. Candidates dropped out between rounds two and three, like, every time.
+[00:37:50] Speaker 4: Probably because round three is the scary one.
+[00:37:56] Speaker 2: Exactly. Which is my actual proposal.
+[00:38:00] Speaker 2: Yeah. So right now the backend interview has a live coding round. Ninety minutes, someone watching you type. I'd like to replace it with a take-home.
+[00:38:14] Speaker 3: Candidates hate take-homes, though. I've heard that from so many people.
+[00:38:21] Speaker 2: They hate long take-homes. And they hate live coding too, honestly. The good ones especially hate being watched.
+[00:38:32] Speaker 1: What's the difference for us, though? Like, why is a take-home better for us, not just for them?
+[00:38:42] Speaker 2: We see how they actually work. Tests, structure, how they name things. In live coding you mostly see how they handle stress.
+[00:38:54] Speaker 4: Which is also useful, a little.
+[00:38:59] Speaker 2: A little. The on-call shows us that soon enough.
+[00:39:05] Speaker 3: Dark.
+[00:39:07] Speaker 4: How long?
+[00:39:09] Speaker 2: I was thinking four hours. Build a small service, some tests, a short write-up.
+[00:39:18] Speaker 1: Four hours is a lot of unpaid time.
+[00:39:23] Speaker 3: Four hours is a weekend. If someone has kids, that's their Saturday gone.
+[00:39:31] Speaker 2: Okay, three, then? It can be three. I can cut the write-up part and just talk about it in the follow-up call.
+[00:39:43] Speaker 4: Three is reasonable. Two would be nicer.
+[00:39:48] Speaker 2: Two is too little to see anything real. Three, hard cap, and we tell them it's capped.
+[00:39:58] Speaker 5: And we actually look at it, right? Because I've done take-homes where nobody even replied.
+[00:40:07] Speaker 2: Yes. Everyone who submits gets a reply within a week. I'll make sure.
+[00:40:15] You: Okay. So decided. For engineering interviews, the live coding round is replaced with a take-home exercise, capped at three hours. Hard cap, said up front.
+[00:40:29] Speaker 2: Agreed.
+[00:40:32] Speaker 3: Agreed, if it's actually three hours and not "three hours for a genius".
+[00:40:40] Speaker 2: Fair. I'll write the take-home exercise and the grading guide, and I'll have two people do it blind to check it's really three hours. By December eighteenth.
+[00:40:58] Speaker 3: Mhm.
+[00:41:01] Speaker 1: Do we pay candidates for it?
+[00:41:07] Speaker 2: Some companies do.
+[00:41:10] Speaker 1: I'm not saying we should. I'm asking.
+[00:41:17] You: Let's not, for now. Three hours capped is the fix.
+[00:41:25] Speaker 4: And the designer process? I'd rather not do a take-home for design. Design take-homes are, uh, a bit exploitative.
+[00:41:38] You: What would you do instead?
+[00:41:43] Speaker 4: A portfolio review. They walk us through two projects, and we ask about decisions, not pixels. I'd want a rubric so it's not just vibes.
+[00:42:00] Speaker 3: Vibes are how I hire.
+[00:42:05] Speaker 4: We know.
+[00:42:08] You: Okay, and the job description, too. The current one is from when we were twelve people.
+[00:42:20] Speaker 4: Yeah, I'll write the product designer job description and the portfolio review rubric. I'm not giving a date, because the currency mockups come first. I'll get to it.
+[00:42:34] Speaker 3: Yep.
+[00:42:36] You: That's fine. Just, uh, before Marta needs it.
+[00:42:41] Speaker 4: Before Marta needs it. Sure.
+[00:42:45] Speaker 5: Can I see the rubric? Not to approve it, I'm just curious how you grade "decisions".
+[00:42:54] Speaker 4: Of course. It's going to be, like, four questions.
+[00:42:59] Speaker 3: Should sales be in the loop for the designer? Like, one of us?
+[00:43:07] Speaker 4: Not a full round. But if someone wants to sit in on one portfolio review, sure. Designers should be able to explain things to non-designers.
+[00:43:20] Speaker 3: I'll do it. I'll be the non-designer.
+[00:43:25] Speaker 4: You're very qualified.
+[00:43:27] Speaker 2: And for backend, can I have one of the current engineers in the final chat? Not me. Someone who'd actually work with them every day.
+[00:43:40] You: Yes. That's a good idea for both roles, actually.
+[00:43:46] You: Okay. Anything else on hiring?
+[00:43:50] Speaker 2: No. I'm good.
+[00:43:52] Speaker 1: No.
+[00:43:54] You: Okay. Incident review. Speaker 2, you want to drive?
+[00:44:00] Speaker 2: Sure. Let me share my screen. Can you see the timeline doc?
+[00:44:07] You: Yes.
+[00:44:09] Speaker 3: It's tiny on my side.
+[00:44:13] Speaker 2: Hang on. Better?
+[00:44:16] Speaker 3: Better. I can read it now without squinting.
+[00:44:21] Speaker 2: Okay. So, November eighteenth, a Wednesday. Receipt scanning was down for three hours and forty minutes. Started at nine twelve UTC, fully recovered at twelve fifty-two.
+[00:44:34] Speaker 2: The trigger was Inkbridge. Their EU region started returning errors, five-oh-threes, at nine twelve.
+[00:44:42] Speaker 4: So it was their fault.
+[00:44:46] Speaker 2: The trigger was theirs. The outage was mostly ours. That's the, uh, that's the uncomfortable part.
+[00:44:55] Speaker 1: Go on.
+[00:44:58] Speaker 2: When a scan fails, our OCR worker retries it. Immediately. No backoff, no jitter. So when Inkbridge started failing, every worker started hammering them as fast as it could.
+[00:45:13] Speaker 5: Right.
+[00:45:15] Speaker 3: Oh no.
+[00:45:17] Speaker 2: Within about twenty minutes we had a hundred and eighty thousand receipts in the queue, and we were sending something like forty times our normal request rate.
+[00:45:31] You: Mhm.
+[00:45:33] Speaker 3: Oh no.
+[00:45:35] Speaker 2: Yeah.
+[00:45:37] Speaker 5: Forty times.
+[00:45:40] Speaker 1: That sounds like it would show up on our bill, too.
+[00:45:46] Speaker 2: It did. Inkbridge charges for failed requests. That's a separate fun conversation.
+[00:45:53] Speaker 1: Wonderful.
+[00:45:55] Speaker 2: Forty times. And at nine forty, Inkbridge rate-limited our API key. Not the EU region. The whole key. So even the US region, which was fine, stopped working for us.
+[00:46:11] Speaker 3: Right.
+[00:46:13] You: So a regional problem became a global one because of the retries.
+[00:46:20] Speaker 2: Exactly. That's the summary. A regional blip on their side, and our retry storm turned it into a full outage on ours.
+[00:46:31] Speaker 1: How did we find out? Like, who noticed?
+[00:46:37] Speaker 2: The alert fired at nine eighteen. The on-call engineer acked it at nine twenty-one, which is fine. But they thought it was an Inkbridge problem and waited for Inkbridge to fix it.
+[00:46:53] Speaker 3: Yeah.
+[00:46:55] Speaker 4: Which, to be fair, is what it looked like.
+[00:47:01] Speaker 2: It's what it looked like. Nobody connected the queue growth to our own retries until about ten thirty. That's when we paused the workers and the rate limit started clearing.
+[00:47:16] Speaker 5: Okay.
+[00:47:18] Speaker 3: And the status page?
+[00:47:21] Speaker 2: The status page was updated at ten oh two.
+[00:47:27] Speaker 5: Fifty minutes after it started.
+[00:47:31] Speaker 2: Fifty minutes. And only because Speaker 5 asked in the incident channel whether anyone was going to update it.
+[00:47:41] Speaker 5: I had forty tickets by then. Forty. People were asking if their receipts were lost.
+[00:47:50] Speaker 1: Were they lost?
+[00:47:52] Speaker 2: No. Nothing was lost. Everything in the queue got processed eventually. But, um, that brings me to the second problem.
+[00:48:03] Speaker 4: There's a second problem.
+[00:48:07] Speaker 2: There's a second problem. Some scans did succeed on Inkbridge's side but the response timed out on ours. So we retried them, and they succeeded again. And we wrote the result twice.
+[00:48:23] You: Uh-huh.
+[00:48:25] Speaker 3: Duplicates.
+[00:48:27] Speaker 4: Oh no.
+[00:48:29] Speaker 2: About twenty-three hundred duplicate expenses. Across a few dozen companies.
+[00:48:35] Speaker 1: Twenty-three hundred.
+[00:48:38] Speaker 2: Yeah. I know.
+[00:48:41] Speaker 2: We cleaned them up by the twentieth with a script. But some of them had already gone through approval.
+[00:48:51] Speaker 3: Halden.
+[00:48:53] Speaker 2: Halden Logistics, yes. Their admin approved a batch on the eighteenth in the afternoon, and they ran reimbursements on the nineteenth. So some of their employees got paid twice for the same receipt.
+[00:49:10] Speaker 1: Mhm.
+[00:49:12] Speaker 5: How much?
+[00:49:14] Speaker 2: Six thousand eight hundred dollars, total, across, I think, forty-ish employees.
+[00:49:21] Speaker 3: Their finance lead called me. It was, uh, it was not a fun call.
+[00:49:29] You: What did they actually want? Like, money back, or an apology, or what?
+[00:49:36] Speaker 3: Mostly they want it to not happen again. And they want help clawing back the overpayments, because it's awkward for them to ask forty employees for money.
+[00:49:50] Speaker 4: Yep.
+[00:49:52] Speaker 1: We can't pay that back for them, to be clear. That's their employees' money now. But we can give them a credit, and we can give them a clean report of exactly which lines were duplicated.
+[00:50:10] Speaker 5: Right.
+[00:50:12] Speaker 2: We already sent them the report. That part's done.
+[00:50:18] Speaker 3: They liked the report. They didn't like the situation.
+[00:50:24] You: Okay. Let's do root causes, and then what we do for customers, and then process.
+[00:50:32] Speaker 2: Root causes. I've got four. One, no backoff or jitter on the OCR retries. Two, no idempotency on writing scan results, so a retry can create a second expense. Three, we have one OCR vendor and one API key, so their rate limit is our outage.
+[00:50:55] You: Mhm.
+[00:50:57] Speaker 4: And four?
+[00:50:59] Speaker 2: Four is people. The on-call engineer was on their third week out of the last six. We have three people in the rotation. They were tired, and they were alone.
+[00:51:15] Speaker 3: Right.
+[00:51:17] Speaker 1: That's, yeah, that's on us. Not on them.
+[00:51:22] Speaker 2: Completely on us. I want to say that really clearly. They did fine with what they had.
+[00:51:31] You: Agreed. Okay, so fixes for one and two?
+[00:51:36] Speaker 2: One is done. Exponential backoff with jitter, and a circuit breaker that stops sending if the error rate goes above twenty percent. That shipped on the twenty-fourth.
+[00:51:50] Speaker 4: Yeah.
+[00:51:52] Speaker 3: Already?
+[00:51:54] Speaker 2: It was a small change. It should have existed in the first place.
+[00:52:02] Speaker 2: Two is in progress. Idempotency keys on scan results, so the same scan can only ever create one expense. That's in review, it'll ship next week.
+[00:52:15] Speaker 1: And three is the vendor thing, which is its own agenda item.
+[00:52:22] Speaker 2: Right. That's the Inkbridge versus Scanwell conversation later. I'll just say, the incident is one reason, not the only reason.
+[00:52:33] You: Okay. Customers. What do we do for the affected accounts?
+[00:52:39] Speaker 5: How many accounts were affected, in total?
+[00:52:44] Speaker 2: Four hundred and twelve accounts had at least one scan stuck for more than an hour.
+[00:52:53] Speaker 3: I think we should do a credit. A real one. Twenty-five percent.
+[00:53:00] Speaker 1: Of what, though? Twenty-five percent of their monthly bill, for three hours and forty minutes of one feature?
+[00:53:10] Speaker 3: For a feature that's the main thing people use on the phone.
+[00:53:17] Speaker 1: I'd say ten percent. That's what we did for the sync outage last year.
+[00:53:25] Speaker 3: The sync outage didn't make anyone pay their employees twice.
+[00:53:31] Speaker 1: Only one customer had that.
+[00:53:35] Speaker 3: One customer, and it's the one with the biggest contract in the region.
+[00:53:42] Speaker 4: What does our SLA actually say? Do we even have an SLA for scanning?
+[00:53:50] Speaker 1: Business plan has ninety-nine point nine percent uptime. Three hours forty in a month is, um, about ninety-nine point five. So technically the Business customers are owed a credit. Pro customers aren't owed anything.
+[00:54:08] Speaker 4: Okay.
+[00:54:10] Speaker 5: But Pro customers are the ones who emailed me the most.
+[00:54:16] Speaker 1: Sure. I'm not saying don't. I'm saying ten percent is generous for Pro.
+[00:54:24] You: What would twenty cost us? Roughly.
+[00:54:28] Speaker 1: Four hundred and twelve accounts, average bill is about three hundred and eighty a month. Twenty percent is about thirty-one thousand. Ten percent is about fifteen and a half.
+[00:54:43] You: Uh-huh.
+[00:54:45] Speaker 3: That's not nothing.
+[00:54:48] Speaker 1: It's not nothing. It's almost half a designer for a quarter.
+[00:54:54] Speaker 2: I'd rather we be clearly generous than argue about five percent with angry customers.
+[00:55:02] Speaker 4: Same. People remember how you handled it more than the outage.
+[00:55:09] Speaker 1: Okay, okay. I'm outvoted. I can live with twenty, if it's one line on the December invoice and not, like, a negotiation per customer.
+[00:55:22] Speaker 3: One line on the December invoice. Same for everyone. Halden gets a call on top.
+[00:55:30] You: Okay, decided. All four hundred and twelve affected accounts get a twenty percent credit on their December invoice. Same for everyone, Business and Pro.
+[00:55:46] Speaker 3: Thank you.
+[00:55:49] Speaker 2: Agreed.
+[00:55:52] Speaker 1: I'll apply the credits in billing. The December invoice run is on the twenty-first, so I'll have them in by December twentieth.
+[00:56:03] Speaker 2: I'll send you the account list from the incident query, so it's the same four hundred and twelve.
+[00:56:12] Speaker 1: Please. I don't want to make my own list and get four hundred and nine.
+[00:56:20] Speaker 3: And I'll email the affected accounts about the credit, so it's not a surprise on the invoice. By Monday. And I'll call Halden directly, I don't want them to find out from an email.
+[00:56:35] Speaker 2: Mhm.
+[00:56:36] You: Good. Speaker 5, can support have the same text? So when people write in, the answer matches the email.
+[00:56:45] Speaker 5: Yes, please send it to me before it goes out. Even an hour before.
+[00:56:52] Speaker 3: I'll send it Friday so you have the weekend. Well, not the weekend. You know what I mean.
+[00:57:00] Speaker 5: I know what you mean.
+[00:57:03] Speaker 1: And the duplicate thing, the Halden reimbursements. Do we do anything more there?
+[00:57:09] Speaker 3: I'll ask on the call. If they want help writing the note to their employees, I think we should offer it.
+[00:57:19] Speaker 4: I can make the report look less like a database dump, if that helps.
+[00:57:26] Speaker 3: It would, actually. The one we sent is very, uh, very raw.
+[00:57:32] You: Okay. Postmortem. Are we publishing one?
+[00:57:35] Speaker 2: I think we have to. We told people on the status page "postmortem to follow". It's been three weeks.
+[00:57:44] Speaker 5: People have asked. At least ten tickets asking where it is.
+[00:57:49] Speaker 1: Does it need legal review?
+[00:57:53] Speaker 2: It's factual. It doesn't blame Inkbridge, it doesn't promise anything we can't do. I'd rather not wait two weeks for legal.
+[00:58:02] Speaker 1: Can legal at least skim it? Just a skim.
+[00:58:07] Speaker 2: A skim, sure. Same day.
+[00:58:10] Speaker 2: I'll publish the customer-facing postmortem on the status page, status dot fernway dot io, by Friday. Timeline, root causes, what we fixed, what's still in progress.
+[00:58:26] You: Friday this week?
+[00:58:30] Speaker 2: Friday this week. It's mostly written. It's the internal version minus the swearing.
+[00:58:39] Speaker 4: Leave one in. For authenticity.
+[00:58:43] Speaker 2: No.
+[00:58:46] You: Okay, process. The on-call thing.
+[00:58:50] Speaker 2: Right. So three people in the rotation is not enough. It means everyone's on call every third week. That's how you get tired people making slow calls.
+[00:59:07] Speaker 4: Yep.
+[00:59:10] Speaker 1: How many do you want?
+[00:59:14] Speaker 2: Honestly, six. Then it's every six weeks and it's fine.
+[00:59:22] Speaker 3: Do we have six people who can be on call?
+[00:59:29] Speaker 2: That's the problem. Right now, five who know the system well enough. The sixth would be the new backend hire, and they're not here yet.
+[00:59:45] Speaker 4: So five now, six later?
+[00:59:49] Speaker 2: Five now. Six when the new person is ramped. Probably Q2.
+[00:59:57] Speaker 1: Does five cost us anything? On-call pay?
+[01:00:03] Speaker 2: Same pay per week, it's just spread over more people. So it's the same total.
+[01:00:13] Speaker 1: Then I have no opinion. Do five.
+[01:00:19] Speaker 5: When would it start? Because December is, uh, December.
+[01:00:26] Speaker 2: Not December. Nobody wants a new rotation over the holidays. I'd start it on January sixth. Rotations hand off on Wednesdays anyway.
+[01:00:40] You: Okay. Decided. The on-call rotation goes from three to five engineers, starting January sixth.
+[01:00:50] Speaker 2: Agreed. I'll set up the schedule, that's ten minutes.
+[01:00:57] You: And the status page thing. Fifty minutes is too long.
+[01:01:05] Speaker 5: Can we just have a rule? Like, any Sev1, the status page gets updated within thirty minutes, and support is allowed to do it, not only engineering.
+[01:01:23] Speaker 4: Right.
+[01:01:26] Speaker 2: Yes, please. I don't want my on-call person writing customer comms while debugging.
+[01:01:35] Speaker 3: Is support okay writing that? Like, what do you say when you don't know what's wrong yet?
+[01:01:47] Speaker 5: That's exactly what I want a template for. "We're seeing problems with X, we're investigating, next update in thirty minutes." It doesn't need the cause.
+[01:02:04] Speaker 4: I can make it not look scary, if you want.
+[01:02:12] Speaker 5: Thank you.
+[01:02:15] Speaker 5: Okay, I'll write the incident communication template for support, with the thirty-minute status page rule in it. I won't put a date on it, December is chaos for us, but I'll do it.
+[01:02:30] Speaker 1: Mhm.
+[01:02:32] You: That's fine. Just, uh, before the next incident, ideally.
+[01:02:37] Speaker 5: Before the next incident. No pressure.
+[01:02:41] Speaker 2: The next incident doesn't know about our plans.
+[01:02:46] Speaker 1: Ha.
+[01:02:48] You: Anything else on the incident? Speaker 2, anything you didn't get to?
+[01:02:54] Speaker 2: One thing. I want to say thanks to the people who stayed late cleaning up the duplicates. That script was not fun to write.
+[01:03:05] Speaker 3: Seconded. Halden would have been much worse without the report.
+[01:03:11] You: Agreed. Thank you. Okay, let's take, um, five minutes? Bio break? Then pricing.
+[01:03:18] Speaker 4: Yes please.
+[01:03:20] Speaker 1: Make it three. We still have pricing and the vendor thing.
+[01:05:30] You: Okay, are we back? Is everyone back?
+[01:05:35] Speaker 2: Here.
+[01:05:37] Speaker 4: Here. I made tea.
+[01:05:41] Speaker 3: Back.
+[01:05:43] Speaker 5: Yep.
+[01:05:45] You: Speaker 1?
+[01:05:48] Speaker 1: Here, sorry, I was on mute. I was saying "here" to nobody.
+[01:05:55] You: Classic. Okay. Pricing. Finally.
+[01:05:59] Speaker 1: Finally. Can I just, can I go through it?
+[01:06:05] You: Please.
+[01:06:07] Speaker 1: So, current plans. Starter is free up to three users. Pro is nine dollars per user per month. Business is "contact sales", which in practice means Speaker 3 quotes somewhere between eighteen and twenty-two.
+[01:06:26] Speaker 2: Right.
+[01:06:28] Speaker 3: Usually nineteen. Twenty-two if they're mean to me on the call.
+[01:06:35] Speaker 4: Is that real?
+[01:06:38] Speaker 3: No. Mostly no.
+[01:06:41] Speaker 1: Pro has been nine dollars since launch. Three years. Our costs per user have gone up, mainly OCR and storage, and the product does a lot more than it did.
+[01:06:58] Speaker 4: Yeah.
+[01:07:00] Speaker 2: Approvals, cards, the mobile app. None of that existed at nine dollars.
+[01:07:07] Speaker 1: Right. So my proposal is Pro goes to twelve.
+[01:07:13] Speaker 3: Twelve is a lot.
+[01:07:17] Speaker 1: It's three dollars.
+[01:07:20] Speaker 3: It's thirty-three percent. Our two closest competitors are at ten and eleven. At twelve, we're the expensive one, and we're not the, uh, the fancy brand.
+[01:07:35] Speaker 4: We could be the fancy brand.
+[01:07:39] Speaker 3: Not at three point six stars on Android.
+[01:07:45] Speaker 4: Okay, that's fair. That hurt, but it's fair.
+[01:07:51] Speaker 2: Can I throw out a different idea? Before we argue about the number.
+[01:07:59] You: Sure.
+[01:08:01] Speaker 2: What if we charge per receipt? Like, usage-based. A small base fee and then per receipt scanned. Our biggest cost is OCR, and that's per scan.
+[01:08:15] Speaker 1: I looked at that, actually. In October.
+[01:08:20] Speaker 2: And?
+[01:08:23] Speaker 1: It makes the bill unpredictable. Our buyers are finance people. They hate unpredictable bills. That's, like, the one thing they hate most.
+[01:08:35] Speaker 3: Every finance lead I talk to wants one number per user per month. If I go in with per receipt, the first question is "what's my worst case", and I can't answer that.
+[01:08:53] Speaker 4: Okay.
+[01:08:55] Speaker 5: And support would get the "why is my bill higher this month" tickets. Every month.
+[01:09:04] Speaker 2: Okay. Fair. I figured. I just wanted it said out loud.
+[01:09:12] You: It's good it was said. But no. We're not doing usage-based pricing. Per user stays.
+[01:09:21] Speaker 2: Agreed. Dead idea. Moving on.
+[01:09:25] Speaker 1: So, back to twelve.
+[01:09:28] Speaker 3: What does eleven look like in the model?
+[01:09:34] Speaker 1: Eleven is, um, hang on. At eleven with two percent extra churn, we're up about fourteen percent in Pro revenue over the year. At twelve with the same churn, about twenty-two.
+[01:09:51] You: Uh-huh.
+[01:09:53] Speaker 3: And what churn did you assume at twelve? Because I think twelve churns more than eleven.
+[01:10:03] Speaker 1: Same, two percent. Which is, yeah, probably optimistic at twelve.
+[01:10:09] Speaker 4: So eleven is safer and still meaningfully up.
+[01:10:15] Speaker 1: Eleven is safer. I'd still like twelve.
+[01:10:20] You: What about doing eleven now and looking again in a year?
+[01:10:27] Speaker 1: That's, I mean, that's how we ended up at nine for three years. "Look again in a year."
+[01:10:38] You: Fair. Then we actually put it on the calendar this time.
+[01:10:45] Speaker 3: I'd sign up for eleven. I can sell eleven. Eleven is "in line with the market". Twelve is "why are you the most expensive".
+[01:10:58] Speaker 1: Okay. Eleven. I'll take eleven.
+[01:11:02] Speaker 5: When does it start?
+[01:11:06] Speaker 1: I'd say February first. Gives us January to update the site, the emails, the billing system.
+[01:11:16] Speaker 2: Billing is a config change. That's fine.
+[01:11:21] Speaker 4: The pricing page is not a config change.
+[01:11:26] Speaker 2: That's your config change.
+[01:11:30] You: Okay. So, decided. The Pro plan goes from nine to eleven dollars per user per month for new customers, effective February first.
+[01:11:39] Speaker 1: Agreed.
+[01:11:40] Speaker 3: Agreed.
+[01:11:41] Speaker 4: Agreed.
+[01:11:43] Speaker 5: And existing customers? That's what I'll get asked.
+[01:11:47] Speaker 1: That's the next question. I'd grandfather them for a while.
+[01:11:51] Speaker 3: How long is "a while"?
+[01:11:54] Speaker 1: I was going to say until March thirty-first.
+[01:11:58] Speaker 3: That's like two months after the new customers. That's going to feel like a bait and switch.
+[01:12:05] Speaker 5: Some people just renewed annual in November. They'd get hit right away.
+[01:12:10] Speaker 1: Annual customers keep their price until renewal anyway. That's in the contract.
+[01:12:15] Speaker 5: Okay, but the monthly ones.
+[01:12:18] Speaker 3: Six months. Give them until the end of June. That's a real heads-up.
+[01:12:23] Speaker 1: That costs us, uh, about forty thousand versus March.
+[01:12:27] Speaker 2: Forty thousand a year, or total?
+[01:12:31] Speaker 1: Total. One-off. It's the difference between three months and six months at the old price.
+[01:12:37] Speaker 4: That sounds like a lot until you compare it to losing customers.
+[01:12:42] Speaker 1: I'm aware. I made the spreadsheet.
+[01:12:45] Speaker 3: How many monthly Pro customers do we have, roughly?
+[01:12:49] Speaker 1: About eleven hundred companies on monthly Pro. The rest are annual.
+[01:12:54] Speaker 5: And every one of them gets an email. And some of them reply to it.
+[01:13:00] Speaker 3: The replies can come to sales, not support. I'll set up the reply-to.
+[01:13:06] Speaker 5: Thank you. Truly.
+[01:13:08] Speaker 2: What about euros? Do the EU customers just pay eleven euros?
+[01:13:13] Speaker 1: Eleven euros, yes. We've always done one-to-one. It's simpler.
+[01:13:17] Speaker 2: Even though it's not actually the same amount?
+[01:13:21] Speaker 1: It's close enough. Nobody has ever complained about one-to-one.
+[01:13:25] Speaker 3: Because it's in their favor, most of the time.
+[01:13:29] Speaker 1: Shh.
+[01:13:30] Speaker 3: And saves us a lot of churn. And angry emails.
+[01:13:35] Speaker 5: So many angry emails.
+[01:13:37] Speaker 1: Okay. June. I'm fine with June, if we tell them now-ish and give them proper notice before it changes.
+[01:13:45] You: Okay. Decided. Existing Pro customers keep nine dollars through June thirtieth, then they move to eleven, with notice.
+[01:13:59] Speaker 3: Agreed.
+[01:14:02] Speaker 5: Agreed. Finally.
+[01:14:05] Speaker 1: I'll update the pricing model with eleven dollars and the June date, and add a two percent and a five percent churn case so we see the bad scenario too. By Monday.
+[01:14:24] Speaker 3: Mhm.
+[01:14:27] You: Great.
+[01:14:29] Speaker 3: Can you share that with me? I want the numbers when I talk to the big accounts.
+[01:14:40] Speaker 3: And I'll draft the price-change announcement email for customers, plus an FAQ for support. By January eighth, so it goes out with plenty of notice before February.
+[01:14:57] Speaker 2: Yep.
+[01:14:59] Speaker 5: Can the FAQ answer "why"? That's always the first question.
+[01:15:06] Speaker 3: Yes. "Why" is the first question in the FAQ.
+[01:15:13] Speaker 4: And the second question is "can I get a discount".
+[01:15:20] Speaker 3: Second question, yes.
+[01:15:24] Speaker 3: Actually, um, on that. If churn goes above, say, three percent after the change, we could do a win-back thing. Like, a discount for people who cancel, to bring them back.
+[01:15:43] Speaker 5: Right.
+[01:15:45] Speaker 1: Maybe. I'd want to see if it happens first.
+[01:15:52] Speaker 3: Sure. I'm just saying, if it gets bad, that's an option.
+[01:16:00] You: Let's not plan it now. If churn actually goes up, we'll talk about it then.
+[01:16:10] Speaker 3: Fine. It's a what-if.
+[01:16:14] Speaker 2: Can I ask about Business? Because "contact sales" is weird for a plan that costs nineteen dollars.
+[01:16:25] Speaker 1: That's on my list too.
+[01:16:29] Speaker 2: Like, nobody wants to get on a call to find out a price that's basically always the same.
+[01:16:41] Speaker 3: I don't mind the calls. The calls are how I find out what they actually need.
+[01:16:52] Speaker 4: But the people who don't want a call just leave. I've watched the session recordings. They hit "contact sales" and they close the tab.
+[01:17:07] Speaker 5: Wait, we have session recordings?
+[01:17:11] Speaker 4: On the marketing site. Only the marketing site. Not the app.
+[01:17:19] Speaker 5: Okay. Okay. That's fine.
+[01:17:23] Speaker 1: How many people hit "contact sales" a month?
+[01:17:29] Speaker 3: About two hundred. About thirty book a call.
+[01:17:36] Speaker 2: So a hundred and seventy people a month just leave.
+[01:17:43] Speaker 3: Or they come back later. Some come back.
+[01:17:49] Speaker 4: Some. Not most.
+[01:17:53] Speaker 3: Okay. What if we show the price, and keep the button, for anyone who wants to talk?
+[01:18:04] Speaker 1: Show nineteen. Public. And big companies can still call for a custom deal.
+[01:18:13] Speaker 3: Nineteen I can live with. That's what I quote anyway.
+[01:18:20] You: Okay, decided. Business drops the contact-sales wall and shows nineteen dollars per user per month on the pricing page. Talk-to-sales stays as an option.
+[01:18:41] Speaker 3: Agreed.
+[01:18:44] Speaker 1: Agreed.
+[01:18:47] Speaker 5: Agreed. Support can finally just link to the page.
+[01:18:57] Speaker 2: Agreed.
+[01:19:00] Speaker 4: Then I'll redesign the pricing page. Show Business at nineteen, the new Pro price, and fix the comparison table, which is honestly a mess. No date yet, I want to see the copy first.
+[01:19:21] Speaker 1: Mhm.
+[01:19:24] You: Fine. But it has to be live before February first.
+[01:19:31] Speaker 4: Obviously. Before February. I just don't know which week.
+[01:19:38] Speaker 3: Okay, and now SSO. I wrote it down. We said we'd come back to it.
+[01:19:49] You: We did.
+[01:19:52] Speaker 3: So, with Business public at nineteen, do we put SSO on Pro or not?
+[01:20:02] Speaker 1: My view hasn't changed. SSO is the reason people go to Business. If it goes to Pro, Business is, uh, a nineteen-dollar audit log.
+[01:20:18] Speaker 2: And SCIM is a whole project. I can't do SCIM in Q1, that's just not happening with multi-currency.
+[01:20:30] Speaker 3: What about SSO without SCIM?
+[01:20:34] Speaker 2: That's smaller. But I'd still need to see how many deals it really affects.
+[01:20:44] Speaker 4: Could it be an add-on? Like, Pro plus SSO for a few dollars?
+[01:20:54] Speaker 1: Add-ons make the pricing page harder.
+[01:20:59] Speaker 4: True. I'd hate designing that.
+[01:21:04] You: I don't think we have enough to decide this. I'd want to see how many deals actually ask for it, not just three this month.
+[01:21:20] Speaker 3: So it's still open.
+[01:21:24] You: It's still open. I'm not deciding SSO today.
+[01:21:31] Speaker 3: Okay. I'll keep collecting the asks.
+[01:21:36] You: Okay. Anything else on pricing?
+[01:21:41] Speaker 5: Just, um, please, please tell support before anything goes public.
+[01:21:48] Speaker 1: We will. You're on every email from now on.
+[01:21:55] You: Okay. Vendor. Inkbridge versus Scanwell.
+[01:22:00] Speaker 2: Okay. So, background. Inkbridge does our receipt OCR today. Our contract renews automatically on February twenty-eighth, and we need to give thirty days' notice if we're not renewing.
+[01:22:15] Speaker 3: Right.
+[01:22:17] Speaker 1: So notice by the end of January.
+[01:22:22] Speaker 2: By January thirty-first, yes. And we've been testing two alternatives, Scanwell and Docuvia.
+[01:22:29] Speaker 4: How did you test them? Not on customer receipts, I hope.
+[01:22:36] Speaker 2: No, no. We generated a test set. Five thousand synthetic receipts. Different currencies, crumpled ones, faded thermal paper, handwritten tips, that kind of thing.
+[01:22:49] Speaker 5: Handwritten tips are the worst.
+[01:22:53] Speaker 4: Why are they the worst?
+[01:22:57] Speaker 5: Because people write the tip, then the total, and the total is in a different pen, and the OCR picks the wrong number.
+[01:23:09] Speaker 3: And then they get reimbursed for the subtotal and they're mad at us.
+[01:23:17] Speaker 5: They're always mad at us. Never at the restaurant.
+[01:23:23] Speaker 2: To be fair, the restaurant didn't build the OCR.
+[01:23:29] Speaker 2: They're the worst. Okay, results. Inkbridge got ninety-three percent of fields right. Scanwell got ninety-six. Docuvia got eighty-nine.
+[01:23:39] Speaker 3: And price?
+[01:23:41] Speaker 2: Inkbridge is one point four cents per scan. Scanwell quoted one point three on a one-year deal, or one point one if we sign for two years. Docuvia is point nine.
+[01:23:57] Speaker 4: Yeah.
+[01:23:59] Speaker 1: Docuvia is the cheapest.
+[01:24:03] Speaker 2: Docuvia is the cheapest, but eighty-nine percent means more people fixing fields by hand. And they only have a US region. Our EU customers would ask questions.
+[01:24:17] Speaker 5: Okay.
+[01:24:19] Speaker 3: How much more manual fixing, roughly?
+[01:24:24] Speaker 2: Rough guess, four extra wrong fields per hundred receipts. At our volume that's, uh, a lot of annoyed people.
+[01:24:34] Speaker 1: Right. We promised EU data stays in the EU. That's in the Business contract.
+[01:24:42] Speaker 2: It's on the trust page too. fernway dot io slash trust, second paragraph.
+[01:24:50] Speaker 4: We have a trust page?
+[01:24:54] Speaker 2: We have a trust page. Nobody reads it except procurement.
+[01:25:00] Speaker 3: Procurement reads it very carefully. Tollan's procurement had questions about every line.
+[01:25:07] Speaker 2: Exactly. So for me Docuvia's out. It's between staying on Inkbridge and moving to Scanwell.
+[01:25:16] Speaker 3: Is Scanwell, like, real? Are they going to exist in two years?
+[01:25:23] Speaker 2: They've been around for six years. They do OCR for a few of the big travel booking tools. I talked to two of their customers. Both were happy, one complained about their docs.
+[01:25:40] You: Uh-huh.
+[01:25:42] Speaker 4: Everyone complains about docs.
+[01:25:46] Speaker 2: Everyone complains about docs.
+[01:25:49] Speaker 1: What about speed? Is Scanwell slower?
+[01:25:54] Speaker 2: Faster, actually. Median one point two seconds per scan, versus about two for Inkbridge.
+[01:26:02] Speaker 4: That's noticeable on the phone.
+[01:26:06] Speaker 2: It's noticeable. The little spinner after you take the photo gets shorter.
+[01:26:13] Speaker 4: I love that spinner. I designed that spinner.
+[01:26:18] Speaker 2: It'll still spin. Just less.
+[01:26:22] Speaker 5: What about the multi-currency stuff? Does it read currency symbols properly?
+[01:26:29] Speaker 2: Good question. That was actually the biggest difference. Scanwell gets the currency right ninety-eight percent of the time. Inkbridge is around ninety. Which matters a lot now that multi-currency is the top priority.
+[01:26:46] Speaker 3: Mhm.
+[01:26:48] Speaker 1: Okay, that's a real argument.
+[01:26:52] Speaker 1: But I have a problem with two years. Two years is a long time to be locked into a vendor we've never used in production.
+[01:27:05] Speaker 2: The difference is real money, though. One point three versus one point one, at our volume, that's about eleven thousand a year.
+[01:27:17] Speaker 1: What's our volume?
+[01:27:20] Speaker 2: About four and a half million scans a year. Growing.
+[01:27:27] Speaker 1: Okay, so versus Inkbridge at one point four, two years of Scanwell at one point one saves us, uh, roughly thirteen and a half thousand a year now, and more as we grow.
+[01:27:44] Speaker 4: Yep.
+[01:27:46] Speaker 2: And more as we grow. I'd guess closer to twenty next year.
+[01:27:53] Speaker 3: Twenty a year is basically a whole offsite.
+[01:27:58] Speaker 1: Don't. Don't start.
+[01:28:01] Speaker 3: I'm just saying.
+[01:28:04] Speaker 5: I heard it. I'm writing it down.
+[01:28:09] You: Let's finish the vendor first. Offsite after.
+[01:28:14] Speaker 3: Can we get an exit clause? If they have an outage like Inkbridge did, we can leave?
+[01:28:24] Speaker 2: I asked. They'd accept an exit if monthly uptime is below ninety-nine point nine for two months in a row.
+[01:28:35] Speaker 1: That makes me a lot more comfortable. With that clause, I can do two years.
+[01:28:43] Speaker 4: And their regions? Because that's the whole incident.
+[01:28:49] Speaker 2: Two regions, EU and US, and separate rate limits per region. So what happened on November eighteenth, the whole key getting blocked, can't happen the same way.
+[01:29:03] Speaker 4: Right.
+[01:29:05] Speaker 5: Can it happen a different way?
+[01:29:09] Speaker 2: Everything can happen a different way. But we also have the circuit breaker now.
+[01:29:18] Speaker 1: Are there setup fees? Integration fees?
+[01:29:22] Speaker 2: No setup fee. They wanted one, I asked them to drop it, they dropped it.
+[01:29:31] Speaker 1: Look at you negotiating.
+[01:29:34] Speaker 2: I learned from watching you.
+[01:29:38] Speaker 1: Terrifying.
+[01:29:40] Speaker 4: Do they have a sandbox? For trying new receipt types?
+[01:29:46] Speaker 2: Yes, at sandbox dot scanwell dot dev. Free, with a lower rate limit.
+[01:29:54] You: Okay. Does anyone want to stay on Inkbridge? Like, seriously argue for it?
+[01:30:02] Speaker 3: Not me.
+[01:30:04] Speaker 1: No. Not after the eighteenth.
+[01:30:08] Speaker 4: No.
+[01:30:10] You: Okay. Decided. We replace Inkbridge with Scanwell for receipt OCR, on a two-year contract at one point one cents per scan, with the uptime exit clause.
+[01:30:25] Speaker 2: Agreed.
+[01:30:27] Speaker 1: Agreed, with the exit clause.
+[01:30:31] Speaker 2: And, just to say it, if Scanwell falls over in the first month, we could always fall back to Docuvia for a while. The integration would only take a week or two.
+[01:30:49] You: Mhm.
+[01:30:51] Speaker 1: Do we need to plan for that?
+[01:30:56] Speaker 2: No, I'm just saying it's there. If things go really badly.
+[01:31:03] You: Let's not build anything for that. It's a what-if. If Scanwell falls over, we'll deal with it then.
+[01:31:14] Speaker 2: Sure. I won't touch Docuvia unless we have to.
+[01:31:20] Speaker 1: And the volume commitment? Two-year deals usually come with a minimum.
+[01:31:27] Speaker 2: Three and a half million scans a year, minimum. We're at four and a half.
+[01:31:37] Speaker 1: And if we drop below?
+[01:31:41] Speaker 2: We pay the minimum. Which would mean we have much bigger problems than OCR.
+[01:31:49] Speaker 3: Fair.
+[01:31:52] Speaker 1: Okay. I can live with that.
+[01:31:56] Speaker 4: How long does the switch take?
+[01:32:01] Speaker 2: I want to run both for two weeks. Send every scan to both, compare, and only show Inkbridge results to customers. Then flip.
+[01:32:14] Speaker 3: So customers don't notice anything.
+[01:32:18] Speaker 2: Ideally they notice that scanning got slightly better. That's it.
+[01:32:25] Speaker 2: I'll write the Scanwell migration plan, with the two-week dual-run against Inkbridge and the cutover steps. By January fifteenth.
+[01:32:37] You: Does that fit with the Inkbridge notice? If the notice goes out end of January, and the contract ends end of February.
+[01:32:51] Speaker 2: Yes. Dual-run in early February, flip mid-February, Inkbridge off by the twenty-eighth. It's tight but it fits.
+[01:33:02] Speaker 4: Is the dual-run expensive? Paying both vendors for every scan?
+[01:33:09] Speaker 2: For two weeks, it's about, uh, three thousand extra. Scanwell offered to waive half of it as part of onboarding.
+[01:33:22] Speaker 1: Take the waiver. In writing.
+[01:33:26] Speaker 2: In writing, yes.
+[01:33:30] Speaker 5: And during the dual-run, which result do customers see?
+[01:33:36] Speaker 2: Inkbridge, always. Scanwell only shadows. Customers see exactly what they see today.
+[01:33:45] Speaker 5: Good. Then nothing changes for my team until the flip.
+[01:33:52] Speaker 2: Exactly.
+[01:33:54] Speaker 1: And before any of that, we need their security review. Our customers' receipts going to a new vendor, legal will want the questionnaire done.
+[01:34:09] Speaker 2: Yeah, I'll run the Scanwell security questionnaire and get their SOC 2 report. Before the twenty-second, ideally, so it's done before the holidays.
+[01:34:23] Speaker 1: Okay. And the DPA, the data processing agreement, I'll handle with legal when we sign.
+[01:34:33] You: When do we sign?
+[01:34:37] Speaker 1: Once the questionnaire comes back clean. Early January, probably.
+[01:34:44] Speaker 3: And then the Inkbridge notice goes after that.
+[01:34:50] You: Right. I'll send Inkbridge the non-renewal notice once the Scanwell contract is signed. Before January thirty-first. I'll put a reminder for the twentieth so we're not cutting it close.
+[01:35:04] Speaker 3: Right.
+[01:35:05] Speaker 1: Please don't forget. If it auto-renews we're stuck for another year.
+[01:35:11] You: I won't forget. It's in my calendar twice already.
+[01:35:16] Speaker 2: Should we tell Inkbridge anything before? They might offer a discount.
+[01:35:22] Speaker 1: They might. Would we take it?
+[01:35:26] Speaker 2: Not unless it's huge, and it wouldn't fix the currency accuracy.
+[01:35:32] You: Let's not negotiate against ourselves. We decided. If they call, they call.
+[01:35:39] Speaker 4: One question. Does anything change in the app? Like, the receipt screen?
+[01:35:45] Speaker 2: Nothing visible. Maybe a slightly different confidence score, but we don't show that.
+[01:35:52] Speaker 5: Can I get a heads-up on the switch day anyway? If something weird happens, I want to know it's that.
+[01:36:02] Speaker 2: Yes, support gets the dates. I'll put you on the plan.
+[01:36:08] Speaker 5: Thank you. Everyone keeps saying that today. I feel very included.
+[01:36:14] Speaker 3: It's the new us. Very inclusive.
+[01:36:18] Speaker 4: Can we talk about the name for a second? Scanwell. Does that show up anywhere customers see?
+[01:36:26] Speaker 2: No. Backend only. Customers never see vendor names.
+[01:36:31] Speaker 4: Okay, good. It sounds like a, like a vitamin brand.
+[01:36:36] Speaker 1: It does sound like a vitamin.
+[01:36:40] Speaker 3: Inkbridge sounds like a tattoo parlor.
+[01:36:44] Speaker 5: Docuvia sounds like a medication with side effects.
+[01:36:49] Speaker 2: Please don't say any of that on the vendor call.
+[01:36:55] You: Okay, okay. One more serious thing. Root cause three from the incident was one vendor, one key. Does Scanwell fix that or not?
+[01:37:06] Speaker 2: Partly. Separate keys per region, separate rate limits, plus the circuit breaker. That covers the November eighteenth failure.
+[01:37:15] Speaker 2: A true second vendor is a bigger project. I'd rather not do it in Q1. Maybe later in the year.
+[01:37:24] Speaker 1: Is that in the postmortem? Because customers will ask.
+[01:37:29] Speaker 2: I'll say we're moving to a vendor with regional isolation. I won't promise a second vendor.
+[01:37:38] You: Good. Don't promise what we haven't decided.
+[01:37:42] Speaker 3: That's going to be my new motto.
+[01:37:46] Speaker 1: It's been mine for years.
+[01:37:50] You: Okay. Anything else on vendors?
+[01:37:53] Speaker 1: No. Good decision, I think.
+[01:37:57] You: Okay. Offsite. Or the un-offsite.
+[01:38:00] Speaker 1: Actually, can I say something about the offsite before we bury it?
+[01:38:07] You: Please.
+[01:38:09] Speaker 1: I redid the sheet during the break. Two things changed since we cancelled it.
+[01:38:17] Speaker 5: Oh?
+[01:38:19] Speaker 1: One. The new hires. I assumed both start February first. Realistically, with a three-hour take-home and a portfolio review and notice periods, they start mid-February at the earliest. Maybe March. So their Q1 cost is lower than I said. About twenty thousand lower.
+[01:38:41] Speaker 4: Yeah.
+[01:38:43] Speaker 2: That's, yeah, that's realistic. Nobody starts on the first.
+[01:38:48] Speaker 1: Two. Scanwell. If we flip mid-February, we save a bit in Q1 already. Not much. A few thousand. But it's a few thousand.
+[01:39:01] Speaker 3: And the outage credits? Those cost thirty-one.
+[01:39:06] Speaker 1: Those come out of December. That's this quarter, not Q1. Different bucket.
+[01:39:13] Speaker 4: So what are you saying?
+[01:39:17] Speaker 1: I'm saying we can afford a smaller offsite. Not the forty-five we budgeted. But forty, all in, I could do.
+[01:39:27] Speaker 5: Okay, I've actually been looking at this, because I hoped this would happen.
+[01:39:35] Speaker 3: Of course you have.
+[01:39:38] Speaker 5: Porto. In March, it's off season. The venue I found is a converted warehouse, it has a big room and two small ones, and the hotel next door does a group rate.
+[01:39:55] Speaker 3: Okay.
+[01:39:57] Speaker 4: Porto sounds amazing.
+[01:40:00] Speaker 3: I've never been. Is it the one with the bridges?
+[01:40:06] Speaker 5: That's, yes, it has bridges. And the river. And very steep streets.
+[01:40:13] Speaker 2: Steep streets after a long dinner. Great.
+[01:40:18] Speaker 5: There's a funicular.
+[01:40:21] Speaker 2: Okay, then I'm in.
+[01:40:24] Speaker 2: Is it easy to get to for everyone? We have people in, what, four countries?
+[01:40:33] Speaker 5: Direct flights from three of the four. The fourth is one stop.
+[01:40:40] Speaker 2: Which one is the one stop?
+[01:40:44] Speaker 5: Ours. Obviously.
+[01:40:47] Speaker 1: Obviously.
+[01:40:49] Speaker 1: What does it come to?
+[01:40:52] Speaker 5: With flights, three nights, the venue and food, about thirty-seven for the whole team. Forty with a buffer.
+[01:41:02] Speaker 1: Forty is the cap, then. All in. If it goes over, we cut a dinner, not the cap.
+[01:41:12] Speaker 5: Can we keep the boat thing? There's a river boat thing. It's, like, twenty euros a person.
+[01:41:22] Speaker 1: Twenty euros I'm not going to fight.
+[01:41:27] Speaker 4: Boat thing. Yes.
+[01:41:29] Speaker 3: Do we have to do team-building stuff? The, uh, the trust falls?
+[01:41:37] Speaker 5: Nobody's doing trust falls. I promise. Zero trust falls.
+[01:41:42] Speaker 2: Zero trust. Like the security model.
+[01:41:47] Speaker 1: Oh no.
+[01:41:49] Speaker 3: Dates?
+[01:41:51] Speaker 5: March tenth to twelfth. Tuesday to Thursday. That's after the NetSuite beta is supposed to start, and before quarter end.
+[01:42:02] Speaker 2: Mid-March is fine for engineering. Not great, but fine.
+[01:42:08] Speaker 4: What about the people with kids? Three nights is a lot.
+[01:42:14] Speaker 5: Two nights works too, if we start Tuesday morning. I'd rather offer both.
+[01:42:22] Speaker 4: Two nights would help. I'd come for all three if my partner's not traveling, but I'd like the option.
+[01:42:32] Speaker 5: Option, definitely. I'll put it in the form.
+[01:42:38] Speaker 3: And dietary stuff, accessibility, all that, in the form too?
+[01:42:44] Speaker 5: Yes. Same form. One form. I'm not sending three forms.
+[01:42:50] You: Okay, so, just to be clear, we're reversing what we decided an hour ago.
+[01:42:58] Speaker 1: We are. Because the numbers changed. I'm allowed to change my mind when the numbers change.
+[01:43:07] Speaker 3: Very finance of you.
+[01:43:10] Speaker 1: Thank you. I take that as a compliment.
+[01:43:16] Speaker 4: It was meant as one. Mostly.
+[01:43:20] You: Okay. Decided, again. The offsite is back on. Porto, March tenth to twelfth, capped at forty thousand all in.
+[01:43:31] Speaker 5: Yes!
+[01:43:33] Speaker 4: Agreed.
+[01:43:35] Speaker 2: Agreed.
+[01:43:38] Speaker 3: Agreed. Porto.
+[01:43:40] Speaker 2: I'm going to need that in writing for my family.
+[01:43:47] Speaker 1: And to be clear, the cap is forty. Not forty plus flights. Forty with flights.
+[01:43:56] Speaker 5: Forty with everything. Got it.
+[01:44:00] Speaker 4: Can I design the t-shirts?
+[01:44:04] Speaker 1: Are the t-shirts in the forty?
+[01:44:09] Speaker 4: They are now.
+[01:44:12] Speaker 1: Then cheap t-shirts.
+[01:44:15] Speaker 4: Tasteful but cheap.
+[01:44:18] Speaker 5: Okay, I need to book things fast, because the group rate is only held until the end of next week.
+[01:44:30] Speaker 5: I'll book the Porto venue and the hotel block. Before Christmas. Most of the hotel can be cancelled for free until February, so if anything changes we don't lose it.
+[01:44:47] You: Uh-huh.
+[01:44:49] Speaker 1: Send me the contract before you sign anything with a deposit.
+[01:44:56] Speaker 5: Of course.
+[01:44:59] Speaker 3: What do we actually do there? Because last time was, um, a lot of slides.
+[01:45:08] Speaker 2: So many slides.
+[01:45:12] Speaker 4: I want at least one day with customers. Like, real ones. Not just us talking about them.
+[01:45:22] Speaker 3: Oh, that's good. We could invite two or three local customers. We have a few in Portugal and Spain.
+[01:45:33] You: I like that. One full customer day. And less slides.
+[01:45:40] You: I'll draft the offsite agenda, with one full customer day, and send it around by January tenth. And I'll keep the slides to a minimum, I promise.
+[01:45:53] Speaker 3: Mhm.
+[01:45:55] Speaker 2: Put that in writing.
+[01:45:58] You: It's in the transcript now.
+[01:46:02] Speaker 2: Ha. Fair.
+[01:46:04] Speaker 3: Can sales bring the customers? I'd like to pick who comes.
+[01:46:10] You: Yes, you pick. I'll make sure the agenda gives them real time, not ten minutes at the end.
+[01:46:19] Speaker 3: Thank you. Nothing worse than inviting a customer to watch slides.
+[01:46:25] Speaker 4: We could do a session where they use the product in front of us. Live.
+[01:46:33] Speaker 2: That's terrifying. I love it.
+[01:46:37] Speaker 2: Oh, um, actually, wait. Speaking of things I promised. The Scanwell security questionnaire.
+[01:46:44] Speaker 1: Yeah?
+[01:46:46] Speaker 2: I said I'd do it by the twenty-second. But I also have the postmortem Friday, the idempotency fix next week, the take-home, the migration plan, the on-call schedule. I'm not going to get the questionnaire done before the holidays. Not properly.
+[01:47:05] Speaker 4: Yep.
+[01:47:07] Speaker 1: I can take it. I do the vendor paperwork anyway, and I'm already doing the DPA.
+[01:47:15] Speaker 2: Would you? The technical questions, I can answer in ten minutes if you send them to me.
+[01:47:24] Speaker 1: Deal. Anything technical, I send to you. Everything else, I do.
+[01:47:30] Speaker 1: Okay, so that's mine now. I'll run the Scanwell security questionnaire and get their SOC 2 report, by December twenty-second.
+[01:47:42] You: Thank you. Speaker 2, that's off your list.
+[01:47:47] Speaker 2: Thank you. Seriously.
+[01:47:51] Speaker 3: Look at us, rebalancing.
+[01:47:54] Speaker 1: Does anyone else have something they said yes to today and already regret?
+[01:48:03] Speaker 4: The pricing page, a little. But I'll survive.
+[01:48:08] Speaker 5: I'm fine. The template is small.
+[01:48:13] Speaker 3: I have three things in December. I'm fine. Probably. Ask me Monday.
+[01:48:21] You: If anything slips, say so in the channel. Don't just go quiet.
+[01:48:28] Speaker 3: Loud slipping. Got it.
+[01:48:32] You: Okay. Last real topic. The holidays. Speaker 2?
+[01:48:38] Speaker 2: Right. Code freeze. Last year we shipped something on December twenty-third and it broke approvals for two days while half the team was offline.
+[01:48:51] Speaker 4: I remember. I was in an airport.
+[01:48:57] Speaker 2: So I want a proper freeze. From December nineteenth to January fourth. Hotfixes only. Nothing else goes out.
+[01:49:07] Speaker 3: What counts as a hotfix?
+[01:49:12] Speaker 2: Something that's broken for customers right now. Not "something I want to ship before the break".
+[01:49:21] Speaker 3: What if a customer is about to sign and needs one small thing?
+[01:49:30] Speaker 2: Then they sign in January.
+[01:49:34] Speaker 3: Harsh.
+[01:49:36] Speaker 2: Last year's approvals bug was also harsh.
+[01:49:41] Speaker 3: Fair. Okay. I won't ask.
+[01:49:45] Speaker 4: Can we still work on stuff? Like, the pricing page, the mockups?
+[01:49:53] Speaker 2: Of course. You can build anything. It just doesn't ship until the fifth.
+[01:50:01] Speaker 5: And the idempotency fix? That's next week, right? Before the freeze?
+[01:50:08] Speaker 2: Next week, before the nineteenth. If it slips, it's a hotfix, honestly. It prevents duplicates.
+[01:50:18] Speaker 1: Does billing count? The credits I'm applying on the twentieth?
+[01:50:24] Speaker 2: Billing config isn't a code deploy. You're fine.
+[01:50:30] You: Okay. Decided. Holiday code freeze from December nineteenth to January fourth. Hotfixes only.
+[01:50:38] Speaker 2: Agreed. I'll post it in the engineering channel.
+[01:50:43] Speaker 4: Agreed.
+[01:50:45] Speaker 3: Agreed.
+[01:50:47] Speaker 5: Agreed. Support will put a banner in the help center so people know releases pause.
+[01:50:56] Speaker 1: Agreed.
+[01:50:58] You: Okay. We have about ten minutes left. That's, honestly, better than last time.
+[01:51:05] Speaker 3: Last time we had negative ten minutes.
+[01:51:10] You: Okay. Let me do a recap. Stop me if I get something wrong.
+[01:51:18] Speaker 3: We will. Gladly.
+[01:51:22] You: Roadmap. Multi-currency reimbursements are the top priority for Q1. NetSuite is second, with one person on the connector shell from week three.
+[01:51:35] Speaker 2: Correct.
+[01:51:37] You: The Android redesign moves to Q2, with names on it. Q1 gets the receipt camera crash fix.
+[01:51:48] Speaker 4: Correct. With names on it.
+[01:51:52] You: With names on it. Hiring. We open a senior backend engineer and a product designer in Q1. The support lead is frozen until April, and then it's a real req.
+[01:52:09] Speaker 4: Right.
+[01:52:12] Speaker 5: Reluctantly.
+[01:52:14] You: Reluctantly. Interviews use a take-home capped at three hours instead of live coding. And no recruiting agency.
+[01:52:24] Speaker 2: Unless February is empty.
+[01:52:28] You: Unless February is empty. Then we talk again.
+[01:52:34] You: Incident. All four hundred and twelve affected accounts get a twenty percent credit on the December invoice.
+[01:52:45] Speaker 1: Applied by the twentieth.
+[01:52:48] You: On-call goes from three to five people, starting January sixth. Postmortem on the status page by Friday. And support gets a template and the thirty-minute rule.
+[01:53:04] Speaker 2: Friday. It's mostly written.
+[01:53:07] Speaker 5: The template, yes.
+[01:53:11] You: Pricing. Pro goes from nine to eleven dollars for new customers on February first. Existing customers keep nine through June thirtieth.
+[01:53:23] Speaker 1: Correct.
+[01:53:26] You: Business shows nineteen dollars publicly on the pricing page, no more contact-sales wall. And we're not doing usage-based pricing.
+[01:53:37] Speaker 2: Rest in peace.
+[01:53:40] Speaker 3: And SSO is still open.
+[01:53:45] You: SSO is still open. I'm not pretending we decided it. Speaker 3 keeps collecting the asks and we look at it again with real numbers.
+[01:53:59] Speaker 3: Thank you.
+[01:54:02] You: Vendor. Scanwell replaces Inkbridge, two-year contract, one point one cents per scan, with the uptime exit clause. Inkbridge gets the non-renewal notice before January thirty-first.
+[01:54:17] Speaker 1: Once Scanwell is signed.
+[01:54:21] You: Once Scanwell is signed, yes.
+[01:54:25] You: Offsite. Back on. Porto, March tenth to twelfth, forty thousand cap, all in, t-shirts included.
+[01:54:35] Speaker 4: Tasteful t-shirts.
+[01:54:37] You: Tasteful t-shirts. And the code freeze from December nineteenth to January fourth, hotfixes only.
+[01:54:46] Speaker 5: You forgot the win-back thing.
+[01:54:51] You: I didn't forget it. We didn't decide it. It's a what-if, only if churn goes up.
+[01:55:01] Speaker 5: Oh. Right. Okay.
+[01:55:04] Speaker 2: And the Docuvia fallback is also a what-if.
+[01:55:10] You: Also a what-if. Nobody's doing anything about Docuvia.
+[01:55:16] Speaker 1: Good.
+[01:55:18] You: Okay, owners. Quickly, everyone say yours, so we all hear it once.
+[01:55:26] Speaker 2: Me first, I have the most. Multi-currency spec by January ninth. Take-home and grading guide by the eighteenth. Postmortem on Friday. Scanwell migration plan by January fifteenth.
+[01:55:42] You: Mhm.
+[01:55:44] Speaker 2: And the on-call schedule, but that's ten minutes.
+[01:55:50] Speaker 1: Credits applied by December twentieth. Pricing model by Monday, with the churn cases. The Scanwell security questionnaire and SOC 2 report by the twenty-second, which I just inherited. And the DPA with legal.
+[01:56:09] Speaker 3: Right.
+[01:56:11] Speaker 2: Thank you again for that.
+[01:56:15] Speaker 1: You owe me a coffee.
+[01:56:19] Speaker 2: I owe you a coffee in Porto.
+[01:56:25] Speaker 3: NetSuite deal list by next Thursday. Email to the affected accounts about the credit by Monday, and the call with Halden. Price-change email and the FAQ by January eighth.
+[01:56:42] Speaker 2: Yeah.
+[01:56:44] Speaker 4: Multi-currency mockups before the holidays. The designer job description and the rubric, no date. And the pricing page before February.
+[01:56:56] Speaker 5: The incident comms template. And the Porto venue and hotel, before Christmas.
+[01:57:04] You: And me. Reqs approved with Marta this week. Inkbridge notice before January thirty-first. Offsite agenda by January tenth.
+[01:57:15] Speaker 1: That's a lot of stuff for December.
+[01:57:20] You: It is. Shout early if something slips. Better than finding out in January.
+[01:57:29] Speaker 4: Can I ask, um, where do the notes go? The doc, or the wiki?
+[01:57:38] You: The doc. I'll clean them up tonight and paste the decisions at the top.
+[01:57:47] Speaker 4: Okay. Thank you.
+[01:57:50] Speaker 3: Can I say one thing? This was, honestly, this was a good one. We got through pricing.
+[01:58:01] Speaker 1: We got through pricing. In under two hours. I want that on a plaque.
+[01:58:10] Speaker 4: And we went from no offsite to Porto in an hour.
+[01:58:17] Speaker 5: That was the best part.
+[01:58:21] Speaker 2: The best part was nobody arguing about the take-home length for twenty minutes.
+[01:58:30] Speaker 3: We argued for, like, three minutes.
+[01:58:35] Speaker 2: That's a record.
+[01:58:38] You: Okay. Anyone doing anything nice for the holidays? We have a minute.
+[01:58:46] Speaker 4: Staying home. With a generator this time.
+[01:58:51] Speaker 1: Visiting my parents. They've asked me to fix their printer. Again.
+[01:58:59] Speaker 2: It's always the printer.
+[01:59:02] Speaker 3: I'm going skiing, if my street ever gets plowed so I can actually leave.
+[01:59:11] Speaker 5: Nothing. Absolutely nothing. I'm going to sit on the couch for a week.
+[01:59:20] Speaker 2: That's the dream.
+[01:59:23] Speaker 5: It's the plan. It's not a dream.
+[01:59:29] You: Okay. Thank you, everyone. Really. I'll put the notes in the doc tonight.
+[01:59:37] Speaker 4: Bye!
+[01:59:39] Speaker 3: Bye, everyone. Stay warm.
+[01:59:43] Speaker 1: Bye.
+[01:59:45] Speaker 2: Bye bye.
+[01:59:48] Speaker 5: Bye! And somebody fix the invite link!
