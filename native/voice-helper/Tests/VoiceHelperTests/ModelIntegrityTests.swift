@@ -127,7 +127,7 @@ struct ModelIntegrityTests {
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15)) @MainActor
-    func aDamagedDiarizerCacheFailsTheFinalPassAndThenOffersRetry() async throws {
+    func aDamagedDiarizerCacheFailsSpeakerDetectionAndThenOffersRetry() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-diarizer-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         try writeSparse(ModelManifest.diarizer, in: dir)
@@ -135,10 +135,9 @@ struct ModelIntegrityTests {
         #expect(diarizer.state == .ready, "ready is a stat check until a run hashes the files")
         do {
             _ = try await diarizer.turns(in: dir.appendingPathComponent("system.pcm"))
-            Issue.record("expected the final pass to stop")
-        } catch let error as MeetingFinalizeError {
-            #expect(error.reason == .speakerModels)
-            #expect(error.message.contains("damaged"), Comment(rawValue: error.message))
+            Issue.record("expected speaker detection to fail")
+        } catch let error as ModelCacheError {
+            #expect(error.localizedDescription.contains("damaged"), Comment(rawValue: error.localizedDescription))
         }
         #expect(diarizer.state == .failed)
     }
@@ -152,10 +151,9 @@ struct ModelIntegrityTests {
         let diarizer = SpeakerDiarizer(modelsDir: dir, output: Output(fd: FileHandle.nullDevice.fileDescriptor))
         do {
             _ = try await diarizer.turns(in: dir.appendingPathComponent("system.pcm"))
-            Issue.record("expected the final pass to stop")
-        } catch let error as MeetingFinalizeError {
-            #expect(error.reason == .speakerModels)
-            #expect(error.message.contains("plda-parameters.json"), Comment(rawValue: error.message))
+            Issue.record("expected speaker detection to fail")
+        } catch let error as ModelCacheError {
+            #expect(error.localizedDescription.contains("plda-parameters.json"), Comment(rawValue: error.localizedDescription))
         }
     }
 
