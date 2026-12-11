@@ -144,6 +144,8 @@ private func commandCases() -> [String: HelperCommand] {
                                                  fromMs: MeetingCursor(mic: 1250.5, system: 0), language: .en),
         "meeting.finalize": .meetingFinalize(id: "m1", dir: "/tmp/synthetic/meetings/m1", baseMs: 600_000, language: .pl),
         "meeting.models.download": .meetingModelsDownload,
+        "calendar.check": .calendarCheck,
+        "calendar.attendees": .calendarAttendees(id: "m1", startedAt: 1_793_520_000_000, endedAt: 1_793_521_800_500),
     ]
 }
 
@@ -230,6 +232,14 @@ private func eventCases() -> [String: HelperEvent] {
                                                                        message: "speaker detection is not downloaded"),
         "meeting.models.status": .meetingModelsStatus(state: .missing, message: nil),
         "meeting.models.status.failed": .meetingModelsStatus(state: .failed, message: "The Internet connection appears to be offline."),
+        "calendar.permission": .calendarPermission(state: .granted),
+        "calendar.permission.notDetermined": .calendarPermission(state: .notDetermined),
+        "calendar.attendees": .calendarAttendees(id: "m1", attendees: [
+            CalendarAttendee(name: "Ada Example", email: "ada@example.com"),
+            CalendarAttendee(name: "Grace Example", email: nil),
+        ]),
+        "calendar.attendees.empty": .calendarAttendees(id: "m1", attendees: []),
+        "calendar.attendees.noAccess": .calendarAttendees(id: "m1", attendees: nil),
     ]
 }
 
@@ -261,6 +271,8 @@ private func commandType(_ command: HelperCommand) -> String {
     case .meetingTranscribe: "meeting.transcribe"
     case .meetingFinalize: "meeting.finalize"
     case .meetingModelsDownload: "meeting.models.download"
+    case .calendarCheck: "calendar.check"
+    case .calendarAttendees: "calendar.attendees"
     }
 }
 
@@ -300,6 +312,8 @@ private func eventType(_ event: HelperEvent) -> String {
     case .meetingFinalized: "meeting.finalized"
     case .meetingFinalizeFailed: "meeting.finalizeFailed"
     case .meetingModelsStatus: "meeting.models.status"
+    case .calendarPermission: "calendar.permission"
+    case .calendarAttendees: "calendar.attendees"
     }
 }
 

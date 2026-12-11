@@ -171,6 +171,11 @@ public enum HelperCommand: Equatable, Sendable {
     case meetingFinalize(id: String, dir: String, baseMs: Double, language: DictationLanguage)
     /// Downloads the speaker detection models; `meeting.models.status` reports the progress.
     case meetingModelsDownload
+    /// Reports calendar access in `calendar.permission`. Never asks for it.
+    case calendarCheck
+    /// Answers with `calendar.attendees` for the event that overlaps the meeting's start. Times are
+    /// epoch ms.
+    case calendarAttendees(id: String, startedAt: Double, endedAt: Double)
 }
 
 /// Meeting time, per source, that a transcript already covers.
@@ -204,9 +209,20 @@ public struct TranscriptTarget: Equatable, Sendable {
     }
 }
 
+/// Someone invited to a calendar event. `email` is nil when the calendar has none.
+public struct CalendarAttendee: Equatable, Sendable {
+    public let name: String
+    public let email: String?
+
+    public init(name: String, email: String?) {
+        self.name = name
+        self.email = email
+    }
+}
+
 /// Wire version the helper announces in `ready`. The desktop rejects any other value, and
 /// `test-fixtures/helper-protocol.json` pins it for both sides' contract tests.
-public let helperProtocolVersion = 25
+public let helperProtocolVersion = 26
 
 public enum HelperEvent: Equatable, Sendable {
     case microphonesChanged(devices: [Microphone], defaultUid: String?)
@@ -262,6 +278,10 @@ public enum HelperEvent: Equatable, Sendable {
     case meetingFinalizeFailed(id: String, reason: MeetingFinalizeFailure, message: String)
     /// The speaker detection models: once after `ready`, and whenever they change.
     case meetingModelsStatus(state: SpeakerModelsState, message: String?)
+    case calendarPermission(state: PermissionState)
+    /// Nil when Voice has no full calendar access; empty when no event matched or nobody is left
+    /// once the user and those who declined are left out.
+    case calendarAttendees(id: String, attendees: [CalendarAttendee]?)
 }
 
 public struct ProtocolError: Error, Equatable, CustomStringConvertible, Sendable {
@@ -279,6 +299,7 @@ private enum Key: String, CodingKey {
     case systemAudio, dir, baseMs, fromMs, mic, system, source, endMs, failure, meeting, segments
     case speaker, atMs, keepOnClipboard, ms, start, speakers, embedding, voiceModel
     case optionCharacters, character
+    case startedAt, endedAt, attendees, email
 }
 
 extension HelperCommand: Decodable {
@@ -349,6 +370,14 @@ extension HelperCommand: Decodable {
             self = .meetingFinalize(id: try c.decode(String.self, forKey: .id), dir: try c.decode(String.self, forKey: .dir),
                                     baseMs: try c.decode(Double.self, forKey: .baseMs),
                                     language: try c.decode(DictationLanguage.self, forKey: .language))
+        case "calendar.check": self = .calendarCheck
+        case "calendar.attendees":
+            let startedAt = try c.decode(Double.self, forKey: .startedAt)
+            let endedAt = try c.decode(Double.self, forKey: .endedAt)
+            guard startedAt.isFinite, endedAt.isFinite else {
+                throw DecodingError.dataCorruptedError(forKey: .endedAt, in: c, debugDescription: "meeting times must be finite")
+            }
+            self = .calendarAttendees(id: try c.decode(String.self, forKey: .id), startedAt: startedAt, endedAt: endedAt)
         default:
             throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "unknown command type \"\(type)\"")
         }
@@ -556,6 +585,13 @@ extension HelperEvent: Encodable {
             try c.encode("meeting.models.status", forKey: .type)
             try c.encode(state, forKey: .state)
             try c.encode(message, forKey: .message)
+        case .calendarPermission(let state):
+            try c.encode("calendar.permission", forKey: .type)
+            try c.encode(state, forKey: .state)
+        case .calendarAttendees(let id, let attendees):
+            try c.encode("calendar.attendees", forKey: .type)
+            try c.encode(id, forKey: .id)
+            try c.encode(attendees, forKey: .attendees)
         }
     }
 
@@ -625,6 +661,14 @@ extension FinalSpeaker: Encodable {
         try c.encode(finite(speechMs), forKey: .speechMs)
         try c.encode(embedding, forKey: .embedding)
         try c.encode(voiceModel, forKey: .voiceModel)
+    }
+}
+
+extension CalendarAttendee: Encodable {
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(email, forKey: .email)
     }
 }
 

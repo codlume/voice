@@ -562,6 +562,13 @@ const commandCases = {
     language: "pl",
   },
   "meeting.models.download": { type: "meeting.models.download" },
+  "calendar.check": { type: "calendar.check" },
+  "calendar.attendees": {
+    type: "calendar.attendees",
+    id: "m1",
+    startedAt: 1_793_520_000_000,
+    endedAt: 1_793_521_800_500,
+  },
 } satisfies Record<HelperCommand["type"], HelperCommand> & Record<string, HelperCommand>;
 
 const eventTypes = {
@@ -599,6 +606,8 @@ const eventTypes = {
   "meeting.finalized": true,
   "meeting.finalizeFailed": true,
   "meeting.models.status": true,
+  "calendar.permission": true,
+  "calendar.attendees": true,
 } satisfies Record<HelperEvent["type"], true>;
 
 function startContractHelper(configure: () => HelperCommand[] = () => []) {
