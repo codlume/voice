@@ -1,0 +1,242 @@
+{
+  "id": "ho-en-platform-sync",
+  "set": "held-out",
+  "language": "en",
+  "covers": [
+    "self-introduction",
+    "possessive-not-intro",
+    "duplicate-first-name",
+    "attendees",
+    "full-name-address",
+    "thanked",
+    "user-addressed",
+    "third-person",
+    "unnameable-non-attendee"
+  ],
+  "attendees": [
+    {
+      "name": "Sam Okafor",
+      "email": "sam.okafor@northwind.io"
+    },
+    {
+      "name": "Anna Kowalski",
+      "email": "anna.kowalski@northwind.io"
+    },
+    {
+      "name": "Anna Reyes",
+      "email": "anna.reyes@northwind.io"
+    },
+    {
+      "name": "Dev Patel",
+      "email": "dev.patel@northwind.io"
+    },
+    {
+      "name": "Laura Chen",
+      "email": "laura.chen@northwind.io"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 694,
+      "endMs": 8523,
+      "speaker": "you",
+      "text": "Okay, let's get started, I think most people are here. Quick round of intros since we have a few new faces."
+    },
+    {
+      "startMs": 9788,
+      "endMs": 13049,
+      "speaker": 1,
+      "text": "Hi, Anna here, I lead the data pipeline work."
+    },
+    {
+      "startMs": 14561,
+      "endMs": 19716,
+      "speaker": 2,
+      "text": "Hey everyone, this is Dev from platform. I'll be, uh, covering the infra side today."
+    },
+    {
+      "startMs": 20454,
+      "endMs": 25356,
+      "speaker": 3,
+      "text": "Hi, I'm Anna's manager, just sitting in today to listen, so don't mind me."
+    },
+    {
+      "startMs": 26010,
+      "endMs": 30076,
+      "speaker": 4,
+      "text": "Hi, it's Anna too, sorry, two Annas. I'm on the dashboards team."
+    },
+    {
+      "startMs": 30771,
+      "endMs": 31221,
+      "speaker": null,
+      "text": "Hi."
+    },
+    {
+      "startMs": 31660,
+      "endMs": 36161,
+      "speaker": "you",
+      "text": "Great. Okay, Anna Kowalski, you're up first. Where are we on the migration?"
+    },
+    {
+      "startMs": 36900,
+      "endMs": 47215,
+      "speaker": 1,
+      "text": "So, um, the migration is about seventy percent done. We moved the event tables last week, and the, the user tables go this Thursday if nothing breaks."
+    },
+    {
+      "startMs": 47906,
+      "endMs": 52852,
+      "speaker": 1,
+      "text": "The one risk is the backfill job, it's slow. We might need more workers."
+    },
+    {
+      "startMs": 53579,
+      "endMs": 58737,
+      "speaker": 2,
+      "text": "Yeah, I can bump the worker pool. How many do you need, roughly?"
+    },
+    {
+      "startMs": 59751,
+      "endMs": 62667,
+      "speaker": 1,
+      "text": "Maybe double? I'll send you numbers after this."
+    },
+    {
+      "startMs": 64354,
+      "endMs": 65032,
+      "speaker": 2,
+      "text": "Sounds good."
+    },
+    {
+      "startMs": 66543,
+      "endMs": 73176,
+      "speaker": "you",
+      "text": "Thanks, Dev. Anna, sorry, Anna Reyes, the dashboard question was for you. Are the new latency charts live?"
+    },
+    {
+      "startMs": 74782,
+      "endMs": 84297,
+      "speaker": 4,
+      "text": "Partially. The p95 chart is live, the p99 one is still reading from the old tables, so it's waiting on the migration, like Anna said."
+    },
+    {
+      "startMs": 84733,
+      "endMs": 90735,
+      "speaker": 3,
+      "text": "Is there a date for that? I'd like to show those charts at the quarterly review."
+    },
+    {
+      "startMs": 92494,
+      "endMs": 94283,
+      "speaker": 4,
+      "text": "Realistically end of next week."
+    },
+    {
+      "startMs": 95479,
+      "endMs": 96606,
+      "speaker": 3,
+      "text": "Okay. That works."
+    },
+    {
+      "startMs": 97128,
+      "endMs": 106019,
+      "speaker": 5,
+      "text": "Sorry, can I jump in? We're in the big room here and the audio keeps cutting out. Sam, could you share the doc link in chat?"
+    },
+    {
+      "startMs": 106847,
+      "endMs": 108422,
+      "speaker": "you",
+      "text": "Yep, dropping it now."
+    },
+    {
+      "startMs": 109811,
+      "endMs": 110822,
+      "speaker": 5,
+      "text": "Got it, thanks."
+    },
+    {
+      "startMs": 111246,
+      "endMs": 121702,
+      "speaker": 2,
+      "text": "One more thing from platform. We're rotating the database credentials on Monday, so if your services read them from env vars, please switch to the secret manager before then."
+    },
+    {
+      "startMs": 122794,
+      "endMs": 124930,
+      "speaker": 1,
+      "text": "Does that include the staging cluster?"
+    },
+    {
+      "startMs": 126884,
+      "endMs": 128439,
+      "speaker": 2,
+      "text": "Staging and prod, both."
+    },
+    {
+      "startMs": 129123,
+      "endMs": 129573,
+      "speaker": null,
+      "text": "Mm-hm."
+    },
+    {
+      "startMs": 130120,
+      "endMs": 134712,
+      "speaker": "you",
+      "text": "Laura, does Monday work for your team, or do you need more time?"
+    },
+    {
+      "startMs": 135967,
+      "endMs": 140684,
+      "speaker": 3,
+      "text": "Monday's fine. Dev, can you send me the runbook so I can forward it?"
+    },
+    {
+      "startMs": 141087,
+      "endMs": 143667,
+      "speaker": 2,
+      "text": "Sure, I'll send it right after this."
+    },
+    {
+      "startMs": 144429,
+      "endMs": 148767,
+      "speaker": "you",
+      "text": "Great. Anything else? No? Okay, thanks everyone, see you next week."
+    },
+    {
+      "startMs": 150117,
+      "endMs": 150849,
+      "speaker": 4,
+      "text": "Thanks, bye."
+    },
+    {
+      "startMs": 151262,
+      "endMs": 151712,
+      "speaker": null,
+      "text": "Bye."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Anna Kowalski"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Dev Patel", "Dev"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Laura Chen", "Laura"],
+      "nameable": true
+    },
+    "4": {
+      "accept": ["Anna Reyes"],
+      "nameable": true
+    },
+    "5": {
+      "accept": [],
+      "nameable": false
+    }
+  }
+}

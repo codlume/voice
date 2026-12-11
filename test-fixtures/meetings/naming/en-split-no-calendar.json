@@ -1,0 +1,129 @@
+{
+  "id": "en-split-no-calendar",
+  "language": "en",
+  "covers": [
+    "no-calendar",
+    "split-speaker",
+    "self-intro",
+    "thanks",
+    "never-identifiable",
+    "absent-mention",
+    "mic-addresses",
+    "cluster-addresses",
+    "addressee-not-next"
+  ],
+  "attendees": null,
+  "turns": [
+    {
+      "startMs": 1930,
+      "endMs": 5680,
+      "speaker": "you",
+      "text": "Okay, I think we're all here. Let's do the retro."
+    },
+    {
+      "startMs": 6960,
+      "endMs": 12550,
+      "speaker": 1,
+      "text": "Hi, I'm Rachel, I'm, uh, sitting in for the QA side today since Ben's out."
+    },
+    { "startMs": 13220, "endMs": 14840, "speaker": 2, "text": "Omar here, from mobile." },
+    { "startMs": 15230, "endMs": 15930, "speaker": 3, "text": "Morning." },
+    {
+      "startMs": 17710,
+      "endMs": 20640,
+      "speaker": "you",
+      "text": "Morning. So, what went well this sprint?"
+    },
+    {
+      "startMs": 21450,
+      "endMs": 26400,
+      "speaker": 3,
+      "text": "Honestly, the release went smoothly. Omar, your team fixed the crash on launch, right?"
+    },
+    {
+      "startMs": 28390,
+      "endMs": 34920,
+      "speaker": 2,
+      "text": "Yeah, that was a, a null pointer in the deep link handler. Took us two days to find."
+    },
+    {
+      "startMs": 36340,
+      "endMs": 41240,
+      "speaker": 1,
+      "text": "And QA didn't see a single regression on Android, which is a first."
+    },
+    { "startMs": 43130, "endMs": 45040, "speaker": "you", "text": "Nice. What didn't go well?" },
+    {
+      "startMs": 46950,
+      "endMs": 50610,
+      "speaker": 3,
+      "text": "The staging environment. It was down for most of Wednesday."
+    },
+    {
+      "startMs": 52470,
+      "endMs": 55580,
+      "speaker": 2,
+      "text": "Yeah, that killed a whole afternoon for us."
+    },
+    { "startMs": 57330, "endMs": 57810, "speaker": null, "text": "Mm-hm." },
+    {
+      "startMs": 59300,
+      "endMs": 67030,
+      "speaker": 4,
+      "text": "From the QA side, the, um, the test devices were also out of date. Half of them were on an old iOS."
+    },
+    {
+      "startMs": 68110,
+      "endMs": 72340,
+      "speaker": "you",
+      "text": "Rachel, can you put together a list of which devices need updating?"
+    },
+    {
+      "startMs": 73050,
+      "endMs": 76960,
+      "speaker": 4,
+      "text": "Sure. I already have most of it, I'll send it today."
+    },
+    { "startMs": 78140, "endMs": 79100, "speaker": 3, "text": "Thanks, Rachel." },
+    {
+      "startMs": 79490,
+      "endMs": 84950,
+      "speaker": 3,
+      "text": "And for staging, I think we need an owner. Right now nobody really owns it."
+    },
+    {
+      "startMs": 86880,
+      "endMs": 93110,
+      "speaker": 2,
+      "text": "I can take it for the next sprint, but I'll need access to the infra repo."
+    },
+    {
+      "startMs": 94100,
+      "endMs": 97650,
+      "speaker": 3,
+      "text": "I'll sort out access. Omar, ping me after the call."
+    },
+    {
+      "startMs": 99120,
+      "endMs": 107080,
+      "speaker": 4,
+      "text": "One more thing on devices. As I said at the start, I'm only covering for Ben, so he'll have to approve the budget."
+    },
+    { "startMs": 107570, "endMs": 108510, "speaker": 2, "text": "Makes sense." },
+    {
+      "startMs": 109540,
+      "endMs": 115510,
+      "speaker": "you",
+      "text": "Okay. Action items: Rachel on devices, Omar on staging, and I'll write up the notes."
+    },
+    { "startMs": 116520, "endMs": 117430, "speaker": 1, "text": "Sounds good." },
+    { "startMs": 118100, "endMs": 119490, "speaker": 3, "text": "Works for me." },
+    { "startMs": 121470, "endMs": 122370, "speaker": "you", "text": "Thanks, all." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Rachel"], "nameable": true },
+    "2": { "accept": ["Omar"], "nameable": true },
+    "3": { "accept": [], "nameable": false },
+    "4": { "accept": ["Rachel"], "nameable": true }
+  }
+}
