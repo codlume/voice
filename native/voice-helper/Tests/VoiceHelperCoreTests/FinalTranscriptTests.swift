@@ -77,6 +77,16 @@ private func said(_ text: String, at startMs: Double, wordMs: Double = 300) -> [
         ])
     }
 
+    @Test func aVoiceprintTheDesktopWouldRejectLeavesItsVoiceWithoutOne() {
+        let system = said("Morning all", at: 1000) + said("Hi Ada", at: 2000)
+        let diarization = Diarization(turns: [
+            SpeakerTurn(speaker: "A", startMs: 900, endMs: 1700),
+            SpeakerTurn(speaker: "B", startMs: 1900, endMs: 2700),
+        ], voiceprints: ["A": [0.5, 0.5], "B": [Float](repeating: .nan, count: 256)], voiceModel: "synthetic-diarizer@1")
+        let transcript = FinalTranscript.segments(mic: [], system: system, turns: diarization.turns)
+        #expect(FinalTranscript.speakers(numbers: transcript.numbers, diarization: diarization).map(\.embedding) == [nil, nil])
+    }
+
     @Test func aSpeakerChangeSplitsASegmentWithoutAPause() {
         let system = said("we ship friday", at: 0) + said("no monday", at: 900)
         let turns = [SpeakerTurn(speaker: "A", startMs: 0, endMs: 880), SpeakerTurn(speaker: "B", startMs: 880, endMs: 1600)]

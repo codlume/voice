@@ -52,7 +52,7 @@ public struct Diarization: Sendable {
 }
 
 /// A numbered system voice of the final transcript: how long the diarizer heard it, and its
-/// voiceprint, nil when there was too little clean speech to trust one.
+/// voiceprint, nil when there was too little consistent clean speech to trust one.
 public struct FinalSpeaker: Equatable, Sendable {
     public let speaker: Int
     public let speechMs: Double
@@ -145,12 +145,13 @@ public enum FinalTranscript {
     }
 
     /// The numbered voices of a diarized transcript in number order. A cluster that got no words
-    /// has no number and is left out.
+    /// has no number and is left out. The desktop drops the whole transcript over a voiceprint
+    /// that is not 256 finite values, so any other leaves its voice without one.
     public static func speakers(numbers: [String: Int], diarization: Diarization) -> [FinalSpeaker] {
         numbers.map { cluster, number in
             let speechMs = diarization.turns.filter { $0.speaker == cluster }.reduce(0) { $0 + $1.endMs - $1.startMs }
-            return FinalSpeaker(speaker: number, speechMs: speechMs, embedding: diarization.voiceprints[cluster],
-                                voiceModel: diarization.voiceModel)
+            let voiceprint = diarization.voiceprints[cluster].flatMap { $0.count == 256 && $0.allSatisfy(\.isFinite) ? $0 : nil }
+            return FinalSpeaker(speaker: number, speechMs: speechMs, embedding: voiceprint, voiceModel: diarization.voiceModel)
         }.sorted { $0.speaker < $1.speaker }
     }
 

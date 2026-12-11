@@ -95,8 +95,7 @@ final class SpeakerDiarizer {
                 turns: result.segments.map {
                     SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
                 },
-                // The wire carries exactly 256 finite values; anything else leaves its voice without a voiceprint.
-                voiceprints: voiceprints.filter { $0.value.count == 256 && $0.value.allSatisfy(\.isFinite) },
+                voiceprints: voiceprints,
                 voiceModel: "\(ModelManifest.diarizer.repository)@\(ModelManifest.diarizer.revision)")
         } catch let error as ModelCacheError {
             failure = Self.message(for: error)

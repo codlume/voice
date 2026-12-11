@@ -375,7 +375,7 @@ final class MeetingFinalPass {
             let speakers = diarization.map { FinalTranscript.speakers(numbers: transcript.numbers, diarization: $0) } ?? []
             output.emit(.meetingFinalized(id: id, segments: transcript.segments, speakers: speakers))
             for speaker in speakers {
-                log?("meeting \(id) speaker \(speaker.speaker) spoke \(Int(speaker.speechMs.rounded())) ms, voiceprint: \(speaker.embedding.map { "\($0)" } ?? "none")")
+                log?("meeting \(id) speaker \(speaker.speaker) spoke \(String(format: "%.0f", speaker.speechMs)) ms, voiceprint: \(speaker.embedding.map { "\($0)" } ?? "none")")
             }
         } catch is CancellationError {
             return
