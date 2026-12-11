@@ -1377,8 +1377,10 @@ const commands = {
     const call = (expression) => hub.evaluate(expression);
     try {
       for (const [fixture, path] of fixtures) copyFileSync(fixture, path);
-      if (withCalendar)
+      if (withCalendar) {
         writeFileSync(state.calendarPath, JSON.stringify(calendarFixture(Date.now())));
+        await call("window.voice.updateMeetingsSettings({ nameFromCalendar: true })");
+      }
       const startedAt = performance.now();
       const started = await call("window.voice.startMeeting()");
       if (started.kind !== "ok") fail(`startMeeting: ${JSON.stringify(started)}`);
@@ -1840,7 +1842,7 @@ const commands = {
   clipboard save|restore         keep every type on the clipboard in a private file, then put it back
   meeting [<mic>.wav|<key>] [--system=<file>|--no-system] [--summary] [--calendar]
                                  play synthetic meeting audio, stop, and report the transcript;
-                                 --calendar seeds a synthetic calendar whose event names Ada and Grace
+                                 --calendar turns on Name speakers from my calendar and seeds a synthetic calendar whose event names Ada and Grace
   dictate [fixture.wav] [--end=audio|escape|escape-processing|immediate] [--key=hold|toggle] [--app=<bundleId>[@host]] [--asr-delay=<ms>]
                                  --app makes the helper report that target app for the session
                                  --asr-delay holds this session's final transcription for <ms> first
