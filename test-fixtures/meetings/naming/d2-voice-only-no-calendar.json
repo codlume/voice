@@ -1,0 +1,121 @@
+{
+  "id": "d2-voice-only-no-calendar",
+  "language": "en",
+  "set": "d2-probes",
+  "covers": ["voice-only", "no-calendar", "weak-intro", "thanks", "never-identifiable"],
+  "attendees": null,
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 5335,
+      "speaker": "you",
+      "text": "Okay, let's get started. Quick sync on the onboarding flow."
+    },
+    {
+      "startMs": 6035,
+      "endMs": 7235,
+      "speaker": 2,
+      "text": "Hey, Omar here."
+    },
+    {
+      "startMs": 7935,
+      "endMs": 13200,
+      "speaker": 1,
+      "text": "Morning. So the new signup screens are done, I pushed them to staging last night."
+    },
+    {
+      "startMs": 13900,
+      "endMs": 19750,
+      "speaker": 3,
+      "text": "Hi all, I'm Lukas, from the vendor side. I'll take notes on anything that touches our SDK."
+    },
+    {
+      "startMs": 20450,
+      "endMs": 23570,
+      "speaker": "you",
+      "text": "Great. Lukas, does the SDK support passkeys yet?"
+    },
+    {
+      "startMs": 24270,
+      "endMs": 27260,
+      "speaker": 3,
+      "text": "Not yet, it's on our roadmap for next quarter."
+    },
+    {
+      "startMs": 27960,
+      "endMs": 32575,
+      "speaker": 1,
+      "text": "Then I'd keep the password flow for now and add passkeys behind a flag."
+    },
+    {
+      "startMs": 33275,
+      "endMs": 37435,
+      "speaker": 2,
+      "text": "Agreed. I can write the migration for the auth tables this week."
+    },
+    {
+      "startMs": 38135,
+      "endMs": 39335,
+      "speaker": "you",
+      "text": "Thanks, Omar."
+    },
+    {
+      "startMs": 40035,
+      "endMs": 44000,
+      "speaker": 4,
+      "text": "One question on analytics, do we track the drop-off per step?"
+    },
+    {
+      "startMs": 44700,
+      "endMs": 48405,
+      "speaker": 1,
+      "text": "We do, the dashboard has it per screen since last sprint."
+    },
+    {
+      "startMs": 49105,
+      "endMs": 52095,
+      "speaker": "you",
+      "text": "Perfect. Let's wrap up there. Thanks everyone."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Marta Zielińska", "Marta"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Omar Haddad", "Omar"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Lukas"],
+      "nameable": true
+    },
+    "4": {
+      "accept": [],
+      "nameable": false
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Marta Zielińska",
+        "voice": "marta"
+      },
+      {
+        "name": "Omar Haddad",
+        "voice": "omar"
+      }
+    ],
+    "clusters": {
+      "1": "marta",
+      "2": "omar"
+    },
+    "heard": {
+      "1": "confident",
+      "2": "confident",
+      "3": "none",
+      "4": "none"
+    }
+  }
+}

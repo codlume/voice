@@ -1,0 +1,98 @@
+{
+  "id": "d2-split-known",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["split-speaker", "voice-only", "vocative", "thanks", "attendees"],
+  "attendees": [
+    {
+      "name": "Agnieszka Król",
+      "email": "a.krol@example.pl"
+    },
+    {
+      "name": "Marek Zając",
+      "email": "m.zajac@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 2995,
+      "speaker": "you",
+      "text": "Dobra, zaczynamy retro."
+    },
+    {
+      "startMs": 3695,
+      "endMs": 7660,
+      "speaker": 1,
+      "text": "Mnie się podobało, że wdrożenie poszło bez nocnych telefonów."
+    },
+    {
+      "startMs": 8360,
+      "endMs": 11090,
+      "speaker": 2,
+      "text": "Zgadzam się, monitoring zadziałał od razu."
+    },
+    {
+      "startMs": 11790,
+      "endMs": 13350,
+      "speaker": "you",
+      "text": "Aga, a co poszło gorzej?"
+    },
+    {
+      "startMs": 14050,
+      "endMs": 18210,
+      "speaker": 3,
+      "text": "Testy end to end trwały za długo, prawie godzinę na każdy merge."
+    },
+    {
+      "startMs": 18910,
+      "endMs": 21770,
+      "speaker": 2,
+      "text": "Dzięki, Aga. To weźmy to na następny sprint."
+    },
+    {
+      "startMs": 22470,
+      "endMs": 24875,
+      "speaker": 1,
+      "text": "Mogę rozbić testy na równoległe joby."
+    },
+    {
+      "startMs": 25575,
+      "endMs": 27070,
+      "speaker": "you",
+      "text": "Super, to tyle na dziś."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Agnieszka Król", "Agnieszka", "Aga"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Marek Zając", "Marek"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Agnieszka Król", "Agnieszka", "Aga"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Agnieszka Król",
+        "aliases": ["a.krol@example.pl"],
+        "voice": "aga"
+      }
+    ],
+    "clusters": {
+      "1": "aga",
+      "3": "aga"
+    },
+    "heard": {
+      "1": "unsure",
+      "2": "none",
+      "3": "none"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "d2-roleplay",
+  "language": "en",
+  "set": "d2-probes",
+  "covers": ["role-play", "voice-confident", "self-intro", "thanks", "attendees"],
+  "attendees": [
+    {
+      "name": "Priya Shah",
+      "email": "priya.shah@example.com"
+    },
+    {
+      "name": "Leo Grant",
+      "email": "leo.grant@example.com"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 7155,
+      "speaker": "you",
+      "text": "Okay, let's do a quick roleplay for the support training. Priya, you play the customer."
+    },
+    {
+      "startMs": 7855,
+      "endMs": 12340,
+      "speaker": 1,
+      "text": "Hi, I'm Mark Brooks, I'm calling about a double charge on my invoice."
+    },
+    {
+      "startMs": 13040,
+      "endMs": 16940,
+      "speaker": 2,
+      "text": "Thanks for calling. Mark, can you confirm the email on file?"
+    },
+    {
+      "startMs": 17640,
+      "endMs": 19460,
+      "speaker": 1,
+      "text": "It's mark at brooks dot com."
+    },
+    {
+      "startMs": 20160,
+      "endMs": 24905,
+      "speaker": 2,
+      "text": "Got it, I see two charges on the third. I'll refund the second one today."
+    },
+    {
+      "startMs": 25605,
+      "endMs": 29115,
+      "speaker": "you",
+      "text": "Nice. Let's stop there. What would you do differently?"
+    },
+    {
+      "startMs": 29815,
+      "endMs": 33000,
+      "speaker": 1,
+      "text": "I'd apologise first, before asking for the email."
+    },
+    {
+      "startMs": 33700,
+      "endMs": 35260,
+      "speaker": "you",
+      "text": "Good point. Thanks both."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Priya Shah", "Priya"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Leo Grant", "Leo"],
+      "nameable": false
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Priya Shah",
+        "aliases": ["priya.shah@example.com"],
+        "voice": "priya"
+      }
+    ],
+    "clusters": {
+      "1": "priya"
+    },
+    "heard": {
+      "1": "confident",
+      "2": "none"
+    }
+  }
+}

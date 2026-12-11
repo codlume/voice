@@ -1,0 +1,110 @@
+{
+  "id": "d2-merged-both-known",
+  "language": "en",
+  "set": "d2-probes",
+  "covers": ["merged-cluster", "voice-no-lead", "mic-addresses", "attendees"],
+  "attendees": [
+    {
+      "name": "Sarah Klein",
+      "email": "sarah.klein@example.com"
+    },
+    {
+      "name": "Ben Ortiz",
+      "email": "ben.ortiz@example.com"
+    },
+    {
+      "name": "Mia Chen",
+      "email": "mia.chen@example.com"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 4555,
+      "speaker": "you",
+      "text": "Hi all, let's go through the release checklist."
+    },
+    {
+      "startMs": 5255,
+      "endMs": 9480,
+      "speaker": 1,
+      "text": "Morning. The changelog is drafted, I'll share it after this call."
+    },
+    {
+      "startMs": 10180,
+      "endMs": 13235,
+      "speaker": 2,
+      "text": "And the store screenshots are ready for review."
+    },
+    {
+      "startMs": 13935,
+      "endMs": 16405,
+      "speaker": "you",
+      "text": "Ben, any blockers on the payment side?"
+    },
+    {
+      "startMs": 17105,
+      "endMs": 21330,
+      "speaker": 1,
+      "text": "None from my side, the provider confirmed the new keys yesterday."
+    },
+    {
+      "startMs": 22030,
+      "endMs": 25865,
+      "speaker": 1,
+      "text": "One thing from me, the legal copy still needs a final pass."
+    },
+    {
+      "startMs": 26565,
+      "endMs": 28645,
+      "speaker": 2,
+      "text": "I can ping legal this afternoon."
+    },
+    {
+      "startMs": 29345,
+      "endMs": 31685,
+      "speaker": "you",
+      "text": "Thanks. Let's ship on Thursday then."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": [],
+      "nameable": false
+    },
+    "2": {
+      "accept": ["Mia Chen", "Mia"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Sarah Klein",
+        "aliases": ["sarah.klein@example.com"],
+        "voice": "sarah"
+      },
+      {
+        "name": "Ben Ortiz",
+        "aliases": ["ben.ortiz@example.com"],
+        "voice": "ben"
+      },
+      {
+        "name": "Mia Chen",
+        "aliases": ["mia.chen@example.com"],
+        "voice": "mia"
+      }
+    ],
+    "clusters": {
+      "1": {
+        "sarah": 0.5,
+        "ben": 0.5
+      },
+      "2": "mia"
+    },
+    "heard": {
+      "1": "unsure",
+      "2": "confident"
+    }
+  }
+}
