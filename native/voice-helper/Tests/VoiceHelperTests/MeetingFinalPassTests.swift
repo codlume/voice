@@ -61,6 +61,8 @@ private func soundWords(in samples: [Float]) -> [TimedWord] {
     return words
 }
 
+private let voiceprint = (0..<256).map { Float($0) / 256 }
+
 /// The other side talking, and the mic hearing it through the speakers 80 ms late until 8.3 s,
 /// then 300 ms late. Built once, on first use by `write`.
 private let lagMove: (theirs: [Float], mic: [Float]) = {
@@ -83,7 +85,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
 
     private func pass(
         diarize: @escaping MeetingFinalPass.Diarize, dictating: @escaping () -> Bool = { false },
-        fail: Bool = false, decoded: @escaping (Int) -> Void = { _ in }
+        fail: Bool = false, decoded: @escaping (Int) -> Void = { _ in }, log: ((String) -> Void)? = nil
     ) -> MeetingFinalPass {
         let output = lines.output()
         return MeetingFinalPass(output: output, decode: { samples, _ in
@@ -94,12 +96,17 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
             return loud
                 ? [TimedWord(text: "Hello", startMs: 0, endMs: seconds / 2), TimedWord(text: "everyone", startMs: seconds / 2, endMs: seconds)]
                 : [TimedWord(text: "Hi", startMs: 0, endMs: 2000), TimedWord(text: "again", startMs: 3000, endMs: 4500)]
-        }, diarize: diarize, newDetector: { nil }, isDictating: dictating, idle: .milliseconds(5))
+        }, diarize: diarize, newDetector: { nil }, isDictating: dictating, idle: .milliseconds(5), log: log)
     }
 
     private func finalized() async throws -> [[String: Any]] {
         let events = try await lines.wait(for: "meeting.finalized")
         return try #require(events.last?["segments"] as? [[String: Any]])
+    }
+
+    private func finalSpeakers() async throws -> [[String: Any]] {
+        let events = try await lines.wait(for: "meeting.finalized")
+        return try #require(events.last?["speakers"] as? [[String: Any]])
     }
 
     @Test func numbersTheVoicesTheDiarizerFindsInMeetingTime() async throws {
@@ -108,7 +115,8 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         var diarized: [String] = []
         let run = pass(diarize: { url in
             diarized.append(url.lastPathComponent)
-            return [SpeakerTurn(speaker: "S4", startMs: 3000, endMs: 5000), SpeakerTurn(speaker: "S1", startMs: 6000, endMs: 7500)]
+            return Diarization(turns: [SpeakerTurn(speaker: "S4", startMs: 3000, endMs: 5000), SpeakerTurn(speaker: "S1", startMs: 6000, endMs: 7500)],
+                               voiceprints: ["S4": voiceprint], voiceModel: "synthetic-diarizer@1")
         })
         await run.run(id: "m1", dir: dir, baseMs: 60_000, language: .en)
         let segments = try await finalized()
@@ -117,6 +125,25 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         #expect(segments.map { $0["text"] as? String } == ["Hello everyone", "Hi", "again"])
         #expect(segments.map { $0["speaker"] as? Int } == [nil, 0, 1])
         #expect(segments.map { Int($0["startMs"] as? Double ?? -1) } == [60_000, 63_000, 66_000])
+        let speakers = try await finalSpeakers()
+        #expect(speakers.map { $0["speaker"] as? Int } == [0, 1])
+        #expect(speakers.map { $0["speechMs"] as? Double } == [2000, 1500])
+        #expect(speakers.first?["embedding"] as? [Double] == voiceprint.map(Double.init))
+        #expect(speakers.last?["embedding"] is NSNull, "no clean voiceprint for the second voice")
+        #expect(speakers.allSatisfy { $0["voiceModel"] as? String == "synthetic-diarizer@1" })
+    }
+
+    @Test func aTestRunLogsEachVoiceprintForAVerifyRunToRead() async throws {
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await writeMeeting(in: dir)
+        var logged: [String] = []
+        let run = pass(diarize: { _ in
+            Diarization(turns: [SpeakerTurn(speaker: "S4", startMs: 3000, endMs: 5000), SpeakerTurn(speaker: "S1", startMs: 6000, endMs: 7500)],
+                        voiceprints: ["S4": voiceprint], voiceModel: "synthetic-diarizer@1")
+        }, log: { logged.append($0) })
+        await run.run(id: "m1", dir: dir, baseMs: 0, language: .en)
+        _ = try await finalized()
+        #expect(logged == ["meeting m1 speaker 0 spoke 2000 ms, voiceprint: \(voiceprint)", "meeting m1 speaker 1 spoke 1500 ms, voiceprint: none"])
     }
 
     @Test func theOtherSideHeardThroughTheSpeakersIsNotTranscribedAsTheUser() async throws {
@@ -195,26 +222,28 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         let segments = try await finalized()
         #expect(segments.filter { $0["source"] as? String == "system" }.count == 2)
         #expect(segments.allSatisfy { $0["speaker"] is NSNull })
+        #expect(try await finalSpeakers().isEmpty)
     }
 
     @Test func aDecodeThatFailsReportsTheFailureAndNoTranscript() async throws {
         defer { try? FileManager.default.removeItem(at: dir) }
         try await writeMeeting(in: dir)
-        await pass(diarize: { _ in [] }, fail: true).run(id: "m1", dir: dir, baseMs: 0, language: .en)
+        await pass(diarize: { _ in nil }, fail: true).run(id: "m1", dir: dir, baseMs: 0, language: .en)
         let failed = try await lines.wait(for: "meeting.finalizeFailed")
         #expect(failed.last?["reason"] as? String == "transcript")
         #expect(failed.last?["message"] as? String == "speech model is not downloaded")
         #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalized" })
     }
 
-    @Test func speakersThatCouldNotBeToldApartFailThePassInsteadOfMergingIntoOneVoice() async throws {
+    @Test func aDiarizerThatFailsStillDeliversTheFinalTranscriptAsOneVoice() async throws {
         defer { try? FileManager.default.removeItem(at: dir) }
         try await writeMeeting(in: dir)
-        await pass(diarize: { _ in throw MeetingFinalizeError(reason: .speakerModels, message: "speaker detection is not downloaded") })
-            .run(id: "m1", dir: dir, baseMs: 0, language: .en)
-        let failed = try await lines.wait(for: "meeting.finalizeFailed")
-        #expect(failed.last?["reason"] as? String == "speakerModels")
-        #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalized" })
+        await pass(diarize: { _ in throw Unavailable() }).run(id: "m1", dir: dir, baseMs: 0, language: .en)
+        let segments = try await finalized()
+        #expect(segments.map { $0["text"] as? String } == ["Hello everyone", "Hi", "again"])
+        #expect(segments.allSatisfy { $0["speaker"] is NSNull })
+        #expect(try await finalSpeakers().isEmpty)
+        #expect(lines.snapshot().allSatisfy { $0["type"] as? String != "meeting.finalizeFailed" })
     }
 
     @Test func eachRunOfSpeechIsDecodedOnItsOwnAndTheSilenceBetweenNeverReachesTheModel() async throws {
@@ -234,7 +263,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         var decodes = 0
         var diarizations = 0
         let run = Task {
-            await pass(diarize: { _ in diarizations += 1; return [] }, dictating: { dictating }, decoded: { _ in decodes += 1 })
+            await pass(diarize: { _ in diarizations += 1; return nil }, dictating: { dictating }, decoded: { _ in decodes += 1 })
                 .run(id: "m1", dir: dir, baseMs: 0, language: .en)
         }
         try await Task.sleep(for: .milliseconds(100))

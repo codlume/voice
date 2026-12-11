@@ -333,7 +333,7 @@ final class MeetingTranscription {
 @MainActor
 final class MeetingFinalPass {
     typealias DecodeWords = (_ samples: [Float], _ language: DictationLanguage) async throws -> [TimedWord]
-    typealias Diarize = (_ url: URL) async throws -> [SpeakerTurn]?
+    typealias Diarize = (_ url: URL) async throws -> Diarization?
 
     private let output: Output
     private let decode: DecodeWords
@@ -341,35 +341,44 @@ final class MeetingFinalPass {
     private let newDetector: MeetingTranscription.NewDetector
     private let isDictating: () -> Bool
     private let idle: Duration
+    private let log: ((String) -> Void)?
 
+    /// `log` is for test mode only: it receives each speaker's voiceprint, which the desktop does
+    /// not keep, so a verify run can read it.
     init(output: Output, decode: @escaping DecodeWords, diarize: @escaping Diarize, newDetector: @escaping MeetingTranscription.NewDetector,
-         isDictating: @escaping () -> Bool, idle: Duration = .milliseconds(300)) {
+         isDictating: @escaping () -> Bool, idle: Duration = .milliseconds(300), log: ((String) -> Void)? = nil) {
         self.output = output
         self.decode = decode
         self.diarize = diarize
         self.newDetector = newDetector
         self.isDictating = isDictating
         self.idle = idle
+        self.log = log
     }
 
     func run(id: String, dir: URL, baseMs: Double, language: DictationLanguage) async {
         do {
             let mic = try await words(of: .mic, id: id, in: dir, baseMs: baseMs, language: language)
             let system = try await words(of: .system, id: id, in: dir, baseMs: baseMs, language: language)
-            var turns: [SpeakerTurn]?
+            var diarization: Diarization?
             if !system.isEmpty {
                 try await dictationDone()
-                turns = try await diarize(MeetingSource.system.file(in: dir))?.map {
-                    SpeakerTurn(speaker: $0.speaker, startMs: baseMs + $0.startMs, endMs: baseMs + $0.endMs)
+                do {
+                    diarization = try await diarize(MeetingSource.system.file(in: dir))?.shifted(by: baseMs)
+                } catch {
+                    try Task.checkCancellation()
+                    output.log(.error, "meeting \(id) final pass: speakers left as one voice: \(error.localizedDescription)")
                 }
             }
             try Task.checkCancellation()
-            let segments = FinalTranscript.segments(mic: mic, system: system, turns: turns)
-            output.emit(.meetingFinalized(id: id, segments: segments))
+            let transcript = FinalTranscript.segments(mic: mic, system: system, turns: diarization?.turns)
+            let speakers = diarization.map { FinalTranscript.speakers(numbers: transcript.numbers, diarization: $0) } ?? []
+            output.emit(.meetingFinalized(id: id, segments: transcript.segments, speakers: speakers))
+            for speaker in speakers {
+                log?("meeting \(id) speaker \(speaker.speaker) spoke \(String(format: "%.0f", speaker.speechMs)) ms, voiceprint: \(speaker.embedding.map { "\($0)" } ?? "none")")
+            }
         } catch is CancellationError {
             return
-        } catch let error as MeetingFinalizeError {
-            output.emit(.meetingFinalizeFailed(id: id, reason: error.reason, message: error.message))
         } catch {
             output.emit(.meetingFinalizeFailed(id: id, reason: .transcript, message: (error as? TranscribeError)?.message ?? "\(error)"))
         }
