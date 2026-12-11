@@ -256,7 +256,7 @@ public enum HelperEvent: Equatable, Sendable {
     /// live view only.
     case meetingPartial(id: String, source: MeetingSource, text: String)
     /// The final pass over the files, in meeting time. Segment speakers number the system voices,
-    /// and `speakers` has one entry per number: empty when system audio was not diarized.
+    /// and `speakers` has one entry per number: empty when no voices were told apart.
     case meetingFinalized(id: String, segments: [FinalSegment], speakers: [FinalSpeaker])
     /// The final pass could not finish; the live transcript and the audio stay as they are.
     case meetingFinalizeFailed(id: String, reason: MeetingFinalizeFailure, message: String)

@@ -1343,7 +1343,7 @@ const commands = {
       const folder = join(state.userData, "meetings", started.id);
       const finalSegments = detail.transcript.filter((entry) => entry.kind === "segment");
       const liveSegments = [...live.values()];
-      // The desktop keeps no voiceprint, so they are read from the test-mode helper's log lines.
+      // The desktop keeps no voiceprints, so they are read from the test-mode helper's log lines.
       const voiceprints = newLog().flatMap((line) => {
         const match = line.match(
           /helper info: meeting (\S+) speaker (\d+) spoke (\d+) ms, voiceprint: (\[.*\]|none)/,

@@ -374,8 +374,8 @@ const HelperEventSchema = Schema.Union([
   }),
   // `speaker` numbers the system voices from 0 in the order they first speak; null on the mic
   // and when the voices could not be told apart. `speakers` has one entry per number, empty when
-  // system audio was not diarized. `embedding` is null when there was too little clean speech
-  // for a voiceprint; voiceprints from different `voiceModel`s must never be compared.
+  // no voices were told apart. `embedding` is null when there was too little consistent clean
+  // speech for a voiceprint; voiceprints from different `voiceModel`s must never be compared.
   Schema.Struct({
     type: Schema.Literal("meeting.finalized"),
     id: Schema.String,

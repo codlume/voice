@@ -61,10 +61,10 @@ private func soundWords(in samples: [Float]) -> [TimedWord] {
     return words
 }
 
-/// The other side talking, and the mic hearing it through the speakers 80 ms late until 8.3 s,
-/// then 300 ms late. Built once, on first use by `write`.
 private let voiceprint = (0..<256).map { Float($0) / 256 }
 
+/// The other side talking, and the mic hearing it through the speakers 80 ms late until 8.3 s,
+/// then 300 ms late. Built once, on first use by `write`.
 private let lagMove: (theirs: [Float], mic: [Float]) = {
     let theirs = talk(9) + silence(0.7) + talk(6)
     let moveAt = Int(8.3 * 16_000)
