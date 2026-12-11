@@ -133,10 +133,13 @@ type Applied = "unchanged" | "changed" | "failed";
 /** A helper event that answers one `meeting.start`. */
 type StartAnswer = Extract<HelperEvent, { start: number }>;
 
+/** A meeting's latest summary or title work. Aborting it also aborts the work it waits for. */
+type SummaryWork = { abort(reason?: Error): void; settled: Promise<void> };
+
 export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorder {
   const { store, log } = deps;
   const now = deps.now ?? Date.now;
-  const summaries = new Map<MeetingId, AbortController>();
+  const summaries = new Map<MeetingId, SummaryWork>();
   const timers = new Map<MeetingId, Map<Timer, NodeJS.Timeout>>();
   const watchdogs = new Map<MeetingId, Watchdog>();
   const silence = new Map<MeetingId, NodeJS.Timeout>();
@@ -165,15 +168,28 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
   }
 
   async function summaryWork(id: MeetingId, work: (signal: AbortSignal) => Promise<unknown>) {
-    summaries.get(id)?.abort();
+    const before = summaries.get(id);
     const controller = new AbortController();
-    summaries.set(id, controller);
+    const { signal } = controller;
+    const settled = Promise.withResolvers<void>();
+    const current: SummaryWork = {
+      abort(reason) {
+        before?.abort(reason);
+        controller.abort(reason);
+      },
+      settled: settled.promise,
+    };
+    summaries.set(id, current);
     try {
-      await work(controller.signal);
+      // Aborting a running model step can stop the whole model process, which fails this work
+      // too. A summary keeps the title a finished title step wrote, so the wait costs nothing.
+      await before?.settled;
+      if (!signal.aborted) await work(signal);
     } catch (error) {
-      if (!controller.signal.aborted) throw error;
+      if (!signal.aborted) throw error;
     } finally {
-      if (summaries.get(id) === controller) summaries.delete(id);
+      if (summaries.get(id) === current) summaries.delete(id);
+      settled.resolve();
     }
   }
 
@@ -850,7 +866,7 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       }
     },
     dispose() {
-      for (const controller of summaries.values()) controller.abort(new Error("Voice is closing"));
+      for (const work of summaries.values()) work.abort(new Error("Voice is closing"));
     },
   };
 }

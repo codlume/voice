@@ -804,6 +804,38 @@ describe("meeting recorder", () => {
     expect(h.store.get(id)).toBeNull();
   });
 
+  test("deleting a meeting whose summary waits for its title stops the title, and no summary starts", async () => {
+    let title: AbortSignal | undefined;
+    const summarized: MeetingId[] = [];
+    const h = harness({
+      summarizer: {
+        ...summarizerInto(summarized),
+        generateTitle: (_id, { signal }) => {
+          title = signal;
+          return new Promise((_resolve, reject) =>
+            signal.addEventListener("abort", () => reject(signal.reason)),
+          );
+        },
+      },
+    });
+    const id = await h.start();
+    await h.segment(id, "mic", 0, TEN_WORDS);
+    h.advance(2 * 60_000);
+    await h.recorder.stop(id);
+    await h.drained(id);
+    h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS, speakers: [] });
+    await vi.waitFor(() => expect(title).toBeDefined());
+    await h.recorder.generateSummary(id);
+    expect(h.store.get(id)?.status.kind).toBe("summarizing");
+
+    await h.recorder.remove(id);
+    expect(title?.aborted).toBe(true);
+    await h.settle();
+
+    expect(summarized).toEqual([]);
+    expect(h.store.get(id)).toBeNull();
+  });
+
   test("stop on a paused meeting finishes it, though its capture drained at the pause", async () => {
     const h = harness();
     const id = await h.start();
