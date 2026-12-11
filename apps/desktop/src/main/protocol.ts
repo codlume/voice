@@ -15,7 +15,7 @@ import type { Target } from "../shared/style.ts";
 import type { HelperShortcut, Shortcut } from "../shared/transforms.ts";
 
 // Bump together with the helper's `ready` version whenever a line's shape changes.
-export const HELPER_PROTOCOL_VERSION = 24;
+export const HELPER_PROTOCOL_VERSION = 25;
 
 export type HelperCommand =
   | {
@@ -188,6 +188,8 @@ const level = Schema.Finite.pipe(
     encode: SchemaGetter.passthrough(),
   }),
 );
+
+const speakerNumber = Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)));
 
 const HelperEventSchema = Schema.Union([
   Schema.Struct({
@@ -371,7 +373,9 @@ const HelperEventSchema = Schema.Union([
     text: Schema.String,
   }),
   // `speaker` numbers the system voices from 0 in the order they first speak; null on the mic
-  // and when the voices could not be told apart.
+  // and when the voices could not be told apart. `speakers` has one entry per number, empty when
+  // no voices were told apart. `embedding` is null when there was too little consistent clean
+  // speech for a voiceprint; voiceprints from different `voiceModel`s must never be compared.
   Schema.Struct({
     type: Schema.Literal("meeting.finalized"),
     id: Schema.String,
@@ -381,7 +385,17 @@ const HelperEventSchema = Schema.Union([
         startMs: Schema.Finite,
         endMs: Schema.Finite,
         text: Schema.String,
-        speaker: Schema.NullOr(Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)))),
+        speaker: Schema.NullOr(speakerNumber),
+      }),
+    ),
+    speakers: Schema.Array(
+      Schema.Struct({
+        speaker: speakerNumber,
+        speechMs: Schema.Finite,
+        embedding: Schema.NullOr(
+          Schema.Array(Schema.Finite).pipe(Schema.check(Schema.isBetweenLength(256, 256))),
+        ),
+        voiceModel: Schema.String,
       }),
     ),
   }),
