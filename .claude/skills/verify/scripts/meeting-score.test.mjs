@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { scoreMeeting, scoreSpeakers, scoreSummary } from "./meeting-score.mjs";
+import { scoreMeeting, scoreSpeakers, scoreSummary, speakerLine } from "./meeting-score.mjs";
 
 const turn = (source, startMs, endMs, text) => ({ source, startMs, endMs, text });
 const mic = (startMs, endMs, text) => ({ source: "mic", startMs, endMs, text });
@@ -287,12 +287,52 @@ const namedSegments = [
   heard("s3", 2000, 3000, "three"),
   heard("s4", 3000, 4000, "four"),
 ];
+const naming = (name) =>
+  name === null ? { kind: "unnamed" } : { kind: "auto", name, personId: null, reasons: [] };
 const named = (names) =>
   scoreSpeakers(
     namedTurns,
     namedSegments,
-    Object.entries(names).map(([id, name]) => ({ id, label: id, name })),
+    Object.entries(names).map(([id, name]) => ({ id, label: id, naming: naming(name) })),
   ).names;
+
+test("a suggested, automatic or confirmed name is scored, and a suggested one is marked", () => {
+  const speakers = [
+    {
+      id: "s1",
+      label: "Speaker 1",
+      naming: { kind: "suggested", name: "Anna", personId: null, reasons: [] },
+    },
+    {
+      id: "s2",
+      label: "Speaker 2",
+      naming: { kind: "auto", name: "Łucja Wójcik", personId: "p1", reasons: [] },
+    },
+    {
+      id: "s3",
+      label: "Speaker 3",
+      naming: { kind: "suggested", name: "Bob", personId: null, reasons: [] },
+    },
+    { id: "s4", label: "Speaker 4", naming: { kind: "confirmed", name: "Anna", personId: "p2" } },
+  ];
+  assert.deepEqual(scoreSpeakers(namedTurns, namedSegments, speakers).names, {
+    right: ["s1: Anna (suggested)", "s2: Łucja Wójcik", "s4: Anna"],
+    wrong: ["s3: Bob (suggested), expected none"],
+    missing: [],
+  });
+});
+
+const line = (given) => speakerLine({ id: "s1", label: "Speaker 1", naming: given });
+
+test("a speaker's line shows its name, marks a suggested one, and falls back to the label", () => {
+  assert.equal(line({ kind: "unnamed" }), "s1: Speaker 1");
+  assert.equal(line(naming("Anna")), "s1: Anna");
+  assert.equal(line({ kind: "confirmed", name: " Anna ", personId: null }), "s1: Anna");
+  assert.equal(
+    line({ kind: "suggested", name: "Anna", personId: null, reasons: [] }),
+    "s1: Anna (suggested)",
+  );
+});
 
 test("a name matching the cluster's speaker is right, ignoring case, accents and spaces", () => {
   assert.deepEqual(named({ s1: "Anna", s2: " łucja wojcik " }), {
@@ -310,7 +350,7 @@ test("a name that differs, or one where none was expected, is wrong", () => {
   });
 });
 
-test("a null or blank name is missing only where a name was expected", () => {
+test("an unnamed speaker or a blank name is missing only where a name was expected", () => {
   assert.deepEqual(named({ s1: null, s2: "  ", s3: "", s9: null }), {
     right: [],
     wrong: [],
