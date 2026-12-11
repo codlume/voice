@@ -3,6 +3,7 @@ import { chmod, mkdir, mkdtemp, readdir, readFile, rm, rmdir, writeFile } from "
 import { tmpdir } from "node:os";
 import * as NodePath from "node:path";
 
+import * as Schema from "effect/Schema";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import type {
@@ -13,6 +14,7 @@ import type {
   SpeakerId,
   TranscriptEntry,
 } from "../shared/meetings.ts";
+import { ABORT_GRACE_MS, createEngineProcess, serveEngine } from "./engine-process.ts";
 import { maxLengthWarningMs, SILENCE_PROMPT_MS, SILENCE_STOP_MS } from "./meeting-lifecycle.ts";
 import type { FinalSegment, FinalSpeaker } from "./meeting-final-pass.ts";
 import {
@@ -21,8 +23,9 @@ import {
   TRANSCRIBE_IDLE_MS,
   type MeetingRecorderDeps,
 } from "./meeting-recorder.ts";
+import { createMeetingSummarizer } from "./meeting-summary.ts";
 import { createMeetingVoices } from "./meeting-voices.ts";
-import { createMeetingsStore } from "./meetings-store.ts";
+import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
 import { addExemplar, newPerson, openPeopleStore } from "./people-store.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import type { ExemplarId } from "./voice-match.ts";
@@ -77,6 +80,106 @@ const summarizerInto = (summarized: MeetingId[]): MeetingRecorderDeps["summarize
   generateTitle: async () => ({ ok: true, title: null }),
 });
 
+const StepSchema = Schema.Struct({
+  type: Schema.Literal("step"),
+  id: Schema.Int,
+  name: Schema.Literals(["title", "summary"]),
+});
+const decodeStep = Schema.decodeUnknownOption(StepSchema);
+const GENERATED_TITLE = "Beta Launch Plan";
+
+/**
+ * The real summarizer and model-process client over an in-memory model process. Like the real
+ * process it runs one step at a time, and a cancelled step stops only when its current batch
+ * ends. Batches end once the test calls `endBatch`.
+ */
+async function summaryModelProcess() {
+  let toProcess: ((data: unknown) => void) | undefined;
+  let toMain: ((message: unknown) => void) | undefined;
+  let alive = true;
+  const deliver = (send: () => void) => queueMicrotask(() => alive && send());
+  const started = Promise.withResolvers<void>();
+  const batch = Promise.withResolvers<void>();
+  let turn = Promise.resolve();
+
+  serveEngine(
+    {
+      on: (_event, listener) => (toProcess = (data) => listener({ data })),
+      postMessage: (reply) => deliver(() => toMain?.(reply)),
+    },
+    {
+      name: "summary model",
+      create: () => ({ load: async () => {}, dispose: async () => {} }),
+      decodeWork: decodeStep,
+      work: (_engine, { name }, signal) => {
+        const ran = turn.then(async () => {
+          signal.throwIfAborted();
+          started.resolve();
+          await batch.promise;
+          signal.throwIfAborted();
+          return name;
+        });
+        turn = ran.then(
+          () => {},
+          () => {},
+        );
+        return ran;
+      },
+    },
+  );
+  const model = createEngineProcess<typeof StepSchema.Type, string>({
+    name: "summary model",
+    stoppedMessage: () => "The summary model stopped unexpectedly.",
+    modelPath: "/models/summary.gguf",
+    fork: (events) => {
+      toMain = events.message;
+      return {
+        postMessage: (message) => deliver(() => toProcess?.(message)),
+        kill: () => (alive = false),
+      };
+    },
+    decodeResult: Schema.decodeUnknownOption(Schema.String),
+    onLost: () => {},
+  });
+  await model.load();
+  const step = (name: "title" | "summary", signal: AbortSignal) =>
+    model.run((id) => ({ type: "step", id, name }), signal);
+
+  return {
+    stepStarted: started.promise,
+    endBatch: batch.resolve,
+    summarizer: (store: MeetingsStore) =>
+      createMeetingSummarizer({
+        store,
+        model: {
+          onDisk: () => true,
+          refresh: async () => {},
+          generate: async () => ({ ok: false, failure: { kind: "timedOut" } }),
+        },
+        provider: {
+          async summarize({ title, signal }) {
+            await step("summary", signal);
+            if (title === "generate") await step("title", signal);
+            return {
+              ok: true,
+              summary: {
+                title: title === "generate" ? GENERATED_TITLE : null,
+                overview: "The beta ships on Friday after review.",
+                decisions: [],
+                nextSteps: [],
+              },
+            };
+          },
+          async generateTitle({ signal }) {
+            await step("title", signal);
+            return { ok: true, title: GENERATED_TITLE };
+          },
+        },
+        log: () => {},
+      }),
+  };
+}
+
 let dir: string;
 
 beforeEach(async () => {
@@ -117,7 +220,9 @@ type Emitted =
   | Exclude<HelperEvent, StartAnswer>
   | (Unnumbered<StartAnswer> & { start?: number | undefined });
 
-function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
+type Overrides = Partial<MeetingRecorderDeps>;
+
+function harness(overrides: Overrides | ((store: MeetingsStore) => Overrides) = {}) {
   let clock = START;
   const store = createMeetingsStore({ dir, log: () => {}, onChange: () => {}, now: () => clock });
   const people = openPeopleStore({
@@ -165,7 +270,7 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
     voices,
     log: (line) => logs.push(line),
     now: () => clock,
-    ...overrides,
+    ...(typeof overrides === "function" ? overrides(store) : overrides),
   });
   const h = {
     store,
@@ -645,6 +750,31 @@ describe("meeting recorder", () => {
     expect(h.notices).toContain("summaryFailed");
   });
 
+  test("Generate summary while a short meeting's title is still being written gives the summary", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const model = await summaryModelProcess();
+    const h = harness((store) => ({ summarizer: model.summarizer(store) }));
+    const id = await h.start();
+    await h.segment(id, "mic", 0, TEN_WORDS);
+    h.advance(2 * 60_000);
+    await h.recorder.stop(id);
+    await h.drained(id);
+    h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS, speakers: [] });
+    await model.stepStarted;
+    expect(h.store.get(id)).toMatchObject({ status: { kind: "ready" }, title: null });
+
+    expect(await h.recorder.generateSummary(id)).toEqual({ kind: "ok", id });
+    // The title's batch outlasts the grace a cancelled step gets before its process is killed.
+    await vi.advanceTimersByTimeAsync(ABORT_GRACE_MS);
+    model.endBatch();
+    await h.settle();
+
+    expect(h.store.get(id)?.summary).toEqual({ kind: "ready", summary: expect.any(Object) });
+    expect(h.notices).toContain("summaryReady");
+    expect(h.notices).not.toContain("summaryFailed");
+    expect(h.store.get(id)).toMatchObject({ status: { kind: "ready" }, title: GENERATED_TITLE });
+  });
+
   test("deleting a meeting from the hub stops its summary", async () => {
     let seen: AbortSignal | undefined;
     const h = harness({
@@ -671,6 +801,38 @@ describe("meeting recorder", () => {
     await h.settle();
 
     expect(seen?.aborted).toBe(true);
+    expect(h.store.get(id)).toBeNull();
+  });
+
+  test("deleting a meeting whose summary waits for its title stops the title, and no summary starts", async () => {
+    let title: AbortSignal | undefined;
+    const summarized: MeetingId[] = [];
+    const h = harness({
+      summarizer: {
+        ...summarizerInto(summarized),
+        generateTitle: (_id, { signal }) => {
+          title = signal;
+          return new Promise((_resolve, reject) =>
+            signal.addEventListener("abort", () => reject(signal.reason)),
+          );
+        },
+      },
+    });
+    const id = await h.start();
+    await h.segment(id, "mic", 0, TEN_WORDS);
+    h.advance(2 * 60_000);
+    await h.recorder.stop(id);
+    await h.drained(id);
+    h.emit({ type: "meeting.finalized", id, segments: FINAL_PASS, speakers: [] });
+    await vi.waitFor(() => expect(title).toBeDefined());
+    await h.recorder.generateSummary(id);
+    expect(h.store.get(id)?.status.kind).toBe("summarizing");
+
+    await h.recorder.remove(id);
+    expect(title?.aborted).toBe(true);
+    await h.settle();
+
+    expect(summarized).toEqual([]);
     expect(h.store.get(id)).toBeNull();
   });
 
