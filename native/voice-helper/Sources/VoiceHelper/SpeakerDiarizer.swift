@@ -2,11 +2,6 @@ import FluidAudio
 import Foundation
 import VoiceHelperCore
 
-struct MeetingFinalizeError: Error {
-    let reason: MeetingFinalizeFailure
-    let message: String
-}
-
 @MainActor
 final class SpeakerDiarizer {
     private let directory: URL
@@ -76,7 +71,8 @@ final class SpeakerDiarizer {
             return nil
         }
         guard downloading == nil, (try? cache.presence())?.missing.isEmpty == true else {
-            throw MeetingFinalizeError(reason: .speakerModels, message: "speaker detection is not downloaded")
+            output.log(.info, "meeting speakers left as one voice: speaker detection is not downloaded")
+            return nil
         }
         let directory = directory
         let cache = cache
@@ -84,7 +80,7 @@ final class SpeakerDiarizer {
         do {
             let result = try await Task.detached(priority: .utility) {
                 try await cache.prepare(download: false, fetcher: fetcher)
-                let manager = OfflineDiarizerManager()
+                let manager = OfflineDiarizerManager(config: OfflineDiarizerConfig(exclusiveSegments: true))
                 manager.initialize(models: try await OfflineDiarizerModels.load(from: directory))
                 return try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
             }.value
@@ -95,17 +91,10 @@ final class SpeakerDiarizer {
             return result.segments.map {
                 SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
             }
-        } catch is CancellationError {
-            throw CancellationError()
         } catch let error as ModelCacheError {
-            let message = Self.message(for: error)
-            failure = message
-            output.log(.error, "meeting speaker detection failed: \(message)")
+            failure = Self.message(for: error)
             reportStatus()
-            throw MeetingFinalizeError(reason: .speakerModels, message: message)
-        } catch {
-            output.log(.error, "meeting speaker detection failed: \(error.localizedDescription)")
-            throw MeetingFinalizeError(reason: .speakers, message: error.localizedDescription)
+            throw error
         }
     }
 

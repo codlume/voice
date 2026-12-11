@@ -359,8 +359,13 @@ final class MeetingFinalPass {
             var turns: [SpeakerTurn]?
             if !system.isEmpty {
                 try await dictationDone()
-                turns = try await diarize(MeetingSource.system.file(in: dir))?.map {
-                    SpeakerTurn(speaker: $0.speaker, startMs: baseMs + $0.startMs, endMs: baseMs + $0.endMs)
+                do {
+                    turns = try await diarize(MeetingSource.system.file(in: dir))?.map {
+                        SpeakerTurn(speaker: $0.speaker, startMs: baseMs + $0.startMs, endMs: baseMs + $0.endMs)
+                    }
+                } catch {
+                    try Task.checkCancellation()
+                    output.log(.error, "meeting \(id) final pass: speakers left as one voice: \(error.localizedDescription)")
                 }
             }
             try Task.checkCancellation()
@@ -368,8 +373,6 @@ final class MeetingFinalPass {
             output.emit(.meetingFinalized(id: id, segments: segments))
         } catch is CancellationError {
             return
-        } catch let error as MeetingFinalizeError {
-            output.emit(.meetingFinalizeFailed(id: id, reason: error.reason, message: error.message))
         } catch {
             output.emit(.meetingFinalizeFailed(id: id, reason: .transcript, message: (error as? TranscribeError)?.message ?? "\(error)"))
         }
