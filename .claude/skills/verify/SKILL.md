@@ -67,7 +67,7 @@ Settings API calls establish preconditions. These scenarios prove dictation effe
    What `launch` sets up:
    - Test mode (`VOICE_HELPER_TEST=1`) with a scratch userData in `$TMPDIR`, one per worktree. `launch` and `doctor` print its path as `userData`. It never touches `~/Library/Application Support/Voice`, `Voice Development`, or the login Keychain, because test mode encrypts with a mock Keychain.
    - The models are symlinks to the shared test-model cache. The 3.1 GB transform model is linked only when the cache already has it, and `launch` never downloads it. [Transforms](features/transforms.md#driving-it-with-voice-verify) has the command that seeds the cache.
-   - Capture reads `capture.wav` in the userData, never the microphone. That file exists only while `dictate` runs. Meetings read `meeting-mic.wav` and `meeting-system.wav` there, only while `meeting` runs. A stray real key press makes the session fail; it does not record or insert.
+   - Capture reads `capture.wav` in the userData, never the microphone. That file exists only while `dictate` runs. Meetings read `meeting-mic.wav` and `meeting-system.wav` there, only while `meeting` runs. The calendar is `calendar.json` there, written only while `meeting --calendar` runs; the real Calendar is never read. A stray real key press makes the session fail; it does not record or insert.
    - It never opens a browser. When the user clicks `Sign in with Google`, test mode writes the sign-in URL to `sign-in-url.txt` in the userData instead, and `browser` plays the browser's part.
    - `launch` passes its environment through. Start it with `VOICE_API_URL=http://localhost:8787` to point the instance at a local API Worker. Without it, the Account page reports accounts as unavailable.
 

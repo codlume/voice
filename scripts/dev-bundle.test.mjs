@@ -71,7 +71,7 @@ test(
 );
 
 test(
-  "the bundle asks for the microphone and system audio in Voice's own words",
+  "the bundle asks for the microphone, system audio and the calendar in Voice's own words",
   { skip: process.platform !== "darwin" },
   (t) => {
     const { stock, devDir, bin } = fixture(t);
@@ -85,5 +85,9 @@ test(
       "Voice uses your microphone only while you dictate or during a meeting you start.",
     );
     assert.match(read("NSAudioCaptureUsageDescription"), /^Voice records sound from other apps/);
+    assert.match(
+      read("NSCalendarsFullAccessUsageDescription"),
+      /^Voice reads who is invited to a meeting you record/,
+    );
   },
 );

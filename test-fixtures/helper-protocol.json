@@ -1,5 +1,5 @@
 {
-  "protocolVersion": 25,
+  "protocolVersion": 26,
   "selectionReadMaxMs": 4400,
   "insertMaxMs": 6150,
   "languages": [
@@ -32,19 +32,19 @@
   ],
   "versions": [
     {
-      "version": 23,
-      "compatible": false
-    },
-    {
       "version": 24,
       "compatible": false
     },
     {
       "version": 25,
-      "compatible": true
+      "compatible": false
     },
     {
       "version": 26,
+      "compatible": true
+    },
+    {
+      "version": 27,
       "compatible": false
     }
   ],
@@ -471,6 +471,23 @@
         "kind": "systemAudio"
       },
       "required": ["type", "kind"]
+    },
+    {
+      "name": "calendar.check",
+      "wire": {
+        "type": "calendar.check"
+      },
+      "required": ["type"]
+    },
+    {
+      "name": "calendar.attendees",
+      "wire": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "startedAt": 1793520000000,
+        "endedAt": 1793521800500
+      },
+      "required": ["type", "id", "startedAt", "endedAt"]
     }
   ],
   "nativeCommands": [
@@ -610,6 +627,10 @@
     {
       "name": "missing-meeting-cursor-source",
       "line": "{\"type\":\"meeting.start\",\"id\":\"m1\",\"dir\":\"/tmp/m1\",\"baseMs\":0,\"fromMs\":{\"mic\":0},\"language\":\"en\",\"microphone\":null}"
+    },
+    {
+      "name": "nonfinite-calendar-time",
+      "line": "{\"type\":\"calendar.attendees\",\"id\":\"m1\",\"startedAt\":1e400,\"endedAt\":1e400}"
     }
   ],
   "events": [
@@ -697,11 +718,11 @@
       "name": "ready",
       "wire": {
         "type": "ready",
-        "version": 25
+        "version": 26
       },
       "parsed": {
         "type": "ready",
-        "version": 25
+        "version": 26
       },
       "required": ["type", "version"]
     },
@@ -1877,6 +1898,78 @@
         "message": "The Internet connection appears to be offline."
       },
       "required": ["type", "state"]
+    },
+    {
+      "name": "calendar.permission",
+      "wire": {
+        "type": "calendar.permission",
+        "state": "granted"
+      },
+      "parsed": {
+        "type": "calendar.permission",
+        "state": "granted"
+      },
+      "required": ["type", "state"]
+    },
+    {
+      "name": "calendar.permission.notDetermined",
+      "wire": {
+        "type": "calendar.permission",
+        "state": "notDetermined"
+      },
+      "parsed": {
+        "type": "calendar.permission",
+        "state": "notDetermined"
+      },
+      "required": ["type", "state"]
+    },
+    {
+      "name": "calendar.attendees",
+      "wire": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": [
+          { "name": "Ada Example", "email": "ada@example.com" },
+          { "name": "Grace Example", "email": null }
+        ]
+      },
+      "parsed": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": [
+          { "name": "Ada Example", "email": "ada@example.com" },
+          { "name": "Grace Example", "email": null }
+        ]
+      },
+      "required": ["type", "id", "attendees"]
+    },
+    {
+      "name": "calendar.attendees.empty",
+      "wire": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": []
+      },
+      "parsed": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": []
+      },
+      "required": ["type", "id", "attendees"]
+    },
+    {
+      "name": "calendar.attendees.noAccess",
+      "wire": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": null
+      },
+      "parsed": {
+        "type": "calendar.attendees",
+        "id": "m1",
+        "attendees": null
+      },
+      "required": ["type", "id", "attendees"]
     }
   ],
   "normalizedEvents": [
@@ -2252,6 +2345,14 @@
     {
       "name": "negative-voiceprint-speaker",
       "line": "{\"type\":\"meeting.finalized\",\"id\":\"m1\",\"segments\":[],\"speakers\":[{\"speaker\":-1,\"speechMs\":2000,\"embedding\":null,\"voiceModel\":\"synthetic-diarizer@1\"}]}"
+    },
+    {
+      "name": "unknown-calendar-permission",
+      "line": "{\"type\":\"calendar.permission\",\"state\":\"writeOnly\"}"
+    },
+    {
+      "name": "nameless-calendar-attendee",
+      "line": "{\"type\":\"calendar.attendees\",\"id\":\"m1\",\"attendees\":[{\"email\":\"ada@example.com\"}]}"
     }
   ]
 }

@@ -14,7 +14,10 @@ export const REQUIRED_FUSES = {
   EnableEmbeddedAsarIntegrityValidation: true,
   OnlyLoadAppFromAsar: true,
 };
-export const HELPER_ENTITLEMENTS = ["com.apple.security.device.audio-input"];
+export const HELPER_ENTITLEMENTS = [
+  "com.apple.security.device.audio-input",
+  "com.apple.security.personal-information.calendars",
+];
 export const RUNTIME_EXTERNALS = ["electron-updater", "node-llama-cpp"];
 // Chromium switches no fuse covers. A packaged Voice must refuse each one (src/main/launch-guard.ts)
 // before it opens a debug port or runs the named launcher as a child of Voice.

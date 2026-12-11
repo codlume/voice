@@ -51,7 +51,7 @@ test("a fuse missing from the wire is a problem", () => {
   ]);
 });
 
-test("a helper entitlement beyond audio input is a problem", () => {
+test("a helper entitlement beyond audio input and calendars is a problem", () => {
   assert.deepEqual(
     packagedAppProblems({
       ...compliant,
@@ -61,9 +61,10 @@ test("a helper entitlement beyond audio input is a problem", () => {
   );
 });
 
-test("a helper without the audio input entitlement is a problem", () => {
+test("a helper without the audio input or calendars entitlement is a problem", () => {
   assert.deepEqual(packagedAppProblems({ ...compliant, helperEntitlements: [] }), [
     "voice-helper lacks entitlement com.apple.security.device.audio-input",
+    "voice-helper lacks entitlement com.apple.security.personal-information.calendars",
   ]);
 });
 

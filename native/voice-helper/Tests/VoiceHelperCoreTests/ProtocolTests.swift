@@ -252,6 +252,18 @@ private func unknownDescription(_ result: Result<HelperCommand, ProtocolError>) 
     }
 }
 
+@Test func calendarAttendeesNeedsFiniteTimes() {
+    #expect(HelperCommand.decode(line: #"{"type":"calendar.attendees","id":"m","startedAt":2000,"endedAt":1000}"#)
+        == .success(.calendarAttendees(id: "m", startedAt: 2000, endedAt: 1000)))
+    for line in [
+        #"{"type":"calendar.attendees","id":"m","startedAt":1e400,"endedAt":1e400}"#,
+        #"{"type":"calendar.attendees","id":"m","startedAt":"1000","endedAt":2000}"#,
+        #"{"type":"calendar.attendees","id":"m","startedAt":1000}"#,
+    ] {
+        if case .success = HelperCommand.decode(line: line) { Issue.record("accepted malformed meeting times: \(line)") }
+    }
+}
+
 @Test(arguments: DictationLanguage.allCases)
 func captureStartPreservesEveryLanguage(language: DictationLanguage) {
     let line = #"{"type":"capture.start","microphone":null,"id":"s","language":"\#(language.rawValue)","outputVolumeScale":null,"detectHost":true}"#

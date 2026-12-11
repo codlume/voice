@@ -67,6 +67,7 @@ mac:
   extendInfo:
     NSMicrophoneUsageDescription: Voice uses your microphone only while you dictate or during a meeting you start.
     NSAudioCaptureUsageDescription: Voice records sound from other apps only during a meeting you start, to transcribe what other participants say. It stays on your Mac.
+    NSCalendarsFullAccessUsageDescription: Voice reads who is invited to a meeting you record, to suggest names for the people speaking. Their names stay on your Mac.
 dmg:
   title: Voice
   background: build/background.png
