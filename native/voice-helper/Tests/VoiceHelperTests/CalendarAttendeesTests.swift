@@ -8,8 +8,8 @@ private let minute = 60_000.0
 private let meetingStart = 1_793_520_000_000.0
 private let meetingEnd = meetingStart + 30 * minute
 
-private func guest(_ name: String?, _ email: String?, me: Bool = false, declined: Bool = false) -> CalendarParticipant {
-    CalendarParticipant(name: name, email: email, isCurrentUser: me, declined: declined)
+private func guest(_ name: String?, _ email: String?, me: Bool = false, declined: Bool = false, room: Bool = false) -> CalendarParticipant {
+    CalendarParticipant(name: name, email: email, isCurrentUser: me, declined: declined, isRoomOrResource: room)
 }
 
 private let ada = guest("Ada Example", "ada@example.com")
@@ -17,8 +17,12 @@ private let grace = guest("Grace Example", "grace@example.com")
 private let lin = guest("Lin Example", "lin@example.com")
 private let omar = guest("Omar Example", "omar@example.com")
 
-private func event(_ from: Double, _ to: Double, allDay: Bool = false, _ attendees: [CalendarParticipant] = [ada, grace]) -> CalendarEvent {
-    CalendarEvent(startedAt: meetingStart + from * minute, endedAt: meetingStart + to * minute, allDay: allDay, attendees: attendees)
+private let una = guest("Una Example", "una@example.com", me: true)
+
+private func event(_ from: Double, _ to: Double, allDay: Bool = false, cancelled: Bool = false,
+                   _ attendees: [CalendarParticipant] = [ada, grace]) -> CalendarEvent {
+    CalendarEvent(startedAt: meetingStart + from * minute, endedAt: meetingStart + to * minute, allDay: allDay, cancelled: cancelled,
+                  attendees: attendees)
 }
 
 private func pick(_ events: [CalendarEvent]) -> [CalendarAttendee] {
@@ -57,6 +61,23 @@ struct MeetingAttendeesSelectionTests {
         #expect(pick([event(-600, 840, allDay: true), event(-5, 1, [lin, omar])]) == linAndOmar)
     }
 
+    @Test func aCancelledEventIsSkipped() {
+        #expect(pick([event(0, 30, cancelled: true)]) == [])
+        #expect(pick([event(0, 30, cancelled: true), event(-5, 1, [lin, omar])]) == linAndOmar)
+    }
+
+    @Test func anEventWithOnlyTheUserAndSomeoneWhoDeclinedNeverWins() {
+        let nobodyComing = event(0, 30, [una, guest("Grace Example", "grace@example.com", declined: true)])
+        #expect(pick([nobodyComing]) == [])
+        #expect(pick([nobodyComing, event(-5, 1, [lin, omar])]) == linAndOmar)
+    }
+
+    @Test func anEventWithOnlyTheUserAndARoomNeverWins() {
+        let roomBooking = event(0, 30, [una, guest("Room Example 4", "room4@example.com", room: true)])
+        #expect(pick([roomBooking]) == [])
+        #expect(pick([roomBooking, event(-5, 1, [lin, omar])]) == linAndOmar)
+    }
+
     @Test func theLargerOverlapWithTheRecordingWinsOverTheNearerStart() {
         let startsWithTheMeetingButEndsSoon = event(0, 5, [ada, grace])
         let startsEarlierAndCoversIt = event(-9, 30, [lin, omar])
@@ -80,8 +101,7 @@ struct MeetingAttendeesSelectionTests {
 
 struct MeetingAttendeesFilterTests {
     @Test func theUserAndThoseWhoDeclinedAreLeftOut() {
-        let attendees = pick([event(0, 30, [guest("Una Example", "una@example.com", me: true), ada,
-                                            guest("Grace Example", "grace@example.com", declined: true)])])
+        let attendees = pick([event(0, 30, [una, ada, guest("Grace Example", "grace@example.com", declined: true)])])
         #expect(attendees == [CalendarAttendee(name: "Ada Example", email: "ada@example.com")])
     }
 
@@ -101,10 +121,10 @@ struct MeetingAttendeesFilterTests {
             == [CalendarAttendee(name: "Grace Example", email: nil), CalendarAttendee(name: "Ada Example", email: "ada@example.com")])
     }
 
-    @Test func moreThanOneAttendeeCountsEveryoneInvited() {
-        let withOneWhoDeclined = event(0, 30, [guest("Una Example", "una@example.com", me: true), guest("Grace Example", nil, declined: true)])
-        #expect(pick([withOneWhoDeclined]) == [])
-        #expect(pick([withOneWhoDeclined, event(-5, 5, [lin, omar])]) == [])
+    @Test func roomsAndResourcesAreLeftOut() {
+        let attendees = pick([event(0, 30, [una, guest("Room Example 4", "room4@example.com", room: true), ada,
+                                            guest("Projector Example", nil, room: true)])])
+        #expect(attendees == [CalendarAttendee(name: "Ada Example", email: "ada@example.com")])
     }
 }
 
@@ -145,11 +165,15 @@ struct CalendarReaderTests {
 
     @Test func aFixtureStandsInForAGrantedCalendar() async throws {
         let json = """
-        {"events":[{"startedAt":\(meetingStart - 2 * minute),"endedAt":\(meetingStart + 28 * minute),"allDay":false,"attendees":[\
-        {"name":"Una Example","email":"una@example.com","isCurrentUser":true,"declined":false},\
-        {"name":"Ada Example","email":"ada@example.com","isCurrentUser":false,"declined":false},\
-        {"name":"Grace Example","email":"grace@example.com","isCurrentUser":false,"declined":false},\
-        {"name":"Lin Example","email":"lin@example.com","isCurrentUser":false,"declined":true}]}]}
+        {"events":[{"startedAt":\(meetingStart - 2 * minute),"endedAt":\(meetingStart + 28 * minute),"allDay":false,"cancelled":false,"attendees":[\
+        {"name":"Una Example","email":"una@example.com","isCurrentUser":true,"declined":false,"isRoomOrResource":false},\
+        {"name":"Ada Example","email":"ada@example.com","isCurrentUser":false,"declined":false,"isRoomOrResource":false},\
+        {"name":"Grace Example","email":"grace@example.com","isCurrentUser":false,"declined":false,"isRoomOrResource":false},\
+        {"name":"Room Example 4","email":"room4@example.com","isCurrentUser":false,"declined":false,"isRoomOrResource":true},\
+        {"name":"Lin Example","email":"lin@example.com","isCurrentUser":false,"declined":true,"isRoomOrResource":false}]},\
+        {"startedAt":\(meetingStart - minute),"endedAt":\(meetingStart + 29 * minute),"allDay":false,"cancelled":true,"attendees":[\
+        {"name":"Una Example","email":"una@example.com","isCurrentUser":true,"declined":false,"isRoomOrResource":false},\
+        {"name":"Omar Example","email":"omar@example.com","isCurrentUser":false,"declined":false,"isRoomOrResource":false}]}]}
         """
         let lines = EmittedLines()
         let reader = CalendarReader(output: lines.output(), source: .fixture(try fixture(json)))

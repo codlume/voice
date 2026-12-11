@@ -6,6 +6,7 @@ struct CalendarEvent: Equatable, Decodable {
     let startedAt: Double
     let endedAt: Double
     let allDay: Bool
+    let cancelled: Bool
     let attendees: [CalendarParticipant]
 }
 
@@ -14,6 +15,7 @@ struct CalendarParticipant: Equatable, Decodable {
     let email: String?
     let isCurrentUser: Bool
     let declined: Bool
+    let isRoomOrResource: Bool
 }
 
 enum CalendarSource: Equatable, Sendable {
@@ -32,19 +34,22 @@ enum MeetingAttendees {
     static let startToleranceMs = 10 * 60_000.0
 
     static func pick(from events: [CalendarEvent], startedAt: Double, endedAt: Double) -> [CalendarAttendee] {
-        let candidates = events.filter {
-            !$0.allDay && $0.attendees.count > 1 && $0.startedAt <= startedAt + startToleranceMs && $0.endedAt >= startedAt - startToleranceMs
+        let candidates = events.compactMap { event -> (event: CalendarEvent, guests: [CalendarAttendee])? in
+            guard !event.allDay, !event.cancelled, event.attendees.count > 1,
+                  event.startedAt <= startedAt + startToleranceMs, event.endedAt >= startedAt - startToleranceMs else { return nil }
+            let guests = event.attendees.compactMap(attendee)
+            return guests.isEmpty ? nil : (event, guests)
         }
         let overlap = { (event: CalendarEvent) in max(0, min(event.endedAt, endedAt) - max(event.startedAt, startedAt)) }
         let distance = { (event: CalendarEvent) in abs(event.startedAt - startedAt) }
         let winner = candidates.min { a, b in
-            overlap(a) != overlap(b) ? overlap(a) > overlap(b) : distance(a) < distance(b)
+            overlap(a.event) != overlap(b.event) ? overlap(a.event) > overlap(b.event) : distance(a.event) < distance(b.event)
         }
-        return winner?.attendees.compactMap(attendee) ?? []
+        return winner?.guests ?? []
     }
 
     private static func attendee(_ participant: CalendarParticipant) -> CalendarAttendee? {
-        guard !participant.isCurrentUser, !participant.declined else { return nil }
+        guard !participant.isCurrentUser, !participant.declined, !participant.isRoomOrResource else { return nil }
         let email = participant.email.flatMap(nonBlank)
         guard let name = participant.name.flatMap(nonBlank) ?? email else { return nil }
         return CalendarAttendee(name: name, email: email)
@@ -126,9 +131,11 @@ private enum EventKitCalendar {
                                                  end: Date(timeIntervalSince1970: to / 1000), calendars: nil)
         return store.events(matching: predicate).map { event in
             CalendarEvent(startedAt: event.startDate.timeIntervalSince1970 * 1000, endedAt: event.endDate.timeIntervalSince1970 * 1000,
-                          allDay: event.isAllDay, attendees: (event.attendees ?? []).map { participant in
+                          allDay: event.isAllDay, cancelled: event.status == .canceled,
+                          attendees: (event.attendees ?? []).map { participant in
                               CalendarParticipant(name: participant.name, email: email(of: participant),
-                                                  isCurrentUser: participant.isCurrentUser, declined: participant.participantStatus == .declined)
+                                                  isCurrentUser: participant.isCurrentUser, declined: participant.participantStatus == .declined,
+                                                  isRoomOrResource: [.room, .resource].contains(participant.participantType))
                           })
         }
     }
