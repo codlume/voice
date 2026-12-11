@@ -236,8 +236,8 @@ const OPEN_POPUP =
 const MEETING_FIXTURE_SPEED = 8;
 const MEETING_FIXTURE_BYTES_PER_MS = (16_000 * 2) / 1000;
 
-function calendarGuest(name, email, declined = false) {
-  return { name, email, isCurrentUser: false, declined };
+function calendarGuest(name, email, { declined = false, room = false } = {}) {
+  return { name, email, isCurrentUser: false, declined, isRoomOrResource: room };
 }
 
 function calendarFixture(now) {
@@ -247,6 +247,7 @@ function calendarFixture(now) {
     email: "una@example.com",
     isCurrentUser: true,
     declined: false,
+    isRoomOrResource: false,
   };
   return {
     events: [
@@ -254,24 +255,54 @@ function calendarFixture(now) {
         startedAt: now - 2 * minute,
         endedAt: now + 28 * minute,
         allDay: false,
+        cancelled: false,
         attendees: [
           me,
           calendarGuest("Ada Example", "ada@example.com"),
           calendarGuest("Grace Example", "grace@example.com"),
-          calendarGuest("Lin Example", "lin@example.com", true),
+          calendarGuest("Room Example 4", "room4@example.com", { room: true }),
+          calendarGuest("Lin Example", "lin@example.com", { declined: true }),
+        ],
+      },
+      // The next two cover the whole recording and start nearer to it than the meeting's own
+      // event, so each would win if its filter were missing.
+      {
+        startedAt: now - minute,
+        endedAt: now + 29 * minute,
+        allDay: false,
+        cancelled: true,
+        attendees: [me, calendarGuest("Trent Example", "trent@example.com")],
+      },
+      {
+        startedAt: now - minute / 2,
+        endedAt: now + 30 * minute,
+        allDay: false,
+        cancelled: false,
+        attendees: [
+          me,
+          calendarGuest("Niaj Example", "niaj@example.com", { declined: true }),
+          calendarGuest("Room Example 7", "room7@example.com", { room: true }),
         ],
       },
       {
         startedAt: now - 30 * minute,
         endedAt: now + 1000,
         allDay: false,
+        cancelled: false,
         attendees: [me, calendarGuest("Mallory Example", "mallory@example.com")],
       },
-      { startedAt: now - 30 * minute, endedAt: now + 30 * minute, allDay: false, attendees: [me] },
+      {
+        startedAt: now - 30 * minute,
+        endedAt: now + 30 * minute,
+        allDay: false,
+        cancelled: false,
+        attendees: [me],
+      },
       {
         startedAt: now - 12 * 60 * minute,
         endedAt: now + 12 * 60 * minute,
         allDay: true,
+        cancelled: false,
         attendees: [
           calendarGuest("Oscar Example", "oscar@example.com"),
           calendarGuest("Peggy Example", "peggy@example.com"),
