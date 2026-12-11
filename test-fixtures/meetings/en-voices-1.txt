@@ -1,0 +1,10 @@
+[00:00:02] You: Morning, thanks for jumping on. Can you hear me alright?
+[00:00:05] Priya: Yes, loud and clear. Hi, I'm Priya, I look after the data pipeline on the platform team.
+[00:00:12] You: Great. So I wanted to go over the nightly import, the one that keeps timing out.
+[00:00:18] Priya: Right. So the import reads every order from the last day, and since the holiday sale the volume has roughly tripled. The job still runs on one worker, so it simply cannot finish inside the two hour window anymore.
+[00:00:33] You: Okay. What would you change first?
+[00:00:36] Priya: I would split the orders by region and run four workers side by side. That alone should bring it under forty minutes. After that I want to move the currency conversion out of the job, because it calls the rates service once per order, which is wasteful.
+[00:00:54] You: Makes sense. Is there any risk for the finance reports?
+[00:00:58] Priya: A small one. The reports expect the rows in order, so I will sort them again at the end. I can have a draft of the change by Thursday and we can review it together on Friday morning.
+[00:01:12] You: Perfect, let's do that. Anything you need from me?
+[00:01:15] Priya: Just access to the staging database, please. Otherwise I have everything I need. Thanks, talk soon.

@@ -1,6 +1,6 @@
 # Meeting recording
 
-This chart follows one meeting from Start meeting (the tray item, the meeting shortcut or the hub's button) to its final transcript. It covers recording the microphone and system audio, pause and resume, Stop or the time limit, the live transcript catching up, `Started by mistake?`, the final pass, deleting the audio, resuming a finished meeting, and a quit or crash at any point followed by the next launch. [The Meetings feature map](../features/meetings.md) says how to drive each step.
+This chart follows one meeting from Start meeting (the tray item, the meeting shortcut or the hub's button) to its final transcript. It covers recording the microphone and system audio, pause and resume, Stop or the time limit, the live transcript catching up, `Started by mistake?`, the final pass, deleting the audio, resuming a finished meeting, the Recognize voices setting with the meeting's `voices.json`, and a quit or crash at any point followed by the next launch. [The Meetings feature map](../features/meetings.md) says how to drive each step.
 
 ```mermaid
 ---
@@ -122,6 +122,8 @@ stateDiagram-v2
 - `ReadyPresentOnlyForRetry` holds. A finished meeting keeps `present` audio only after a failed final pass, for Try again.
 - `FilesOnlyWhenPresent` holds. A meeting's audio files are on disk only while its audio is `present` or `deleting`, or while a delete runs. `DeletedMeetingFilesGo` covers the files of a deleted meeting.
 - `DeletedMeetingFilesGo` holds. Files a deleted meeting leaves on disk are only ever being removed. Delete, Discard, Stop while a new meeting starts, and a start that fails each remove `meeting.json` first, which is the delete, then remove the folder on their own. Every launch removes a meeting folder that has no `meeting.json`. So the files outlive a delete or a launch only while their removal runs, and after a removal fails or a quit cuts it off, the next launch removes them. The helper can still make the folder for a start that Stop or Delete cancelled while that removal runs. Its answer removes the folder again, and if the helper exits instead, the next launch does. A removal of `meeting.json` that fails changes nothing, so the meeting stays as it was.
+- `VoicesOnlyWhileRecognizing` holds. With Recognize voices off, no meeting keeps its speakers' voiceprints in `voices.json`, except while turning the setting off removes them. Saving `voices.json` and removing every `voices.json` share one queue, and a save reads the setting again when its turn comes, so a final pass that started with the setting on cannot write after the removal. See [Recognize voices](#recognize-voices).
+- `DeletedMeetingVoicesGo` holds. A deleted meeting's voiceprints never stay on disk unless Voice is removing them. Removing the meeting's folder removes `voices.json`, a write that lands while the folder is being removed goes with it, and a write after the folder is gone fails, because the save writes into the folder and does not make it. Every launch removes a folder without `meeting.json`, also when `voices.json` is all it holds.
 - `RecoveryIdempotent` holds. Recovery run twice ends where recovery run once ends. A recovery whose delete fails or is cut off ends there on the next launch.
 - `StartEnds` holds. Voice never stays starting or resuming a meeting forever. The helper answers the start, or the 10 s start watchdog ends it. The helper answers each start before it reads the next, so an answer to an older start arrives first.
 - `StoppedMeetingFinishes` holds. A stopped meeting always reaches Ready or `Started by mistake?`, or you delete it, unless Voice keeps quitting. A live transcript that stops catching up moves on after 60 s, and a final pass that hangs fails after 20 min and offers Try again. Both watchdogs wait while the speech model loads.
@@ -140,6 +142,14 @@ stateDiagram-v2
 The notice offers Try again and Delete audio. Delete audio saves `meeting.json` with `finalPassFailed: null` and `audio: { kind: "deleting" }` in one write. It then removes `mic.pcm`, `system.pcm`, `output.ndjson` and `audio.json`, saves `gone`, and keeps the live transcript. `meeting-recorder.test.ts` checks this in "a failed final pass can be tried again, or its audio deleted, after a relaunch too".
 
 If `rm` throws, the audio stays `deleting`, and the command is refused with "The audio could not be deleted. Try again." The notice says Voice could not delete the audio and offers Delete audio only. Try again never comes back, because the audio is no longer `present`. The chart shows this as "Ready, could not delete the audio, live transcript only". The failed delete can be partial. It can remove `system.pcm` and keep `mic.pcm`. That changes nothing, because audio that is `deleting` is never transcribed or recorded onto. Resume finishes the delete first, and the next launch finishes it too. `meeting-recorder.test.ts` checks this in "Delete audio whose delete fails is refused, says so, and offers only Delete audio until it works", "after a partial Delete audio, Try again refuses and Resume deletes the rest before it records", "a relaunch finishes a Delete audio that failed part way, and runs no final pass" and "a relaunch whose delete fails again says so, and running recovery twice changes nothing more".
+
+## Recognize voices
+
+The final pass reads the setting when it starts saving `voices.json`, and the write lands later. Turning the setting off saves it, then queues the removal of every `voices.json` behind any save already queued. A save that gets its turn after the setting went off writes nothing, and a save already writing finishes before the removal starts. Without the shared queue the model breaks in 9 steps: the final pass reads the setting on, you turn it off, the removal ends, and only then the write lands. `meeting-voices.test.ts` checks the queue in "no save outlives turning Recognize voices off".
+
+The same removal empties every remembered person's voice samples in `people.json`; the chart does not model people. A confirm that read the setting before it went off re-reads it when it writes the person, on the people file's own queue, so it adds no sample after the removal (`meeting-voices.test.ts`, "a confirm that began before Recognize voices went off leaves no sample behind").
+
+A removal that runs when you turn the setting back on also removes a `voices.json` written after you turned it on. Those voiceprints are lost, and the next final pass with the setting on saves them again.
 
 ## The audio field
 
@@ -186,12 +196,16 @@ The delete of a finished meeting's audio waits for the answer to the last start 
 - A start watchdog that fires while the helper already writes audio. The meeting is removed with its folder.
 - Power loss. The helper syncs the files every 5 s, so the last seconds can go.
 - Dictation markers, the notepad, the Flow Bar, and a second meeting. Only one meeting can be live.
+- A removal of every `voices.json` that fails. What it leaves stays until a launch while the setting is off.
+- A `voices.json` write that lands in the folder a failed removal left. The next launch removes it with the rest of the folder.
+- Other meetings. The removal of every `voices.json` treats each meeting as it treats this one.
 - The model treats a quit, the next launch and `recover()` as one step. Start, Resume and the toggle wait behind `recover()`.
 
 ## What the chart hides
 
 - A quit or crash in `Started by mistake?` or in Final pass. Both lead to "Catching up the live transcript", as from Paused.
 - Delete in the hub. It leads from every state to "Removed".
+- Recognize voices and `voices.json`. Turning the setting on or off, the write and the removal never change a meeting's state, so the chart draws none of them and does not mark where `VoicesOnlyWhileRecognizing` breaks. With them the model has 3,168 states, more than the 500 the statechart command draws in full, so a redraw draws only the bug paths. The chart is the full drawing from before these variables.
 
 The chart does not draw steps that stay in one state. These are:
 

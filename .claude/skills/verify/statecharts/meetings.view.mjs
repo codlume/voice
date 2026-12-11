@@ -107,6 +107,14 @@ export function step(action, from, to) {
       return "you press Try again";
     case "YouDeleteAudio":
       return "you press Delete audio";
+    case "YouRecognizeOn":
+      return "you turn on Recognize voices";
+    case "YouRecognizeOff":
+      return "you turn off Recognize voices";
+    case "VoicesSwept":
+      return "Voice removes every voices.json";
+    case "VoicesSaved":
+      return "the meeting's voices.json is written";
     case "VoiceRestarts":
       if (to.status === "gone") return startEnds;
       if (["confirming", "finalizing"].includes(from.status)) return null;
