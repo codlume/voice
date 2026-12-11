@@ -1,0 +1,354 @@
+{
+  "id": "pl-long-planning-split",
+  "language": "pl",
+  "covers": [
+    "long-meeting",
+    "self-intro",
+    "late-intro",
+    "split-speaker",
+    "vocative",
+    "nominative-vocative",
+    "thanks",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees",
+    "asr-lowercase",
+    "asr-no-diacritics"
+  ],
+  "attendees": [
+    { "name": "Tomasz Kowalski", "email": "t.kowalski@softhouse.pl" },
+    { "name": "Katarzyna Zając", "email": "k.zajac@softhouse.pl" },
+    { "name": "Jakub Wróbel", "email": "j.wrobel@softhouse.pl" },
+    { "name": "Agnieszka Król", "email": "a.krol@softhouse.pl" },
+    { "name": "Bartłomiej Piotrowski", "email": "b.piotrowski@softhouse.pl" }
+  ],
+  "turns": [
+    {
+      "startMs": 1600,
+      "endMs": 5770,
+      "speaker": "you",
+      "text": "Dobra, to chyba możemy zaczynać. Tomasza jeszcze nie ma, ale dołączy."
+    },
+    {
+      "startMs": 7740,
+      "endMs": 10630,
+      "speaker": 3,
+      "text": "Cześć. Ja mam twardy stop o jedenastej, uprzedzam."
+    },
+    { "startMs": 11990, "endMs": 13750, "speaker": "you", "text": "Jasne, Aga, zmieścimy się." },
+    { "startMs": 14160, "endMs": 14860, "speaker": 3, "text": "Dzięki." },
+    {
+      "startMs": 15570,
+      "endMs": 19940,
+      "speaker": 2,
+      "text": "To może ja zacznę od statusu? Bo mam najwięcej do pokazania."
+    },
+    { "startMs": 20970, "endMs": 21870, "speaker": "you", "text": "Dawaj, Kuba." },
+    {
+      "startMs": 22390,
+      "endMs": 27930,
+      "speaker": 2,
+      "text": "Okej. Więc, eee, aplikacja mobilna. Skończyliśmy moduł płatności, przeszedł code review, teraz czeka na testy."
+    },
+    {
+      "startMs": 29740,
+      "endMs": 32580,
+      "speaker": 4,
+      "text": "Testy zaczynam jutro. Mam już przygotowane scenariusze."
+    },
+    {
+      "startMs": 32880,
+      "endMs": 38600,
+      "speaker": 2,
+      "text": "Super. Drugi temat to powiadomienia push. Tu mamy, mamy opóźnienie, bo dostawca zmienił API."
+    },
+    { "startMs": 39920, "endMs": 41550, "speaker": 5, "text": "Jakie opóźnienie mniej więcej?" },
+    { "startMs": 43190, "endMs": 44440, "speaker": 2, "text": "Tydzień, może półtora." },
+    { "startMs": 45120, "endMs": 46040, "speaker": null, "text": "Mhm." },
+    {
+      "startMs": 46840,
+      "endMs": 50120,
+      "speaker": "you",
+      "text": "To boli. Bartku, czy to wpływa na twoją część?"
+    },
+    {
+      "startMs": 51120,
+      "endMs": 56900,
+      "speaker": 5,
+      "text": "Trochę tak. Ja potrzebuję powiadomień do, eee, do przypomnień o wizytach. Ale mogę zacząć od maili."
+    },
+    {
+      "startMs": 58400,
+      "endMs": 63990,
+      "speaker": 1,
+      "text": "Cześć, przepraszam za spóźnienie. Z tej strony Tomasz Kowalski, miałem poprzednie spotkanie, które się przeciągnęło."
+    },
+    {
+      "startMs": 64580,
+      "endMs": 69140,
+      "speaker": "you",
+      "text": "Cześć Tomaszu, nic nie szkodzi. Jesteśmy przy statusie, Kuba właśnie mówił o pushach."
+    },
+    { "startMs": 70490, "endMs": 72700, "speaker": 1, "text": "Okej, to ja na razie posłucham." },
+    {
+      "startMs": 74370,
+      "endMs": 79670,
+      "speaker": 2,
+      "text": "To ja dokończę. Poza pushami wszystko idzie zgodnie z planem. To tyle ode mnie."
+    },
+    {
+      "startMs": 81610,
+      "endMs": 84860,
+      "speaker": "you",
+      "text": "Dzięki, Kuba. A kasiu, jak wygląda plan testów?"
+    },
+    {
+      "startMs": 86010,
+      "endMs": 92270,
+      "speaker": 4,
+      "text": "Więc tak. Mamy trzy duże obszary: płatności, rejestracja i profil użytkownika. Płatności zaczynam jutro, jak mówiłam."
+    },
+    {
+      "startMs": 93470,
+      "endMs": 97600,
+      "speaker": 4,
+      "text": "Rejestracja jest już w połowie przetestowana. Profil to głównie regresja."
+    },
+    {
+      "startMs": 98230,
+      "endMs": 102790,
+      "speaker": 3,
+      "text": "Kasia, a testy dostępności? Bo klient o to pytał w zeszłym tygodniu."
+    },
+    {
+      "startMs": 103710,
+      "endMs": 108540,
+      "speaker": 4,
+      "text": "Dostępność planuję na koniec sprintu. Potrzebuję do tego czytnika ekranu na iOS."
+    },
+    {
+      "startMs": 109190,
+      "endMs": 111450,
+      "speaker": 3,
+      "text": "Mogę ci pożyczyć mojego testowego iPhone'a."
+    },
+    { "startMs": 112490, "endMs": 113830, "speaker": 4, "text": "O, super, dzięki." },
+    { "startMs": 115020, "endMs": 115740, "speaker": null, "text": "Yhm." },
+    {
+      "startMs": 117540,
+      "endMs": 120590,
+      "speaker": "you",
+      "text": "Dobra. Agnieszka, a design? Jak tam nowe ekrany?"
+    },
+    {
+      "startMs": 120940,
+      "endMs": 127110,
+      "speaker": 3,
+      "text": "Ekrany profilu są gotowe, wrzuciłam do Figmy wczoraj. Został mi, eee, ekran ustawień i dark mode."
+    },
+    {
+      "startMs": 129060,
+      "endMs": 133960,
+      "speaker": 1,
+      "text": "Dark mode jest w tym kwartale? Myślałem, że przesunęliśmy to na następny."
+    },
+    {
+      "startMs": 135060,
+      "endMs": 138750,
+      "speaker": 3,
+      "text": "Klient się upierał. Ale jeśli trzeba, to mogę go przesunąć."
+    },
+    {
+      "startMs": 139380,
+      "endMs": 143850,
+      "speaker": "you",
+      "text": "Tomku, ty rozmawiałeś z klientem ostatnio. Jak bardzo im na tym zależy?"
+    },
+    {
+      "startMs": 144400,
+      "endMs": 149970,
+      "speaker": 1,
+      "text": "Szczerze? Średnio. Bardziej im zależy na płatnościach i na tym, żeby, żeby aplikacja się nie wysypywała."
+    },
+    { "startMs": 150700, "endMs": 153050, "speaker": 5, "text": "No to dark mode bym przesunął." },
+    { "startMs": 154910, "endMs": 155800, "speaker": 1, "text": "Ja też." },
+    {
+      "startMs": 156350,
+      "endMs": 158330,
+      "speaker": 3,
+      "text": "Okej, przesuwam. Zapiszę w roadmapie."
+    },
+    {
+      "startMs": 160270,
+      "endMs": 164600,
+      "speaker": "you",
+      "text": "Dobra. To teraz roadmapa na kwartał. Bartek, ty przygotowałeś wstępną wersję, tak?"
+    },
+    {
+      "startMs": 165280,
+      "endMs": 166920,
+      "speaker": 5,
+      "text": "Tak, udostępniam ekran. Widzicie?"
+    },
+    { "startMs": 168570, "endMs": 169140, "speaker": null, "text": "Tak." },
+    {
+      "startMs": 169890,
+      "endMs": 173240,
+      "speaker": 2,
+      "text": "Widzimy, ale trochę mi, chyba mnie wywala, sekundę..."
+    },
+    {
+      "startMs": 173860,
+      "endMs": 179370,
+      "speaker": 5,
+      "text": "Dobra, to lecę. Styczeń: płatności i powiadomienia. Luty: profil i ustawienia. Marzec: stabilizacja i wydanie."
+    },
+    {
+      "startMs": 180230,
+      "endMs": 183390,
+      "speaker": 4,
+      "text": "Marzec na stabilizację to mało, jeśli dojdzie dostępność."
+    },
+    {
+      "startMs": 184640,
+      "endMs": 187630,
+      "speaker": 5,
+      "text": "Zgadzam się. Może przesuniemy wydanie na początek kwietnia?"
+    },
+    {
+      "startMs": 188890,
+      "endMs": 192560,
+      "speaker": 6,
+      "text": "Wróciłem, sorry, tu Kuba, internet mi padł. Co przegapiłem?"
+    },
+    {
+      "startMs": 194300,
+      "endMs": 197640,
+      "speaker": "you",
+      "text": "Bartek pokazuje roadmapę. Rozważamy przesunięcie wydania na kwiecień."
+    },
+    {
+      "startMs": 198580,
+      "endMs": 201900,
+      "speaker": 6,
+      "text": "Kwiecień mi pasuje. Pushe i tak będą opóźnione."
+    },
+    {
+      "startMs": 203760,
+      "endMs": 209040,
+      "speaker": 1,
+      "text": "Ja muszę to sprzedać klientowi. Kwiecień, eee, kwiecień powinien przejść, jeśli pokażemy postęp w lutym."
+    },
+    { "startMs": 210450, "endMs": 212630, "speaker": "you", "text": "To może demo w lutym?" },
+    {
+      "startMs": 213720,
+      "endMs": 216700,
+      "speaker": 1,
+      "text": "Tak, demo w połowie lutego. Bartku, dopiszesz to?"
+    },
+    {
+      "startMs": 217810,
+      "endMs": 219460,
+      "speaker": 5,
+      "text": "Dopisuję. Demo piętnastego lutego."
+    },
+    {
+      "startMs": 221010,
+      "endMs": 225830,
+      "speaker": 3,
+      "text": "Na demo będę potrzebować finalnych ekranów, czyli do dziesiątego muszę skończyć ustawienia."
+    },
+    {
+      "startMs": 226840,
+      "endMs": 230620,
+      "speaker": 4,
+      "text": "A ja chciałabym, żeby na demo płatności były już przetestowane."
+    },
+    {
+      "startMs": 232480,
+      "endMs": 236120,
+      "speaker": 6,
+      "text": "Płatności będą. Kasiu, wyślę ci build testowy jutro rano."
+    },
+    { "startMs": 237040, "endMs": 238670, "speaker": 4, "text": "Dzięki, to będzie idealnie." },
+    { "startMs": 240420, "endMs": 241130, "speaker": null, "text": "Mhm." },
+    {
+      "startMs": 241850,
+      "endMs": 245080,
+      "speaker": "you",
+      "text": "Dobra, jeszcze ryzyka. Co może nam to wywrócić?"
+    },
+    {
+      "startMs": 246120,
+      "endMs": 249710,
+      "speaker": 6,
+      "text": "Dostawca pushy. Jeśli znowu zmienią API, to mamy problem."
+    },
+    {
+      "startMs": 251350,
+      "endMs": 254380,
+      "speaker": 5,
+      "text": "I urlopy. W styczniu połowa zespołu ma ferie."
+    },
+    {
+      "startMs": 255280,
+      "endMs": 258160,
+      "speaker": 1,
+      "text": "Ja mam urlop od dwudziestego stycznia, tydzień."
+    },
+    {
+      "startMs": 259640,
+      "endMs": 262480,
+      "speaker": 3,
+      "text": "Ja tak samo, ale tylko trzy dni."
+    },
+    {
+      "startMs": 264110,
+      "endMs": 269660,
+      "speaker": "you",
+      "text": "Okej, to zbiorę urlopy w arkuszu. Tomaszu, możesz potwierdzić z klientem kwiecień jeszcze w tym tygodniu?"
+    },
+    {
+      "startMs": 271590,
+      "endMs": 274140,
+      "speaker": 1,
+      "text": "Potwierdzę do piątku. Dam znać na kanale."
+    },
+    {
+      "startMs": 274840,
+      "endMs": 279650,
+      "speaker": 6,
+      "text": "A ja założę ticket na fallback dla pushy, gdyby dostawca znowu coś zmienił."
+    },
+    {
+      "startMs": 280910,
+      "endMs": 283150,
+      "speaker": 4,
+      "text": "Ja mogę przygotować do tego testy."
+    },
+    {
+      "startMs": 284740,
+      "endMs": 291630,
+      "speaker": "you",
+      "text": "Dobra, podsumowanie: Tomasz potwierdza termin z klientem, Kuba robi fallback, Kasia testy, Bartek poprawia roadmape, Aga konczy ekrany ustawien. Pasuje?"
+    },
+    { "startMs": 293130, "endMs": 293830, "speaker": 5, "text": "Pasuje." },
+    {
+      "startMs": 294750,
+      "endMs": 298640,
+      "speaker": 3,
+      "text": "Tak. To ja uciekam, mam to spotkanie o jedenastej. Pa!"
+    },
+    { "startMs": 300610, "endMs": 301870, "speaker": 1, "text": "Dzięki, na razie." },
+    { "startMs": 302320, "endMs": 303020, "speaker": 6, "text": "Cześć." },
+    { "startMs": 303440, "endMs": 304190, "speaker": null, "text": "Pa, pa." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Tomasz Kowalski", "Tomasz", "Tomek"], "nameable": true },
+    "2": { "accept": ["Jakub Wróbel", "Jakub", "Kuba"], "nameable": true },
+    "3": { "accept": ["Agnieszka Król", "Agnieszka", "Aga"], "nameable": true },
+    "4": { "accept": ["Katarzyna Zając", "Katarzyna", "Kasia"], "nameable": true },
+    "5": { "accept": ["Bartłomiej Piotrowski", "Bartłomiej", "Bartek"], "nameable": true },
+    "6": { "accept": ["Jakub Wróbel", "Jakub", "Kuba"], "nameable": true }
+  }
+}

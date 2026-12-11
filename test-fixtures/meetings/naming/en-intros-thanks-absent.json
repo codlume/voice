@@ -1,0 +1,145 @@
+{
+  "id": "en-intros-thanks-absent",
+  "language": "en",
+  "covers": [
+    "self-intro",
+    "intro-at-start",
+    "thanks",
+    "absent-mention",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Anna Becker", "email": "anna.becker@initech.com" },
+    { "name": "Tom Harris", "email": "tom.harris@initech.com" },
+    { "name": "Daniel Okafor", "email": "d.okafor@initech.com" }
+  ],
+  "turns": [
+    {
+      "startMs": 1750,
+      "endMs": 5800,
+      "speaker": 1,
+      "text": "Hi everyone, this is Anna. Can you hear me okay?"
+    },
+    { "startMs": 6110, "endMs": 7900, "speaker": "you", "text": "Yep, loud and clear." },
+    {
+      "startMs": 9810,
+      "endMs": 15690,
+      "speaker": 2,
+      "text": "Hey, Tom here. Sorry, I'm on my phone, so it might be a bit noisy."
+    },
+    {
+      "startMs": 17070,
+      "endMs": 23680,
+      "speaker": 3,
+      "text": "Hi all. My name is Daniel, I'm, uh, I'm the new data engineer on the platform team. First week."
+    },
+    { "startMs": 24760, "endMs": 25640, "speaker": "you", "text": "Welcome, Daniel." },
+    { "startMs": 27220, "endMs": 27920, "speaker": 3, "text": "Thanks." },
+    {
+      "startMs": 29870,
+      "endMs": 38520,
+      "speaker": "you",
+      "text": "Okay, so the main thing today is the ingestion pipeline. As Priya said on Slack, the nightly job has been failing since Tuesday."
+    },
+    {
+      "startMs": 39350,
+      "endMs": 46260,
+      "speaker": 1,
+      "text": "Yeah, I looked at the logs. It's, um, it's a schema mismatch. Someone added a column upstream."
+    },
+    {
+      "startMs": 47080,
+      "endMs": 52770,
+      "speaker": 2,
+      "text": "That was probably the billing team. Priya mentioned they were shipping a change this week."
+    },
+    {
+      "startMs": 53560,
+      "endMs": 56060,
+      "speaker": "you",
+      "text": "Tom, can you check with billing?"
+    },
+    { "startMs": 56600, "endMs": 59020, "speaker": 2, "text": "Sure, I'll ping them after this." },
+    { "startMs": 60140, "endMs": 60600, "speaker": null, "text": "Mm-hm." },
+    {
+      "startMs": 62360,
+      "endMs": 70140,
+      "speaker": 3,
+      "text": "Could we, uh, could we add a schema check before the load step? So it fails loudly instead of halfway through."
+    },
+    {
+      "startMs": 71660,
+      "endMs": 76460,
+      "speaker": 1,
+      "text": "That's a good idea. Daniel, have you worked with Great Expectations before?"
+    },
+    {
+      "startMs": 78040,
+      "endMs": 82320,
+      "speaker": 3,
+      "text": "A little, at my last job. I can set it up."
+    },
+    {
+      "startMs": 82820,
+      "endMs": 86660,
+      "speaker": 2,
+      "text": "Thanks, Daniel, that would save us a lot of pain."
+    },
+    {
+      "startMs": 87390,
+      "endMs": 92040,
+      "speaker": "you",
+      "text": "Okay, and Anna, what about the backfill? We've lost three nights of data."
+    },
+    {
+      "startMs": 92770,
+      "endMs": 99100,
+      "speaker": 1,
+      "text": "I can backfill once the fix is in. It's maybe two hours of compute per night."
+    },
+    {
+      "startMs": 99530,
+      "endMs": 102080,
+      "speaker": "you",
+      "text": "Fine. Let's do it over the weekend."
+    },
+    {
+      "startMs": 102630,
+      "endMs": 108690,
+      "speaker": 2,
+      "text": "I just heard back from billing, actually. They confirmed it. They added a currency column."
+    },
+    { "startMs": 110440, "endMs": 112410, "speaker": "you", "text": "Thanks, Tom. That was fast." },
+    { "startMs": 114050, "endMs": 115930, "speaker": 2, "text": "They were, uh, already aware." },
+    {
+      "startMs": 116600,
+      "endMs": 121340,
+      "speaker": 3,
+      "text": "Then the fix is just updating the mapping. I can do that today."
+    },
+    {
+      "startMs": 121730,
+      "endMs": 124380,
+      "speaker": 1,
+      "text": "And I'll run the backfill on Saturday."
+    },
+    {
+      "startMs": 125510,
+      "endMs": 128880,
+      "speaker": "you",
+      "text": "Great. I'll update Priya, since she's out today."
+    },
+    { "startMs": 130770, "endMs": 131610, "speaker": null, "text": "Okay." },
+    { "startMs": 133570, "endMs": 134530, "speaker": "you", "text": "Anything else?" },
+    { "startMs": 134930, "endMs": 136160, "speaker": 2, "text": "Nope, all good." },
+    { "startMs": 137110, "endMs": 138440, "speaker": 1, "text": "Nothing from me." },
+    { "startMs": 140170, "endMs": 141070, "speaker": "you", "text": "Thanks, everyone." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Anna Becker", "Anna"], "nameable": true },
+    "2": { "accept": ["Tom Harris", "Tom"], "nameable": true },
+    "3": { "accept": ["Daniel Okafor", "Daniel"], "nameable": true }
+  }
+}

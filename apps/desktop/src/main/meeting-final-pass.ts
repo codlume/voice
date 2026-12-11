@@ -7,6 +7,7 @@ import {
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import type { HelperEvent } from "./protocol.ts";
+import { nameSpeakers } from "./speaker-names.ts";
 
 export type FinalSegment = Extract<HelperEvent, { type: "meeting.finalized" }>["segments"][number];
 
@@ -47,5 +48,15 @@ export function applyFinalPass(
           speakerId: segment.speaker === null ? null : ids[segment.speaker]!,
         };
   });
-  return { meeting: next, transcript: [...kept, ...final] };
+  const entries = [...kept, ...final];
+  const names = nameSpeakers(
+    entries.filter((entry) => entry.kind === "segment"),
+    next.speakers,
+    next.attendees ?? [],
+  );
+  const speakers = next.speakers.map((speaker) => ({
+    ...speaker,
+    naming: names.get(speaker.id) ?? speaker.naming,
+  }));
+  return { meeting: { ...next, speakers }, transcript: entries };
 }

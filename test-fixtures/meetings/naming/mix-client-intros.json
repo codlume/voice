@@ -1,0 +1,149 @@
+{
+  "id": "mix-client-intros",
+  "language": "mixed",
+  "covers": [
+    "self-intro",
+    "name-list-not-address",
+    "nominative-vocative",
+    "mic-addresses",
+    "cluster-addresses",
+    "thanks",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Aleksandra Wójcik", "email": "a.wojcik@appsy.pl" },
+    { "name": "Kevin Moore", "email": "kevin.moore@contoso.co.uk" },
+    { "name": "Piotr Grabowski", "email": "p.grabowski@appsy.pl" },
+    { "name": "Natalia Sikora", "email": "n.sikora@appsy.pl" }
+  ],
+  "turns": [
+    { "startMs": 2020, "endMs": 4240, "speaker": "you", "text": "Hi Kevin, can you hear us?" },
+    {
+      "startMs": 6220,
+      "endMs": 13720,
+      "speaker": 1,
+      "text": "Yes, hi, hi. This is Kevin from the London office. Sorry, my camera's off, the Wi-Fi here is terrible."
+    },
+    {
+      "startMs": 15440,
+      "endMs": 19740,
+      "speaker": "you",
+      "text": "No worries. On our side we have Ola, Piotr and Natalia."
+    },
+    {
+      "startMs": 20930,
+      "endMs": 24090,
+      "speaker": 2,
+      "text": "Hi Kevin! Ola here, I'm doing the design."
+    },
+    {
+      "startMs": 25370,
+      "endMs": 28090,
+      "speaker": 3,
+      "text": "Hello, I'm Piotr, I do the backend."
+    },
+    {
+      "startMs": 29840,
+      "endMs": 33120,
+      "speaker": 4,
+      "text": "Hi, I'm Natalia, the project manager on our side."
+    },
+    {
+      "startMs": 34070,
+      "endMs": 42260,
+      "speaker": 1,
+      "text": "Great to meet you all. So, uh, the main thing for me today is the timeline for the mobile release."
+    },
+    {
+      "startMs": 44200,
+      "endMs": 50030,
+      "speaker": 4,
+      "text": "Sure. We're planning the beta for the end of January and the public release in March."
+    },
+    {
+      "startMs": 51130,
+      "endMs": 55700,
+      "speaker": 1,
+      "text": "March is a bit late for us. Is there any chance of February?"
+    },
+    {
+      "startMs": 56580,
+      "endMs": 60120,
+      "speaker": 4,
+      "text": "Piotrek, co myślisz, damy radę z API do lutego?"
+    },
+    {
+      "startMs": 60730,
+      "endMs": 64900,
+      "speaker": 3,
+      "text": "Szczerze, to będzie ciasno. Ale jak odpuścimy eksport, to może."
+    },
+    { "startMs": 66140, "endMs": 67880, "speaker": 4, "text": "Okej. Ola, a design?" },
+    {
+      "startMs": 68580,
+      "endMs": 71340,
+      "speaker": 2,
+      "text": "Design jest prawie gotowy, nie ma problemu."
+    },
+    {
+      "startMs": 72270,
+      "endMs": 81200,
+      "speaker": 4,
+      "text": "Sorry, Kevin, just a quick sync in Polish. So, February is possible if we drop the export feature from the first release."
+    },
+    {
+      "startMs": 82050,
+      "endMs": 88980,
+      "speaker": 1,
+      "text": "Hmm. How important is export? Let me think. I think we can live without it for a month."
+    },
+    { "startMs": 89650, "endMs": 90260, "speaker": null, "text": "Okay." },
+    {
+      "startMs": 91350,
+      "endMs": 95780,
+      "speaker": "you",
+      "text": "Then let's plan for February, with export in March as an update."
+    },
+    {
+      "startMs": 96690,
+      "endMs": 103370,
+      "speaker": 1,
+      "text": "Works for me. Piotr, will the API be stable by then? Our team needs to integrate with it."
+    },
+    {
+      "startMs": 105320,
+      "endMs": 109960,
+      "speaker": 3,
+      "text": "Yes, the API contract is frozen next week. I'll send you the docs."
+    },
+    { "startMs": 111610, "endMs": 112960, "speaker": 1, "text": "Perfect, thanks, Piotr." },
+    {
+      "startMs": 114600,
+      "endMs": 119850,
+      "speaker": 2,
+      "text": "Kevin, one question from me. Do you have brand guidelines for the app icon?"
+    },
+    {
+      "startMs": 121260,
+      "endMs": 124560,
+      "speaker": 1,
+      "text": "We do, I'll send the PDF after the call."
+    },
+    { "startMs": 125630, "endMs": 126620, "speaker": 2, "text": "Great, dzięki." },
+    {
+      "startMs": 128360,
+      "endMs": 137640,
+      "speaker": 4,
+      "text": "Okay, so to summarize: beta end of January, release in February, export in March. Ola gets the brand guidelines, Piotr sends the API docs."
+    },
+    { "startMs": 138050, "endMs": 139600, "speaker": 1, "text": "Sounds good. Thanks, everyone." },
+    { "startMs": 139950, "endMs": 141180, "speaker": "you", "text": "Thanks, Kevin. Bye!" },
+    { "startMs": 142880, "endMs": 143360, "speaker": null, "text": "Bye." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Kevin Moore", "Kevin"], "nameable": true },
+    "2": { "accept": ["Aleksandra Wójcik", "Aleksandra", "Ola"], "nameable": true },
+    "3": { "accept": ["Piotr Grabowski", "Piotr", "Piotrek"], "nameable": true },
+    "4": { "accept": ["Natalia Sikora", "Natalia"], "nameable": true }
+  }
+}
