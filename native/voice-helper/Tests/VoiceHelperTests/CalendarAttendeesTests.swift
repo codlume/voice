@@ -45,10 +45,17 @@ struct MeetingAttendeesSelectionTests {
         #expect(pick([event(from, to)]) == [])
     }
 
-    @Test func anEventWithOneOrNoAttendeesIsSkipped() {
-        #expect(pick([event(0, 30, [ada])]) == [])
+    @Test func anEventWithNobodyButTheUserIsSkipped() {
         #expect(pick([event(0, 30, [])]) == [])
-        #expect(pick([event(0, 30, [ada]), event(-5, 5, [lin, omar])]) == linAndOmar)
+        #expect(pick([event(0, 30, [una])]) == [])
+        #expect(pick([event(0, 30, [una]), event(-5, 5, [lin, omar])]) == linAndOmar)
+    }
+
+    @Test func aOneGuestEventQualifiesWhetherOrNotItListsTheUser() {
+        let onlyAda = [CalendarAttendee(name: "Ada Example", email: "ada@example.com")]
+        #expect(pick([event(0, 30, [ada])]) == onlyAda)
+        #expect(pick([event(0, 30, [una, ada])]) == onlyAda)
+        #expect(pick([event(0, 30, [ada]), event(-5, 5, [lin, omar])]) == onlyAda)
     }
 
     @Test func aRecordingThatEndsBeforeItStartsPicksTheNearestStart() {

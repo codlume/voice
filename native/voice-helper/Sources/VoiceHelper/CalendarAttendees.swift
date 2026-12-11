@@ -35,7 +35,7 @@ enum MeetingAttendees {
 
     static func pick(from events: [CalendarEvent], startedAt: Double, endedAt: Double) -> [CalendarAttendee] {
         let candidates = events.compactMap { event -> (event: CalendarEvent, guests: [CalendarAttendee])? in
-            guard !event.allDay, !event.cancelled, event.attendees.count > 1,
+            guard !event.allDay, !event.cancelled,
                   event.startedAt <= startedAt + startToleranceMs, event.endedAt >= startedAt - startToleranceMs else { return nil }
             let guests = event.attendees.compactMap(attendee)
             return guests.isEmpty ? nil : (event, guests)
