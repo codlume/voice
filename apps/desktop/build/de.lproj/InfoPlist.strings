@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "Voice nutzt dein Mikrofon nur, während du diktierst oder während eines Meetings, das du startest.";
 "NSAudioCaptureUsageDescription" = "Voice nimmt Ton aus anderen Apps nur während eines Meetings auf, das du startest, um zu transkribieren, was die anderen Teilnehmenden sagen. Der Ton bleibt auf deinem Mac.";
+"NSCalendarsFullAccessUsageDescription" = "Voice liest, wer zu einem Meeting eingeladen ist, das du aufnimmst, um Namen für die Sprechenden vorzuschlagen. Die Namen bleiben auf deinem Mac.";

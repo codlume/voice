@@ -240,6 +240,9 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       clearSilence(id);
     }
     if (recording && before?.status.kind !== "recording") armSilence(id);
+    if (after.status.kind === "finishing" && before?.status.kind !== "finishing") {
+      deps.send({ type: "calendar.attendees", id, startedAt: after.createdAt, endedAt: now() });
+    }
   }
 
   async function runOrFail(
@@ -802,6 +805,16 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
             const arrived = { type: "finalPass", segments, speakers } as const;
             background("final pass", dispatch(id, arrived));
           }
+          return;
+        }
+        case "calendar.attendees": {
+          const { attendees } = event;
+          if (attendees === null) return;
+          const id = event.id as MeetingId;
+          background(
+            "attendees",
+            store.update(id, (meeting) => ({ ...meeting, attendees })),
+          );
           return;
         }
         default:

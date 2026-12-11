@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "O Voice usa o seu microfone apenas enquanto você dita ou durante uma reunião que você inicia.";
 "NSAudioCaptureUsageDescription" = "O Voice grava o som de outros apps apenas durante uma reunião que você inicia, para transcrever o que os outros participantes dizem. O áudio fica no seu Mac.";
+"NSCalendarsFullAccessUsageDescription" = "O Voice lê quem foi convidado para uma reunião que você grava, para sugerir nomes das pessoas que falam. Os nomes ficam no seu Mac.";

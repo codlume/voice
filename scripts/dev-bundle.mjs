@@ -29,8 +29,16 @@ function usageDescriptions() {
   const config = parse(
     readFileSync(new URL("../apps/desktop/electron-builder.yml", import.meta.url), "utf8"),
   );
-  const { NSMicrophoneUsageDescription, NSAudioCaptureUsageDescription } = config.mac.extendInfo;
-  return { NSMicrophoneUsageDescription, NSAudioCaptureUsageDescription };
+  const {
+    NSMicrophoneUsageDescription,
+    NSAudioCaptureUsageDescription,
+    NSCalendarsFullAccessUsageDescription,
+  } = config.mac.extendInfo;
+  return {
+    NSMicrophoneUsageDescription,
+    NSAudioCaptureUsageDescription,
+    NSCalendarsFullAccessUsageDescription,
+  };
 }
 
 // macOS routes a URL scheme only to an app bundle that declares it, and the stock Electron.app

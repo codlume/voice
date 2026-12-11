@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "Voice używa mikrofonu tylko podczas dyktowania lub spotkania, które rozpoczniesz.";
 "NSAudioCaptureUsageDescription" = "Voice nagrywa dźwięk z innych aplikacji tylko podczas spotkania, które rozpoczniesz, aby transkrybować wypowiedzi pozostałych uczestników. Dźwięk pozostaje na tym Macu.";
+"NSCalendarsFullAccessUsageDescription" = "Voice odczytuje, kto jest zaproszony na spotkanie, które nagrywasz, aby podpowiedzieć imiona osób mówiących. Imiona pozostają na tym Macu.";
