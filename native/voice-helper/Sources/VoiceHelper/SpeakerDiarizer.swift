@@ -2,11 +2,6 @@ import FluidAudio
 import Foundation
 import VoiceHelperCore
 
-struct MeetingFinalizeError: Error {
-    let reason: MeetingFinalizeFailure
-    let message: String
-}
-
 @MainActor
 final class SpeakerDiarizer {
     private let directory: URL
@@ -70,42 +65,42 @@ final class SpeakerDiarizer {
         reportStatus()
     }
 
-    func turns(in url: URL) async throws -> [SpeakerTurn]? {
+    func diarization(of url: URL) async throws -> Diarization? {
         guard Self.supported else {
             output.log(.info, "meeting speakers left as one voice: diarization needs macOS 15")
             return nil
         }
         guard downloading == nil, (try? cache.presence())?.missing.isEmpty == true else {
-            throw MeetingFinalizeError(reason: .speakerModels, message: "speaker detection is not downloaded")
+            output.log(.info, "meeting speakers left as one voice: speaker detection is not downloaded")
+            return nil
         }
         let directory = directory
         let cache = cache
         let fetcher = fetcher
         do {
-            let result = try await Task.detached(priority: .utility) {
+            let (result, voiceprints) = try await Task.detached(priority: .utility) {
                 try await cache.prepare(download: false, fetcher: fetcher)
-                let manager = OfflineDiarizerManager()
+                var config = OfflineDiarizerConfig(exclusiveSegments: true)
+                config.exposeChunkEmbeddings = true
+                let manager = OfflineDiarizerManager(config: config)
                 manager.initialize(models: try await OfflineDiarizerModels.load(from: directory))
-                return try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
+                let result = try await manager.process(audioSource: PcmSampleSource(url: url), audioLoadingSeconds: 0)
+                return (result, SpeakerUtilities.cleanEmbeddingsBySpeaker(result))
             }.value
             if failure != nil {
                 failure = nil
                 reportStatus()
             }
-            return result.segments.map {
-                SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
-            }
-        } catch is CancellationError {
-            throw CancellationError()
+            return Diarization(
+                turns: result.segments.map {
+                    SpeakerTurn(speaker: $0.speakerId, startMs: Double($0.startTimeSeconds) * 1000, endMs: Double($0.endTimeSeconds) * 1000)
+                },
+                voiceprints: voiceprints,
+                voiceModel: "\(ModelManifest.diarizer.repository)@\(ModelManifest.diarizer.revision)")
         } catch let error as ModelCacheError {
-            let message = Self.message(for: error)
-            failure = message
-            output.log(.error, "meeting speaker detection failed: \(message)")
+            failure = Self.message(for: error)
             reportStatus()
-            throw MeetingFinalizeError(reason: .speakerModels, message: message)
-        } catch {
-            output.log(.error, "meeting speaker detection failed: \(error.localizedDescription)")
-            throw MeetingFinalizeError(reason: .speakers, message: error.localizedDescription)
+            throw error
         }
     }
 

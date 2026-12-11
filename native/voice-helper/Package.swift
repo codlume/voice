@@ -10,7 +10,7 @@ let package = Package(
         .executable(name: "disclaim", targets: ["Disclaim"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.17.4"),
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.6"),
     ],
     targets: [
         .target(name: "VoiceHelperCore"),
