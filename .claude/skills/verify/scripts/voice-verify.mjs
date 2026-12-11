@@ -1343,6 +1343,21 @@ const commands = {
       const folder = join(state.userData, "meetings", started.id);
       const finalSegments = detail.transcript.filter((entry) => entry.kind === "segment");
       const liveSegments = [...live.values()];
+      // The desktop keeps no voiceprint, so they are read from the test-mode helper's log lines.
+      const voiceprints = newLog().flatMap((line) => {
+        const match = line.match(
+          /helper info: meeting (\S+) speaker (\d+) spoke (\d+) ms, voiceprint: (\[.*\]|none)/,
+        );
+        return match?.[1] === started.id
+          ? [
+              {
+                speaker: Number(match[2]),
+                speechMs: Number(match[3]),
+                embedding: match[4] === "none" ? null : JSON.parse(match[4]),
+              },
+            ]
+          : [];
+      });
       // How long after its speech ended each You line showed, in wall ms at the fixture speed.
       const youLatency = liveSegments
         .filter((entry) => entry.source === "mic")
@@ -1360,6 +1375,7 @@ const commands = {
         youLatencyMs: youLatency,
         filesAfter: readdirSync(folder).toSorted(),
         speakers: detail.meeting.speakers.map((speaker) => `${speaker.id}: ${speaker.label}`),
+        voiceprints,
         ...(turns && {
           live: scoreMeeting(turns, liveSegments),
           final: scoreMeeting(turns, finalSegments),
@@ -1376,7 +1392,14 @@ const commands = {
       };
       const path = join(evidenceDir(), `meeting-${mic.replace(/\.wav$/, "")}-${Date.now()}.json`);
       writeFileSync(path, JSON.stringify(result, null, 2));
-      out({ ...result, evidence: path });
+      out({
+        ...result,
+        voiceprints: voiceprints.map(
+          ({ speaker, speechMs, embedding }) =>
+            `${speaker}: ${speechMs} ms of speech, ${embedding ? `${embedding.length} values [${embedding.slice(0, 4).join(", ")}, …]` : "no voiceprint"}`,
+        ),
+        evidence: path,
+      });
     } finally {
       rmSync(state.meetingMicPath, { force: true });
       rmSync(state.meetingSystemPath, { force: true });
