@@ -14,7 +14,7 @@ import {
   type MeetingsSettings,
   type SummaryProgress,
 } from "../shared/meetings.ts";
-import type { FinalSegment } from "./meeting-final-pass.ts";
+import type { FinalSegment, FinalSpeaker } from "./meeting-final-pass.ts";
 import { uiText, type PlainMessageKey } from "./ui-text.ts";
 
 export type LifecycleConfig = Pick<
@@ -38,7 +38,7 @@ export type MeetingEvent =
   | { type: "timer"; leg: number; timer: Timer }
   | { type: "silence"; leg: number }
   | { type: "drained"; words: number }
-  | { type: "finalPass"; segments: readonly FinalSegment[] }
+  | { type: "finalPass"; segments: readonly FinalSegment[]; speakers: readonly FinalSpeaker[] }
   | { type: "finalized" }
   | { type: "finalizeFailed"; reason: FinalPassFailure }
   | { type: "stalled"; watch: Watch }
@@ -63,7 +63,11 @@ export type MeetingEffect =
   | { type: "stopCapture" }
   | { type: "drain" }
   | { type: "finalize" }
-  | { type: "applyFinalPass"; segments: readonly FinalSegment[] }
+  | {
+      type: "applyFinalPass";
+      segments: readonly FinalSegment[];
+      speakers: readonly FinalSpeaker[];
+    }
   /** Removes every audio file. Only a meeting whose audio is `deleting` asks for it. */
   | { type: "deleteAudio" }
   | { type: "watch"; watch: Watch }
@@ -407,7 +411,12 @@ export function step(
       }
       switch (event.type) {
         case "finalPass":
-          return { meeting, effects: [{ type: "applyFinalPass", segments: event.segments }] };
+          return {
+            meeting,
+            effects: [
+              { type: "applyFinalPass", segments: event.segments, speakers: event.speakers },
+            ],
+          };
         case "finalized":
           return afterTranscript(
             { ...meeting, finalPassFailed: null, audio: { kind: "deleting" } },

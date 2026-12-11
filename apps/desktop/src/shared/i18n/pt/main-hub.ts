@@ -16,6 +16,7 @@ export const mainHub = {
   meetingFoldersChangeFailed: "Não foi possível alterar as pastas desta reunião. Tente novamente.",
   meetingSettingsSaveFailed: "Não foi possível salvar os ajustes de reuniões. Tente novamente.",
   meetingExportFailed: "Não foi possível salvar o arquivo. Tente outro local.",
+  personChangeFailed: "Não foi possível alterar esta pessoa. Tente novamente.",
   meetingToggleStart: "Iniciar reunião",
   meetingToggleStop: "Parar reunião",
   meetingToggleWait: "Iniciando reunião…",

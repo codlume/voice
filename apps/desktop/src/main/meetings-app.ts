@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import * as NodePath from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { BrowserWindow, nativeTheme, powerMonitor, screen, type WebPreferences } from "electron";
+import {
+  BrowserWindow,
+  nativeTheme,
+  powerMonitor,
+  safeStorage,
+  screen,
+  type WebPreferences,
+} from "electron";
 
 import {
   Channel,
@@ -24,8 +31,10 @@ import type { Commands } from "./ipc.ts";
 import { dismiss, follow, promptFor, raise } from "./meeting-focus.ts";
 import { createMeetingRecorder, type MeetingRecorder } from "./meeting-recorder.ts";
 import { createMeetingSummarizer } from "./meeting-summary.ts";
+import { createMeetingVoices, type MeetingVoices } from "./meeting-voices.ts";
 import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
 import { createNotepad, parseBounds, type NotepadOpening } from "./notepad-window.ts";
+import { openPeopleStore, type PeopleStore } from "./people-store.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
 import type { AppState, Store } from "./store.ts";
 import type { TrayMeeting } from "./tray.ts";
@@ -49,6 +58,8 @@ type MeetingsAppDeps = {
 export type MeetingsApp = {
   store: MeetingsStore;
   recorder: MeetingRecorder;
+  voices: MeetingVoices;
+  people: PeopleStore;
   onHelperEvent(event: HelperEvent): void;
   helperExited(): void;
   trayItem(): TrayMeeting;
@@ -82,8 +93,19 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
       deps.refreshTray();
     },
   });
+  const people = openPeopleStore({
+    file: NodePath.join(deps.userData, "people.json"),
+    crypto: {
+      available: () => safeStorage.isEncryptionAvailable(),
+      encrypt: (text) => safeStorage.encryptString(text),
+      decrypt: (data) => safeStorage.decryptString(data),
+    },
+    log,
+  });
+  const voices = createMeetingVoices({ dir, meetings, people, log });
   const recorder = createMeetingRecorder({
     store: meetings,
+    voices,
     summarizer: createMeetingSummarizer({ store: meetings, model: deps.transformModel, log }),
     dir,
     send: deps.send,
@@ -194,6 +216,14 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
   }
 
   recorder.recover().catch((error) => log(`meetings: recovery failed (${String(error)})`));
+  // A launch finishes what turning Recognize voices off or renaming a person started.
+  meetings
+    .loaded()
+    .then(async () => {
+      if (!voices.recognizing()) await voices.forgetAll();
+      await voices.syncNames();
+    })
+    .catch((error) => log(`meetings: voices check failed (${String(error)})`));
   // The expiry timer counts awake time only, so a window that ended during sleep ends on wake.
   powerMonitor.on("resume", () => {
     meetings.expire().catch((error) => log(`meetings: expiry failed (${String(error)})`));
@@ -202,6 +232,8 @@ export function createMeetingsApp(deps: MeetingsAppDeps): MeetingsApp {
   return {
     store: meetings,
     recorder,
+    voices,
+    people,
     onHelperEvent(event) {
       if (event.type === "meeting.shortcut" && store.state.settings.meetingShortcut !== null) {
         toggle("shortcut");

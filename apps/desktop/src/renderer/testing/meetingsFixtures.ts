@@ -1,4 +1,5 @@
 // Synthetic meetings for the preview harness and the tests. Names, words and folders are made up.
+import type { KnownPerson } from "../../shared/api.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
   type FolderId,
@@ -15,6 +16,8 @@ import {
 export type MeetingFixtures = {
   state: MeetingsState;
   transcripts: Readonly<Record<string, readonly TranscriptEntry[]>>;
+  /** People remembered from earlier meetings; none when left out. */
+  people?: readonly KnownPerson[];
 };
 
 const MINUTE = 60_000;

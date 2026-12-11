@@ -18,6 +18,7 @@ export const mainHub = {
   meetingSettingsSaveFailed:
     "Die Meeting-Einstellungen konnten nicht gespeichert werden. Versuche es erneut.",
   meetingExportFailed: "Die Datei konnte nicht gesichert werden. Versuche einen anderen Ort.",
+  personChangeFailed: "Diese Person konnte nicht geändert werden. Versuche es erneut.",
   meetingToggleStart: "Meeting starten",
   meetingToggleStop: "Meeting beenden",
   meetingToggleWait: "Meeting startet …",

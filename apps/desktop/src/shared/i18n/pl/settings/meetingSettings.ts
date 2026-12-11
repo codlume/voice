@@ -18,6 +18,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Foldery automatyczne",
   "meetingSettings.autoFoldersDetail":
     "Dodaje spotkanie do każdego folderu automatycznego, którego słowo występuje w tytule spotkania.",
+  "meetingSettings.recognizeVoicesTitle": "Rozpoznawanie głosów",
+  "meetingSettings.recognizeVoicesDetail":
+    "Zapamiętuje głosy osób, którym nadasz imię, aby rozpoznawać je w kolejnych spotkaniach. Odciski głosu zostają na tym Macu, a wyłączenie tej opcji je usuwa.",
   "meetingSettings.shortenTitle": "Przechowywać spotkania przez {period}?",
   "meetingSettings.shortenDescription": {
     one: "{count} starsze spotkanie zostanie usunięte wraz z transkrypcją, podsumowaniami i przemyśleniami. Tej czynności nie można cofnąć.",

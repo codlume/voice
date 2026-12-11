@@ -3,7 +3,7 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, test, vi, type Mock } from "vite-plus/test";
 
-import { DEFAULT_SETTINGS, type HubApi, type Snapshot } from "../shared/api.ts";
+import { DEFAULT_SETTINGS, type HubApi, type KnownPerson, type Snapshot } from "../shared/api.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
   type Attendee,
@@ -14,6 +14,7 @@ import {
   type MeetingPartial,
   type MeetingTranscriptChange,
   type OpenMeetingRequest,
+  type PersonId,
   type Speaker,
   type SpeakerId,
   type SpeakerName,
@@ -1032,7 +1033,7 @@ async function openRename(shown: string, label: string) {
   return nameField(label)!;
 }
 
-const choiceGroup = "[role=group][aria-label='Names from this meeting']";
+const choiceGroup = "[role=group][aria-label='Known names']";
 const choices = () =>
   [...document.querySelectorAll(`${choiceGroup} button`)].map((choice) => choice.textContent);
 
@@ -1050,6 +1051,13 @@ async function openNamed(naming: SpeakerName, attendees: Attendee[] | null = nul
   await waitForText("All meetings");
   return main;
 }
+
+const known = (name: string): KnownPerson => ({
+  id: `person:${name}` as PersonId,
+  name,
+  aliases: [],
+  voice: { consentedAt: 0, samples: 1 },
+});
 
 const tomek: SpeakerName = {
   kind: "suggested",
@@ -1147,6 +1155,23 @@ describe("speaker chips", () => {
     expect(choices()).toEqual(["Priya Shah"]);
     await click(byText("Priya Shah", `${choiceGroup} button`));
     expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Priya Shah");
+  });
+
+  test("people named in earlier meetings come after the meeting's names, once each, and name in one click", async () => {
+    const main = await openNamed(tomek, [{ name: "Ola Kowalska", email: null }]);
+    main.getPeople.mockResolvedValue([known("Sam Patel"), known("PRIYA SHAH"), known("tomek")]);
+    await openRename("Tomek?", "Speaker 2");
+    await vi.waitFor(() => expect(choices()).toEqual(["Ola Kowalska", "Priya Shah", "Sam Patel"]));
+    await click(byText("Sam Patel", `${choiceGroup} button`));
+    expect(main.renameMeetingSpeaker).toHaveBeenCalledWith(id(1), TOM, "Sam Patel");
+  });
+
+  test("people who cannot be read leave the meeting's own choices", async () => {
+    const main = await openNamed(tomek);
+    main.getPeople.mockRejectedValue(new Error("locked"));
+    await openRename("Tomek?", "Speaker 2");
+    await vi.waitFor(() => expect(main.getPeople).toHaveBeenCalled());
+    expect(choices()).toEqual(["Priya Shah"]);
   });
 
   test("the popover asks who the speaker is with a line they said and its time, read only once opened", async () => {

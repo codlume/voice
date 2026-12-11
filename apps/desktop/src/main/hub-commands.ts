@@ -6,6 +6,7 @@ import {
   Channel,
   parseTranscriptVersion,
   type HubApi,
+  type KnownPerson,
   type MeetingControls,
   type PermissionKind,
   type RestartRequest,
@@ -28,6 +29,7 @@ import {
   type Meeting,
   type MeetingCommandResult,
   type MeetingId,
+  type PersonId,
   type SpeakerId,
   type SpeakerName,
 } from "../shared/meetings.ts";
@@ -40,8 +42,17 @@ import type { InstalledApps } from "./installed-apps.ts";
 import type { Commands } from "./ipc.ts";
 import type { MeetingRecorder } from "./meeting-recorder.ts";
 import { dismissBanner } from "./meeting-focus.ts";
+import type { MeetingVoices } from "./meeting-voices.ts";
 import type { MeetingsStore } from "./meetings-store.ts";
 import type { MicrophoneTest } from "./microphone-test.ts";
+import {
+  deletePerson,
+  forgetVoice,
+  renamePerson,
+  type PeopleStore,
+  type Person,
+} from "./people-store.ts";
+import { fold } from "./speaker-names-pl.ts";
 import { editAssignments, type SettingsQueue } from "./settings-queue.ts";
 import { applyPatch, parseSettingsPatch } from "./settings.ts";
 import { toSnapshot, type Store } from "./store.ts";
@@ -78,6 +89,8 @@ export type HubCommandDeps = {
   settingsQueue: SettingsQueue;
   meetings: MeetingsStore;
   meetingRecorder: MeetingRecorder;
+  voices: MeetingVoices;
+  people: PeopleStore;
   openNotepad: () => void;
   log: Log;
 };
@@ -262,14 +275,32 @@ export function registerMeetingControls(
   commands.handle(Channel.discardMeeting, withMeeting(recorder.discard));
 }
 
-// Only a suggested or automatic name moves, so a stale click never wipes a name the user typed.
-const confirmName = (naming: SpeakerName): SpeakerName =>
-  naming.kind === "suggested" || naming.kind === "auto"
-    ? { kind: "confirmed", name: naming.name, personId: naming.personId }
-    : naming;
+type Proposed = Extract<SpeakerName, { kind: "suggested" | "auto" }>;
+
+const proposed = (naming: SpeakerName | undefined): naming is Proposed =>
+  naming?.kind === "suggested" || naming?.kind === "auto";
+
+/** A name a remembered voice gave or backed, which a wrong match should not give again. */
+const heardName = (naming: SpeakerName | undefined): naming is Proposed =>
+  proposed(naming) && naming.reasons.some(({ kind }) => kind === "voice");
+
+/**
+ * Only the name the user saw moves, so a stale click never wipes a name the user typed or one a
+ * newer final pass gave. A remembered person brings their id and current name along.
+ */
+const confirmName =
+  (seen: Proposed, person: Person | null) =>
+  (naming: SpeakerName): SpeakerName =>
+    proposed(naming) && naming.name === seen.name && naming.personId === seen.personId
+      ? {
+          kind: "confirmed",
+          name: person?.name ?? naming.name,
+          personId: person?.id ?? naming.personId,
+        }
+      : naming;
 
 const dropName = (naming: SpeakerName): SpeakerName =>
-  naming.kind === "suggested" || naming.kind === "auto" ? { kind: "unnamed" } : naming;
+  proposed(naming) ? { kind: "unnamed" } : naming;
 
 /** The same meeting when the naming does not change, so the store skips the write. */
 function renaming(
@@ -286,6 +317,17 @@ function renaming(
     speakers: meeting.speakers.map((other) => (other === speaker ? { ...other, naming } : other)),
   };
 }
+
+const parsePersonId = (raw: unknown): PersonId | null =>
+  typeof raw === "string" && raw.startsWith("person:") ? (raw as PersonId) : null;
+
+/** Never a voiceprint: the renderer learns only how many samples a person has. */
+const known = ({ id, name, aliases, voice }: Person): KnownPerson => ({
+  id,
+  name,
+  aliases,
+  voice: voice && { consentedAt: voice.consentedAt, samples: voice.exemplars.length },
+});
 
 function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommandDeps) {
   const { meetings, meetingRecorder: recorder, log } = deps;
@@ -314,27 +356,105 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       }),
     );
   });
+  const namingOf = (id: MeetingId, speakerId: SpeakerId) =>
+    meetings.get(id)?.speakers.find((speaker) => speaker.id === speakerId)?.naming;
+  // What the voices learn is a bonus on top of the name the user gave, so a people file that
+  // cannot be written never costs them the name.
+  async function confirmedPerson(
+    id: MeetingId,
+    speakerId: SpeakerId,
+    naming: { name: string; personId: PersonId | null },
+  ) {
+    try {
+      return await deps.voices.confirmed(id, speakerId, naming);
+    } catch (error) {
+      log(`people: remembering a speaker failed (${String(error)})`);
+      return null;
+    }
+  }
+  async function rejectedVoice(id: MeetingId, speakerId: SpeakerId) {
+    try {
+      await deps.voices.rejected(id, speakerId);
+    } catch (error) {
+      log(`people: forgetting a wrong voice failed (${String(error)})`);
+    }
+  }
+
   hubCommands.handle(
     Channel.renameMeetingSpeaker,
-    async (_event, raw: unknown, speakerId: unknown, name: unknown) => {
+    async (_event, raw: unknown, rawSpeakerId: unknown, name: unknown) => {
       const id = parseMeetingId(raw);
-      if (!id || typeof speakerId !== "string" || typeof name !== "string") return;
-      await saving("speaker rename", "meetingSpeakerRenameFailed", () =>
-        meetings.update(id, (meeting) => renameSpeaker(meeting, speakerId as SpeakerId, name)),
-      );
+      if (!id || typeof rawSpeakerId !== "string" || typeof name !== "string") return;
+      const speakerId = rawSpeakerId as SpeakerId;
+      const typed = name.trim();
+      await saving("speaker rename", "meetingSpeakerRenameFailed", async () => {
+        if (typed === "") {
+          await meetings.update(id, (meeting) => renameSpeaker(meeting, speakerId, ""));
+          return;
+        }
+        const before = namingOf(id, speakerId);
+        if (!before) return;
+        if (heardName(before) && fold(before.name) !== fold(typed)) {
+          await rejectedVoice(id, speakerId);
+        }
+        const person = await confirmedPerson(id, speakerId, { name: typed, personId: null });
+        const naming: SpeakerName = {
+          kind: "confirmed",
+          name: person?.name ?? typed,
+          personId: person?.id ?? null,
+        };
+        await meetings.update(id, (meeting) => renaming(meeting, speakerId, () => naming));
+      });
     },
   );
   const changeNaming =
-    (change: (naming: SpeakerName) => SpeakerName) =>
+    (change: (id: MeetingId, speakerId: SpeakerId) => Promise<unknown>) =>
     async (_event: unknown, raw: unknown, speakerId: unknown) => {
       const id = parseMeetingId(raw);
       if (!id || typeof speakerId !== "string") return;
       await saving("speaker naming", "meetingSpeakerNameSaveFailed", () =>
-        meetings.update(id, (meeting) => renaming(meeting, speakerId as SpeakerId, change)),
+        change(id, speakerId as SpeakerId),
       );
     };
-  hubCommands.handle(Channel.confirmSpeaker, changeNaming(confirmName));
-  hubCommands.handle(Channel.rejectSpeakerSuggestion, changeNaming(dropName));
+  hubCommands.handle(
+    Channel.confirmSpeaker,
+    changeNaming(async (id, speakerId) => {
+      const seen = namingOf(id, speakerId);
+      if (!proposed(seen)) return;
+      const { name, personId } = seen;
+      const person = await confirmedPerson(id, speakerId, { name, personId });
+      await meetings.update(id, (meeting) =>
+        renaming(meeting, speakerId, confirmName(seen, person)),
+      );
+    }),
+  );
+  hubCommands.handle(
+    Channel.rejectSpeakerSuggestion,
+    changeNaming(async (id, speakerId) => {
+      if (heardName(namingOf(id, speakerId))) await rejectedVoice(id, speakerId);
+      await meetings.update(id, (meeting) => renaming(meeting, speakerId, dropName));
+    }),
+  );
+  hubCommands.handle(Channel.getPeople, async () => (await deps.people.list()).map(known));
+  const changePeople =
+    (what: string, change: (people: readonly Person[], id: PersonId) => readonly Person[]) =>
+    async (_event: unknown, raw: unknown) => {
+      const id = parsePersonId(raw);
+      if (!id) return;
+      await saving(what, "personChangeFailed", () =>
+        deps.people.update((people) => change(people, id)),
+      );
+    };
+  hubCommands.handle(Channel.forgetPersonVoice, changePeople("forget voice", forgetVoice));
+  hubCommands.handle(Channel.deletePerson, changePeople("delete person", deletePerson));
+  hubCommands.handle(Channel.renamePerson, async (_event, raw: unknown, name: unknown) => {
+    const id = parsePersonId(raw);
+    if (!id || typeof name !== "string" || name.trim() === "") return;
+    await saving("rename person", "personChangeFailed", async () => {
+      await deps.people.update((people) => renamePerson(people, id, name));
+      await deps.voices.syncNames();
+    });
+  });
   hubCommands.handle(Channel.deleteMeeting, async (_event, raw: unknown) => {
     const id = parseMeetingId(raw);
     if (!id) return;
@@ -372,7 +492,11 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
   );
   hubCommands.handle(Channel.updateMeetingsSettings, async (_event, raw: unknown) => {
     const patch = parseMeetingsSettingsPatch(raw);
-    await saving("settings", "meetingSettingsSaveFailed", () => meetings.updateSettings(patch));
+    await saving("settings", "meetingSettingsSaveFailed", async () => {
+      await meetings.updateSettings(patch);
+      // Turning Recognize voices off takes back the consent, so every kept voice goes with it.
+      if (patch.recognizeVoices === false) await deps.voices.forgetAll();
+    });
   });
   hubCommands.handle(Channel.copyMeetingMarkdown, async (_event, raw: unknown) => {
     const id = parseMeetingId(raw);

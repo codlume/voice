@@ -1,4 +1,4 @@
-import type { HubApi } from "../../shared/api.ts";
+import type { HubApi, KnownPerson } from "../../shared/api.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
   liveMeeting,
@@ -15,12 +15,17 @@ import {
   type MeetingsChange,
   type MeetingsState,
   type MeetingTranscriptChange,
+  type PersonId,
 } from "../../shared/meetings.ts";
 import type { MeetingFixtures } from "./meetingsFixtures.ts";
 
 type MeetingsApi = Pick<
   HubApi,
-  Extract<keyof HubApi, `${string}Meeting${string}` | `${string}Folder${string}`>
+  | Extract<keyof HubApi, `${string}Meeting${string}` | `${string}Folder${string}`>
+  | "getPeople"
+  | "renamePerson"
+  | "forgetPersonVoice"
+  | "deletePerson"
 >;
 
 const empty: MeetingFixtures = {
@@ -39,8 +44,16 @@ const closeLeg = (meeting: Meeting): Meeting =>
       }
     : meeting;
 
-export function fakeMeetingsMain({ state: initial, transcripts }: MeetingFixtures = empty) {
+export function fakeMeetingsMain({
+  state: initial,
+  transcripts,
+  people: initialPeople = [],
+}: MeetingFixtures = empty) {
   let state = initial;
+  let people = initialPeople;
+  const editPerson = (id: PersonId, change: (person: KnownPerson) => KnownPerson) => {
+    people = people.map((person) => (person.id === id ? change(person) : person));
+  };
   const listeners = new Set<(change: MeetingsChange) => void>();
   const lineListeners = new Set<(change: MeetingTranscriptChange) => void>();
   const partialListeners = new Set<(partial: MeetingPartial) => void>();
@@ -202,6 +215,12 @@ export function fakeMeetingsMain({ state: initial, transcripts }: MeetingFixture
     dismissMeetingNotice: async () => {},
     onOpenMeeting: () => () => {},
     watchMeetingPermissions: async () => {},
+    getPeople: async () => people,
+    renamePerson: async (id, name) => editPerson(id, (person) => ({ ...person, name })),
+    forgetPersonVoice: async (id) => editPerson(id, (person) => ({ ...person, voice: null })),
+    deletePerson: async (id) => {
+      people = people.filter((person) => person.id !== id);
+    },
   };
 
   return {

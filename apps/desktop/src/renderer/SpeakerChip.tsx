@@ -110,13 +110,17 @@ const styles = stylex.create({
 
 const carriedName = ({ naming }: Speaker) => (naming.kind === "unnamed" ? null : naming.name);
 
-/** Attendees first, then names on the meeting's other speakers, each once whatever its case. */
-function nameChoices(meeting: Meeting, speaker: Speaker): string[] {
+/**
+ * Attendees first, then names on the meeting's other speakers, then people remembered from earlier
+ * meetings, each once whatever its case.
+ */
+function nameChoices(meeting: Meeting, speaker: Speaker, known: readonly string[]): string[] {
   const own = carriedName(speaker)?.toLocaleLowerCase();
   const seen = new Set<string>();
   const names = [
     ...(meeting.attendees ?? []).map(({ name }) => name),
     ...meeting.speakers.flatMap((other) => carriedName(other) ?? []),
+    ...known,
   ];
   return names.flatMap((raw) => {
     const name = raw.trim();
@@ -160,6 +164,27 @@ function useSample(meeting: Meeting, id: SpeakerId): Segment | null {
   return sample;
 }
 
+/** Read when the popover opens, so a name the user gave in another meeting is one click. */
+function useKnownNames(): readonly string[] {
+  const [names, setNames] = useState<readonly string[]>([]);
+  useEffect(() => {
+    let current = true;
+    hubApi()
+      .getPeople()
+      .then(
+        (people) => {
+          if (current) setNames(people.map(({ name }) => name));
+        },
+        // Known people only add choices; without them the attendees and typing still work.
+        () => {},
+      );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return names;
+}
+
 function RenameForm({
   meeting,
   speaker,
@@ -175,7 +200,8 @@ function RenameForm({
   const label = speakerLabel(speaker, locale);
   const [draft, setDraft] = useState(shownName(speaker) ?? "");
   const sample = useSample(meeting, speaker.id);
-  const choices = nameChoices(meeting, speaker);
+  const known = useKnownNames();
+  const choices = nameChoices(meeting, speaker, known);
   return (
     <div {...stylex.props(styles.popup)}>
       {sample && (

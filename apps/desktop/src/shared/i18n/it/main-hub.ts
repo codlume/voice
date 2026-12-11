@@ -15,6 +15,7 @@ export const mainHub = {
   meetingFoldersChangeFailed: "Impossibile cambiare le cartelle di questa riunione. Riprova.",
   meetingSettingsSaveFailed: "Impossibile salvare le impostazioni delle riunioni. Riprova.",
   meetingExportFailed: "Impossibile salvare il file. Prova un'altra posizione.",
+  personChangeFailed: "Impossibile modificare questa persona. Riprova.",
   meetingToggleStart: "Avvia riunione",
   meetingToggleStop: "Termina riunione",
   meetingToggleWait: "Avvio riunione…",

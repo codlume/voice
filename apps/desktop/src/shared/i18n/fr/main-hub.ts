@@ -16,6 +16,7 @@ export const mainHub = {
   meetingFoldersChangeFailed: "Impossible de modifier les dossiers de cette réunion. Réessayez.",
   meetingSettingsSaveFailed: "Impossible d’enregistrer les réglages des réunions. Réessayez.",
   meetingExportFailed: "Impossible d’enregistrer le fichier. Essayez un autre emplacement.",
+  personChangeFailed: "Impossible de modifier cette personne. Réessayez.",
   meetingToggleStart: "Démarrer la réunion",
   meetingToggleStop: "Arrêter la réunion",
   meetingToggleWait: "Démarrage de la réunion…",

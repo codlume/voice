@@ -14,6 +14,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Automatic folders",
   "meetingSettings.autoFoldersDetail":
     "Adds a meeting to every automatic folder whose word is in its title.",
+  "meetingSettings.recognizeVoicesTitle": "Recognize voices",
+  "meetingSettings.recognizeVoicesDetail":
+    "Remembers the voices of people you name, so later meetings can name them. Voiceprints stay on this Mac, and turning this off forgets them.",
   "meetingSettings.shortenTitle": "Keep meetings for {period}?",
   "meetingSettings.shortenDescription": {
     one: "{count} older meeting is deleted with its transcript, summaries and your thoughts. This cannot be undone.",
