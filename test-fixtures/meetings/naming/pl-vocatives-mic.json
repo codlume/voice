@@ -1,0 +1,151 @@
+{
+  "id": "pl-vocatives-mic",
+  "language": "pl",
+  "covers": [
+    "vocative",
+    "mic-addresses",
+    "cluster-addresses",
+    "thanks",
+    "attendees",
+    "third-person-mention"
+  ],
+  "attendees": [
+    { "name": "Marta Lewandowska", "email": "marta.lewandowska@studio.pl" },
+    { "name": "Piotr Wójcik", "email": "piotr.wojcik@studio.pl" },
+    { "name": "Wojciech Kamiński", "email": "w.kaminski@studio.pl" },
+    { "name": "Małgorzata Dąbrowska", "email": "m.dabrowska@studio.pl" }
+  ],
+  "turns": [
+    {
+      "startMs": 910,
+      "endMs": 4650,
+      "speaker": "you",
+      "text": "Dobra, widzę, że są wszyscy. To lecimy z przeglądem sprintu."
+    },
+    { "startMs": 6480, "endMs": 7090, "speaker": null, "text": "Mhm." },
+    { "startMs": 7420, "endMs": 9110, "speaker": "you", "text": "Marto, zaczniesz od budżetu?" },
+    {
+      "startMs": 9430,
+      "endMs": 18390,
+      "speaker": 1,
+      "text": "Jasne. Eee, więc w tym sprincie wydaliśmy, wydaliśmy mniej więcej osiemdziesiąt procent tego, co zakładaliśmy. Głównie przez to, że licencje przyszły później."
+    },
+    { "startMs": 19820, "endMs": 21510, "speaker": "you", "text": "Czyli jesteśmy na plusie." },
+    {
+      "startMs": 23430,
+      "endMs": 27760,
+      "speaker": 1,
+      "text": "Na razie tak, ale w przyszłym miesiącu dochodzi faktura za serwery."
+    },
+    {
+      "startMs": 28110,
+      "endMs": 30470,
+      "speaker": "you",
+      "text": "Okej. Piotrze, a jak wygląda backend?"
+    },
+    {
+      "startMs": 31430,
+      "endMs": 37600,
+      "speaker": 2,
+      "text": "No, backend jest prawie gotowy. Zostały nam dwa endpointy i migracja bazy. Migracja jest trochę, trochę ryzykowna."
+    },
+    {
+      "startMs": 38070,
+      "endMs": 40650,
+      "speaker": 3,
+      "text": "Ryzykowna w sensie, że coś możemy stracić?"
+    },
+    {
+      "startMs": 41510,
+      "endMs": 44660,
+      "speaker": 2,
+      "text": "Nie, raczej że potrwa dłużej niż okno serwisowe."
+    },
+    {
+      "startMs": 46220,
+      "endMs": 48570,
+      "speaker": "you",
+      "text": "Wojtku, ty robiłeś ostatnią migrację, prawda?"
+    },
+    {
+      "startMs": 49570,
+      "endMs": 53450,
+      "speaker": 3,
+      "text": "Tak, robiłem. Trwała jakieś czterdzieści minut, ale to była mniejsza tabela."
+    },
+    {
+      "startMs": 55360,
+      "endMs": 58600,
+      "speaker": 2,
+      "text": "No właśnie. Tu mamy prawie dziesięć razy więcej wierszy."
+    },
+    {
+      "startMs": 60520,
+      "endMs": 64200,
+      "speaker": 3,
+      "text": "To trzeba by zrobić w paczkach. Mogę ci pokazać skrypt."
+    },
+    { "startMs": 65530, "endMs": 66780, "speaker": 2, "text": "Dzięki, Wojtek, chętnie." },
+    { "startMs": 68190, "endMs": 68750, "speaker": null, "text": "Yhm." },
+    { "startMs": 69250, "endMs": 70490, "speaker": "you", "text": "Gosiu, a testy?" },
+    {
+      "startMs": 71770,
+      "endMs": 77590,
+      "speaker": 4,
+      "text": "Testy regresji przechodzą, poza jednym, eee, poza jednym niestabilnym testem w module płatności. Zgłosiłam to już."
+    },
+    {
+      "startMs": 78010,
+      "endMs": 80250,
+      "speaker": "you",
+      "text": "Ten sam co w zeszłym tygodniu?"
+    },
+    {
+      "startMs": 81600,
+      "endMs": 85640,
+      "speaker": 4,
+      "text": "Ten sam. Wydaje mi się, że to problem z mockiem zegara."
+    },
+    { "startMs": 87120, "endMs": 89280, "speaker": 1, "text": "Gosiu, czy to blokuje wydanie?" },
+    {
+      "startMs": 89650,
+      "endMs": 92280,
+      "speaker": 4,
+      "text": "Nie, nie blokuje. Możemy go tymczasowo wyłączyć."
+    },
+    {
+      "startMs": 92790,
+      "endMs": 96390,
+      "speaker": "you",
+      "text": "Dobra. Marto, ile mamy budżetu na dodatkowe testy wydajnościowe?"
+    },
+    {
+      "startMs": 97230,
+      "endMs": 100760,
+      "speaker": 1,
+      "text": "Jakieś piętnaście tysięcy. Więcej nie ruszę bez zgody zarządu."
+    },
+    {
+      "startMs": 101110,
+      "endMs": 103710,
+      "speaker": "you",
+      "text": "Wystarczy. Piotrze, zdążycie z migracją do środy?"
+    },
+    { "startMs": 105260, "endMs": 107590, "speaker": 2, "text": "Jeśli Wojtek mi pomoże, to tak." },
+    { "startMs": 108950, "endMs": 110620, "speaker": 3, "text": "Pomogę, nie ma sprawy." },
+    {
+      "startMs": 111430,
+      "endMs": 114570,
+      "speaker": "you",
+      "text": "To super. Dzięki wszystkim, widzimy się w czwartek."
+    },
+    { "startMs": 115370, "endMs": 116370, "speaker": 4, "text": "Dzięki, pa." },
+    { "startMs": 116850, "endMs": 117730, "speaker": 1, "text": "Na razie." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Marta Lewandowska", "Marta"], "nameable": true },
+    "2": { "accept": ["Piotr Wójcik", "Piotr", "Piotrek"], "nameable": true },
+    "3": { "accept": ["Wojciech Kamiński", "Wojciech", "Wojtek"], "nameable": true },
+    "4": { "accept": ["Małgorzata Dąbrowska", "Małgorzata", "Gosia"], "nameable": true }
+  }
+}

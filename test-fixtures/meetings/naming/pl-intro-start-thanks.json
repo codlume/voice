@@ -1,0 +1,139 @@
+{
+  "id": "pl-intro-start-thanks",
+  "language": "pl",
+  "covers": [
+    "self-intro",
+    "intro-at-start",
+    "vocative",
+    "thanks",
+    "mic-addresses",
+    "third-person-mention",
+    "attendees",
+    "asr-lowercase",
+    "asr-no-diacritics"
+  ],
+  "attendees": [
+    { "name": "Tomasz Nowak", "email": "t.nowak@firma.pl" },
+    { "name": "Katarzyna Wiśniewska", "email": "k.wisniewska@firma.pl" },
+    { "name": "Michał Zieliński", "email": "m.zielinski@firma.pl" }
+  ],
+  "turns": [
+    { "startMs": 1280, "endMs": 3220, "speaker": 1, "text": "Cześć, tu Tomek. Słychać mnie?" },
+    { "startMs": 4850, "endMs": 6120, "speaker": "you", "text": "Tak, słychać, słychać." },
+    {
+      "startMs": 6560,
+      "endMs": 11630,
+      "speaker": 2,
+      "text": "Hej, hej. Jestem Kasia, z działu prawnego, dołączam w zastępstwie za, eee, za Roberta."
+    },
+    {
+      "startMs": 12780,
+      "endMs": 16860,
+      "speaker": 3,
+      "text": "Dzień dobry. Nazywam się Michał Zieliński, ja jestem od strony wdrożenia."
+    },
+    {
+      "startMs": 17270,
+      "endMs": 22340,
+      "speaker": "you",
+      "text": "Super, to zaczynajmy. Mamy dzisiaj umowę z dostawcą i harmonogram. Kasiu, zaczniesz od umowy?"
+    },
+    {
+      "startMs": 23720,
+      "endMs": 30190,
+      "speaker": 2,
+      "text": "Tak, jasne. Więc, eee, przejrzałam paragraf siódmy i tam jest problem z karami umownymi. One są, no, nieproporcjonalne."
+    },
+    { "startMs": 32000, "endMs": 32460, "speaker": null, "text": "Mhm." },
+    { "startMs": 34180, "endMs": 37110, "speaker": 1, "text": "A jakie to są kwoty mniej więcej?" },
+    {
+      "startMs": 38830,
+      "endMs": 41380,
+      "speaker": 2,
+      "text": "Do dwudziestu procent wartości kontraktu. To dużo."
+    },
+    {
+      "startMs": 41710,
+      "endMs": 43640,
+      "speaker": 1,
+      "text": "Dzięki, Kasiu. To rzeczywiście dużo."
+    },
+    {
+      "startMs": 44830,
+      "endMs": 48770,
+      "speaker": "you",
+      "text": "Michale, a z perspektywy wdrożenia, czy te terminy są realne?"
+    },
+    {
+      "startMs": 49630,
+      "endMs": 54570,
+      "speaker": 3,
+      "text": "Szczerze mówiąc, eee, to nie do końca. Potrzebujemy, potrzebujemy jeszcze dwóch tygodni na testy."
+    },
+    {
+      "startMs": 55600,
+      "endMs": 59430,
+      "speaker": 1,
+      "text": "Ja się zgadzam z Michałem. Same testy integracyjne zajmą tydzień."
+    },
+    {
+      "startMs": 59830,
+      "endMs": 63110,
+      "speaker": "you",
+      "text": "Okej. To proponuję, żebyśmy przesunęli start na koniec miesiąca."
+    },
+    { "startMs": 63870, "endMs": 65490, "speaker": 3, "text": "To by nam pasowało." },
+    {
+      "startMs": 67370,
+      "endMs": 70440,
+      "speaker": 2,
+      "text": "Ja muszę to jeszcze skonsultować, ale wstępnie tak."
+    },
+    { "startMs": 71380, "endMs": 72000, "speaker": null, "text": "Tak, tak." },
+    {
+      "startMs": 73710,
+      "endMs": 75630,
+      "speaker": "you",
+      "text": "Tomku, ty przygotujesz nowy harmonogram?"
+    },
+    {
+      "startMs": 77260,
+      "endMs": 80140,
+      "speaker": 1,
+      "text": "Tak, zrobię to do piątku. Wyślę wszystkim mailem."
+    },
+    {
+      "startMs": 80450,
+      "endMs": 83350,
+      "speaker": "you",
+      "text": "Dzięki. A kasia, co z tymi karami?"
+    },
+    {
+      "startMs": 85250,
+      "endMs": 88860,
+      "speaker": 2,
+      "text": "Przygotuję kontrpropozycję. Myślę, że dziesięć procent to będzie rozsądny pułap."
+    },
+    {
+      "startMs": 89780,
+      "endMs": 93370,
+      "speaker": 3,
+      "text": "Ja bym jeszcze dodał zapis o, eee, o sile wyzszej."
+    },
+    { "startMs": 93770, "endMs": 94660, "speaker": 2, "text": "Dobra, dopiszę." },
+    {
+      "startMs": 95210,
+      "endMs": 98210,
+      "speaker": "you",
+      "text": "Świetnie. To chyba wszystko na dziś. Dzięki wszystkim."
+    },
+    { "startMs": 98780, "endMs": 100160, "speaker": 1, "text": "Dzięki, na razie." },
+    { "startMs": 102140, "endMs": 103070, "speaker": 3, "text": "Do usłyszenia." },
+    { "startMs": 104340, "endMs": 105210, "speaker": null, "text": "Pa." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Tomasz Nowak", "Tomasz", "Tomek"], "nameable": true },
+    "2": { "accept": ["Katarzyna Wiśniewska", "Katarzyna", "Kasia"], "nameable": true },
+    "3": { "accept": ["Michał Zieliński", "Michał"], "nameable": true }
+  }
+}

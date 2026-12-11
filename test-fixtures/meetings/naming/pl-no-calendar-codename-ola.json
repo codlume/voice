@@ -1,0 +1,125 @@
+{
+  "id": "pl-no-calendar-codename-ola",
+  "language": "pl",
+  "covers": [
+    "no-calendar",
+    "self-intro",
+    "name-as-common-word",
+    "codename",
+    "nominative-vocative",
+    "vocative",
+    "thanks",
+    "never-identifiable",
+    "asr-lowercase"
+  ],
+  "attendees": null,
+  "turns": [
+    {
+      "startMs": 1450,
+      "endMs": 5440,
+      "speaker": "you",
+      "text": "Cześć, to co, zaczynamy? Widzę, że mamy dziś nową osobę."
+    },
+    {
+      "startMs": 6080,
+      "endMs": 11880,
+      "speaker": 2,
+      "text": "Tak, cześć wszystkim. Mam na imię Ola, od poniedziałku jestem w zespole, będę robić frontend."
+    },
+    {
+      "startMs": 12640,
+      "endMs": 17490,
+      "speaker": 1,
+      "text": "Cześć Ola, witaj. Mówi Bartek, ja jestem, eee, takim nieformalnym opiekunem projektu Marta."
+    },
+    { "startMs": 18740, "endMs": 19700, "speaker": 3, "text": "Witaj, witaj." },
+    {
+      "startMs": 20520,
+      "endMs": 25400,
+      "speaker": "you",
+      "text": "Ola, w skrócie: Marta to nasz nowy panel klienta. Nazwa kodowa, nie pytaj czemu."
+    },
+    {
+      "startMs": 26590,
+      "endMs": 30100,
+      "speaker": 2,
+      "text": "Haha, okej. A kiedy Marta ma iść na produkcję?"
+    },
+    {
+      "startMs": 31810,
+      "endMs": 38440,
+      "speaker": 1,
+      "text": "Plan jest na piątek, ale w Marcie mamy jeszcze dwa otwarte bugi. Jeden w logowaniu, drugi w eksporcie PDF."
+    },
+    {
+      "startMs": 39010,
+      "endMs": 42560,
+      "speaker": 3,
+      "text": "Ten w eksporcie to chyba moja działka. Sprawdzę dziś."
+    },
+    {
+      "startMs": 43990,
+      "endMs": 49780,
+      "speaker": 1,
+      "text": "A ten w logowaniu wywala się tylko na Safari. I znowu leży staging, ola boga."
+    },
+    {
+      "startMs": 50970,
+      "endMs": 53620,
+      "speaker": 3,
+      "text": "Staging postawię po południu, to nic poważnego."
+    },
+    {
+      "startMs": 55460,
+      "endMs": 59040,
+      "speaker": "you",
+      "text": "Dobra. Ola, chcesz na start wziąć ten bug z Safari?"
+    },
+    {
+      "startMs": 59460,
+      "endMs": 62700,
+      "speaker": 2,
+      "text": "Jasne, mogę. Tylko potrzebuję dostępu do repo Marty."
+    },
+    {
+      "startMs": 64010,
+      "endMs": 68590,
+      "speaker": 1,
+      "text": "Dam ci dostęp po spotkaniu. Wrzucę też link do dokumentacji Marty na kanał."
+    },
+    { "startMs": 69560, "endMs": 70360, "speaker": null, "text": "Mhm." },
+    { "startMs": 70990, "endMs": 72620, "speaker": "you", "text": "Bartku, a release notes?" },
+    {
+      "startMs": 74470,
+      "endMs": 79610,
+      "speaker": 1,
+      "text": "Przygotuję w czwartek. Marta, znaczy panel, dostaje też nowy onboarding, to trzeba opisać."
+    },
+    {
+      "startMs": 80190,
+      "endMs": 82770,
+      "speaker": 3,
+      "text": "Onboarding mam prawie gotowy, brakuje tylko tekstów."
+    },
+    {
+      "startMs": 83160,
+      "endMs": 85450,
+      "speaker": 2,
+      "text": "Mogę pomóc z tekstami, jeśli trzeba."
+    },
+    { "startMs": 86770, "endMs": 88160, "speaker": 3, "text": "Super, dzięki, Ola." },
+    {
+      "startMs": 89860,
+      "endMs": 91990,
+      "speaker": "you",
+      "text": "To chyba tyle. Dzięki wszystkim."
+    },
+    { "startMs": 92430, "endMs": 93340, "speaker": 1, "text": "Na razie." },
+    { "startMs": 95050, "endMs": 95600, "speaker": null, "text": "Pa." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Bartek", "Bartłomiej"], "nameable": true },
+    "2": { "accept": ["Ola", "Aleksandra"], "nameable": true },
+    "3": { "accept": [], "nameable": false }
+  }
+}

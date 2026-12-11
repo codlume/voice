@@ -1,0 +1,147 @@
+{
+  "id": "mix-two-tomasz",
+  "language": "mixed",
+  "covers": [
+    "same-first-name",
+    "self-intro",
+    "intro-at-start",
+    "vocative",
+    "thanks",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Tomasz Kowalski", "email": "t.kowalski@devhouse.pl" },
+    { "name": "Tomasz Nowicki", "email": "t.nowicki@devhouse.pl" },
+    { "name": "Emily Clarke", "email": "emily.clarke@fabrikam.com" }
+  ],
+  "turns": [
+    {
+      "startMs": 2070,
+      "endMs": 7170,
+      "speaker": 1,
+      "text": "Hi everyone, this is Emily. I think we're still waiting for one more person?"
+    },
+    {
+      "startMs": 8720,
+      "endMs": 12260,
+      "speaker": "you",
+      "text": "Hi. Yes, one of the Tomeks. Oh, here he is."
+    },
+    {
+      "startMs": 13990,
+      "endMs": 17690,
+      "speaker": 2,
+      "text": "Cześć, sorry. Tomek Nowicki here, the, uh, the infrastructure one."
+    },
+    {
+      "startMs": 18130,
+      "endMs": 21270,
+      "speaker": 1,
+      "text": "Ha, right, we have two Tomaszes today. Okay."
+    },
+    {
+      "startMs": 22010,
+      "endMs": 25260,
+      "speaker": 3,
+      "text": "Yeah, and I'm the other one. Tomasz Kowalski, frontend."
+    },
+    {
+      "startMs": 27230,
+      "endMs": 32730,
+      "speaker": 1,
+      "text": "Perfect. So, I wanted to talk about the migration to the new hosting provider."
+    },
+    {
+      "startMs": 33250,
+      "endMs": 36990,
+      "speaker": "you",
+      "text": "Tomek, the infrastructure Tomek, can you give a quick status?"
+    },
+    {
+      "startMs": 37430,
+      "endMs": 43040,
+      "speaker": 2,
+      "text": "Sure. We've moved the staging environment already. Production is planned for, eee, for next Tuesday."
+    },
+    { "startMs": 44950, "endMs": 46310, "speaker": 1, "text": "Any downtime expected?" },
+    {
+      "startMs": 46680,
+      "endMs": 49500,
+      "speaker": 2,
+      "text": "About fifteen minutes, if everything goes well."
+    },
+    {
+      "startMs": 51450,
+      "endMs": 54560,
+      "speaker": 3,
+      "text": "Tomku, a CDN przepinamy w tym samym oknie?"
+    },
+    {
+      "startMs": 55260,
+      "endMs": 59830,
+      "speaker": 2,
+      "text": "Tak, w tym samym. Inaczej frontend będzie ciągnął assety ze starego serwera."
+    },
+    {
+      "startMs": 61650,
+      "endMs": 65550,
+      "speaker": 1,
+      "text": "Sorry, could you, could you say that in English for me?"
+    },
+    {
+      "startMs": 67430,
+      "endMs": 73320,
+      "speaker": 3,
+      "text": "Sorry, Emily. I asked if the CDN switch happens in the same window. Tomek said yes."
+    },
+    { "startMs": 73680, "endMs": 74570, "speaker": 1, "text": "Great, thanks." },
+    { "startMs": 75990, "endMs": 76500, "speaker": null, "text": "Mm-hm." },
+    {
+      "startMs": 76950,
+      "endMs": 82260,
+      "speaker": 1,
+      "text": "Tomasz, the frontend Tomasz, do you need anything from my team for the release?"
+    },
+    {
+      "startMs": 83020,
+      "endMs": 87410,
+      "speaker": 3,
+      "text": "Just the final copy for the error pages. The rest is ready."
+    },
+    { "startMs": 88110, "endMs": 90260, "speaker": 1, "text": "I'll send it by Friday." },
+    {
+      "startMs": 91770,
+      "endMs": 94690,
+      "speaker": "you",
+      "text": "And who's on call during the migration?"
+    },
+    {
+      "startMs": 96090,
+      "endMs": 100050,
+      "speaker": 2,
+      "text": "Me, and I'd like a second person, probably from frontend."
+    },
+    { "startMs": 100890, "endMs": 102490, "speaker": 3, "text": "I can do it." },
+    { "startMs": 104450, "endMs": 105330, "speaker": 2, "text": "Dzięki, Tomek." },
+    {
+      "startMs": 106420,
+      "endMs": 110650,
+      "speaker": 1,
+      "text": "Okay, sounds like we're in good shape. I'll send a summary email."
+    },
+    {
+      "startMs": 111980,
+      "endMs": 113900,
+      "speaker": "you",
+      "text": "Thanks, Emily. Thanks, both Tomeks."
+    },
+    { "startMs": 114510, "endMs": 115150, "speaker": null, "text": "Haha, bye." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Emily Clarke", "Emily"], "nameable": true },
+    "2": { "accept": ["Tomasz Nowicki", "Tomek Nowicki"], "nameable": true },
+    "3": { "accept": ["Tomasz Kowalski"], "nameable": true }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "id": "ho-pl-contract-call",
+  "set": "held-out",
+  "language": "pl",
+  "covers": [
+    "self-introduction",
+    "no-calendar",
+    "diminutive-vocative",
+    "nominative-as-vocative",
+    "thanked",
+    "absent-third-person",
+    "diacritics-dropped",
+    "unnameable-non-attendee"
+  ],
+  "attendees": null,
+  "turns": [
+    {
+      "startMs": 708,
+      "endMs": 5034,
+      "speaker": "you",
+      "text": "Dzień dobry, słychać mnie? Bo mam wrażenie, że coś mi przerywa."
+    },
+    {
+      "startMs": 5519,
+      "endMs": 11203,
+      "speaker": 1,
+      "text": "Tak, słychać dobrze. Dzień dobry, z tej strony Tomek, ja odpowiadam za wdrożenie po stronie dostawcy."
+    },
+    {
+      "startMs": 12705,
+      "endMs": 19181,
+      "speaker": 2,
+      "text": "Dzień dobry, mówi Agnieszka z działu prawnego. Mam przed sobą umowę, więc możemy iść punkt po punkcie."
+    },
+    {
+      "startMs": 19802,
+      "endMs": 24806,
+      "speaker": 3,
+      "text": "Cześć, tu Bartek, ja jestem od bezpieczeństwa, dołączam głównie na część o danych."
+    },
+    {
+      "startMs": 25904,
+      "endMs": 31591,
+      "speaker": 4,
+      "text": "Dzień dobry, ja z finansów. Gosia prosiła, żebym dołączył za nią, bo jest dzisiaj na urlopie."
+    },
+    {
+      "startMs": 33326,
+      "endMs": 39287,
+      "speaker": "you",
+      "text": "Super, dziękuję. To może od razu do rzeczy. Agnieszko, które punkty są dla was problematyczne?"
+    },
+    {
+      "startMs": 40246,
+      "endMs": 44748,
+      "speaker": 2,
+      "text": "Głównie trzy. Odpowiedzialność, eee, limit odpowiedzialności, okres wypowiedzenia i przetwarzanie danych osobowych."
+    },
+    {
+      "startMs": 45232,
+      "endMs": 51748,
+      "speaker": 2,
+      "text": "Limit jest w tej chwili ustawiony na wysokość miesięcznej opłaty, a my byśmy chcieli co najmniej roczną."
+    },
+    {
+      "startMs": 53450,
+      "endMs": 57358,
+      "speaker": 1,
+      "text": "Rozumiem. To musiałbym skonsultować z zarządem, sam tego nie zmienię."
+    },
+    {
+      "startMs": 58013,
+      "endMs": 58463,
+      "speaker": null,
+      "text": "Jasne."
+    },
+    {
+      "startMs": 59022,
+      "endMs": 62001,
+      "speaker": "you",
+      "text": "Tomku, a ile wam to zajmie, mniej więcej?"
+    },
+    {
+      "startMs": 63869,
+      "endMs": 68624,
+      "speaker": 1,
+      "text": "Myślę, że do końca tygodnia dam znać. Zarząd zbiera się w czwartek."
+    },
+    {
+      "startMs": 69323,
+      "endMs": 72491,
+      "speaker": 2,
+      "text": "Dobrze. Przy okresie wypowiedzenia proponujemy trzy miesiące zamiast sześciu."
+    },
+    {
+      "startMs": 74062,
+      "endMs": 77100,
+      "speaker": 1,
+      "text": "To raczej nie będzie problem, to możemy przyjąć."
+    },
+    {
+      "startMs": 78038,
+      "endMs": 81798,
+      "speaker": "you",
+      "text": "A dane osobowe? Bartek, ty miałeś uwagi do umowy powierzenia, prawda?"
+    },
+    {
+      "startMs": 82924,
+      "endMs": 88264,
+      "speaker": 3,
+      "text": "Tak. Brakuje mi listy podwykonawców, którym przekazujecie dane, i informacji, gdzie fizycznie stoją serwery."
+    },
+    {
+      "startMs": 89289,
+      "endMs": 93278,
+      "speaker": 1,
+      "text": "Serwery są we Frankfurcie, a listę podwykonawców mogę dosłać jeszcze dzisiaj."
+    },
+    {
+      "startMs": 93666,
+      "endMs": 98005,
+      "speaker": 3,
+      "text": "To mi na teraz wystarczy, ale chciałbym też zobaczyć wyniki ostatniego audytu."
+    },
+    {
+      "startMs": 98319,
+      "endMs": 102153,
+      "speaker": "you",
+      "text": "Dzięki, Bartku, to bardzo konkretne. Tomku, dacie radę dosłać to razem?"
+    },
+    {
+      "startMs": 103463,
+      "endMs": 107966,
+      "speaker": 1,
+      "text": "Tak, wyślę oba dokumenty jednym mailem, raport z audytu i listę podwykonawców."
+    },
+    {
+      "startMs": 108347,
+      "endMs": 112549,
+      "speaker": 4,
+      "text": "A ja mam pytanie o płatności. Faktury będą miesięczne czy kwartalne?"
+    },
+    {
+      "startMs": 113280,
+      "endMs": 115538,
+      "speaker": 1,
+      "text": "Standardowo miesięczne, ale da się kwartalnie."
+    },
+    {
+      "startMs": 115992,
+      "endMs": 119510,
+      "speaker": 4,
+      "text": "To wolelibyśmy kwartalnie, ale potwierdzę to jeszcze z Gosią."
+    },
+    {
+      "startMs": 120041,
+      "endMs": 120491,
+      "speaker": null,
+      "text": "Mhm."
+    },
+    {
+      "startMs": 120929,
+      "endMs": 123957,
+      "speaker": "you",
+      "text": "Dobra. Aga, czy coś jeszcze z twojej strony?"
+    },
+    {
+      "startMs": 124820,
+      "endMs": 128659,
+      "speaker": 2,
+      "text": "Nie, to wszystko. Prześlę poprawioną wersję umowy z komentarzami do jutra."
+    },
+    {
+      "startMs": 129935,
+      "endMs": 131296,
+      "speaker": 1,
+      "text": "Świetnie, czekam. Dziękuję wszystkim."
+    },
+    {
+      "startMs": 131688,
+      "endMs": 132798,
+      "speaker": 3,
+      "text": "Dzieki, do uslyszenia."
+    },
+    {
+      "startMs": 134072,
+      "endMs": 135183,
+      "speaker": "you",
+      "text": "Dziękuję, do usłyszenia."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Tomek", "Tomasz"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Agnieszka", "Aga"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Bartek", "Bartłomiej"],
+      "nameable": true
+    },
+    "4": {
+      "accept": [],
+      "nameable": false
+    }
+  }
+}

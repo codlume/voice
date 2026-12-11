@@ -1,0 +1,243 @@
+{
+  "id": "ho-pl-sprint-review",
+  "set": "held-out",
+  "language": "pl",
+  "covers": [
+    "vocative",
+    "nominative-as-vocative",
+    "absent-third-person",
+    "attendees",
+    "diacritics-dropped",
+    "user-addressed",
+    "thanked",
+    "unnameable-attendee"
+  ],
+  "attendees": [
+    {
+      "name": "Ewa Kamińska",
+      "email": "e.kaminska@lumen.pl"
+    },
+    {
+      "name": "Katarzyna Nowak",
+      "email": "k.nowak@lumen.pl"
+    },
+    {
+      "name": "Piotr Wiśniewski",
+      "email": "p.wisniewski@lumen.pl"
+    },
+    {
+      "name": "Marta Zając",
+      "email": "m.zajac@lumen.pl"
+    },
+    {
+      "name": "Jakub Lewandowski",
+      "email": "j.lewandowski@lumen.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 688,
+      "endMs": 4858,
+      "speaker": "you",
+      "text": "Dobra, to chyba jesteśmy wszyscy. Zaczynamy sprint review, mamy pół godziny."
+    },
+    {
+      "startMs": 5755,
+      "endMs": 10878,
+      "speaker": 2,
+      "text": "Cześć. Ja mam twardy stop o wpół do, więc jakby co, to uciekam."
+    },
+    {
+      "startMs": 12394,
+      "endMs": 15815,
+      "speaker": "you",
+      "text": "Jasne. To może zacznijmy od frontu. Kasiu, pokażesz, co weszło?"
+    },
+    {
+      "startMs": 16260,
+      "endMs": 22906,
+      "speaker": 1,
+      "text": "Tak, już udostępniam ekran. Widać? Dobra. Więc w tym sprincie skończyliśmy, eee, nowy ekran logowania i poprawki do koszyka."
+    },
+    {
+      "startMs": 23382,
+      "endMs": 23832,
+      "speaker": null,
+      "text": "Mhm."
+    },
+    {
+      "startMs": 25471,
+      "endMs": 32301,
+      "speaker": 1,
+      "text": "Logowanie jest już na stagingu, koszyk jeszcze, jeszcze czeka na review. Tam zostały dwa komentarze, ale to drobiazgi."
+    },
+    {
+      "startMs": 33212,
+      "endMs": 38441,
+      "speaker": 3,
+      "text": "Ja testowałam logowanie wczoraj wieczorem i na Androidzie jest problem z klawiaturą, zasłania przycisk."
+    },
+    {
+      "startMs": 39622,
+      "endMs": 41749,
+      "speaker": 1,
+      "text": "O, nie widziałam tego. Wrzucisz zgłoszenie?"
+    },
+    {
+      "startMs": 42716,
+      "endMs": 44541,
+      "speaker": 3,
+      "text": "Już jest, podlinkuję na czacie."
+    },
+    {
+      "startMs": 45977,
+      "endMs": 48940,
+      "speaker": "you",
+      "text": "Super. Piotrze, a jak wygląda backend do koszyka?"
+    },
+    {
+      "startMs": 49456,
+      "endMs": 58875,
+      "speaker": 2,
+      "text": "No więc, yyy, endpointy są gotowe, ale z płatnościami jest opóźnienie. Marek mówił, że integracja z bramką będzie dopiero w czwartek, bo czekają na klucze od operatora."
+    },
+    {
+      "startMs": 60489,
+      "endMs": 63666,
+      "speaker": "you",
+      "text": "Czyli to jest po stronie Marka, nie nasze."
+    },
+    {
+      "startMs": 64482,
+      "endMs": 68774,
+      "speaker": 2,
+      "text": "Tak, to po stronie zespołu płatności. My jesteśmy gotowi, tylko podłączyć."
+    },
+    {
+      "startMs": 70053,
+      "endMs": 74409,
+      "speaker": 1,
+      "text": "Piotr, a ten endpoint do rabatów to też jest w tym?"
+    },
+    {
+      "startMs": 75324,
+      "endMs": 78700,
+      "speaker": 2,
+      "text": "Rabaty tak, rabaty są osobno i działają, możesz już podpinać."
+    },
+    {
+      "startMs": 80371,
+      "endMs": 80821,
+      "speaker": null,
+      "text": "Okej."
+    },
+    {
+      "startMs": 82765,
+      "endMs": 85935,
+      "speaker": "you",
+      "text": "Dobra. Marta, możesz powiedzieć, jak stoimy z regresją?"
+    },
+    {
+      "startMs": 86851,
+      "endMs": 93777,
+      "speaker": 3,
+      "text": "Tak. Regresja przeszła w dziewięćdziesięciu procentach, zostały mi testy płatności, ale jak Piotr mowil, bez bramki nie ma czego testowac."
+    },
+    {
+      "startMs": 94131,
+      "endMs": 98734,
+      "speaker": 3,
+      "text": "Więc proponuję, żebyśmy przesunęli płatności na następny sprint i nie blokowali release'u."
+    },
+    {
+      "startMs": 100495,
+      "endMs": 107063,
+      "speaker": 4,
+      "text": "A mogę się wtrącić? Bo nowe ikony do koszyka są gotowe, tylko nikt ich jeszcze nie wziął."
+    },
+    {
+      "startMs": 107844,
+      "endMs": 111591,
+      "speaker": 1,
+      "text": "To ja wezmę, jak skończę review. Wyślij mi link do pliku."
+    },
+    {
+      "startMs": 113167,
+      "endMs": 114514,
+      "speaker": 4,
+      "text": "Okej, wyślę po spotkaniu."
+    },
+    {
+      "startMs": 116047,
+      "endMs": 121867,
+      "speaker": 2,
+      "text": "kasiu, jeszcze jedno, w tym ekranie logowania zostawiliscie stary endpoint do resetu hasla, trzeba podmienic."
+    },
+    {
+      "startMs": 122953,
+      "endMs": 124383,
+      "speaker": 1,
+      "text": "Dobra, dzięki, poprawię dzisiaj."
+    },
+    {
+      "startMs": 125653,
+      "endMs": 129718,
+      "speaker": 3,
+      "text": "Ewo, a demo dla klienta jest w piątek czy w poniedziałek?"
+    },
+    {
+      "startMs": 130450,
+      "endMs": 132942,
+      "speaker": "you",
+      "text": "W piątek o jedenastej. Wyślę wszystkim zaproszenie."
+    },
+    {
+      "startMs": 134016,
+      "endMs": 134466,
+      "speaker": 3,
+      "text": "Dzięki."
+    },
+    {
+      "startMs": 136056,
+      "endMs": 141896,
+      "speaker": "you",
+      "text": "To podsumowując: logowanie na produkcję po poprawce klawiatury, koszyk po review, płatności przesuwamy. Coś jeszcze?"
+    },
+    {
+      "startMs": 142256,
+      "endMs": 142706,
+      "speaker": null,
+      "text": "Nie."
+    },
+    {
+      "startMs": 143687,
+      "endMs": 145837,
+      "speaker": 2,
+      "text": "To ja muszę lecieć, dzięki wszystkim."
+    },
+    {
+      "startMs": 146612,
+      "endMs": 147946,
+      "speaker": "you",
+      "text": "Dzięki, Piotrze. Na razie."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Katarzyna Nowak", "Katarzyna", "Kasia"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Piotr Wiśniewski", "Piotr", "Piotrek"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Marta Zając", "Marta"],
+      "nameable": true
+    },
+    "4": {
+      "accept": ["Jakub Lewandowski", "Jakub", "Kuba"],
+      "nameable": false
+    }
+  }
+}

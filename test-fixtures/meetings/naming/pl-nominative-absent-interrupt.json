@@ -1,0 +1,144 @@
+{
+  "id": "pl-nominative-absent-interrupt",
+  "language": "pl",
+  "covers": [
+    "nominative-vocative",
+    "absent-mention",
+    "addressee-not-next",
+    "never-identifiable",
+    "mic-addresses",
+    "cluster-addresses",
+    "attendees"
+  ],
+  "attendees": [
+    { "name": "Marek Szymański", "email": "marek.szymanski@kancelaria.pl" },
+    { "name": "Tomasz Kowalczyk", "email": "t.kowalczyk@kancelaria.pl" },
+    { "name": "Joanna Baran", "email": "j.baran@kancelaria.pl" },
+    { "name": "Rafał Duda", "email": "r.duda@kancelaria.pl" }
+  ],
+  "turns": [
+    {
+      "startMs": 1750,
+      "endMs": 4840,
+      "speaker": "you",
+      "text": "Dobra, zaczynamy. Dzisiaj głównie migracja na nowy CRM."
+    },
+    {
+      "startMs": 5480,
+      "endMs": 13240,
+      "speaker": 1,
+      "text": "To ja może zacznę. Ewa mówiła wczoraj, że dane klientów są już wyeksportowane, ale, eee, nie wszystkie pola się zgadzają."
+    },
+    { "startMs": 13560, "endMs": 15110, "speaker": 3, "text": "Marek, które pola konkretnie?" },
+    {
+      "startMs": 15790,
+      "endMs": 19040,
+      "speaker": 1,
+      "text": "Głównie adresy i, no, numery NIP. Format jest inny."
+    },
+    {
+      "startMs": 19580,
+      "endMs": 23740,
+      "speaker": "you",
+      "text": "Marek, co o tym myślisz, przerabiamy to skryptem czy ręcznie?"
+    },
+    {
+      "startMs": 24200,
+      "endMs": 27050,
+      "speaker": 1,
+      "text": "Skryptem, zdecydowanie. Ręcznie to są tygodnie roboty."
+    },
+    { "startMs": 27550, "endMs": 28390, "speaker": null, "text": "Mhm." },
+    {
+      "startMs": 29380,
+      "endMs": 33290,
+      "speaker": 1,
+      "text": "Tomek, a ty? Dałbyś radę napisać taki skrypt do końca tygodnia?"
+    },
+    {
+      "startMs": 33820,
+      "endMs": 38970,
+      "speaker": 3,
+      "text": "Zanim Tomek odpowie, jedno pytanie. Czy Ewa wysłała też dane z oddziału w Gdańsku?"
+    },
+    { "startMs": 39270, "endMs": 40900, "speaker": 1, "text": "Nie wiem, musiałbym sprawdzić." },
+    {
+      "startMs": 42560,
+      "endMs": 47100,
+      "speaker": 2,
+      "text": "No to ja odpowiem. Skrypt dam radę, ale potrzebuję próbki danych z Gdańska."
+    },
+    {
+      "startMs": 49090,
+      "endMs": 51640,
+      "speaker": 3,
+      "text": "Proponuję, żeby Ewa przygotowała tę próbkę."
+    },
+    {
+      "startMs": 53270,
+      "endMs": 56240,
+      "speaker": "you",
+      "text": "Okej, zapiszę to. Ewa dostanie maila ode mnie."
+    },
+    {
+      "startMs": 57730,
+      "endMs": 59940,
+      "speaker": 2,
+      "text": "Ja potrzebuję tego najpóźniej w środę."
+    },
+    {
+      "startMs": 60320,
+      "endMs": 63200,
+      "speaker": "you",
+      "text": "Tomku, a ile ci zajmie samo pisanie skryptu?"
+    },
+    {
+      "startMs": 63790,
+      "endMs": 67000,
+      "speaker": 2,
+      "text": "Dwa, może trzy dni. Plus testy na kopii bazy."
+    },
+    {
+      "startMs": 68740,
+      "endMs": 72150,
+      "speaker": 1,
+      "text": "To realne. Ja w tym czasie przygotuję mapowanie pól."
+    },
+    {
+      "startMs": 72780,
+      "endMs": 78100,
+      "speaker": 3,
+      "text": "A kto robi szkolenie dla handlowców? Bo to jest, eee, to jest osobny temat."
+    },
+    {
+      "startMs": 78700,
+      "endMs": 81270,
+      "speaker": "you",
+      "text": "Dobre pytanie. Marek, możesz to wziąć?"
+    },
+    { "startMs": 82230, "endMs": 84330, "speaker": 1, "text": "Mogę, ale dopiero po migracji." },
+    { "startMs": 84680, "endMs": 85940, "speaker": 3, "text": "To mi pasuje." },
+    { "startMs": 87420, "endMs": 87930, "speaker": null, "text": "Tak." },
+    {
+      "startMs": 88360,
+      "endMs": 91590,
+      "speaker": 2,
+      "text": "Marek, wyślesz mi to mapowanie, jak będzie gotowe?"
+    },
+    { "startMs": 92980, "endMs": 94670, "speaker": 1, "text": "Jasne, wrzucę na kanał." },
+    {
+      "startMs": 95870,
+      "endMs": 101150,
+      "speaker": "you",
+      "text": "Dobra, podsumowując: Tomek pisze skrypt, Marek mapowanie i szkolenie, ja piszę do Ewy. Coś jeszcze?"
+    },
+    { "startMs": 101910, "endMs": 103820, "speaker": 3, "text": "Nie, z mojej strony wszystko." },
+    { "startMs": 105510, "endMs": 106750, "speaker": 2, "text": "Ja też nic." },
+    { "startMs": 107470, "endMs": 109200, "speaker": "you", "text": "To dzięki, do jutra." }
+  ],
+  "clusters": {
+    "1": { "accept": ["Marek Szymański", "Marek"], "nameable": true },
+    "2": { "accept": ["Tomasz Kowalczyk", "Tomasz", "Tomek"], "nameable": true },
+    "3": { "accept": ["Rafał Duda", "Rafał"], "nameable": false }
+  }
+}
