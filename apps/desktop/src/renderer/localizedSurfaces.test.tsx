@@ -5,14 +5,16 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { DEFAULT_SETTINGS, type PillApi, type PillState, type Snapshot } from "../shared/api.ts";
 import type { HistoryState } from "../shared/history.ts";
-import { catalogs } from "../shared/i18n/catalog.ts";
+import { catalogs, t } from "../shared/i18n/catalog.ts";
 import type { UiLanguage } from "../shared/i18n/locale.ts";
 import { dayKey, EMPTY_INSIGHTS } from "../shared/insights.ts";
+import { DEFAULT_MEETINGS_SETTINGS, type PersonId } from "../shared/meetings.ts";
 import { GeneralSettings } from "./GeneralSettings.tsx";
 import { History } from "./History.tsx";
 import { Home } from "./Home.tsx";
 import { Insights } from "./Insights.tsx";
 import { LocaleProvider } from "./locale.tsx";
+import { PeopleSettings } from "./PeopleSettings.tsx";
 import { PillCapsule } from "./PillCapsule.tsx";
 import { Style } from "./Style.tsx";
 import { Transforms } from "./Transforms.tsx";
@@ -198,6 +200,32 @@ describe.each(languages)("with %s as the UI language", (language, locale, endony
     await render(<Insights assignments={[]} />);
     expectDocumentLanguage();
     expectClean(messages.insightsWhere, messages.insightsLess);
+  });
+
+  test("Settings People is translated, with a voiceprint count and the Recognize voices notice", async () => {
+    const voice = (window as unknown as { voice: Record<string, unknown> }).voice;
+    voice.getPeople = async () => [
+      {
+        id: "person:ola" as PersonId,
+        name: "Ola",
+        aliases: [],
+        voice: { consentedAt: 1, samples: 2 },
+      },
+    ];
+    voice.getMeetings = async () => ({
+      meetings: [],
+      folders: [],
+      settings: { ...DEFAULT_MEETINGS_SETTINGS, recognizeVoices: false },
+    });
+    await render(<PeopleSettings onOpenMeetingSettings={() => {}} />);
+    await act(async () => {});
+    expectDocumentLanguage();
+    expectClean(
+      messages["people.section"],
+      messages["people.recognizeOffTitle"],
+      messages["people.forgetButton"],
+      t(locale, "people.voiceSamples", { count: 2 }),
+    );
   });
 
   test.each<[PillState, "flowBarListening" | "flowBarTranscribing" | "flowBarTransforming"]>([

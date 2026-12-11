@@ -48,6 +48,7 @@ import type { MicrophoneTest } from "./microphone-test.ts";
 import {
   deletePerson,
   forgetVoice,
+  rememberVoice,
   renamePerson,
   type PeopleStore,
   type Person,
@@ -446,6 +447,10 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       );
     };
   hubCommands.handle(Channel.forgetPersonVoice, changePeople("forget voice", forgetVoice));
+  hubCommands.handle(
+    Channel.rememberPersonVoice,
+    changePeople("remember voice", (people, id) => rememberVoice(people, id, Date.now())),
+  );
   hubCommands.handle(Channel.deletePerson, changePeople("delete person", deletePerson));
   hubCommands.handle(Channel.renamePerson, async (_event, raw: unknown, name: unknown) => {
     const id = parsePersonId(raw);

@@ -4,6 +4,7 @@ import {
   BookAIcon,
   BoxIcon,
   ChartColumnIcon,
+  ContactRoundIcon,
   HouseIcon,
   KeyboardIcon,
   MonitorIcon,
@@ -51,6 +52,7 @@ import { HelpContext, helpClosed, HelpPopover, type HelpState } from "./HelpPopo
 import { Meetings } from "./Meetings.tsx";
 import { ModelsSettings } from "./ModelsSettings.tsx";
 import { pageMotion } from "./pageMotion.ts";
+import { PeopleSettings } from "./PeopleSettings.tsx";
 import { NavigationHold } from "./navigationHold.ts";
 import {
   jumpShortcuts,
@@ -104,6 +106,7 @@ const settingsPageGroups = [
   [
     { id: "account", label: "navAccount", icon: UserIcon },
     { id: "privacy", label: "navPrivacy", icon: ShieldCheckIcon },
+    { id: "people", label: "navPeople", icon: ContactRoundIcon },
   ],
 ] as const satisfies NavGroups<string>;
 
@@ -184,6 +187,14 @@ const settingsPageViews: Record<SettingsPage, (view: PageView) => ReactNode> = {
     <DataPrivacySettings
       settings={snapshot.settings}
       history={history}
+      onOpenMeetingSettings={() => {
+        openPage("meetings");
+        meetingSettings.setOpen(true);
+      }}
+    />
+  ),
+  people: ({ openPage, meetingSettings }) => (
+    <PeopleSettings
       onOpenMeetingSettings={() => {
         openPage("meetings");
         meetingSettings.setOpen(true);

@@ -25,6 +25,7 @@ type MeetingsApi = Pick<
   | "getPeople"
   | "renamePerson"
   | "forgetPersonVoice"
+  | "rememberPersonVoice"
   | "deletePerson"
 >;
 
@@ -218,6 +219,11 @@ export function fakeMeetingsMain({
     getPeople: async () => people,
     renamePerson: async (id, name) => editPerson(id, (person) => ({ ...person, name })),
     forgetPersonVoice: async (id) => editPerson(id, (person) => ({ ...person, voice: null })),
+    rememberPersonVoice: async (id) =>
+      editPerson(id, (person) => ({
+        ...person,
+        voice: person.voice ?? { consentedAt: Date.now(), samples: 0 },
+      })),
     deletePerson: async (id) => {
       people = people.filter((person) => person.id !== id);
     },

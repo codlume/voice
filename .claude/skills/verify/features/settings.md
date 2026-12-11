@@ -1,6 +1,6 @@
 # Settings
 
-Settings holds the controls that aren't about style. General has the microphone and its test, the dictation language, copying the transcript to the clipboard, and the update channel. System has open at login, lowering audio while dictating and by how much, theme, Show in Dock, the always-visible Flow Bar, and page animations under Motion. Shortcuts has the hold-to-talk and toggle dictation keys. Data and Privacy has crash reporting, how long to keep history (see [History](./history.md)), clearing history, and clearing Insights.
+Settings holds the controls that aren't about style. General has the microphone and its test, the dictation language, copying the transcript to the clipboard, and the update channel. System has open at login, lowering audio while dictating and by how much, theme, Show in Dock, the always-visible Flow Bar, and page animations under Motion. Shortcuts has the hold-to-talk and toggle dictation keys. Data and Privacy has crash reporting, how long to keep history (see [History](./history.md)), clearing history, and clearing Insights. People lists everyone the user named in a meeting, with each one's voice status, and renames them, remembers or forgets their voice, or deletes them. Each change shows at once, without a relaunch.
 
 ## Sub-features
 
@@ -18,11 +18,12 @@ Settings holds the controls that aren't about style. General has the microphone 
 - `settings-hotkey`: `Hold to talk` is fn, Right Option, or Right Command.
 - `settings-toggle-hotkey`: `Toggle dictation` is Off or one of the two keys that are not the hold key. Choosing the toggle key as the hold key turns toggle dictation Off.
 - `settings-diagnostics`: `Share crash reports`.
+- `settings-people`: each row reads `Voice not remembered`, `Voice remembered, no voiceprints yet`, or `Voice remembered, N voiceprints`. `Remember voice…` keeps its confirm disabled until the `<name> agreed to have their voice remembered` box is checked. While Meeting settings' `Recognize voices` is off, the page says so and links to it; the actions still work. People come only from naming a speaker in a meeting with Recognize voices on.
 - `settings-reset`: a row whose value differs from its default shows `Reset <row title> to default`. Update channel resets to the installed build's channel.
 
 ## How to get to it (user POV)
 
-- Voice window > `Settings` (sidebar footer, or Cmd-,) opens the Settings modal over the current page, on `General`. Its nav, or Cmd-1 to Cmd-6, picks `General`, `System`, `Models`, `Shortcuts`, `Account`, or `Data and Privacy`. Escape, the `Close settings` button, a click outside it, or Cmd-, closes it, and the page underneath is unchanged.
+- Voice window > `Settings` (sidebar footer, or Cmd-,) opens the Settings modal over the current page, on `General`. Its nav, or Cmd-1 to Cmd-7, picks `General`, `System`, `Models`, `Shortcuts`, `Account`, `Data and Privacy`, or `People`. Escape, the `Close settings` button, a click outside it, or Cmd-, closes it, and the page underneath is unchanged.
 - The titlebar account button or menu opens it on `Account`, and Transforms' model link opens it on `Models`. Shortcuts > `Open Transforms` closes it and shows Transforms.
 
 ## Driving it with voice-verify

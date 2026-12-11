@@ -482,6 +482,11 @@ export type HubApi = WindowApi & {
   renamePerson(id: PersonId, name: string): Promise<void>;
   /** Deletes the person's voice samples and stops matching them; the person stays. */
   forgetPersonVoice(id: PersonId): Promise<void>;
+  /**
+   * Records that the person agreed to have their voice remembered, so naming them in a meeting
+   * keeps a sample again. No-op when their voice is already remembered.
+   */
+  rememberPersonVoice(id: PersonId): Promise<void>;
   deletePerson(id: PersonId): Promise<void>;
   updateMeetingNotes(id: MeetingId, notes: string): Promise<void>;
   /** Deletes the meeting with its transcript, notes and any audio. */
@@ -603,6 +608,7 @@ export const Channel = {
   getPeople: "voice:getPeople",
   renamePerson: "voice:renamePerson",
   forgetPersonVoice: "voice:forgetPersonVoice",
+  rememberPersonVoice: "voice:rememberPersonVoice",
   deletePerson: "voice:deletePerson",
   updateMeetingNotes: "voice:updateMeetingNotes",
   deleteMeeting: "voice:deleteMeeting",

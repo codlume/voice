@@ -118,6 +118,14 @@ export function renamePerson(people: readonly Person[], id: PersonId, name: stri
 export const forgetVoice = (people: readonly Person[], id: PersonId): Person[] =>
   people.map((person) => (person.id === id ? { ...person, voice: null } : person));
 
+/** The person agreed to have their voice remembered: they start with no sample until confirmed in a meeting. */
+export const rememberVoice = (people: readonly Person[], id: PersonId, now: number): Person[] =>
+  people.map((person) =>
+    person.id === id && !person.voice
+      ? { ...person, voice: { consentedAt: now, exemplars: [] } }
+      : person,
+  );
+
 /** Every person keeps their name and consent but no voice sample, as after turning Recognize voices off. */
 export const forgetSamples = (people: readonly Person[]): Person[] =>
   people.map((person) =>
