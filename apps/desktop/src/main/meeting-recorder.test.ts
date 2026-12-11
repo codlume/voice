@@ -9,19 +9,23 @@ import type {
   Meeting,
   MeetingId,
   MeetingNotice,
+  PersonId,
   SpeakerId,
   TranscriptEntry,
 } from "../shared/meetings.ts";
 import { maxLengthWarningMs, SILENCE_PROMPT_MS, SILENCE_STOP_MS } from "./meeting-lifecycle.ts";
-import type { FinalSegment } from "./meeting-final-pass.ts";
+import type { FinalSegment, FinalSpeaker } from "./meeting-final-pass.ts";
 import {
   createMeetingRecorder,
   START_TIMEOUT_MS,
   TRANSCRIBE_IDLE_MS,
   type MeetingRecorderDeps,
 } from "./meeting-recorder.ts";
+import { createMeetingVoices } from "./meeting-voices.ts";
 import { createMeetingsStore } from "./meetings-store.ts";
+import { addExemplar, newPerson, openPeopleStore } from "./people-store.ts";
 import type { HelperCommand, HelperEvent } from "./protocol.ts";
+import type { ExemplarId } from "./voice-match.ts";
 
 const disk = vi.hoisted(() => ({
   nextAudioDelete: "works" as "works" | "throws" | "hangs",
@@ -116,6 +120,23 @@ type Emitted =
 function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
   let clock = START;
   const store = createMeetingsStore({ dir, log: () => {}, onChange: () => {}, now: () => clock });
+  const people = openPeopleStore({
+    file: NodePath.join(dir, "people.json"),
+    crypto: {
+      available: () => true,
+      encrypt: (text) => Buffer.from(text),
+      decrypt: (data) => data.toString(),
+    },
+    log: () => {},
+    now: () => clock,
+  });
+  const voices = createMeetingVoices({
+    dir,
+    meetings: store,
+    people,
+    log: () => {},
+    now: () => clock,
+  });
   const sent: HelperCommand[] = [];
   const pushed: TranscriptEntry[] = [];
   const noticed: MeetingNotice[] = [];
@@ -141,12 +162,15 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
       summarizeMeeting: async () => ({ ok: true }),
       generateTitle: async () => ({ ok: true, title: null }),
     },
+    voices,
     log: (line) => logs.push(line),
     now: () => clock,
     ...overrides,
   });
   const h = {
     store,
+    people,
+    voices,
     recorder,
     sent,
     pushed,
@@ -213,11 +237,15 @@ function harness(overrides: Partial<MeetingRecorderDeps> = {}) {
       h.emit({ type: "meeting.drained", id, failure });
       await h.settle();
     },
-    async finalized(id: MeetingId, segments?: readonly FinalSegment[]) {
+    async finalized(
+      id: MeetingId,
+      segments?: readonly FinalSegment[],
+      speakers: readonly FinalSpeaker[] = [],
+    ) {
       const live = (await store.transcript(id)).flatMap((entry) =>
         entry.kind === "segment" ? [{ ...entry, speaker: null }] : [],
       );
-      h.emit({ type: "meeting.finalized", id, segments: segments ?? live, speakers: [] });
+      h.emit({ type: "meeting.finalized", id, segments: segments ?? live, speakers });
       await h.settle();
     },
     async finish(id: MeetingId) {
@@ -524,6 +552,58 @@ describe("meeting recorder", () => {
       { kind: "marker", marker: "resumed", atMs: 2000 },
       { kind: "segment", speakerId: "s2", text: "A new voice" },
     ]);
+  });
+
+  test("with Recognize voices on, a remembered voice names its speaker and the meeting keeps its voiceprints", async () => {
+    const h = harness();
+    await h.store.updateSettings({ recognizeVoices: true });
+    const ola = Array.from({ length: 256 }, (_, index) => Math.sin(index + 1));
+    const stranger = Array.from({ length: 256 }, (_, index) => Math.cos(3 * index));
+    const exemplar = {
+      id: "e1" as ExemplarId,
+      embedding: ola,
+      voiceModel: "wespeaker",
+      addedAt: START,
+      source: {
+        meetingId: "11111111-1111-4111-8111-111111111111" as MeetingId,
+        speakerId: "s1" as SpeakerId,
+      },
+    };
+    const person = addExemplar(
+      newPerson("Ola Nowak", [], START, "person:ola" as PersonId),
+      exemplar,
+    );
+    await h.people.update(() => [person]);
+    const id = await h.start();
+    await h.segment(id, "system", 0, TEN_WORDS);
+    await h.recorder.stop(id);
+    await h.drained(id);
+    h.advance(60_000);
+    await h.finalized(
+      id,
+      [
+        { source: "system", startMs: 0, endMs: 1800, text: "We agreed to ship it", speaker: 0 },
+        { source: "system", startMs: 2000, endMs: 3800, text: "after the review", speaker: 1 },
+      ],
+      [
+        { speaker: 0, speechMs: 1800, embedding: ola, voiceModel: "wespeaker" },
+        { speaker: 1, speechMs: 1800, embedding: stranger, voiceModel: "wespeaker" },
+      ],
+    );
+
+    expect(h.store.get(id)?.speakers.map(({ naming }) => naming)).toEqual([
+      expect.objectContaining({ kind: "auto", name: "Ola Nowak", personId: "person:ola" }),
+      { kind: "unnamed" },
+    ]);
+    expect(await h.voices.read(id)).toEqual([
+      expect.objectContaining({
+        speakerId: "s1",
+        match: expect.objectContaining({ exemplarId: "e1" }),
+      }),
+      expect.objectContaining({ speakerId: "s2", match: null }),
+    ]);
+    const [remembered] = await h.people.list();
+    expect(remembered?.voice?.exemplars[0]?.lastMatchedAt).toBe(START + 60_000);
   });
 
   test("after the final pass a meeting over 5 minutes is summarized, a shorter one only gets a title", async () => {

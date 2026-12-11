@@ -17,6 +17,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Pastas automáticas",
   "meetingSettings.autoFoldersDetail":
     "Adiciona a reunião a cada pasta automática cuja palavra aparece no título dela.",
+  "meetingSettings.recognizeVoicesTitle": "Reconhecer vozes",
+  "meetingSettings.recognizeVoicesDetail":
+    "Lembra as vozes das pessoas que você nomeia, para que reuniões seguintes possam nomeá-las. As impressões de voz ficam neste Mac e são esquecidas ao desativar esta opção.",
   "meetingSettings.shortenTitle": "Manter reuniões por {period}?",
   "meetingSettings.shortenDescription": {
     one: "{count} reunião mais antiga será excluída com a transcrição, os resumos e suas ideias. Esta ação não pode ser desfeita.",

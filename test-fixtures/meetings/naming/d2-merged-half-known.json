@@ -1,0 +1,107 @@
+{
+  "id": "d2-merged-half-known",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["merged-cluster", "voice-below-auto", "no-calendar", "weak-intro", "vocative"],
+  "attendees": null,
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 4230,
+      "speaker": "you",
+      "text": "Dobra, zaczynamy. Dziś demo nowego panelu."
+    },
+    {
+      "startMs": 4930,
+      "endMs": 6130,
+      "speaker": 1,
+      "text": "Cześć, tu Ania."
+    },
+    {
+      "startMs": 6830,
+      "endMs": 10990,
+      "speaker": 2,
+      "text": "Hej, ja się podłączam z telefonu, więc mogę mieć słabszy zasięg."
+    },
+    {
+      "startMs": 11690,
+      "endMs": 12990,
+      "speaker": "you",
+      "text": "Aniu, pokażesz demo?"
+    },
+    {
+      "startMs": 13690,
+      "endMs": 17655,
+      "speaker": 1,
+      "text": "Jasne, już udostępniam ekran. Widzicie tabelę z zamówieniami?"
+    },
+    {
+      "startMs": 18355,
+      "endMs": 22905,
+      "speaker": 1,
+      "text": "A ja dorzucę, że backend pod to jest gotowy od wtorku, testy przeszły."
+    },
+    {
+      "startMs": 23605,
+      "endMs": 26920,
+      "speaker": 3,
+      "text": "Widzimy. Czy filtry działają też na starych danych?"
+    },
+    {
+      "startMs": 27620,
+      "endMs": 30675,
+      "speaker": 1,
+      "text": "Działają, migracja przeszła w zeszłym tygodniu."
+    },
+    {
+      "startMs": 31375,
+      "endMs": 35210,
+      "speaker": 2,
+      "text": "To ja jeszcze dopiszę eksport do CSV, bo klient o to pytał."
+    },
+    {
+      "startMs": 35910,
+      "endMs": 37470,
+      "speaker": "you",
+      "text": "Super, dzięki wszystkim."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": [],
+      "nameable": false
+    },
+    "2": {
+      "accept": ["Jakub Lis", "Jakub", "Kuba"],
+      "nameable": true
+    },
+    "3": {
+      "accept": [],
+      "nameable": false
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Anna Wróbel",
+        "voice": "ania"
+      },
+      {
+        "name": "Jakub Lis",
+        "voice": "kuba"
+      }
+    ],
+    "clusters": {
+      "1": {
+        "ania": 0.5,
+        "piotr": 0.5
+      },
+      "2": "kuba"
+    },
+    "heard": {
+      "1": "unsure",
+      "2": "confident",
+      "3": "none"
+    }
+  }
+}

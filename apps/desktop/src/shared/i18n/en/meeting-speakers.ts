@@ -8,6 +8,6 @@ export const meetingSpeakers = {
   meetingsSpeakerRename: "Rename {name}",
   meetingsSpeakerWho: "Who is {speaker}?",
   meetingsSpeakerSave: "Save",
-  meetingsSpeakerChoices: "Names from this meeting",
+  meetingsSpeakerChoices: "Known names",
   meetingSpeakerNameSaveFailed: "Could not save this speaker's name. Try again.",
 } as const;

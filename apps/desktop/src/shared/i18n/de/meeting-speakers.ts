@@ -11,7 +11,7 @@ export const meetingSpeakers = {
   meetingsSpeakerRename: "{name} umbenennen",
   meetingsSpeakerWho: "Wer ist {speaker}?",
   meetingsSpeakerSave: "Speichern",
-  meetingsSpeakerChoices: "Namen aus diesem Meeting",
+  meetingsSpeakerChoices: "Bekannte Namen",
   meetingSpeakerNameSaveFailed:
     "Der Name dieses Sprechers konnte nicht gespeichert werden. Versuche es erneut.",
 } as const satisfies Messages<typeof source>;

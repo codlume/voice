@@ -41,6 +41,10 @@ const EVIDENCE = {
   thanked: { weight: 1, cap: 2, reason: "thanked" },
   greeted: { weight: 1, cap: 2, reason: "addressed" },
   lastAttendee: { weight: 1.5, cap: 1.5, reason: "attendee" },
+  /** The voice matched a remembered person's past the auto cutoff and lead. */
+  heard: { weight: 4, cap: 4, reason: "voice" },
+  /** The voice resembles a remembered person's, too little to name them alone. */
+  soundsLike: { weight: 2, cap: 2, reason: "voice" },
   /** The introduction opened what the voice says, so it does not set up a demo, quote or caveat. */
   opened: { weight: 0, cap: 0, reason: null },
   /** Asked by name, but the reply talks about that person, so it only argues against other names. */
@@ -57,7 +61,7 @@ type Evidence = {
   kind: keyof typeof EVIDENCE;
   /** One over the number of people a name could mean. */
   share: number;
-  /** Who said the name; null for what the calendar says. */
+  /** Who said the name; null for what the calendar or a voice says. */
   by: Line["voice"];
   atMs: number | null;
 };
@@ -404,6 +408,42 @@ function attendeePerson({ name, email }: Attendee): Person {
     forms: new Set(first.length > 1 ? givenForms(first) : []),
     surname: rest.length > 0 ? fold(rest.at(-1)!) : null,
     initial: first.length === 1 ? fold(first) : null,
+  };
+}
+
+/** A remembered person whose voice matched one of this meeting's speakers (from voice-match). */
+export type HeardVoice = {
+  speakerId: SpeakerId;
+  person: { id: PersonId; name: string; aliases: readonly string[] };
+  confident: boolean;
+};
+type Remembered = HeardVoice["person"];
+
+const rememberedPerson = ({ id, name }: Remembered): Person => ({
+  ...attendeePerson({ name, email: null }),
+  id,
+});
+
+/**
+ * An attendee whose email or full name is a remembered person's name or alias is that person, so
+ * the calendar, what is said and the voice all back one id and the name the user gave them.
+ */
+function attendeeOrRemembered(attendee: Attendee, remembered: readonly Remembered[]): Person {
+  const invited = attendeePerson(attendee);
+  const keys = new Set(
+    [attendee.email, attendee.name].flatMap((key) => (key?.trim() ? [fold(key.trim())] : [])),
+  );
+  const same = remembered.filter(({ name, aliases }) =>
+    [name, ...aliases].some((key) => keys.has(fold(key.trim()))),
+  );
+  if (same.length !== 1) return invited;
+  const person = rememberedPerson(same[0]!);
+  const forms = new Set([...person.forms, ...invited.forms]);
+  return {
+    ...person,
+    forms,
+    surname: person.surname ?? invited.surname,
+    initial: forms.size > 0 ? null : (person.initial ?? invited.initial),
   };
 }
 
@@ -760,13 +800,26 @@ function decide(evidence: readonly Evidence[]): Map<SpeakerId, Decision> {
     // Talking about or to that person afterwards ("I sat down at Anna's desk", "Thanks Rachel")
     // says someone else shares the voice. An introduction set up by something else first, or
     // followed by a caveat, may be a demo, a quote or someone else's account.
+    const answered =
+      kinds.has("opened") && about(top!.person).some(({ kind }) => kind === "addressed");
+    // A remembered voice is a sign of its own, but a cluster that merged two people may carry the
+    // other one's name, so the voice counts only when nothing in the meeting gives the speaker
+    // another name. A name that fits several people, the remembered one among them, does not.
+    const mention = ({ kind, atMs, by }: Evidence) => `${kind} ${atMs} ${by}`;
+    const fitsTop = new Set(about(top!.person).map(mention));
+    const namedOtherwise = evidence.some(
+      (item) =>
+        item.speaker === speaker &&
+        item.person !== top!.person &&
+        EVIDENCE[item.kind].weight > 0 &&
+        !fitsTop.has(mention(item)),
+    );
+    const heard = kinds.has("heard") && !namedOtherwise;
     const independent =
-      kinds.has("opened") &&
-      about(top!.person).some(({ kind }) => kind === "addressed") &&
-      !kinds.has("mentionsThem") &&
-      !kinds.has("callsThem");
+      (answered || heard) && !kinds.has("mentionsThem") && !kinds.has("callsThem");
     // Another voice asking the speaker by someone else's name outweighs their own word ("OK
     // Sarah, seriously, what's next?" after an impression), and any sign outweighs a half-given name.
+    // A remembered voice that is someone else's outweighs both.
     const contradicted = [...people.keys()].some(
       (person) =>
         person !== top!.person &&
@@ -774,7 +827,10 @@ function decide(evidence: readonly Evidence[]): Map<SpeakerId, Decision> {
           ({ kind, share, by }) =>
             share === 1 &&
             by !== speaker &&
-            (kind === "addressed" || kind === "asked" || (!own && EVIDENCE[kind].weight > 0)),
+            (kind === "addressed" ||
+              kind === "asked" ||
+              kind === "heard" ||
+              (!own && EVIDENCE[kind].weight > 0)),
         ),
     );
     if (
@@ -782,7 +838,7 @@ function decide(evidence: readonly Evidence[]): Map<SpeakerId, Decision> {
       !contradicted &&
       top!.score >= AUTO_SCORE &&
       lead >= AUTO_LEAD &&
-      (own || top!.score - rival >= AUTO_LEAD)
+      ((own && answered) || top!.score - rival >= AUTO_LEAD)
     )
       decisions.set(speaker, { person: top!.person, kind: "auto" });
     else if (top!.score >= SUGGEST_SCORE && lead > 0)
@@ -825,13 +881,15 @@ function lastAttendee(
 
 /**
  * Names the speakers of a meeting from what is said in it: self-introductions, being addressed
- * by name just before speaking, being thanked or greeted just after, and the calendar attendees.
- * A confident name is `auto`, a likely one `suggested`; a confirmed name is kept as it is.
+ * by name just before speaking, being thanked or greeted just after, the calendar attendees, and
+ * the voices of people the user chose to remember (`heard`). A confident name is `auto`, a likely
+ * one `suggested`; a confirmed name is kept as it is.
  */
 export function nameSpeakers(
   segments: readonly Segment[],
   speakers: readonly Speaker[],
   candidates: readonly Attendee[],
+  heard: readonly HeardVoice[] = [],
 ): ReadonlyMap<SpeakerId, SpeakerName> {
   const lines = segments
     .toSorted((a, b) => a.startMs - b.startMs)
@@ -841,16 +899,32 @@ export function nameSpeakers(
       endMs: segment.endMs,
       tokens: tokenize(segment.text),
     }));
+  const remembered = [...new Map(heard.map(({ person }) => [person.id, person])).values()];
   const attendees = [
     ...new Map(
       candidates
         .filter(({ name, email }) => name.trim() || email)
-        .map(attendeePerson)
+        .map((attendee) => attendeeOrRemembered(attendee, remembered))
         .map((person) => [person.id, person]),
     ).values(),
   ];
-  const { people, intros, selves } = findIntros(lines, attendees);
-  const evidence = collectEvidence(lines, people, intros);
+  // A remembered person can be named by what is said like an attendee, but only the calendar says
+  // who was invited.
+  const uninvited = remembered
+    .filter(({ id }) => !attendees.some((person) => person.id === id))
+    .map(rememberedPerson);
+  const { people, intros, selves } = findIntros(lines, [...attendees, ...uninvited]);
+  const evidence = [
+    ...collectEvidence(lines, people, intros),
+    ...heard.map(({ speakerId, person, confident }): Evidence => ({
+      speaker: speakerId,
+      person: person.id,
+      kind: confident ? "heard" : "soundsLike",
+      share: 1,
+      by: null,
+      atMs: null,
+    })),
+  ];
   let decisions = decide(evidence);
   const last = lastAttendee(speakers, attendees, decisions);
   if (last) {
@@ -869,6 +943,16 @@ export function nameSpeakers(
   // call-centre script, a demo persona or an interpreter speaking as someone else, with a colleague
   // playing along by that name. So a name nobody invited needs a click.
   const outsider = (person: PersonId) => !attendees.some(({ id }) => id === person);
+  // A remembered voice says who is speaking whatever the calendar or a scene says, but not which
+  // of two names a speaker gave themselves.
+  const voiced = (speaker: SpeakerId, person: PersonId) =>
+    heard.some(
+      (voice) => voice.confident && voice.speakerId === speaker && voice.person.id === person,
+    );
+  // A speaker who introduced themselves by a name that is not the voice's, even one nobody knows
+  // ("this is Bob"), may be a cluster that merged two people, so the voice only suggests.
+  const introducedOtherwise = (speaker: SpeakerId, person: PersonId) =>
+    [...(selves.get(speaker) ?? [])].some((self) => !self.split(",").includes(person));
   return new Map(
     speakers.map(({ id, naming }): [SpeakerId, SpeakerName] => {
       const decision = decisions.get(id);
@@ -884,7 +968,9 @@ export function nameSpeakers(
         id,
         {
           kind:
-            acting || outsider(decision.person) || (selves.get(id)?.size ?? 0) > 1
+            (selves.get(id)?.size ?? 0) > 1 ||
+            (voiced(id, decision.person) && introducedOtherwise(id, decision.person)) ||
+            (!voiced(id, decision.person) && (acting || outsider(decision.person)))
               ? "suggested"
               : decision.kind,
           name: byId.get(decision.person)!.name,

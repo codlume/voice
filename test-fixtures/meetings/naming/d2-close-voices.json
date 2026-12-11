@@ -1,0 +1,104 @@
+{
+  "id": "d2-close-voices",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["close-voices", "voice-no-lead", "self-intro", "vocative", "attendees"],
+  "attendees": [
+    {
+      "name": "Bartłomiej Wolny",
+      "email": "b.wolny@example.pl"
+    },
+    {
+      "name": "Tomasz Wilk",
+      "email": "t.wilk@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 3840,
+      "speaker": "you",
+      "text": "Cześć, zaczynamy planowanie sprintu."
+    },
+    {
+      "startMs": 4540,
+      "endMs": 7465,
+      "speaker": 1,
+      "text": "Cześć, jestem Bartek. Przejmuję dziś backlog."
+    },
+    {
+      "startMs": 8165,
+      "endMs": 9920,
+      "speaker": "you",
+      "text": "Bartku, od czego zaczynamy?"
+    },
+    {
+      "startMs": 10620,
+      "endMs": 14130,
+      "speaker": 1,
+      "text": "Najpierw poprawki płatności, potem nowy ekran profilu."
+    },
+    {
+      "startMs": 14830,
+      "endMs": 18275,
+      "speaker": 2,
+      "text": "Ekran profilu mogę wziąć, mam już projekt od designu."
+    },
+    {
+      "startMs": 18975,
+      "endMs": 20860,
+      "speaker": 1,
+      "text": "Dobra, to ja biorę płatności."
+    },
+    {
+      "startMs": 21560,
+      "endMs": 24875,
+      "speaker": 2,
+      "text": "Potrzebuję jeszcze dostępu do środowiska testowego."
+    },
+    {
+      "startMs": 25575,
+      "endMs": 27200,
+      "speaker": "you",
+      "text": "Załatwię dzisiaj. Dzięki."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Bartłomiej Wolny", "Bartek Wolny", "Bartek", "Bartłomiej"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Tomasz Wilk", "Tomek Wilk", "Tomek", "Tomasz"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Bartek Wolny",
+        "aliases": ["b.wolny@example.pl"],
+        "voice": "bartek"
+      },
+      {
+        "name": "Tomek Wilk",
+        "aliases": ["t.wilk@example.pl"],
+        "voice": "tomek"
+      }
+    ],
+    "clusters": {
+      "1": "bartek",
+      "2": "tomek"
+    },
+    "like": {
+      "tomek": {
+        "of": "bartek",
+        "score": 0.84
+      }
+    },
+    "heard": {
+      "1": "unsure",
+      "2": "unsure"
+    }
+  }
+}

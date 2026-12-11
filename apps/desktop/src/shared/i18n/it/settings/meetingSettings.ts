@@ -18,6 +18,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Cartelle automatiche",
   "meetingSettings.autoFoldersDetail":
     "Aggiunge una riunione a ogni cartella automatica la cui parola compare nel titolo.",
+  "meetingSettings.recognizeVoicesTitle": "Riconosci le voci",
+  "meetingSettings.recognizeVoicesDetail":
+    "Ricorda le voci delle persone a cui dai un nome, così le riunioni successive possono riconoscerle. Le impronte vocali restano su questo Mac e vengono dimenticate se disattivi l'opzione.",
   "meetingSettings.shortenTitle": "Conservare le riunioni per {period}?",
   "meetingSettings.shortenDescription": {
     one: "{count} riunione meno recente viene eliminata con trascrizione, riassunti e le tue note. Questa azione non può essere annullata.",

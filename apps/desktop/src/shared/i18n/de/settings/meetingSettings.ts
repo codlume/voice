@@ -18,6 +18,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Automatische Ordner",
   "meetingSettings.autoFoldersDetail":
     "Fügt ein Meeting jedem automatischen Ordner hinzu, dessen Wort in seinem Titel vorkommt.",
+  "meetingSettings.recognizeVoicesTitle": "Stimmen erkennen",
+  "meetingSettings.recognizeVoicesDetail":
+    "Merkt sich die Stimmen der Personen, die du benennst, damit spätere Meetings sie benennen können. Stimmprofile bleiben auf diesem Mac und werden gelöscht, wenn du dies ausschaltest.",
   "meetingSettings.shortenTitle": "Meetings {period} aufbewahren?",
   "meetingSettings.shortenDescription": {
     one: "{count} älteres Meeting wird mit Transkript, Zusammenfassungen und deinen Gedanken gelöscht. Das kann nicht rückgängig gemacht werden.",

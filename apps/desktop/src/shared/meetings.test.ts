@@ -120,9 +120,17 @@ describe("meetings", () => {
         retention: "month",
         silencePrompt: false,
         autoFolders: "yes",
+        recognizeVoices: "on",
       }),
     ).toEqual({ retention: "month", silencePrompt: false });
+    expect(parseMeetingsSettingsPatch({ recognizeVoices: true })).toEqual({
+      recognizeVoices: true,
+    });
     expect(parseMeetingsSettingsPatch(null)).toEqual({});
+  });
+
+  test("voices are recognized only after the user turns it on", () => {
+    expect(DEFAULT_MEETINGS_SETTINGS.recognizeVoices).toBe(false);
   });
 
   test("folder drafts need a name, and an auto folder needs its rule", () => {

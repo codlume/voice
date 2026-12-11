@@ -1,0 +1,148 @@
+{
+  "id": "d2-lookalike-cutoff",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["lookalike-voice", "voice-below-auto", "voice-no-lead", "attendees"],
+  "attendees": [
+    {
+      "name": "Ola Kamińska",
+      "email": "o.kaminska@example.pl"
+    },
+    {
+      "name": "Bartłomiej Wolny",
+      "email": "b.wolny@example.pl"
+    },
+    {
+      "name": "Tomasz Wilk",
+      "email": "t.wilk@example.pl"
+    },
+    {
+      "name": "Iga Szulc",
+      "email": "i.szulc@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 5660,
+      "speaker": "you",
+      "text": "Cześć, kto dziś jest? Widzę, że część osób dołączyła z zewnątrz."
+    },
+    {
+      "startMs": 6360,
+      "endMs": 10000,
+      "speaker": 1,
+      "text": "Dzień dobry, jestem z agencji, zastępuję dziś koleżankę."
+    },
+    {
+      "startMs": 10700,
+      "endMs": 14860,
+      "speaker": 2,
+      "text": "Dzień dobry, ja też z agencji, odpowiadam za kampanię w mediach."
+    },
+    {
+      "startMs": 15560,
+      "endMs": 17900,
+      "speaker": 3,
+      "text": "Hej, ja jestem od nas, z marketingu."
+    },
+    {
+      "startMs": 18600,
+      "endMs": 21200,
+      "speaker": "you",
+      "text": "Super. To zacznijmy od wyników kampanii."
+    },
+    {
+      "startMs": 21900,
+      "endMs": 25410,
+      "speaker": 2,
+      "text": "Kliknięcia wzrosły o dwadzieścia procent, koszt spadł."
+    },
+    {
+      "startMs": 26110,
+      "endMs": 30270,
+      "speaker": 1,
+      "text": "A w social mediach mamy dwa razy więcej zasięgu niż we wrześniu."
+    },
+    {
+      "startMs": 30970,
+      "endMs": 33960,
+      "speaker": 3,
+      "text": "Potrzebujemy tych danych w raporcie do piątku."
+    },
+    {
+      "startMs": 34660,
+      "endMs": 35860,
+      "speaker": "you",
+      "text": "Dobrze, dzięki."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": [],
+      "nameable": false
+    },
+    "2": {
+      "accept": [],
+      "nameable": false
+    },
+    "3": {
+      "accept": ["Iga Szulc", "Iga"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Ola Kamińska",
+        "aliases": ["o.kaminska@example.pl"],
+        "voice": "ola"
+      },
+      {
+        "name": "Bartłomiej Wolny",
+        "aliases": ["b.wolny@example.pl"],
+        "voice": "bartek"
+      },
+      {
+        "name": "Tomasz Wilk",
+        "aliases": ["t.wilk@example.pl"],
+        "voice": "tomek"
+      },
+      {
+        "name": "Iga Szulc",
+        "aliases": ["i.szulc@example.pl"],
+        "voice": "iga"
+      }
+    ],
+    "clusters": {
+      "1": "like-ola",
+      "2": "like-bartek",
+      "3": "iga"
+    },
+    "like": {
+      "like-ola": {
+        "of": "ola",
+        "score": {
+          "cutoff": "auto",
+          "offset": -0.015
+        }
+      },
+      "like-bartek": {
+        "of": "bartek",
+        "score": {
+          "cutoff": "auto",
+          "offset": 0.02
+        }
+      },
+      "tomek": {
+        "of": "bartek",
+        "score": 0.81
+      }
+    },
+    "heard": {
+      "1": "unsure",
+      "2": "unsure",
+      "3": "confident"
+    }
+  }
+}

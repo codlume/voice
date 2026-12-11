@@ -89,6 +89,10 @@ const voice: HubApi = {
   confirmSpeaker: (id, speakerId) => ipcRenderer.invoke(Channel.confirmSpeaker, id, speakerId),
   rejectSpeakerSuggestion: (id, speakerId) =>
     ipcRenderer.invoke(Channel.rejectSpeakerSuggestion, id, speakerId),
+  getPeople: () => ipcRenderer.invoke(Channel.getPeople),
+  renamePerson: (id, name) => ipcRenderer.invoke(Channel.renamePerson, id, name),
+  forgetPersonVoice: (id) => ipcRenderer.invoke(Channel.forgetPersonVoice, id),
+  deletePerson: (id) => ipcRenderer.invoke(Channel.deletePerson, id),
   updateMeetingNotes: (id, notes) => ipcRenderer.invoke(Channel.updateMeetingNotes, id, notes),
   deleteMeeting: (id) => ipcRenderer.invoke(Channel.deleteMeeting, id),
   createFolder: (draft) => ipcRenderer.invoke(Channel.createFolder, draft),

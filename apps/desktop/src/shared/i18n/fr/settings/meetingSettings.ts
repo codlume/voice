@@ -17,6 +17,9 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Dossiers automatiques",
   "meetingSettings.autoFoldersDetail":
     "Ajoute une réunion à chaque dossier automatique dont le mot figure dans son titre.",
+  "meetingSettings.recognizeVoicesTitle": "Reconnaître les voix",
+  "meetingSettings.recognizeVoicesDetail":
+    "Mémorise la voix des personnes que vous nommez, pour que les réunions suivantes puissent les nommer. Les empreintes vocales restent sur ce Mac et sont oubliées si vous désactivez cette option.",
   "meetingSettings.shortenTitle": "Conserver les réunions pendant {period} ?",
   "meetingSettings.shortenDescription": {
     one: "{count} réunion plus ancienne sera supprimée avec sa transcription, ses résumés et vos réflexions. Cette action est irréversible.",

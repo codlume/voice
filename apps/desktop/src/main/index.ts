@@ -924,6 +924,8 @@ async function main() {
     settingsQueue,
     meetings: meetingsApp.store,
     meetingRecorder: meetingsApp.recorder,
+    voices: meetingsApp.voices,
+    people: meetingsApp.people,
     openNotepad: meetingsApp.openNotepad,
     log,
   };

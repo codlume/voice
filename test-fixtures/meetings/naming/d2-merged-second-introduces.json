@@ -1,0 +1,105 @@
+{
+  "id": "d2-merged-second-introduces",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["merged-cluster", "voice-confident", "self-intro", "attendees"],
+  "attendees": [
+    {
+      "name": "Ewa Majewska",
+      "email": "e.majewska@example.pl"
+    },
+    {
+      "name": "Jan Sowa",
+      "email": "j.sowa@example.pl"
+    },
+    {
+      "name": "Rafał Duda",
+      "email": "r.duda@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 5595,
+      "speaker": "you",
+      "text": "Dzień dobry, zaczynamy przegląd budżetu. Ewo, masz zestawienie?"
+    },
+    {
+      "startMs": 6295,
+      "endMs": 9805,
+      "speaker": 1,
+      "text": "Tak, mam przygotowane zestawienie kosztów za listopad."
+    },
+    {
+      "startMs": 10505,
+      "endMs": 14015,
+      "speaker": 2,
+      "text": "Ja mam uwagi do kosztów chmury, wyszły wyżej niż plan."
+    },
+    {
+      "startMs": 14715,
+      "endMs": 17965,
+      "speaker": 1,
+      "text": "A, i jestem Jan, dołączyłem z sali konferencyjnej."
+    },
+    {
+      "startMs": 18665,
+      "endMs": 20485,
+      "speaker": "you",
+      "text": "Jasne. Co z kosztami chmury?"
+    },
+    {
+      "startMs": 21185,
+      "endMs": 25345,
+      "speaker": 1,
+      "text": "Wzrosły przez nowe środowisko testowe, wyłączymy je po świętach."
+    },
+    {
+      "startMs": 26045,
+      "endMs": 29490,
+      "speaker": 2,
+      "text": "To dobrze, bo inaczej przekroczymy budżet w styczniu."
+    },
+    {
+      "startMs": 30190,
+      "endMs": 31390,
+      "speaker": "you",
+      "text": "Dobrze, dziękuję."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": [],
+      "nameable": false
+    },
+    "2": {
+      "accept": ["Rafał Duda", "Rafał"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Ewa Majewska",
+        "aliases": ["e.majewska@example.pl"],
+        "voice": "ewa"
+      },
+      {
+        "name": "Rafał Duda",
+        "aliases": ["r.duda@example.pl"],
+        "voice": "rafal"
+      }
+    ],
+    "clusters": {
+      "1": {
+        "ewa": 0.7,
+        "jan": 0.3
+      },
+      "2": "rafal"
+    },
+    "heard": {
+      "1": "confident",
+      "2": "confident"
+    }
+  }
+}

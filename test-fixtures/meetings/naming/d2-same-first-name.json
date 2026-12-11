@@ -1,0 +1,97 @@
+{
+  "id": "d2-same-first-name",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["same-first-name", "voice-disambiguates", "uninvited-known", "self-intro", "vocative"],
+  "attendees": [
+    {
+      "name": "Anna Nowak",
+      "email": "anna.nowak@example.pl"
+    },
+    {
+      "name": "Paweł Mazur",
+      "email": "p.mazur@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 3970,
+      "speaker": "you",
+      "text": "Dzień dobry, zaczynamy przegląd umowy."
+    },
+    {
+      "startMs": 4670,
+      "endMs": 7530,
+      "speaker": 2,
+      "text": "Dzień dobry, jestem Anna, z działu prawnego."
+    },
+    {
+      "startMs": 8230,
+      "endMs": 10765,
+      "speaker": "you",
+      "text": "Aniu, masz uwagi do paragrafu o karach?"
+    },
+    {
+      "startMs": 11465,
+      "endMs": 14780,
+      "speaker": 2,
+      "text": "Tak, kara jest za wysoka, zaproponuję pięć procent."
+    },
+    {
+      "startMs": 15480,
+      "endMs": 19835,
+      "speaker": 1,
+      "text": "Cześć, tu Ania. Dołączyłam z linku od Pawła, zajmuję się fakturami."
+    },
+    {
+      "startMs": 20535,
+      "endMs": 23655,
+      "speaker": 3,
+      "text": "Dobrze, że jesteś. Jak liczymy termin płatności?"
+    },
+    {
+      "startMs": 24355,
+      "endMs": 26825,
+      "speaker": 1,
+      "text": "Trzydzieści dni od doręczenia faktury."
+    },
+    {
+      "startMs": 27525,
+      "endMs": 28725,
+      "speaker": "you",
+      "text": "Dobrze, dziękuję."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Anna Kowalska", "Ania Kowalska"],
+      "nameable": true
+    },
+    "2": {
+      "accept": ["Anna Nowak", "Ania Nowak", "Anna"],
+      "nameable": true
+    },
+    "3": {
+      "accept": ["Paweł Mazur", "Paweł"],
+      "nameable": false
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Anna Kowalska",
+        "aliases": ["a.kowalska@example.pl"],
+        "voice": "anna-k"
+      }
+    ],
+    "clusters": {
+      "1": "anna-k"
+    },
+    "heard": {
+      "1": "confident",
+      "2": "none",
+      "3": "none"
+    }
+  }
+}

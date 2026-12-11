@@ -1,0 +1,94 @@
+{
+  "id": "d2-voice-vs-addressed",
+  "language": "pl",
+  "set": "d2-probes",
+  "covers": ["lookalike-voice", "voice-confident", "vocative", "cluster-addresses", "attendees"],
+  "attendees": [
+    {
+      "name": "Barbara Lis",
+      "email": "b.lis@example.pl"
+    },
+    {
+      "name": "Olga Kruk",
+      "email": "o.kruk@example.pl"
+    }
+  ],
+  "turns": [
+    {
+      "startMs": 1500,
+      "endMs": 4360,
+      "speaker": "you",
+      "text": "Dzień dobry, zaczynamy od wyników sprzedaży."
+    },
+    {
+      "startMs": 5060,
+      "endMs": 7530,
+      "speaker": 1,
+      "text": "Dzień dobry. Mam wykresy przygotowane."
+    },
+    {
+      "startMs": 8230,
+      "endMs": 10115,
+      "speaker": "you",
+      "text": "Basiu, możesz pokazać wykres?"
+    },
+    {
+      "startMs": 10815,
+      "endMs": 12310,
+      "speaker": 2,
+      "text": "Jasne, już udostępniam."
+    },
+    {
+      "startMs": 13010,
+      "endMs": 15415,
+      "speaker": 1,
+      "text": "Basiu, a te liczby są z października?"
+    },
+    {
+      "startMs": 16115,
+      "endMs": 19560,
+      "speaker": 2,
+      "text": "Tak, z października, listopad dojdzie w poniedziałek."
+    },
+    {
+      "startMs": 20260,
+      "endMs": 21460,
+      "speaker": "you",
+      "text": "Dobrze, dziękuję."
+    }
+  ],
+  "clusters": {
+    "1": {
+      "accept": ["Olga Kruk", "Olga"],
+      "nameable": false
+    },
+    "2": {
+      "accept": ["Barbara Lis", "Basia", "Barbara"],
+      "nameable": true
+    }
+  },
+  "voices": {
+    "known": [
+      {
+        "name": "Kasia Nowak",
+        "voice": "kasia"
+      }
+    ],
+    "clusters": {
+      "2": "like-kasia"
+    },
+    "like": {
+      "like-kasia": {
+        "of": "kasia",
+        "score": {
+          "cutoff": "auto",
+          "offset": 0.06
+        }
+      }
+    },
+    "heard": {
+      "1": "none",
+      "2": "confident"
+    }
+  }
+}

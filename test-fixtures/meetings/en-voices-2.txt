@@ -1,0 +1,10 @@
+[00:00:02] You: Okay, I think we can start. Quick check on the import and the new dashboard.
+[00:00:06] Priya: Sure. The import change is merged. Last night it finished in thirty eight minutes, with four workers, and the finance reports came out in the right order.
+[00:00:17] You: Nice. And the rates service?
+[00:00:20] Priya: The conversion now runs once per currency instead of once per order, so the service sees about two hundred calls a night instead of forty thousand. I will keep an eye on it for the rest of the week.
+[00:00:34] Speaker 2: Can I jump in about the dashboard? We noticed the totals on the weekly view do not match the export.
+[00:00:42] You: Go ahead.
+[00:00:44] Speaker 2: The weekly view rounds every day before adding them up, and the export adds first and rounds once. So the numbers drift by a few cents on busy weeks. I would like to round only once, at the very end, in both places.
+[00:01:00] Priya: That sounds right to me. The import does not round at all, so nothing changes on my side.
+[00:01:06] Speaker 2: Good. I will open a ticket and fix it next sprint, and I will add a test with a busy week so it does not come back.
+[00:01:15] You: Great, thanks both. That's all for today.

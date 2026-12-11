@@ -5,6 +5,9 @@
 \* saves deleting first, removes every audio file, then saves gone, and recovery runs that delete again.
 \* Deleting the whole meeting removes meeting.json first, then removes its folder on its own, and
 \* every launch removes a meeting folder that has no meeting.json.
+\* With the meetings setting Recognize voices on, the final pass also saves the meeting's speaker
+\* voiceprints in voices.json in its folder. Turning the setting off removes every voices.json, and
+\* so does each launch while it is off.
 
 VARIABLES
     status,    \* the meeting's status; "resuming" and "reopening" are the code's starting from paused and from ready
@@ -23,9 +26,17 @@ VARIABLES
     stale,     \* the helper began appending to audio that has its final transcript and no Try again
     stray,     \* a resume of a finished meeting ended and did not start deleting its files
     cut,       \* an answer to an older meeting.start ended a start you still wanted
-    orphan     \* a delete or a launch left files without meeting.json and nothing removing them
+    orphan,    \* a delete or a launch left files without meeting.json and nothing removing them
+    recognize, \* the Recognize voices setting is on
+    voices,    \* voices.json is on disk in the meeting's folder
+    sweep,     \* a removal of every voices.json runs, after you turn the setting off or at a launch while it is off
+    voicing,   \* a final pass read the setting on and its voices.json write has not landed
+    voicesLeft \* a delete or a launch left voices.json without meeting.json and nothing removing it
 
-vars == <<status, helper, late, old, intent, audio, files, removing, after, final, failed, lost, tray, stale, stray, cut, orphan>>
+vars == <<status, helper, late, old, intent, audio, files, removing, after, final, failed, lost, tray, stale, stray, cut, orphan,
+          recognize, voices, sweep, voicing, voicesLeft>>
+meeting == <<status, helper, late, old, intent, audio, files, removing, after, final, failed>>
+voiceVars == <<recognize, voices, sweep, voicing>>
 
 Live == {"recording", "paused"}
 Opening == {"starting", "resuming", "reopening"}
@@ -49,12 +60,16 @@ Seen(byYou, launch) ==
     /\ stray' = (stray \/ (status = "reopening" /\ status' = "ready" /\ ~failed /\ audio' # "deleting"))
     /\ orphan' = (orphan \/ ((launch \/ audio # "none") /\ audio' = "none" /\ files' # "none"
                                 /\ removing' # "running"))
+    /\ voicesLeft' = (voicesLeft \/ ((launch \/ audio # "none") /\ audio' = "none" /\ voices'
+                                     /\ removing' # "running"))
 
-\* Every step except a relaunch ends with this. Main takes an answer to an older start in the
-\* step that makes old FALSE.
-Moved(byYou) ==
+\* Every step except a relaunch ends with Touched, or with Moved when it leaves voices.json and its
+\* setting alone. Main takes an answer to an older start in the step that makes old FALSE.
+Touched(byYou) ==
     /\ Seen(byYou, FALSE)
     /\ cut' = (cut \/ (old /\ ~old' /\ status \in Opening /\ status' \in {"paused", "ready"}))
+
+Moved(byYou) == UNCHANGED voiceVars /\ Touched(byYou)
 
 \* Each meeting.start carries a new number, and the helper's answers to it repeat that number.
 \* Sending one makes a start that is still unanswered an older start.
@@ -65,6 +80,7 @@ Init ==
     /\ audio = "none" /\ files = "none" /\ removing = "idle" /\ after = "none"
     /\ final = TRUE /\ failed = FALSE /\ lost = FALSE /\ tray = "Start meeting"
     /\ stale = FALSE /\ stray = FALSE /\ cut = FALSE /\ orphan = FALSE
+    /\ recognize = FALSE /\ voices = FALSE /\ sweep = FALSE /\ voicing = FALSE /\ voicesLeft = FALSE
 
 \* Tray Start meeting, the meeting shortcut, or the hub's Start meeting button.
 YouStart ==
@@ -159,8 +175,10 @@ AudioDeleted ==
          ELSE /\ files' = "none"
               /\ audio' = IF audio = "deleting" /\ ~late THEN "gone" ELSE audio
               /\ UNCHANGED <<status, helper, late, old, intent>>
-    /\ UNCHANGED <<final, failed>>
-    /\ Moved(FALSE)
+    \* A delete of the audio keeps voices.json. The removal of a deleted meeting's folder takes it.
+    /\ voices' = (voices /\ audio # "none")
+    /\ UNCHANGED <<final, failed, recognize, sweep, voicing>>
+    /\ Touched(FALSE)
 
 FailedDelete(f) == IF f = "audio" THEN {"audio", "part"} ELSE {f}
 
@@ -261,11 +279,49 @@ YouDiscard ==
     /\ Delete(FALSE)
 
 \* One write saves the final transcript, ready, finalPassFailed null and audio deleting. Then the delete.
+\* While Recognize voices is on, the final pass also starts writing voices.json.
 FinalSaved ==
     /\ status = "finalizing"
     /\ status' = "ready" /\ final' = TRUE /\ failed' = FALSE /\ audio' = "deleting" /\ removing' = "running"
-    /\ UNCHANGED <<helper, late, old, intent, files, after>>
-    /\ Moved(FALSE)
+    /\ voicing' = (voicing \/ recognize)
+    /\ UNCHANGED <<helper, late, old, intent, files, after, recognize, voices, sweep>>
+    /\ Touched(FALSE)
+
+\* The voices.json write lands. It writes into the meeting's folder and does not make it, so it lands
+\* only while meeting.json is there or the deleted meeting's folder is still being removed. Saves and
+\* the off-removal share one queue, and a save reads the setting again when its turn comes, so a
+\* save that finds the setting off writes nothing.
+VoicesSaved ==
+    /\ voicing
+    /\ voicing' = FALSE
+    /\ voices' = (voices \/ (recognize /\ (audio # "none" \/ removing = "running")))
+    /\ UNCHANGED <<recognize, sweep>>
+    /\ UNCHANGED meeting
+    /\ Touched(FALSE)
+
+\* Settings, Meetings, Recognize voices, at any time.
+YouRecognizeOn ==
+    /\ ~recognize
+    /\ recognize' = TRUE
+    /\ UNCHANGED <<voices, sweep, voicing>>
+    /\ UNCHANGED meeting
+    /\ Touched(FALSE)
+
+\* Turning it off saves the setting, then removes every meeting's voices.json.
+YouRecognizeOff ==
+    /\ recognize
+    /\ recognize' = FALSE /\ sweep' = TRUE
+    /\ UNCHANGED <<voices, voicing>>
+    /\ UNCHANGED meeting
+    /\ Touched(FALSE)
+
+\* The removal of every voices.json ends. It waits behind a save already writing on the same queue.
+VoicesSwept ==
+    /\ sweep /\ ~voicing
+    /\ sweep' = FALSE /\ voices' = FALSE
+    /\ UNCHANGED <<recognize, voicing>>
+    /\ UNCHANGED meeting
+    /\ Touched(FALSE)
 
 FinalFails ==
     /\ status = "finalizing"
@@ -319,15 +375,20 @@ VoiceRestarts ==
     /\ \/ status \in Opening \cup Live \cup Finishing
        \/ audio = "deleting" \/ (audio \in {"gone", "none"} /\ files # "none")
        \/ removing = "running" \/ late
+       \/ voicing \/ sweep \/ (voices /\ (~recognize \/ audio = "none"))
     /\ \E f \in (IF removing = "running" THEN CutOff(files) ELSE {files}) :
          LET st == RecStatus(status, f)
              ra == RecAudio(status, audio, f, failed) IN
          /\ status' = st
-         /\ audio' = ra[1] /\ removing' = ra[2]
+         \* The launch removes a folder without meeting.json, also when voices.json is all it holds.
+         /\ audio' = ra[1] /\ removing' = IF st = "gone" /\ voices THEN "running" ELSE ra[2]
          /\ files' = f
          /\ final' = IF st = "gone" THEN TRUE ELSE final
     /\ helper' = "idle" /\ late' = FALSE /\ old' = FALSE /\ intent' = FALSE /\ after' = "none"
-    /\ UNCHANGED <<failed, cut>>
+    \* A quit drops a voices.json write that has not landed. A launch while the setting is off
+    \* removes every voices.json.
+    /\ voicing' = FALSE /\ sweep' = (~recognize /\ voices)
+    /\ UNCHANGED <<failed, cut, recognize, voices>>
     /\ Seen(FALSE, TRUE)
 
 Done ==
@@ -341,6 +402,7 @@ Next ==
     \/ OldAnswer
     \/ YouStop \/ TimeLimit \/ CaughtUpShort \/ CaughtUp \/ YouKeep \/ YouDiscard
     \/ FinalSaved \/ FinalFails \/ YouTryAgain \/ YouDeleteAudio
+    \/ VoicesSaved \/ YouRecognizeOn \/ YouRecognizeOff \/ VoicesSwept
     \/ VoiceRestarts \/ Done
 
 Spec ==
@@ -399,6 +461,12 @@ FilesOnlyWhenPresent ==
 \* Files a deleted meeting leaves on disk are only ever being removed. Each delete and each launch
 \* that leaves them starts removing them, so they wait for the next launch only after a removal fails.
 DeletedMeetingFilesGo == ~orphan
+
+\* voices.json is on disk only while Recognize voices is on, or while turning it off removes them.
+VoicesOnlyWhileRecognizing == voices => (recognize \/ sweep)
+
+\* voices.json a deleted meeting leaves on disk is only ever being removed.
+DeletedMeetingVoicesGo == ~voicesLeft
 
 StartEnds == status \in Opening ~> status \notin Opening
 

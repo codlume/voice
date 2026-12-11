@@ -24,6 +24,7 @@ import {
   type MeetingPartial,
   type NotepadState,
   type OpenMeetingRequest,
+  type PersonId,
   type PillMeeting,
   type SpeakerId,
 } from "./meetings.ts";
@@ -398,6 +399,14 @@ export type InstalledApp = { bundleId: BundleId; name: string; browser: boolean 
 /** PNG data URLs by bundle id. */
 export type AppIcons = Partial<Record<BundleId, string>>;
 
+/** What the renderer may know about a remembered person: never their voiceprints. */
+export type KnownPerson = {
+  id: PersonId;
+  name: string;
+  aliases: readonly string[];
+  voice: { consentedAt: number; samples: number } | null;
+};
+
 export type HubApi = WindowApi & {
   checkForUpdates(): Promise<void>;
   downloadUpdate(): Promise<void>;
@@ -467,6 +476,13 @@ export type HubApi = WindowApi & {
   confirmSpeaker(id: MeetingId, speakerId: SpeakerId): Promise<void>;
   /** Drops a suggested or automatic name, bringing back "Speaker N". */
   rejectSpeakerSuggestion(id: MeetingId, speakerId: SpeakerId): Promise<void>;
+  /** People the user confirmed in a meeting while Recognize voices was on. */
+  getPeople(): Promise<readonly KnownPerson[]>;
+  /** Also renames every meeting speaker linked to the person. */
+  renamePerson(id: PersonId, name: string): Promise<void>;
+  /** Deletes the person's voice samples and stops matching them; the person stays. */
+  forgetPersonVoice(id: PersonId): Promise<void>;
+  deletePerson(id: PersonId): Promise<void>;
   updateMeetingNotes(id: MeetingId, notes: string): Promise<void>;
   /** Deletes the meeting with its transcript, notes and any audio. */
   deleteMeeting(id: MeetingId): Promise<void>;
@@ -584,6 +600,10 @@ export const Channel = {
   renameMeetingSpeaker: "voice:renameMeetingSpeaker",
   confirmSpeaker: "voice:confirmSpeaker",
   rejectSpeakerSuggestion: "voice:rejectSpeakerSuggestion",
+  getPeople: "voice:getPeople",
+  renamePerson: "voice:renamePerson",
+  forgetPersonVoice: "voice:forgetPersonVoice",
+  deletePerson: "voice:deletePerson",
   updateMeetingNotes: "voice:updateMeetingNotes",
   deleteMeeting: "voice:deleteMeeting",
   createFolder: "voice:createFolder",

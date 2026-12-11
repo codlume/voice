@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { Channel, type HubApi } from "../shared/api.ts";
+import type { PersonId } from "../shared/meetings.ts";
 
 const listened: string[] = [];
 const invoked: unknown[][] = [];
@@ -50,6 +51,7 @@ describe("hub preload", () => {
       "deleteHistoryEntry",
       "deleteMeeting",
       "deleteMeetingAudio",
+      "deletePerson",
       "diagnosticsStartedAtLaunch",
       "discardMeeting",
       "dismissAccountError",
@@ -58,6 +60,7 @@ describe("hub preload", () => {
       "downloadUpdate",
       "editAssignments",
       "exportMeetingMarkdown",
+      "forgetPersonVoice",
       "generateMeetingSummary",
       "getAppIcons",
       "getHistory",
@@ -66,6 +69,7 @@ describe("hub preload", () => {
       "getLastTransform",
       "getMeeting",
       "getMeetings",
+      "getPeople",
       "getSnapshot",
       "installModel",
       "keepMeeting",
@@ -85,6 +89,7 @@ describe("hub preload", () => {
       "rejectSpeakerSuggestion",
       "renameMeeting",
       "renameMeetingSpeaker",
+      "renamePerson",
       "requestAccountDeletion",
       "requestPermission",
       "restartForUpdate",
@@ -147,6 +152,22 @@ describe("hub preload", () => {
       [Channel.cancelSignIn],
       [Channel.dismissAccountError],
       [Channel.updateAccountName, { firstName: "Ada", lastName: "Lovelace" }],
+    ]);
+  });
+
+  test("people calls invoke their channels with the person id first", async () => {
+    const { api } = await load();
+    invoked.length = 0;
+    const ola = "person:ola" as PersonId;
+    await api.getPeople();
+    await api.renamePerson(ola, "Ola K.");
+    await api.forgetPersonVoice(ola);
+    await api.deletePerson(ola);
+    expect(invoked).toEqual([
+      [Channel.getPeople],
+      [Channel.renamePerson, ola, "Ola K."],
+      [Channel.forgetPersonVoice, ola],
+      [Channel.deletePerson, ola],
     ]);
   });
 });

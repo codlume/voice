@@ -378,10 +378,15 @@ describe("meeting lifecycle", () => {
       { source: "mic", startMs: 0, endMs: 900, text: "Hi", speaker: null },
     ] as const;
     const finalizing = meetingAt({ kind: "transcribing", step: "finalizing" });
-    const arrived = step(finalizing, { type: "finalPass", segments }, T0 + 21 * MIN, config);
+    const arrived = step(
+      finalizing,
+      { type: "finalPass", segments, speakers: [] },
+      T0 + 21 * MIN,
+      config,
+    );
     expect(arrived).toEqual({
       meeting: finalizing,
-      effects: [{ type: "applyFinalPass", segments }],
+      effects: [{ type: "applyFinalPass", segments, speakers: [] }],
     });
     const done = step(finalizing, { type: "finalized" }, T0 + 21 * MIN, config);
     expect(done.meeting?.status).toEqual({ kind: "summarizing", progress: null });

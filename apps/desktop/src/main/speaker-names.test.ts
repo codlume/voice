@@ -1,11 +1,23 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import type { Attendee, Segment, Speaker, SpeakerId, SpeakerName } from "../shared/meetings.ts";
-import { nameSpeakers } from "./speaker-names.ts";
+import type {
+  Attendee,
+  PersonId,
+  Segment,
+  Speaker,
+  SpeakerId,
+  SpeakerName,
+} from "../shared/meetings.ts";
+import { type HeardVoice, nameSpeakers } from "./speaker-names.ts";
 
 type Turn = [voice: "you" | number, text: string];
 
-function name(turns: Turn[], attendees: Attendee[] = [], confirmed: Record<number, string> = {}) {
+function name(
+  turns: Turn[],
+  attendees: Attendee[] = [],
+  confirmed: Record<number, string> = {},
+  heard: HeardVoice[] = [],
+) {
   const segments = turns.map(([voice, text], index): Segment => {
     const base = {
       kind: "segment",
@@ -26,9 +38,20 @@ function name(turns: Turn[], attendees: Attendee[] = [], confirmed: Record<numbe
       ? { kind: "confirmed", name: confirmed[n], personId: null }
       : { kind: "unnamed" },
   }));
-  const names = nameSpeakers(segments, speakers, attendees);
+  const names = nameSpeakers(segments, speakers, attendees, heard);
   return (n: number): SpeakerName => names.get(`s${n}` as SpeakerId)!;
 }
+
+/** Speaker `n` sounds like `person`, someone the user chose to remember. */
+const voice = (
+  n: number,
+  person: string,
+  { confident = true, aliases = [] as string[] } = {},
+): HeardVoice => ({
+  speakerId: `s${n}` as SpeakerId,
+  person: { id: `person:${person}` as PersonId, name: person, aliases },
+  confident,
+});
 
 const shown = (naming: SpeakerName) =>
   naming.kind === "unnamed" ? null : `${naming.kind}:${naming.name}`;
@@ -937,5 +960,156 @@ describe("naming speakers", () => {
       people,
     );
     expect(polish(2)).toEqual({ kind: "unnamed" });
+  });
+
+  test("a remembered voice names a speaker nobody names, even with no calendar", () => {
+    const turns: Turn[] = [
+      ["you", "Let's start."],
+      [1, "Morning, the signup screens are on staging."],
+      [2, "Great, I'll test them today."],
+    ];
+    const named = name(turns, [], {}, [voice(1, "Marta Zielińska")]);
+    expect(named(1)).toEqual({
+      kind: "auto",
+      name: "Marta Zielińska",
+      personId: "person:Marta Zielińska",
+      reasons: [{ kind: "voice", atMs: null }],
+    });
+    expect(named(2)).toEqual({ kind: "unnamed" });
+    const unsure = [voice(1, "Marta Zielińska", { confident: false })];
+    expect(shown(name(turns, [], {}, unsure)(1))).toBe("suggested:Marta Zielińska");
+    // A voice that is only alike does not vouch for a name nobody invited, however it was said.
+    const answered = name(
+      [
+        [1, "Hi, I'm Marta."],
+        ["you", "Marta, can you start?"],
+        [1, "Sure."],
+      ],
+      [],
+      {},
+      unsure,
+    );
+    expect(shown(answered(1))).toBe("suggested:Marta Zielińska");
+  });
+
+  test("a remembered voice does not name a speaker the meeting gives another name or talks about", () => {
+    const marta = [voice(1, "Marta Zielińska")];
+    const claimed = name([[1, "Morning, tu Jan, z sali konferencyjnej."]], [], {}, marta);
+    expect(claimed(1).kind).not.toBe("auto");
+    const called = name(
+      [
+        ["you", "Basiu, możesz pokazać wykres?"],
+        [1, "Jasne, już udostępniam."],
+      ],
+      [{ name: "Barbara Lis", email: "b.lis@example.pl" }],
+      {},
+      marta,
+    );
+    expect(called(1).kind).not.toBe("auto");
+    // Saying the name and then talking about that person says someone else shares the voice.
+    const aboutHer = name(
+      [
+        [1, "Hi, I'm Marta."],
+        [1, "I'll ask Marta for the numbers."],
+      ],
+      [],
+      {},
+      marta,
+    );
+    expect(aboutHer(1).kind).not.toBe("auto");
+    // A name nobody knows still says the cluster may hold someone besides Marta.
+    const stranger = name(
+      [
+        ["you", "Let's start."],
+        [1, "Hi everyone, this is Bob, by the way."],
+        [1, "The signup screens are on staging."],
+      ],
+      [],
+      {},
+      marta,
+    );
+    expect(stranger(1).kind).not.toBe("auto");
+    // A name that fits the remembered person too ("Ania" for two Annas) does not argue against her.
+    const ambiguous = name(
+      [[1, "Cześć, tu Ania."]],
+      [{ name: "Anna Nowak", email: "anna.nowak@example.pl" }],
+      {},
+      [voice(1, "Anna Kowalska")],
+    );
+    expect(shown(ambiguous(1))).toBe("auto:Anna Kowalska");
+  });
+
+  test("a remembered voice does not name a speaker when another speaker answers to that name", () => {
+    const named = name(
+      [
+        [1, "Hi, I'm Marta."],
+        [2, "Hi, I'm Marta."],
+        ["you", "Marta, can you start?"],
+        [2, "Sure."],
+        ["you", "Thanks, Marta."],
+      ],
+      [],
+      {},
+      [voice(1, "Marta Zielińska")],
+    );
+    expect(named(1).kind).not.toBe("auto");
+  });
+
+  test("a confident voice of someone else turns a name from the meeting into a suggestion", () => {
+    const jan = [{ name: "Jan Sowa", email: "j.sowa@example.pl" }];
+    const turns: Turn[] = [
+      [1, "Cześć, jestem Jan."],
+      ["you", "Janie, zaczniesz?"],
+      [1, "Jasne."],
+    ];
+    expect(shown(name(turns, jan)(1))).toBe("auto:Jan Sowa");
+    expect(shown(name(turns, jan, {}, [voice(1, "Ewa Majewska")])(1))).toBe("suggested:Jan Sowa");
+  });
+
+  test("an attendee who is a remembered person is invited, under the user's name for them", () => {
+    const named = name(
+      [
+        [1, "Cześć, jestem Kasia."],
+        ["you", "Kasiu, zaczniesz?"],
+        [1, "Jasne."],
+      ],
+      [{ name: "Katarzyna Nowak", email: "k.nowak@firma.pl" }],
+      {},
+      [voice(1, "Kasia Nowak", { confident: false, aliases: ["k.nowak@firma.pl"] })],
+    );
+    expect(named(1)).toEqual({
+      kind: "auto",
+      name: "Kasia Nowak",
+      personId: "person:Kasia Nowak",
+      reasons: [
+        { kind: "introduced", atMs: 0 },
+        { kind: "addressed", atMs: 3000 },
+        { kind: "voice", atMs: null },
+      ],
+    });
+  });
+
+  test("a remembered voice holds in a role-play and off the calendar, not for a speaker with two names", () => {
+    const marta = [voice(1, "Marta Zielińska")];
+    const offCalendar = name(
+      [
+        ["you", "Let's do a quick roleplay after the demo."],
+        [1, "Sounds good."],
+      ],
+      [{ name: "Leo Grant", email: "leo.grant@example.com" }],
+      {},
+      marta,
+    );
+    expect(shown(offCalendar(1))).toBe("auto:Marta Zielińska");
+    const twoNames = name(
+      [
+        [1, "Hi, I'm Marta."],
+        [1, "I'm Zed, by the way."],
+      ],
+      [],
+      {},
+      marta,
+    );
+    expect(shown(twoNames(1))).toBe("suggested:Marta Zielińska");
   });
 });

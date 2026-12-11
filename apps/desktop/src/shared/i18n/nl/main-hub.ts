@@ -17,6 +17,7 @@ export const mainHub = {
     "Kan de mappen van deze vergadering niet wijzigen. Probeer het opnieuw.",
   meetingSettingsSaveFailed: "Kan de vergaderinstellingen niet bewaren. Probeer het opnieuw.",
   meetingExportFailed: "Kan het bestand niet bewaren. Probeer een andere locatie.",
+  personChangeFailed: "Kan deze persoon niet wijzigen. Probeer het opnieuw.",
   meetingToggleStart: "Start vergadering",
   meetingToggleStop: "Stop vergadering",
   meetingToggleWait: "Vergadering starten…",

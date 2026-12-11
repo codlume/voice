@@ -184,6 +184,18 @@ export function MeetingsSettingsDialog({
                 onChange={change("autoFolders")}
               />
             </Row>
+            <Row
+              title={t(locale, "meetingSettings.recognizeVoicesTitle")}
+              detail={t(locale, "meetingSettings.recognizeVoicesDetail")}
+              nativeLabel
+              onReset={reset("recognizeVoices")}
+            >
+              <Switch
+                id="meetings-recognize-voices"
+                checked={settings.recognizeVoices}
+                onChange={change("recognizeVoices")}
+              />
+            </Row>
           </Card>
           {action.error && (
             <p role="alert" {...stylex.props(pageStyles.error)}>

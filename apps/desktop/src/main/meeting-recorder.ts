@@ -24,7 +24,7 @@ import {
 } from "../shared/meetings.ts";
 import { writeFileAtomic } from "./atomic-file.ts";
 import type { Log } from "./diagnostics-scrub.ts";
-import { applyFinalPass } from "./meeting-final-pass.ts";
+import { applyFinalPass, type MeetingVoice } from "./meeting-final-pass.ts";
 import {
   SILENCE_PROMPT_MS,
   step,
@@ -35,6 +35,7 @@ import {
   type Watch,
 } from "./meeting-lifecycle.ts";
 import type { MeetingSummarizer } from "./meeting-summary.ts";
+import type { MeetingVoices } from "./meeting-voices.ts";
 import type { MeetingsStore } from "./meetings-store.ts";
 import type { HelperCommand, HelperEvent, MeetingCursor } from "./protocol.ts";
 import { uiText, type PlainMessageKey } from "./ui-text.ts";
@@ -69,6 +70,7 @@ export type MeetingRecorderDeps = {
   onPartial?: (partial: MeetingPartial) => void;
   onNotice: (id: MeetingId, notice: MeetingNotice) => void;
   summarizer: Pick<MeetingSummarizer, "summarizeMeeting" | "generateTitle">;
+  voices: Pick<MeetingVoices, "recognizing" | "people" | "save" | "matched">;
   log: Log;
   now?: () => number;
 };
@@ -333,10 +335,22 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
           background("final pass", dispatch(id, { type: "finalizeFailed", reason: "other" }));
           return;
         }
-        await store.replaceTranscript(id, (current, transcript) =>
-          applyFinalPass(current, transcript, effect.segments, fromMs),
-        );
+        const people = deps.voices.recognizing() ? await deps.voices.people() : null;
+        let voices: MeetingVoice[] = [];
+        await store.replaceTranscript(id, (current, transcript) => {
+          const pass = applyFinalPass(
+            current,
+            transcript,
+            effect.segments,
+            fromMs,
+            people ? { voices: { speakers: effect.speakers, people } } : {},
+          );
+          voices = pass.voices;
+          return pass;
+        });
         background("final pass", dispatch(id, { type: "finalized" }));
+        // The transcript is saved, so keeping the voices cannot fail the final pass.
+        background("meeting voices", keepVoices(id, voices));
         return;
       }
       case "deleteAudio":
@@ -397,6 +411,11 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
         deps.onNotice(id, effect.notice);
         return;
     }
+  }
+
+  async function keepVoices(id: MeetingId, voices: readonly MeetingVoice[]) {
+    await deps.voices.save(id, voices);
+    await deps.voices.matched(voices);
   }
 
   function removeFolderOfDeleted(id: MeetingId) {
@@ -782,7 +801,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
             const reason = event.reason === "speakerModels" ? "speakerModels" : "other";
             background("final pass", dispatch(id, { type: "finalizeFailed", reason }));
           } else {
-            const arrived = { type: "finalPass", segments: event.segments } as const;
+            const { segments, speakers } = event;
+            const arrived = { type: "finalPass", segments, speakers } as const;
             background("final pass", dispatch(id, arrived));
           }
           return;

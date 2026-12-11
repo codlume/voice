@@ -76,7 +76,7 @@ const anyEvent: fc.Arbitrary<MeetingEvent> = fc.oneof(
     weight: 4,
     arbitrary: fc.record({ type: fc.constant("drained"), words: fc.constantFrom(0, 3, 10, 40) }),
   },
-  { weight: 1, arbitrary: fc.constant({ type: "finalPass", segments: [] }) },
+  { weight: 1, arbitrary: fc.constant({ type: "finalPass", segments: [], speakers: [] }) },
   { weight: 4, arbitrary: fc.constant({ type: "finalized" }) },
   {
     weight: 2,
@@ -444,6 +444,12 @@ async function recorderRun({ firstStartAnswered, ops }: RecorderScript) {
     summarizer: {
       summarizeMeeting: async () => ({ ok: true }),
       generateTitle: async () => ({ ok: true, title: null }),
+    },
+    voices: {
+      recognizing: () => false,
+      people: async () => [],
+      save: async () => {},
+      matched: async () => {},
     },
     log: () => {},
     now: () => START,

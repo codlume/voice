@@ -179,6 +179,8 @@ export type MeetingsSettings = {
   openSummaryWhenReady: boolean;
   retention: MeetingRetention;
   autoFolders: boolean;
+  /** Opt-in consent to keep voiceprints of people the user names. */
+  recognizeVoices: boolean;
 };
 
 export const DEFAULT_MEETINGS_SETTINGS: MeetingsSettings = {
@@ -187,6 +189,7 @@ export const DEFAULT_MEETINGS_SETTINGS: MeetingsSettings = {
   openSummaryWhenReady: true,
   retention: "forever",
   autoFolders: true,
+  recognizeVoices: false,
 };
 
 export type MeetingsSettingsPatch = Partial<MeetingsSettings>;
@@ -203,7 +206,12 @@ export function parseMeetingsSettingsPatch(raw: unknown): MeetingsSettingsPatch 
   if (maxLength) patch.maxLength = maxLength;
   const retention = pick(meetingRetentions, record.retention);
   if (retention) patch.retention = retention;
-  for (const key of ["silencePrompt", "openSummaryWhenReady", "autoFolders"] as const) {
+  for (const key of [
+    "silencePrompt",
+    "openSummaryWhenReady",
+    "autoFolders",
+    "recognizeVoices",
+  ] as const) {
     const value = record[key];
     if (typeof value === "boolean") patch[key] = value;
   }
