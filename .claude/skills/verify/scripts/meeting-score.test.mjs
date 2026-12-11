@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { scoreMeeting } from "./meeting-score.mjs";
+import { scoreMeeting, scoreSpeakers, scoreSummary } from "./meeting-score.mjs";
 
 const turn = (source, startMs, endMs, text) => ({ source, startMs, endMs, text });
 const mic = (startMs, endMs, text) => ({ source: "mic", startMs, endMs, text });
@@ -204,4 +204,171 @@ test("one word the user shares with the other side is not echo", () => {
   assert.deepEqual(score.echoKept, []);
   assert.equal(score.strayWords, 2);
   assert.deepEqual(score.userWords, { kept: 5, total: 5 });
+});
+
+const said = (speaker, source, startMs, endMs) => ({ speaker, source, startMs, endMs, text: "" });
+const heard = (speakerId, startMs, endMs, text) => ({
+  source: "system",
+  speakerId,
+  startMs,
+  endMs,
+  text,
+});
+
+const callTurns = [
+  said("You", "mic", 0, 1000),
+  said("Anna", "system", 1000, 5000),
+  said("Speaker 2", "system", 5000, 9000),
+  said("Anna", "system", 9000, 12000),
+];
+const cleanCall = [
+  { source: "mic", speakerId: "you", startMs: 0, endMs: 1000, text: "Hello there." },
+  heard("s1", 1000, 4500, "We ship the hotfix today."),
+  heard("s2", 4500, 9000, "Fine by me."),
+  heard("s1", 9000, 12000, "And the notes go out."),
+];
+
+test("a clean two-speaker run keeps every word in its speaker's cluster", () => {
+  assert.deepEqual(scoreSpeakers(callTurns, cleanCall, []), {
+    expected: 2,
+    found: 2,
+    rightClusterWords: { kept: 13, total: 13 },
+    clusters: {
+      s1: { speaker: "Anna", words: { Anna: 10 } },
+      s2: { speaker: "Speaker 2", words: { "Speaker 2": 3 } },
+    },
+    names: { right: [], wrong: [], missing: [] },
+  });
+});
+
+test("one speaker split across two clusters finds an extra speaker and keeps every word", () => {
+  const split = cleanCall.with(3, heard("s3", 9000, 12000, "And the notes go out."));
+  const score = scoreSpeakers(callTurns, split, []);
+  assert.equal(score.expected, 2);
+  assert.equal(score.found, 3);
+  assert.deepEqual(score.rightClusterWords, { kept: 13, total: 13 });
+  assert.equal(score.clusters.s3?.speaker, "Anna");
+});
+
+test("two voices merged into one cluster lose the minority voice's words", () => {
+  const merged = cleanCall.with(2, heard("s1", 4500, 9000, "Fine by me."));
+  const score = scoreSpeakers(callTurns, merged, []);
+  assert.equal(score.found, 1);
+  assert.deepEqual(score.rightClusterWords, { kept: 10, total: 13 });
+  assert.deepEqual(score.clusters, {
+    s1: { speaker: "Anna", words: { Anna: 10, "Speaker 2": 3 } },
+  });
+});
+
+test("a segment with no speaker forms no cluster but its words count", () => {
+  const unassigned = cleanCall.with(2, heard(null, 4500, 9000, "Fine by me."));
+  const score = scoreSpeakers(callTurns, unassigned, []);
+  assert.equal(score.found, 1);
+  assert.deepEqual(score.rightClusterWords, { kept: 10, total: 13 });
+});
+
+test("mic segments are not scored", () => {
+  const echo = { source: "mic", speakerId: "s2", startMs: 1000, endMs: 5000, text: "We ship it." };
+  assert.deepEqual(
+    scoreSpeakers(callTurns, [...cleanCall, echo], []),
+    scoreSpeakers(callTurns, cleanCall, []),
+  );
+});
+
+const namedTurns = [
+  said("Anna", "system", 0, 1000),
+  said("Łucja Wójcik", "system", 1000, 2000),
+  said("Speaker 3", "system", 2000, 3000),
+  said("Anna", "system", 3000, 4000),
+];
+const namedSegments = [
+  heard("s1", 0, 1000, "one"),
+  heard("s2", 1000, 2000, "two"),
+  heard("s3", 2000, 3000, "three"),
+  heard("s4", 3000, 4000, "four"),
+];
+const named = (names) =>
+  scoreSpeakers(
+    namedTurns,
+    namedSegments,
+    Object.entries(names).map(([id, name]) => ({ id, label: id, name })),
+  ).names;
+
+test("a name matching the cluster's speaker is right, ignoring case, accents and spaces", () => {
+  assert.deepEqual(named({ s1: "Anna", s2: " łucja wojcik " }), {
+    right: ["s1: Anna", "s2: łucja wojcik"],
+    wrong: [],
+    missing: [],
+  });
+});
+
+test("a name that differs, or one where none was expected, is wrong", () => {
+  assert.deepEqual(named({ s3: "Bob", s4: "Kate", s9: "Zed" }), {
+    right: [],
+    wrong: ["s3: Bob, expected none", "s4: Kate, expected Anna", "s9: Zed, expected none"],
+    missing: [],
+  });
+});
+
+test("a null or blank name is missing only where a name was expected", () => {
+  assert.deepEqual(named({ s1: null, s2: "  ", s3: "", s9: null }), {
+    right: [],
+    wrong: [],
+    missing: ["s1: expected Anna", "s2: expected Łucja Wójcik"],
+  });
+});
+
+const key = {
+  decisions: [
+    { id: "d1", mustMention: [["4.12.1", "hotfix"], ["today"]] },
+    { id: "d2", mustMention: [["quot"], ["bom", "utf-8"]] },
+    { id: "d3", mustMention: [["wdrożenie"], ["piątek"]] },
+  ],
+  actions: [
+    { id: "a1", owner: "Anna", mustMention: [["test"], ["by 2", "2 pm"]] },
+    { id: "a2", owner: "You", mustMention: [["deploy"]] },
+    { id: "a3", owner: "Speaker 1", mustMention: [["marta", "support"]] },
+    { id: "a4", owner: "Unassigned", mustMention: [["łukasz"]] },
+  ],
+};
+const summary = `Overview of the call.
+
+### Decisions
+- Ship the hotfix today.
+- Quote CSV fields again.
+- Wdrozenie przesuniete na piatek.
+
+### Next Steps
+**{{speaker:s1}}**
+- Add a regression test and open the PR by 2 pm.
+**{{speaker:you}}**
+- Tell Marta in support the fix ships today.
+**Unassigned**
+- Zadzwonic do Lukasza.
+- Ask support about Marta's tickets.
+`;
+const speakerOf = (id) => ({ you: "You", s1: "Anna" })[id];
+
+test("a summary scores decisions, actions and owners against the key", () => {
+  assert.deepEqual(scoreSummary(key, summary, speakerOf), {
+    decisions: { kept: 2, total: 3 },
+    actions: { kept: 3, total: 4 },
+    owners: { kept: 2, total: 4 },
+    missed: ["d2", "a2"],
+    wrongOwner: ["a3: You|Unassigned"],
+  });
+});
+
+test("an action under a speaker token's heading is owned by that token's speaker", () => {
+  const score = scoreSummary({ decisions: [], actions: [key.actions[0]] }, summary, speakerOf);
+  assert.deepEqual(score.owners, { kept: 1, total: 1 });
+  const unmapped = scoreSummary({ decisions: [], actions: [key.actions[0]] }, summary, () => "Bob");
+  assert.deepEqual(unmapped.wrongOwner, ["a1: Bob"]);
+});
+
+test("a heading with more than one speaker token stays as written", () => {
+  const shared = "### Next Steps\n**{{speaker:s1}} and {{speaker:you}}**\n- Deploy it.\n";
+  assert.deepEqual(scoreSummary(key, shared, speakerOf).wrongOwner, [
+    "a2: {{speaker:s1}} and {{speaker:you}}",
+  ]);
 });

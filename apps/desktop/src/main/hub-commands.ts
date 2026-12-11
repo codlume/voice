@@ -25,9 +25,11 @@ import {
   renameSpeaker,
   retitle,
   titleText,
+  type Meeting,
   type MeetingCommandResult,
   type MeetingId,
   type SpeakerId,
+  type SpeakerName,
 } from "../shared/meetings.ts";
 import { models, type Model, type ModelId } from "../shared/models.ts";
 import { parseAccountName, type createAccount } from "./account.ts";
@@ -260,6 +262,31 @@ export function registerMeetingControls(
   commands.handle(Channel.discardMeeting, withMeeting(recorder.discard));
 }
 
+// Only a suggested or automatic name moves, so a stale click never wipes a name the user typed.
+const confirmName = (naming: SpeakerName): SpeakerName =>
+  naming.kind === "suggested" || naming.kind === "auto"
+    ? { kind: "confirmed", name: naming.name, personId: naming.personId }
+    : naming;
+
+const dropName = (naming: SpeakerName): SpeakerName =>
+  naming.kind === "suggested" || naming.kind === "auto" ? { kind: "unnamed" } : naming;
+
+/** The same meeting when the naming does not change, so the store skips the write. */
+function renaming(
+  meeting: Meeting,
+  id: SpeakerId,
+  change: (naming: SpeakerName) => SpeakerName,
+): Meeting {
+  const speaker = meeting.speakers.find((candidate) => candidate.id === id);
+  if (!speaker) return meeting;
+  const naming = change(speaker.naming);
+  if (naming === speaker.naming) return meeting;
+  return {
+    ...meeting,
+    speakers: meeting.speakers.map((other) => (other === speaker ? { ...other, naming } : other)),
+  };
+}
+
 function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommandDeps) {
   const { meetings, meetingRecorder: recorder, log } = deps;
   const saving = savingFor(log);
@@ -297,6 +324,17 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       );
     },
   );
+  const changeNaming =
+    (change: (naming: SpeakerName) => SpeakerName) =>
+    async (_event: unknown, raw: unknown, speakerId: unknown) => {
+      const id = parseMeetingId(raw);
+      if (!id || typeof speakerId !== "string") return;
+      await saving("speaker naming", "meetingSpeakerNameSaveFailed", () =>
+        meetings.update(id, (meeting) => renaming(meeting, speakerId as SpeakerId, change)),
+      );
+    };
+  hubCommands.handle(Channel.confirmSpeaker, changeNaming(confirmName));
+  hubCommands.handle(Channel.rejectSpeakerSuggestion, changeNaming(dropName));
   hubCommands.handle(Channel.deleteMeeting, async (_event, raw: unknown) => {
     const id = parseMeetingId(raw);
     if (!id) return;

@@ -1,0 +1,283 @@
+[00:00:03] You: Dobra słychać mnie? bo coś mi sie mikrofon zawiesił przed chwilą.
+[00:00:08] Speaker 1: Słychać słychać.
+[00:00:09] Speaker 2: Tak, jes okej. tylko obraz ci trochę zamarza
+[00:00:13] You: No to trudno obraz nie jes potrzebny. Yyy jak tam u was? yyy Pżeżyliście tem weekend
+[00:00:20] Speaker 2: ledwo. Mam katar od czwartku więc jakby co przepraszam że tak brzmię.
+[00:00:26] Speaker 1: A ja w sumie spoko tylko kot mi zrzucił monitor w sobotę. na szczęście działa ale ma taką rysę teraz na środku.
+[00:00:36] You: Ojej duży tem kot?
+[00:00:38] Speaker 1: Sześć kilo to nie jest kot to jest wiesz mały tygrys.
+[00:00:43] Speaker 2: Ha mój by się zmieścił f kubku.
+[00:00:47] Speaker 2: a co pijecie bo ja dzisiaj s tej nowej paczki z Gwatemali którą przysłali na próbę
+[00:00:54] Speaker 1: Ja tę kenijską z zeszłego tygodnia Troche za kwaśna jak dla mnie, szczerze mówiąc ale z mlekiem idzie.
+[00:01:02] You: Ja w ogóle jeszcze nic, bo młynek my sie zatkał rano. Dlatego jestem taki wiesz nieprzytomny
+[00:01:09] Speaker 2: Szewc bez eee butów chodzi
+[00:01:11] You: No dokładnie Sklep z kawą ja bez kawy.
+[00:01:16] You: Dobra ta yyy zaczynamy bo mam o jedenastej kuriera 2 tematy dzisiaj Pierwszy to przejście na nowego operatora płatności drugi promocja na koniec listopada I chciałbym, żebyśmy wyszli z tego z konkretami kto co robi i do kiedy
+[00:01:32] Speaker 1: jasne.
+[00:01:34] Speaker 2: Okej.
+[00:01:36] You: No yyy to płatności ty to sprawdzałeś, tak? te oferty?
+[00:01:40] Speaker 1: jak no porównałem trzy rzeczy. co mamy teraz czyli Pay U potem Przelewy24 i Tpay Znaczy Stripe tesz patrzyłem ale u nas większość ludzi płaci BLIK więc Stripe odpadł dość szybko
+[00:01:54] You: Ile my teraz płacimy PayU
+[00:01:57] Speaker 1: Teraz mamy jeden przecinek dziewięć % od transakcji Przy naszym obrocie to jes jakieś 40 tysięcy miesięcznie wychodzi około siedemset sześćdziesiąt złotych prowizji miesięcznie
+[00:02:08] Speaker 2: Kurczę sporo.
+[00:02:09] Speaker 1: no. Przelewy24 dali nam ofertę na jeden przecinek cztery % tpay nawet jeden przecinek 3.
+[00:02:16] You: To czemu nie Tpay, skoro taniej?
+[00:02:19] Speaker 1: bo znaczy różnica jest jakieś czterdzieści złotych miesięcznie a wtyczka Tpay do WooCommerce ma wiesz takie sobie opinie. Ludzie piszą że po aktualizacjach sie yyy sypie statusy zamówień przelewie dwadzieścia cztery ma oficjalną wtyczkę którą sami utrzymują i ma porządne zwroty z panelu
+[00:02:37] You: Zwroty z panelu yyy to znaczy że nie trzeba ręcznie robić przelewu klientowi?
+[00:02:43] Speaker 1: dokładnie. Klikasz w zamówieniu zwrot i pieniądze same wracają. teraz na PayU też jest więc nie chciałbym tego stracić
+[00:02:51] Speaker 2: mi jest w sumie najważniejsze bo to ja robię zwroty Jak mam robić pżelewy ręcznie ja się zabiję f grudniu.
+[00:03:01] You: Dobra. A BLIK jest w Przelewach24 normalnie
+[00:03:05] Speaker 1: jest. BLIK karty Google Pay Apple Pay, zwykłe przelewy raty też są chociaż raty nam raczej nie potrzebne przy kawie
+[00:03:14] You: no nikt nie bierze kawy na raty hyba że ekspres
+[00:03:18] Speaker 1: No ekspres może.
+[00:03:20] You: dobra ja nie widzę powodu żeby kombinować. idziemy w Przelewy24.
+[00:03:25] Speaker 2: Okej.
+[00:03:27] Speaker 1: super to yyy to teraz pytanie kiedy przełączamy.
+[00:03:31] You: ja bym chciał jak najszybciej wisz każdy miesiąc to jest te kilkaset złotych.
+[00:03:37] Speaker 1: No to technicznie wtyczkę mogę postawić w jeden dzień. Najdłużej trwa założenie konta i weryfikacja.
+[00:03:44] You: to może poniedziałek, dziewiątego? tak żeby był zapas przed promocją.
+[00:03:48] Speaker 1: Dziewiąty da jeśli dokumenty pójdą szybko.
+[00:03:52] You: Dobra, yyy to przełączamy yyy f poniedziałek dziewiątego listopada
+[00:03:56] Speaker 2: zapisuję.
+[00:03:58] You: Dokumenty to pewnie ja muszę wysłać nie? Bo to fszystko mnie jes firma.
+[00:04:04] Speaker 1: no tak, to musi być właściciel potrzebują fpis z CEIDG skan dowodu potwierdzenie numeru konta, najlepiej wyciąg z banku z nagłówkiem no i ten formularz z informacją o tym, co sprzedajemy
+[00:04:17] You: dobra ja to zrobię. Wyślę wszystkie dokumenty do Przelewów24 do poniedziałku.
+[00:04:23] Speaker 1: Tylko na wyciągu muszą być widoczne dane firmy i numer konta bo ostatnio przy Pay U odbili nam za pierwszym razem.
+[00:04:32] You: Pamiętam pamiętam. Wtedy wysłałem zrzut ekranu aplikacji i się nie podobało
+[00:04:37] Speaker 2: Ha no.
+[00:04:39] You: to teraz ściągnę normalny PDF z banku.
+[00:04:43] Speaker 1: Dokładnie a ja w międzyczasie postawię wtyczkę na stagingu na tej kopii sklepu i zrobię płatności testowe. Wszystkie metody BLIK karta, pżelew i zwrot tesz przetestuję.
+[00:04:54] You: Do kiedy dasz radę
+[00:04:56] Speaker 1: Yyy myślę, rze do czwartku, dwunastego. Bo oni dają dane do sandboksa od razu po założeniu konta nawet przed weryfikacją
+[00:05:05] You: Super czwartek dwudziestego.
+[00:05:07] Speaker 2: A mogę też coś przetestować Bo ja widzę jak klienci się gubią. na przykład na telefonie czy przycisk BLIK jest widoczny od razu czy trzeba gdzieś przewijać
+[00:05:19] Speaker 1: jasne dam ci link do stagingu przeklikaj sobie na telefonie
+[00:05:23] Speaker 2: okej.
+[00:05:25] You: Jeszce jedna rzecz, faktury i księgowość. Bo z Pejju przychodzi co miesiąc taka zbiorcza faktura za prowizję i raport wypłat i Kasia z biura rachunkowego to jakoś yyy paruje z zamówieniami.
+[00:05:38] Speaker 1: Przelewie dwadzieścia cztery też ma raporty, tylko pewnie yyy w innym formacie Mogę yyy do niej zadzwonić i ustalić czego potrzebuje żeby jej sie nic eee nie rozjechało
+[00:05:48] You: Dobra to dzwoń Tylko zanim przełączymy bo inaczej f grudniu będzie płacz.
+[00:05:54] Speaker 1: Jasne ja ogarnę
+[00:05:56] Speaker 2: a PayU od razu wyłączamy? czy jakiś czas obie bramki?
+[00:06:01] Speaker 1: Znaczy, ja bym zostawił PayU włączone ale schowane przez jakieś 2 tygodnie bo jeszce mogom przyjść zwroty do starych zamówień. Zwrot musi pójść tą samą bramką którą klient zapłacił.
+[00:06:13] You: Aha no tak dobra Pejju zostaje w tle na zwroty ale klient widzi tylko Przelewy24
+[00:06:20] Speaker 1: tak.
+[00:06:22] You: a samo przełączenie jak to wygląda Bo nie chcę żeby sklep leżał w środku dnia.
+[00:06:29] Speaker 1: Nie nie sklep f ogóle nie leży Ja po prostu w panelu włączam nową bramkę i chowam starą To jest 2 kliknięcia. Tylko zrobię to wieczorem tak koło eee dziesiątej jak jest najmniejszy ruch.
+[00:06:44] Speaker 2: A jak ktoś akurat będzie w trakcie płacenia?
+[00:06:48] Speaker 1: to dokończy starą bramką bo zamówienie jusz ma przypisaną metodę. Nic się nie zgubi.
+[00:06:54] You: I zaraz po przełączeniu robisz jedną prawdziwą płatność?
+[00:06:58] Speaker 1: Tak zamówię coś za złotówkę taki produkt testowy ukryty zapłacę BLIK-iem i od razu zrobię zwrot jak to przejdzie to znaczy że wszystko działa na produkcji.
+[00:07:10] You: Dobra A jakby coś się wysypało?
+[00:07:13] Speaker 1: To w 5 minut włączam s powrotem PayU. dlatego nie chce go od razu kasować.
+[00:07:19] You: Okej ta my sie podoba. yyy Mamy drogę powrotu.
+[00:07:23] Speaker 2: yyy Znaczy ja tylko powiem że jak coś nie będzie działać ja się dowiem pierwsza bo klienci od razu piszą na Messengerze. Więc dajcie mi znać kiedy dokładnie przełączacie żebym patrzyła na wiadomości
+[00:07:38] Speaker 1: jasne napiszę na grupie godzinę przed
+[00:07:41] Speaker 2: Dzięki
+[00:07:42] You: Yyy i jeszce wisz, czy to wpływa jakoś na Allegro? Bo tam tesz sprzedajemy trochę
+[00:07:49] Speaker 1: Nie, Allegro ma swoje płatności to jest zupełnie osobno. Tego f ogóle nie ruszamy.
+[00:07:56] You: no yyy dobra to dobrze. jedna rzecz mniej
+[00:07:59] Speaker 2: ile w ogóle idzie przez Allegro teraz
+[00:08:03] You: mało. Może 10 % coraz yyy mniej, odkąd podnieśli prowizje.
+[00:08:07] Speaker 2: no to f sumie nawet lepiej że ludzie przychodzą do nas bezpośrednio
+[00:08:12] You: No lepiej Dobra wracajmy.
+[00:08:15] Speaker 2: A skoro już jesteśmy przy płatnościach to mogę powiedzieć co mi ludzie piszą o checkoucie? Bo to się trochę łączy.
+[00:08:24] You: Jasne muw
+[00:08:25] Speaker 2: No więc yyy najczęstsza rzecz to jest to że na telefonie po wybraniu BLIK przekierowuje ich na stronę PayU potem muszą wpisać kod potem wracają i czasem ta strona powrotu się nie ładuje I wtedy piszą do mnie czy zamówienie przeszło czy nie
+[00:08:44] Speaker 1: To jest akurat znany problem z tym przekierowaniem w Przelewach24 jest BLIK bezpośrednio naszej stronie wpisujesz sześć cyfr w okienku u nas i nie ma żadnego skakania
+[00:08:56] Speaker 2: Serio? To by było super. Bo ja mam takich wiadomości z pięć 6 tygodniowo.
+[00:09:02] You: Ile mamy porzuconych koszyków na etapie płatności? wisz może?
+[00:09:06] Speaker 1: z tego, co widzę w statystykach jakieś osiemnaście % ludzi którzy dochodzą do płatności nie kończy To nie jest tragedia ale no nie jest tesz dobrze.
+[00:09:18] You: Osiemnaście procent. Kurczę Przy czterdziestu tysiącach obrotu to są spore pieniądze
+[00:09:23] Speaker 1: no, nie fszystko to przez płatność, część ludzi po prostu patrzy na koszt dostawy i rezygnuje ale część na pewno.
+[00:09:32] Speaker 2: to się łączy z tą dostawą, o której chciałam mówić przy promocji ale to później
+[00:09:39] You: Dobra to później. tym bardziej warto przejść Nawet nie dla prowizji tylko dla tego BLIK.
+[00:09:46] Speaker 1: No właśnie. Ja bym powiedział, że to jest waszniejsze niż te kilkaset złotych
+[00:09:52] Speaker 2: Wisz że ostatnio pani napisała do nas że zapłaciła dwa razy bo myślała że pierwsza płatność nie przeszła?
+[00:10:00] You: I co oddaliśmy
+[00:10:02] Speaker 2: Oddaliśmy jasne zwrotem z panelu Ale była zła napisała opinię na trzy gwiazdki.
+[00:10:08] You: ech. no dobra
+[00:10:10] You: Dobra To teraz promocja. ty masz jakiś plan tak? Bo pisałaś coś na Messengerze
+[00:10:16] Speaker 2: no znaczy mam taki szkic yyy w zeszłym roku zrobiliśmy tylko Black Friday 1 dzień i szczerze mówiąc połowa ludzi to przegapiła bo ten news letter poszedł w piątek o dziesiątej a wtedy każdy sklep wysyła maile i nasz po prostu utonął
+[00:10:34] You: no pamiętam zrobiliśmy wtedy chyba siedem tysięcy jeden dzień?
+[00:10:39] Speaker 2: Sześć i pół ale to i był najlepszy dzień w roku.
+[00:10:44] Speaker 1: A cały listopad?
+[00:10:46] Speaker 2: cały listopad coś koło czterdziestu pięciu tysięcy więc sumie normalnie yyy tylko z tym jednym pikiem.
+[00:10:53] You: Okej. I co proponujesz?
+[00:10:56] Speaker 2: Proponuję yyy zrobić cały tydzień taki Blek Week. od poniedziałku dwudziestego trzeciego, do poniedziałku trzydziestego żeby złapać też Cyber Monday Wtedy ludzie mają czas wypłaty już są, no i nie ginie nam to w jednym dniu
+[00:11:11] You: Tydzień mi się podoba a rabat
+[00:11:14] Speaker 2: No i tu jest yyy, tu jest moja śmiała propozycja. Minus 30 procent na fszystko.
+[00:11:20] Speaker 1: Uuu.
+[00:11:22] You: 30 Hmm. Na fszystko czyli na ekspresy tesz?
+[00:11:26] Speaker 2: No na fszystko. bo konkurencja daje po 30 i wtedy to wygląda wiesz powasznie.
+[00:11:32] You: Wiesz ja to policzyłem kiedyś. na kawie mamy marżę jakieś 40 % ale eee na ekspresach i młynkach to jest może piętnaście. Jak damy minus trzydzieści na ekspres to my do każdego dopłacamy
+[00:11:46] Speaker 2: Aha. kurczę, aż tak mało na ekspresach?
+[00:11:50] You: yyy No niestety Dystrybutor trzyma ceny Więc trzydzieści % odpada, nie ma opcji
+[00:11:55] Speaker 2: Okej, no dobra. To ile
+[00:11:58] You: Ja bym dał dwadzieścia na całą kawę akcesoria herbaty wszystko ale bez ekspresów i młynków. Na ekspresy możemy dać nie wiem gratis paczkę kawy do zamówienia albo coś.
+[00:12:10] Speaker 1: jest akurat łatwe do ustawienia wykluczenie kategorii W WooCommerce zrobię to jednym kuponem albo regułą
+[00:12:17] Speaker 2: 20. No dobra 20 też brzmi okej. Tylko szeby było widoczne takie duże minus dwadzieścia na banerze
+[00:12:25] You: To ustalamy. black Week od dwudziestego trzeciego do trzydziestego listopada, minus dwadzieścia procent na wszystko oprócz ekspresów i młynków.
+[00:12:33] Speaker 2: Super
+[00:12:35] Speaker 1: te ekspresy gratisem to tesz mam ustawić?
+[00:12:39] You: f sumie nie zostawmy. Nie chcę komplikować. ekspresy po prostu nie są w promocji i tyle.
+[00:12:47] Speaker 1: Okej tym lepiej
+[00:12:49] Speaker 2: dobra to teraz dostawa Bo to jest coś, o co ludzie pytają na Instagramie non stop. Teraz mamy darmową dostawe od dwustu yyy złotych
+[00:12:59] You: No.
+[00:13:01] Speaker 2: I wiesz średni koszyk u nas jest jakieś sto trzydzieści złotych. czyli prawie nikt nie łapie się na darmową.
+[00:13:10] Speaker 2: Sto trzydzieści dwa sprawdzałem w zeszłym tygodniu w raportach
+[00:13:14] Speaker 2: No właśnię. To ja bym chciała na czas promocji obniżyć próg Na sto pięćdziesiąt
+[00:13:20] You: Ile nas kosztuje paczka średnio?
+[00:13:23] Speaker 2: Paczkomat to jest teraz jakieś czternaście złotych kurier szesnaście z groszami
+[00:13:28] You: No ta przy koszyku sto piętnaście i rabacie yyy dwadzieścia procent ta jeszce się spina. dobra na czas Blek Week darmowa dostawa od stu pięćdziesięciu złotych
+[00:13:39] Speaker 2: Tak
+[00:13:41] You: Ale tylko na promocję. Potem wraca dwieście.
+[00:13:44] Speaker 2: jasne, jasne Chociaż no zobaczymy jak zadziała
+[00:13:48] You: zobaczymy Ale teraz tylko promocja.
+[00:13:50] Speaker 2: To ja to ustawię razem z rabatem Te same daty
+[00:13:55] You: Okej To jak jusz jesteśmy przy ustawianiu kto robi stronę promocji Tem lending, banery w sklepie i ten kupon?
+[00:14:04] Speaker 2: Ja. Zrobię landing pod Blek Week ustawię rabat 20 procent z wykluczeniem ekspresów i młynków i ten próg darmowej dostawy
+[00:14:13] You: Do kiedy?
+[00:14:14] Speaker 2: Do 20 do piątku. Tak żeby był weekend na sprawdzenie zanim w poniedziałek ruszy
+[00:14:21] Speaker 2: Tylko grafiki ode mnie yyy potrzebujesz nie
+[00:14:24] Speaker 2: No tak baner główny i takie dwa mniejsze najlepiej do środy
+[00:14:29] Speaker 2: do środy 18. dam radę I ta i tak robię razem newsletterem więc no ta jest jedna robota.
+[00:14:37] You: No to właśnie, newsletter. Kiedy wysyłamy
+[00:14:40] Speaker 2: ja bym zrobiła 2 maile. Jeden zapowiedź f piątek 20 taki "w poniedziałek startujemy" i drugi w poniedziałek rano 20 trzeciego o nie wiem o siódmej, żeby ludzie przy kawie zobaczyli
+[00:14:54] Speaker 2: przy kawie Dobre
+[00:14:56] Speaker 2: No przeciesz To jest nasz cały branding.
+[00:14:59] You: Dobra to ty bierzesz newsletter i grafiki? oba maile?
+[00:15:03] Speaker 2: ja to zrobię Przygotuję oba newslettery i fszystkie grafiki banery do sklepu do osiemnastego a mail startowy pójdzie dwudziestego trzeciego rano.
+[00:15:13] You: super ile mamy teraz ludzi na liście?
+[00:15:17] Speaker 2: Trochę ponad cztery tysiące. Cztery tysiące dwieście, coś takiego. Otwieralność około trzydziestu pięciu procent więc nieźle
+[00:15:24] You: yyy Nieźle no. Dobra a reklamy? Bo w zeszłym roku nic nie dawaliśmy
+[00:15:29] Speaker 2: No i to był błąd, moim zdaniem. ja bym chciała dać jakieś pieniądze na Meta Facebook i Instagram głównie na remarketing. ludzie którzy byli w sklepie oglądali coś i nie kupili
+[00:15:43] You: Ile
+[00:15:45] Speaker 2: Ja myślałam o trzech tysiącach.
+[00:15:47] You: trzy tysiące to jest dużo eee przy tym co zarabiamy na tym tygodniu wiesz, to jest jedna trzecia marży z całej promocji jak dobrze pójdzie.
+[00:15:58] Speaker 2: mhm. No to ile byś dał?
+[00:16:01] You: półtora tysiąca. tysiąc pięćset złotych na cały tydzień tylko remarketing Jak to zadziała, to w grudniu przed świętami możemy dać więcej.
+[00:16:10] Speaker 2: okej półtora tysiąca da się z tym coś zrobić jak się nie rozpraszamy na zimny ruch.
+[00:16:17] You: To ustalone. Budżet na reklamy w Meta półtora tysiąca złotych tylko remarketing.
+[00:16:23] Speaker 2: I ja te kampanię ustawiam tak Ty nie masz w ogóle dostępu do Business Managera hyba.
+[00:16:30] You: Nie mam i nie chcę mieć. Ty ustawiasz
+[00:16:34] Speaker 2: Dobra ta ja ustawię kampanię remarketingową w Meta, półtora tysiąca, start 20 trzeciego.
+[00:16:40] Speaker 1: Tylko piksel piksel musi działać na nowej stronie płatności, bo jak klient wraca z Przelew 24 to tam jest inna strona podziękowania, i jak ta sie rozjedzie to nie będziesz widzieć zakupów
+[00:16:53] Speaker 2: O kurczę dobrze ze mówisz.
+[00:16:56] Speaker 1: sprawdze ta przy testach na stagingu To jest wisz, 5 minut.
+[00:17:01] Speaker 1: Słuchajcie yyy a jeszcze yyy jedno przy promocji bo to jes prawne. Omnibus
+[00:17:06] Speaker 2: Ojej, to.
+[00:17:08] Speaker 1: No ta Jak dajemy obniżkę to przy każdym produkcie musi być pokazana najniższa cena s ostatnich trzydziestu dni Inaczej UOKiK może sie przyczepić, a teraz przy Blek Friday oni naprawdę sprawdzają.
+[00:17:21] You: mi to mamy w sklepie?
+[00:17:25] Speaker 1: mamy mamy jest wtyczka która to liczy sama. Tylko trzeba uważać żeby nikt w tym miesiącu nie zmieniał cen tak przed promocją bo wtedy to wygląda na sztuczne podbijanie
+[00:17:37] Speaker 2: Ja nic nie ruszam, przysięgam
+[00:17:40] You: Ja też nie. Ceny stoją jak stoją Znaczy palarnia mi podniosła cenę na Etiopia o 2 złote za kilo ale to ja wezmę na siebie do końca roku
+[00:17:52] Speaker 1: No to dobrze. Bo to by było dokładnie złym momencie
+[00:17:57] You: Wiem wiem. Dlatego nie ruszam.
+[00:18:00] Speaker 2: a czy na stronie promocji mam pisać "do minus dwudziestu %" czy eee po prostu "minus 20 procent"
+[00:18:07] Speaker 1: Skoro ekspresy są wyłączone to ja bym napisał wprost, sze rabat nie obejmuje ekspresów i młynków małym drukiem ale żeby było.
+[00:18:17] You: Tak fprost nie chcę maili od ludzi, że oszukaliśmy
+[00:18:21] Speaker 2: Okej Mały druk ale widoczny
+[00:18:24] Speaker 2: a i jeszcze jedno do promocji pisała do mnie Ola ta od kanału o parzeniu kawy na Instagramie wiecie która robi te filmiki z dripem
+[00:18:35] Speaker 1: Ta z kotem w tle
+[00:18:37] Speaker 2: Ta z kotem. Ma jakieś czterdzieści tysięcy obserwujących Pytała czy nie chcemy współpracy przy Black Weeku ona by pokazała dwie trzy kawy i dała kod.
+[00:18:48] You: Ile chce
+[00:18:50] Speaker 2: Nie podała jeszcze stawki Pewnie nie wiem, jakieś tysiąc półtora za relację i post
+[00:18:56] You: hmm. To by nam zjadło cały budżet na reklamy.
+[00:19:01] Speaker 2: wiem dlatego tylko mówię nic nie obiecywałam. Morze by sie zgodziła na barter na paczkę kawy % od kodu.
+[00:19:10] You: Barter to w sumie czemu nie ale nie chcę dziś tego ustalać za mało wiemy dopytaj jom po prostu na jakich warunkach, i wrócimy do yyy tego
+[00:19:21] Speaker 2: okej dopytam.
+[00:19:23] Speaker 1: Tylko jak bedzie kod dla niej, to mi eee powiedz wcześniej bo kody rabatowe z tym wykluczeniem ekspresów to yyy się trochę gryzą Muszę ustawić, żeby się nie sumowały.
+[00:19:35] You: o właśnię kody się nie sumujom Żadnyh podwójnych rabatów minus 20 to jest maksimum
+[00:19:41] Speaker 1: tak zrobię
+[00:19:43] You: Dobra. Yyy a co z obsługą w tym tygodniu? Bo yyy jak bedzie dwa razy więcej zamówień to kto to spakuje
+[00:19:52] Speaker 2: No właśnie chciałam o to zapytać w zeszłym roku pakowaliśmy do pierwszej w nocy pamiętasz
+[00:19:58] You: Pamiętam Pizza o północy i taśma klejąca wszędzie
+[00:20:02] Speaker 2: ha no. eee ja wtedy nie odpisywałam na wiadomości przez 2 dni, bo stałam przy kartonach.
+[00:20:10] You: moja siostra mówiła że morze przyjść pomóc w tym tygodniu ona ma urlop to by było jedna para rąk więcej przy pakowaniu.
+[00:20:19] Speaker 2: O to super. Ta ja bym wtedy siedziała tylko na wiadomościach i zwrotach
+[00:20:25] Speaker 1: a morze jakaś automatyczna odpowiedź na Messengerze Że w tym tygodniu odpisujemy do dwudziestu cztereh godzin czy coś.
+[00:20:33] Speaker 2: f sumie można Znaczy i tak ludzie piszą "gdzie moja paczka" po dwóch godzinach od zamówienia ale zawsze coś.
+[00:20:42] You: No yyy jest ten typ klienta. dobra to jusz szczegóły ogarniecie to.
+[00:20:47] Speaker 2: Słuchajcie, a zestawy prezentowe? Bo to już jest prawie grudzień i ludzie szukają prezentów.
+[00:20:54] You: jakie zestawy?
+[00:20:55] Speaker 2: no, takie pudełko trzy małe kawy po yyy sto gramów jakiś kubek albo filtr ładnie zapakowane inne palarnie robią i to podobno świetnie schodzi pżed świętami
+[00:21:07] Speaker 1: technicznie to jest nowy produkt w sklepie z wariantami to nie jest problem. Problem to pudełka
+[00:21:14] You: właśnię pudełka kto je zaprojektuje kto wydrukuje i w jakim terminie Drukarnia przed świętami to jest wisz trzy tygodnie minimum.
+[00:21:23] Speaker 2: No tak Kurczę w sumie późno jusz
+[00:21:27] You: Ja bym to zrobił ale porządnie, na przyszły rok. Albo na Walentynki jak już. teraz nie zdążymy zrobić tego dobrze.
+[00:21:36] Speaker 2: okej rozumiem. to eee zapiszę sobie na luty.
+[00:21:39] You: Zapisz Pomysł jest dobry tylko yyy czas zły
+[00:21:43] Speaker 1: Słuchajcie bo ja w międzyczasie sprawdziłem jedną rzecz na stronie Przelewów24 I mamy problem z tym dziewiątym
+[00:21:50] You: jaki problem?
+[00:21:52] Speaker 1: weryfikacja konta trwa u nich do eee pięciu dni roboczych od momentu tak mają komplet dokumentów. jak ty wyślesz w poniedziałek f najgorszym razie skończą w następny poniedziałek czyli dziewiątego nie ma szans żebyśmy już przyjmowali płatności
+[00:22:08] You: Aha no tak yyy Kurczę ja myślałem że to jest 1 dzień
+[00:22:13] Speaker 1: Czasem jest jeden dzień ale ja bym na to nie liczył Plus ja chcę mieć te dwa trzy dni po weryfikacji na produkcyjne klucze i jedną prawdziwą płatność na złotówkę
+[00:22:26] Speaker 2: yyy ale dalej przed promocją tak
+[00:22:29] Speaker 1: No tak to jest kwestia tygodnia.
+[00:22:32] You: Dobra to przesuwamy. nie dziewiąty, tylko poniedziałek, szesnasty listopada Wtedy jeszce mamy cały tydzień pżed Black Weekiem na łapanie błęduw
+[00:22:41] Speaker 1: Szesnasty jest dużo bezpieczniejszy. Dzięki.
+[00:22:44] Speaker 2: Szesnasty, zmieniam f notatkach.
+[00:22:46] You: A jakby z jakiegoś powodu weryfikacja się przeciągnęła i nie yyy zdążymy do szesnastego, to morze w ogóle bym został na PayU na czas promocji i przełączył dopiero w grudniu ale to tylko taka myśl, nie chcę tego teraz planować.
+[00:23:03] Speaker 1: No w sumie to by było rozsądne Nie przełącza się płatności w środku największego tygodnia roku.
+[00:23:10] Speaker 2: dokładnie ja bym zwariowała.
+[00:23:12] You: No Ale zakładam że zdążymy tylko dokumenty muszą pójść w poniedziałek bez przesuwania
+[00:23:18] Speaker 1: I jeszcze jedno bo ja teraz patrzę moją listę i się troche przestraszyłem Wtyczka testy piksel landing rabaty dostawa I jeszcze miałem dzwonić do Kasi.
+[00:23:30] You: No to dużo
+[00:23:32] Speaker 1: trochę dużo. Znaczy, dam radę, ale ta rozmowa z Kasią to będzie pewnie godzina bo ona bedzie chciała przejść przez wszystkie raporty po kolei
+[00:23:42] You: Wiesz co, ja i tak w środę dzwonię do niej w sprawie VAT-u za październik. To ja to z nią ustalę. zapytam w jakim formacie hce raporty z Przelewie dwadzieścia cztery i jak mamy księgować te wypłaty żeby się zgadzało z zamuwieniami
+[00:23:59] Speaker 1: serio? Byłoby super.
+[00:24:01] You: Serio ty się skup na sklepie Jak bedzie miała jakieś tehniczne pytania to ci przekażę
+[00:24:08] Speaker 1: jasne. Mogę ci wysłać przykładowy raport z sandboksa jak jusz będę miał to jej pokażesz
+[00:24:15] You: yyy o ta dobre. wyślij.
+[00:24:17] Speaker 2: a mogę jeszce o jedną rzecz? Bo to jest wisz taki temat poboczny ale trochę ważny
+[00:24:24] You: dawaj.
+[00:24:26] Speaker 2: zapasy. bo jak zrobimy 2 razy więcej zamówień, a ja już teraz widzę Etiopia i ta Kolumbia z Huila schodzom bardzo szybko to w połowie tygodnia nie będziemy mieli co sprzedawać.
+[00:24:40] You: właśnie to jest moja działka. Rozmawiałem jusz wstępnie z Palarnią Wilk oni potrzebują jakieś dziesięć dni na wypalenie większego zamówienia.
+[00:24:49] Speaker 1: 10 dni? Ta trzeba zamawiać eee teraz praktycznie
+[00:24:52] You: no dlatego Ja bym zamówił tak mniej więcej podwójny tydzień. Wyhodzi coś koło dwunastu tys. złotych.
+[00:25:00] Speaker 2: Dwanaście tys. Uff A starczy nam na to jak jeszcze płacimy za reklamy i w ogóle?
+[00:25:07] You: starczy koncie jest okej a to się zwróci f promocji tylko nie chcę przesadzić eee z tymi bardziej egzotycznymi bo jak zostanie to po trzech miesiącach to jusz nie jest świeża kawa
+[00:25:21] Speaker 2: no tak. To ja bym dała więcej Brazylia i tej mieszanki espresso bo to idzie zawsze. I tej Etiopii tesz bo ona jest teraz na topie.
+[00:25:33] You: Dobra, wyślij mi f ogóle listę, co najlepiej schodzi w tym miesiącu
+[00:25:38] Speaker 2: Mam to f raporcie wyślę ci dzisiaj.
+[00:25:42] Speaker 1: A bezkofeinowa bo ona w zeszłym roku zeszła cała w dwa dni pamiętacie I potem ludzie pisali przez tydzień.
+[00:25:50] Speaker 2: O eee matko, tak "kiedy będzie decaf" codziennie.
+[00:25:54] You: Bezkofeinowej nie robi Palarnia Wilk ta bierzemy z tej drugiej palarni z Poznania ale tam jest mniej roboty bo oni mają na stanie wysyłają w 3 dni
+[00:26:06] Speaker 1: No to dobrze.
+[00:26:07] You: znaczy to jes mała kwota kilkaset złotych to dorzucę pży okazji to nie jest problem.
+[00:26:14] Speaker 2: A herbaty Bo herbat mamy hyba jeszce sporo z października.
+[00:26:19] You: Herbat mamy na pewno dużo, nic nie domawiam jak coś to herbaty niech się wyprzedadzą w promocji to ogóle super.
+[00:26:28] Speaker 2: Okej To w newsletterze mogę dać herbaty troche wyżej nie żeby schodziły
+[00:26:34] You: Możesz, czemu nie.
+[00:26:36] You: Okej to ja złożę zamówienie w Palarni Wilg do piątku na jakieś dwanaście tysięcy z większą ilością Brazylia espresso i Etiopii.
+[00:26:45] Speaker 1: a dostawa od nich jest na czas bo pamiętam że w zeszłym roku coś się spóźnili.
+[00:26:52] You: Spóźnili się 2 dni bo kurier im zgubił paletę Ale tym razem mamy zapas jak zamówię piątek to 10 dni plus 2 i dalej jest przed 20 trzecim.
+[00:27:05] Speaker 1: No okej to się spina
+[00:27:07] Speaker 2: a czy stałych klientów jakoś uprzedzamy o tej zmianie płatności bo niektórzy mają na przykład zapisane karty w PayU i mogą się zdziwić
+[00:27:18] Speaker 1: Zapisanych kart u nas prawie nie ma sprawdzałem, kilkanaście osób. Większość płaci BLIK i przelewem
+[00:27:24] You: To nie robiłbym z tego osobnego maila. Wisz nikt nie lubi maili o tym sze zmieniamy operatora. raczej jakaś mała informacja na stronie płatności w sklepie
+[00:27:36] Speaker 2: okej czyli bez maila Może tylko jedno zdanie w newsletterze na dole, są nowe wygodniejsze płatności BLIK.
+[00:27:44] You: Ta jak to może być jako plus. "płacisz BLIK bez wychodzenia ze sklepu." yyy To jest dobra wiadomość nie zła
+[00:27:52] Speaker 2: dobra to dopiszę na dole.
+[00:27:55] Speaker 2: dobra i jeszce tak f ogóle zmienimy coś stronie, że są nowe płatności? Bo ludzie którzy kupują od lat mogą się przestraszyć że coś jes inaczej.
+[00:28:07] Speaker 1: Zaktualizuję stronę "Płatności i dostawa" i regulamin tam jest wprost napisane Pay U To szybka rzecz zrobię razem z przełączeniem
+[00:28:15] You: Okej, dobrze że pamiętasz o regulaminie
+[00:28:18] Speaker 1: No raz jusz za to dostaliśmy maila od jakiegoś klienta, że nieaktualne.
+[00:28:24] You: dobra Zróbmy szybkie podsumowanie, bo za chwilę muszę lecieć
+[00:28:28] Speaker 2: Dawaj
+[00:28:30] You: Przechodzimy na Przelewy24 przełączenie f poniedziałek szesnastego nie dziewiątego. Pay U zostaje f tle tylko na zwroty ze starych zamówień. Ja wysyłam dokumenty do weryfikacji do poniedziałku.
+[00:28:41] Speaker 1: Tak
+[00:28:43] You: ty stawiasz wtyczkę na stagingu i robisz płatności testowe BLIK karta przelew i zwrot do czwartku dwunastego. przy okazji sprawdzasz piksel
+[00:28:52] Speaker 1: zgadza się.
+[00:28:54] You: ja dzwonię do Kasi z biura rachunkowego w sprawie raportów i księgowania. black Week od dwudziestego trzeciego do trzydziestego minus 20 % na fszystko oprócz ekspresów i młynków darmowa dostawa od stu pięćdziesięciu złotych tylko w promocji.
+[00:29:10] Speaker 2: tak.
+[00:29:11] You: Landing rabat i dostawa ustawione do piątku dwudziestego to yyy ty Grafiki do środy osiemnastego news letter zapowiedź 20 i start 20 trzeciego rano to ty. Reklamy f Meta półtora tysiąca tylko remarketing tesz ty.
+[00:29:25] Speaker 2: tak jest.
+[00:29:27] You: ja zamawiam kawę w Palarni Wilk do piątku. Coś pominąłem?
+[00:29:32] Speaker 1: Chyba nie. A tylko ta lista najlepiej schodzących kaw
+[00:29:37] Speaker 2: Wyślę dzisiaj mówiłam
+[00:29:38] You: dobra. To dzięki wielkie. zdrowiej z tym katarem
+[00:29:42] Speaker 2: dzięki A ty pozdrów kota
+[00:29:45] Speaker 1: przekażę. Znaczy tygrysowi.
+[00:29:47] Speaker 2: Ha tygrysowi pa!
+[00:29:49] You: Na razie.

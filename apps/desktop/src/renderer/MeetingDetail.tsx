@@ -19,13 +19,10 @@ import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
   closedMs,
   isLive,
-  speakerLabel,
   titleText,
   type Folder,
   type Meeting,
   type MeetingBanner,
-  type MeetingId,
-  type Speaker,
   type Summary,
 } from "../shared/meetings.ts";
 import { shownSummary } from "../shared/meeting-markdown.ts";
@@ -41,14 +38,13 @@ import { MeetingNotices } from "./MeetingNotices.tsx";
 import {
   MeetingTabs,
   RecordingControls,
-  SpeakerDot,
   TranscriptList,
   useTranscriptRows,
 } from "./MeetingParts.tsx";
 import { ThoughtsEditor } from "./MeetingThoughts.tsx";
 import { SummaryMarkdown } from "./MeetingSummary.tsx";
 import { useLocale } from "./locale.tsx";
-import { durationLabel, meetingWhen, speakerToneAt, summaryNotice } from "./meetingsView.ts";
+import { durationLabel, meetingWhen, summaryNotice } from "./meetingsView.ts";
 import {
   commandRefusal,
   promptView,
@@ -59,8 +55,9 @@ import {
 import { pageStyles } from "./pageStyles.ts";
 import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { Skeleton } from "./Skeleton.tsx";
+import { SpeakerChips } from "./SpeakerChip.tsx";
 import { surfaces } from "./surfaces.ts";
-import { color, icon, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
+import { color, icon, leading, radius, space, text as size } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";
@@ -120,49 +117,8 @@ const styles = stylex.create({
   bannerTitle: { fontWeight: 600 },
   muted: { margin: 0, color: color.mutedForeground, fontSize: size.sm, lineHeight: leading.sm },
   summaryCard: { padding: space.lg },
+  stack: { display: "flex", flexDirection: "column", gap: space.md },
   stale: { opacity: 0.6 },
-  speakers: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: space.sm,
-    margin: 0,
-    padding: space.lg,
-    paddingBottom: 0,
-    borderWidth: 0,
-  },
-  chip: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: space.xs,
-    height: 28,
-    paddingInline: space.sm,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: { default: color.border, ":focus-within": color["--ring"] },
-    borderRadius: radius.round,
-    backgroundColor: { default: "transparent", ":hover": color.accent },
-    boxShadow: {
-      default: "none",
-      ":focus-within": `0 0 0 3px color-mix(in srgb, ${color["--ring"]} 24%, transparent)`,
-    },
-    cursor: "text",
-    transitionProperty: "box-shadow, border-color, background-color",
-    transitionDuration: { default: motion.base, [motion.reduced]: "0s" },
-  },
-  chipInput: {
-    fieldSizing: "content",
-    minWidth: "1ch",
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    color: color.foreground,
-    font: "inherit",
-    fontSize: size.sm,
-    fontWeight: 500,
-    lineHeight: leading.sm,
-    outline: "none",
-    "::placeholder": { color: color.mutedForeground },
-  },
   transcript: { padding: space.lg },
   loading: { display: "flex", flexDirection: "column", gap: space.lg, padding: space.lg },
   loadingTurn: { display: "flex", flexDirection: "column", gap: space.sm },
@@ -246,17 +202,20 @@ function TitleField({ meeting }: { meeting: Meeting }) {
 }
 
 function SummaryCard({
+  meeting,
   summary,
-  speakers,
   dimmed = false,
 }: {
+  meeting: Meeting;
   summary: Summary;
-  speakers: readonly Speaker[];
   dimmed?: boolean;
 }) {
   return (
-    <Card style={[styles.summaryCard, dimmed && styles.stale]}>
-      <SummaryMarkdown markdown={summary.markdown} speakers={speakers} />
+    <Card style={[styles.summaryCard, styles.stack]}>
+      <SpeakerChips meeting={meeting} />
+      <div {...stylex.props(dimmed && styles.stale)}>
+        <SummaryMarkdown markdown={summary.markdown} speakers={meeting.speakers} />
+      </div>
     </Card>
   );
 }
@@ -369,49 +328,10 @@ function SummaryPanel({
       )}
       {shown && (
         <SummaryCard
+          meeting={meeting}
           summary={shown}
-          speakers={meeting.speakers}
           dimmed={meeting.status.kind === "summarizing"}
         />
-      )}
-    </>
-  );
-}
-
-function SpeakerChip({
-  meetingId,
-  speaker,
-  index,
-}: {
-  meetingId: MeetingId;
-  speaker: Speaker;
-  index: number;
-}) {
-  const action = useAction();
-  const locale = useLocale();
-  return (
-    <>
-      <label {...stylex.props(styles.chip)}>
-        <SpeakerDot tone={speakerToneAt(index)} />
-        <DraftInput
-          aria-label={t(locale, "meetingsSpeakerNameLabel", {
-            speaker: speakerLabel(speaker, locale),
-          })}
-          placeholder={speakerLabel(speaker, locale)}
-          saved={speaker.name ?? ""}
-          save={(name) =>
-            action.run(
-              () => hubApi().renameMeetingSpeaker(meetingId, speaker.id, name),
-              t(locale, "meetingsSpeakerRenameFailed"),
-            )
-          }
-          style={styles.chipInput}
-        />
-      </label>
-      {action.error && (
-        <p role="alert" {...stylex.props(pageStyles.error)}>
-          {action.error}
-        </p>
       )}
     </>
   );
@@ -461,17 +381,9 @@ function Transcript({ meeting }: { meeting: Meeting }) {
     );
   }
   return (
-    <Card>
-      {meeting.speakers.length > 0 && (
-        <fieldset aria-label={t(locale, "meetingsSpeakers")} {...stylex.props(styles.speakers)}>
-          {meeting.speakers.map((speaker, index) => (
-            <SpeakerChip key={speaker.id} meetingId={meeting.id} speaker={speaker} index={index} />
-          ))}
-        </fieldset>
-      )}
-      <div {...stylex.props(styles.transcript)}>
-        <TranscriptList rows={rows} look="page" />
-      </div>
+    <Card style={[styles.transcript, styles.stack]}>
+      <SpeakerChips meeting={meeting} />
+      <TranscriptList rows={rows} look="page" />
     </Card>
   );
 }

@@ -78,3 +78,100 @@ export function scoreMeeting(turns, segments) {
     strayWords: unmatched + echoWords,
   };
 }
+
+const overlapMs = (a, b) => Math.min(a.endMs, b.endMs) - Math.max(a.startMs, b.startMs);
+
+const fold = (text) =>
+  text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/g, "l");
+
+const majority = (words) =>
+  Object.entries(words).reduce((best, entry) => (entry[1] > best[1] ? entry : best));
+
+export function scoreSpeakers(turns, segments, speakers) {
+  const system = turns.filter((turn) => turn.source === "system");
+  const clusters = {};
+  let total = 0;
+  for (const segment of segments.filter(({ source }) => source === "system")) {
+    const words = meetingWords(segment.text).length;
+    total += words;
+    let truth;
+    for (const turn of system)
+      if (overlapMs(segment, turn) > (truth ? overlapMs(segment, truth) : 0)) truth = turn;
+    if (!segment.speakerId || !truth || words === 0) continue;
+    const cluster = (clusters[segment.speakerId] ??= { speaker: "", words: {} });
+    cluster.words[truth.speaker] = (cluster.words[truth.speaker] ?? 0) + words;
+    cluster.speaker = majority(cluster.words)[0];
+  }
+  const names = { right: [], wrong: [], missing: [] };
+  for (const { id, name } of speakers) {
+    const label = clusters[id]?.speaker;
+    const expected = label && !/^(you|other|speaker \d+)$/i.test(label) ? label : null;
+    const given = name?.trim() || null;
+    if (given && expected && fold(given) === fold(expected)) names.right.push(`${id}: ${given}`);
+    else if (given) names.wrong.push(`${id}: ${given}, expected ${expected ?? "none"}`);
+    else if (expected) names.missing.push(`${id}: expected ${expected}`);
+  }
+  return {
+    expected: new Set(system.map((turn) => turn.speaker)).size,
+    found: Object.keys(clusters).length,
+    rightClusterWords: {
+      kept: Object.values(clusters).reduce((sum, cluster) => sum + majority(cluster.words)[1], 0),
+      total,
+    },
+    clusters,
+    names,
+  };
+}
+
+const matches = (line, groups) =>
+  groups.every((group) => group.some((alt) => fold(line).includes(fold(alt))));
+
+function sections(markdown, speakerOf) {
+  const parts = markdown.split(/^###\s+/m).slice(1);
+  const section = (name) => parts.find((part) => part.split("\n")[0].trim() === name) ?? "";
+  const decisions = section("Decisions")
+    .split("\n")
+    .filter((line) => /^\s*[-*]/.test(line));
+  const actions = [];
+  let owner = "";
+  for (const line of section("Next Steps").split("\n").slice(1)) {
+    const bold = line.match(/^\s*\*\*(.+?)\*\*\s*:?\s*$/);
+    if (bold) {
+      owner = bold[1].replace(/:$/, "").trim();
+      const token = owner.match(/^\{\{speaker:([A-Za-z0-9_-]+)\}\}$/);
+      if (token) owner = speakerOf(token[1]) ?? owner;
+    } else if (/^\s*[-*]/.test(line)) actions.push({ owner, line });
+  }
+  return { decisions, actions };
+}
+
+const hits = (items, field) => ({
+  kept: items.filter((item) => item[field]).length,
+  total: items.length,
+});
+
+export function scoreSummary(key, markdown, speakerOf) {
+  const s = sections(markdown, speakerOf);
+  const decisions = key.decisions.map((d) => ({
+    id: d.id,
+    hit: s.decisions.some((line) => matches(line, d.mustMention)),
+  }));
+  const actions = key.actions.map((a) => {
+    const found = s.actions.filter(({ line }) => matches(line, a.mustMention));
+    return {
+      id: a.id,
+      hit: found.length > 0,
+      owner: found.some(({ owner }) => owner === a.owner),
+      owners: found.map(({ owner }) => owner),
+    };
+  });
+  return {
+    decisions: hits(decisions, "hit"),
+    actions: hits(actions, "hit"),
+    owners: hits(actions, "owner"),
+    missed: [...decisions, ...actions].filter(({ hit }) => !hit).map(({ id }) => id),
+    wrongOwner: actions
+      .filter(({ hit, owner }) => hit && !owner)
+      .map(({ id, owners }) => `${id}: ${owners.join("|")}`),
+  };
+}

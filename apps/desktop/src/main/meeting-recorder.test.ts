@@ -420,8 +420,8 @@ describe("meeting recorder", () => {
     }
     expect(h.store.get(id)?.status.kind).toBe("ready");
     expect(h.store.get(id)?.speakers).toEqual([
-      { id: "s1", label: "Speaker 1", name: null },
-      { id: "s2", label: "Speaker 2", name: null },
+      { id: "s1", label: "Speaker 1", naming: { kind: "unnamed" } },
+      { id: "s2", label: "Speaker 2", naming: { kind: "unnamed" } },
     ]);
     expect(await h.store.transcript(id)).toMatchObject([
       { source: "mic", text: "We agreed to ship the beta" },
@@ -486,7 +486,13 @@ describe("meeting recorder", () => {
     expect(h.store.get(id)?.speakers).toEqual([]);
     await h.store.update(id, (meeting) => ({
       ...meeting,
-      speakers: [{ id: "s1" as SpeakerId, label: "Speaker 1", name: "Ania" }],
+      speakers: [
+        {
+          id: "s1" as SpeakerId,
+          label: "Speaker 1",
+          naming: { kind: "confirmed", name: "Ania", personId: null },
+        },
+      ],
     }));
     await h.store.replaceTranscript(id, (meeting, transcript) => ({
       meeting,
@@ -509,9 +515,9 @@ describe("meeting recorder", () => {
       { source: "system", startMs: 2100, endMs: 2900, text: "A new voice", speaker: 0 },
     ]);
 
-    expect(h.store.get(id)?.speakers.map(({ id: speaker, name }) => [speaker, name])).toEqual([
-      ["s1", "Ania"],
-      ["s2", null],
+    expect(h.store.get(id)?.speakers.map(({ id: speaker, naming }) => [speaker, naming])).toEqual([
+      ["s1", { kind: "confirmed", name: "Ania", personId: null }],
+      ["s2", { kind: "unnamed" }],
     ]);
     expect(await h.store.transcript(id)).toMatchObject([
       { kind: "segment", speakerId: "s1", text: TEN_WORDS },
