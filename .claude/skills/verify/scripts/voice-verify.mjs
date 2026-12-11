@@ -236,6 +236,51 @@ const OPEN_POPUP =
 const MEETING_FIXTURE_SPEED = 8;
 const MEETING_FIXTURE_BYTES_PER_MS = (16_000 * 2) / 1000;
 
+function calendarGuest(name, email, declined = false) {
+  return { name, email, isCurrentUser: false, declined };
+}
+
+function calendarFixture(now) {
+  const minute = 60_000;
+  const me = {
+    name: "Una Example",
+    email: "una@example.com",
+    isCurrentUser: true,
+    declined: false,
+  };
+  return {
+    events: [
+      {
+        startedAt: now - 2 * minute,
+        endedAt: now + 28 * minute,
+        allDay: false,
+        attendees: [
+          me,
+          calendarGuest("Ada Example", "ada@example.com"),
+          calendarGuest("Grace Example", "grace@example.com"),
+          calendarGuest("Lin Example", "lin@example.com", true),
+        ],
+      },
+      {
+        startedAt: now - 30 * minute,
+        endedAt: now + 1000,
+        allDay: false,
+        attendees: [me, calendarGuest("Mallory Example", "mallory@example.com")],
+      },
+      { startedAt: now - 30 * minute, endedAt: now + 30 * minute, allDay: false, attendees: [me] },
+      {
+        startedAt: now - 12 * 60 * minute,
+        endedAt: now + 12 * 60 * minute,
+        allDay: true,
+        attendees: [
+          calendarGuest("Oscar Example", "oscar@example.com"),
+          calendarGuest("Peggy Example", "peggy@example.com"),
+        ],
+      },
+    ],
+  };
+}
+
 async function pollAsync(check, timeoutMs, label) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -516,6 +561,7 @@ const commands = {
       const fakeMicrophonePath = join(userData, "capture.wav");
       const meetingMicPath = join(userData, "meeting-mic.wav");
       const meetingSystemPath = join(userData, "meeting-system.wav");
+      const calendarPath = join(userData, "calendar.json");
       const logPath = join(userData, "main.log");
       const { child, ports: announced } = launchVoice(userData, {
         inspect: true,
@@ -524,6 +570,7 @@ const commands = {
           VOICE_HELPER_TEST_MEETING_MIC: meetingMicPath,
           VOICE_HELPER_TEST_MEETING_SYSTEM: meetingSystemPath,
           VOICE_HELPER_TEST_MEETING_SPEED: String(MEETING_FIXTURE_SPEED),
+          VOICE_HELPER_TEST_CALENDAR: calendarPath,
         },
       });
       child.stdout.on("data", (chunk) => appendFileSync(logPath, chunk));
@@ -542,6 +589,7 @@ const commands = {
         fakeMicrophonePath,
         meetingMicPath,
         meetingSystemPath,
+        calendarPath,
         logPath,
       });
       save();
@@ -1257,20 +1305,26 @@ const commands = {
       (arg) => !arg.startsWith("--scenario-owner="),
     );
     const unknown = flags.find(
-      (flag) => !["--no-system", "--summary"].includes(flag) && !flag.startsWith("--system="),
+      (flag) =>
+        !["--no-system", "--summary", "--calendar"].includes(flag) && !flag.startsWith("--system="),
     );
     if (unknown)
-      fail(`unknown meeting flag ${unknown}; use --system=<file>, --no-system or --summary`);
+      fail(
+        `unknown meeting flag ${unknown}; use --system=<file>, --no-system, --summary or --calendar`,
+      );
     const keyed = source.endsWith(".wav") ? null : await keyedMeeting(source);
     const mic = keyed?.mic ?? source;
     const withSystem = !flags.includes("--no-system");
     const withSummary = flags.includes("--summary");
+    const withCalendar = flags.includes("--calendar");
     const system =
       flags.find((flag) => flag.startsWith("--system="))?.slice("--system=".length) ??
       keyed?.system ??
       "meeting-system.wav";
     const state = requireInstance();
     if (!state.meetingMicPath) fail("this instance was launched before meeting support; relaunch");
+    if (withCalendar && !state.calendarPath)
+      fail("this instance was launched before calendar support; relaunch");
     const fixtures = [[join(fixturesDir, mic), state.meetingMicPath]];
     if (withSystem) fixtures.push([join(fixturesDir, system), state.meetingSystemPath]);
     for (const [fixture] of fixtures) {
@@ -1292,6 +1346,8 @@ const commands = {
     const call = (expression) => hub.evaluate(expression);
     try {
       for (const [fixture, path] of fixtures) copyFileSync(fixture, path);
+      if (withCalendar)
+        writeFileSync(state.calendarPath, JSON.stringify(calendarFixture(Date.now())));
       const startedAt = performance.now();
       const started = await call("window.voice.startMeeting()");
       if (started.kind !== "ok") fail(`startMeeting: ${JSON.stringify(started)}`);
@@ -1409,6 +1465,7 @@ const commands = {
         firstYouLineMs: liveSegments.find((entry) => entry.source === "mic")?.arrivedMs ?? null,
         youLatencyMs: youLatency,
         filesAfter: readdirSync(folder).toSorted(),
+        attendees: detail.meeting.attendees,
         speakers: detail.meeting.speakers.map(
           (speaker) => `${speaker.id}: ${speaker.name ?? speaker.label}`,
         ),
@@ -1450,6 +1507,7 @@ const commands = {
     } finally {
       rmSync(state.meetingMicPath, { force: true });
       rmSync(state.meetingSystemPath, { force: true });
+      if (state.calendarPath) rmSync(state.calendarPath, { force: true });
       hub.close();
     }
   },
@@ -1751,6 +1809,9 @@ const commands = {
                                  shoot every state in sweep.mjs into <dir>/<theme>/<name>.png
   note <name> <text...>          append text evidence
   clipboard save|restore         keep every type on the clipboard in a private file, then put it back
+  meeting [<mic>.wav|<key>] [--system=<file>|--no-system] [--summary] [--calendar]
+                                 play synthetic meeting audio, stop, and report the transcript;
+                                 --calendar seeds a synthetic calendar whose event names Ada and Grace
   dictate [fixture.wav] [--end=audio|escape|escape-processing|immediate] [--key=hold|toggle] [--app=<bundleId>[@host]] [--asr-delay=<ms>]
                                  --app makes the helper report that target app for the session
                                  --asr-delay holds this session's final transcription for <ms> first
