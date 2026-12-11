@@ -21,7 +21,14 @@ const meeting: Meeting = {
       coversUntilMs: 3_700_000,
     },
   },
-  speakers: [{ id: "s1" as SpeakerId, label: "Speaker 1", name: "Ana" }],
+  speakers: [
+    {
+      id: "s1" as SpeakerId,
+      label: "Speaker 1",
+      naming: { kind: "confirmed", name: "Ana", personId: null },
+    },
+  ],
+  attendees: null,
   finalPassFailed: null,
   audio: { kind: "present" },
   transcriptRevision: 0,

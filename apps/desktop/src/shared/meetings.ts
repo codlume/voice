@@ -49,12 +49,26 @@ export type SummaryState =
 
 export type SpeakerId = string & { readonly __brand: "SpeakerId" };
 
+export type PersonId = string & { readonly __brand: "PersonId" };
+
+export type NameReason = {
+  kind: "introduced" | "addressed" | "thanked" | "attendee" | "voice";
+  atMs: number | null;
+};
+
+export type SpeakerName =
+  | { kind: "unnamed" }
+  | { kind: "suggested"; name: string; personId: PersonId | null; reasons: readonly NameReason[] }
+  | { kind: "auto"; name: string; personId: PersonId | null; reasons: readonly NameReason[] }
+  | { kind: "confirmed"; name: string; personId: PersonId | null };
+
 /**
  * One voice on system audio, found by diarization. The id and the "Speaker N" label never change,
- * so a rename shows everywhere the id is used, including summaries written before it. `name` is
- * the user's rename.
+ * so a rename shows everywhere the id is used, including summaries written before it.
  */
-export type Speaker = { id: SpeakerId; label: string; name: string | null };
+export type Speaker = { id: SpeakerId; label: string; naming: SpeakerName };
+
+export type Attendee = { name: string; email: string | null };
 
 /**
  * Whether the meeting's audio files belong on disk. `deleting` is saved before the first file is
@@ -78,6 +92,7 @@ export type Meeting = {
   summary: SummaryState;
   /** The voices on system audio, in the order they first spoke. */
   speakers: readonly Speaker[];
+  attendees: readonly Attendee[] | null;
   /**
    * Why the final pass failed, so the live transcript stands in and the audio is kept until the
    * user tries again or deletes it. Null when it did not fail.
@@ -438,8 +453,11 @@ export function speakerLabel({ label }: Speaker, locale?: string): string {
   return number === undefined ? label : t(locale, "meetingsSpeakerNumber", { number });
 }
 
+export const shownName = ({ naming }: Speaker): string | null =>
+  naming.kind === "auto" || naming.kind === "confirmed" ? naming.name : null;
+
 export const speakerDisplayName = (speaker: Speaker, locale?: string): string =>
-  speaker.name ?? speakerLabel(speaker, locale);
+  shownName(speaker) ?? speakerLabel(speaker, locale);
 
 /** Who spoke a segment: You, a speaker's name or label, or Others before diarization. */
 export function speakerName(
@@ -471,12 +489,15 @@ export const resolveSpeakerTokens = (
   locale?: string,
 ) => markdown.replace(SPEAKER_TOKEN, (_token, id: string) => tokenName(id, speakers, locale));
 
+const confirmedName = (name: string): SpeakerName =>
+  name === "" ? { kind: "unnamed" } : { kind: "confirmed", name, personId: null };
+
 /** Sets or, when blank, clears the user's name for one speaker. */
 export function renameSpeaker(meeting: Meeting, id: SpeakerId, text: string): Meeting {
   const trimmed = text.trim();
   if (!meeting.speakers.some((speaker) => speaker.id === id)) return meeting;
   const speakers = meeting.speakers.map((speaker) =>
-    speaker.id === id ? { ...speaker, name: trimmed === "" ? null : trimmed } : speaker,
+    speaker.id === id ? { ...speaker, naming: confirmedName(trimmed) } : speaker,
   );
   return { ...meeting, speakers };
 }
@@ -491,7 +512,7 @@ export function addSpeakers(
 ): { meeting: Meeting; ids: SpeakerId[] } {
   const added = Array.from({ length: count }, (_, index): Speaker => {
     const n = meeting.speakers.length + index + 1;
-    return { id: `s${n}` as SpeakerId, label: `Speaker ${n}`, name: null };
+    return { id: `s${n}` as SpeakerId, label: `Speaker ${n}`, naming: { kind: "unnamed" } };
   });
   return {
     meeting:

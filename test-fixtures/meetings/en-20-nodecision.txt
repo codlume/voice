@@ -1,0 +1,213 @@
+[00:00:03] You: Hi, hi. Can everyone hear me? I've got, um, three faces and one black square.
+[00:00:09] Speaker 3: That's me, sorry, my camera's doing the thing again. Hang on. Okay, is that better?
+[00:00:15] You: Yeah, there you are.
+[00:00:17] Speaker 1: Hey. Morning. Or, afternoon, I guess.
+[00:00:21] Speaker 2: It's afternoon for everyone, it's like ten past one.
+[00:00:25] Speaker 1: Is it? Wow. I've been in DNS records since eight, I've lost all sense of time.
+[00:00:31] Speaker 3: That sounds horrible.
+[00:00:34] Speaker 1: It was fine. It was horrible, but it's done.
+[00:00:38] You: We'll get to that. How was everyone's weekend, quickly, before we start?
+[00:00:43] Speaker 2: Good! We finally went to that, um, the ramen place on Kestrel Street. The one with the queue round the block.
+[00:00:51] Speaker 3: Was it worth the queue?
+[00:00:54] Speaker 2: Honestly? Yes. Forty minutes in the cold, but yes. The broth is, like, unreal.
+[00:01:00] Speaker 1: I did nothing. Literally nothing. I slept eleven hours on Saturday.
+[00:01:05] You: Respect.
+[00:01:06] Speaker 3: My kid had a swimming gala, so I spent four hours in a very humid room.
+[00:01:13] You: Oh, how did he do?
+[00:01:15] Speaker 3: Third in backstroke! He was, he was very proud. He wore the medal to dinner.
+[00:01:21] Speaker 2: Aw, that's cute.
+[00:01:24] Speaker 1: Did he sleep with it on too?
+[00:01:27] Speaker 3: He tried. I took it off him at like ten.
+[00:01:32] You: Okay. So. Priya's out until Monday, as you know, she's at the conference in Berlin and then a couple of days off. So this is more of a, um, a status and brainstorm session. I had a list of things I was hoping we'd close, but, let's see how far we get.
+[00:01:50] Speaker 1: Famous last words.
+[00:01:52] You: I know, I know. Before the big stuff, quick round of what everyone's been up to? Just so we're in sync. Do you want to go first?
+[00:02:03] Speaker 2: Sure. So, the invoice redesign, I handed it off to the frontend folks on Friday, so that's done from my side. They're building it this sprint.
+[00:02:13] You: Nice. Any loose ends on it?
+[00:02:15] Speaker 2: A couple of small questions about the VAT line, but they're, they're in the ticket already. Nothing for this meeting.
+[00:02:23] Speaker 1: Me, besides the DNS stuff, I finished the Postgres upgrade last Wednesday. We're on sixteen now. No downtime, which, I was a bit nervous about.
+[00:02:33] Speaker 3: I didn't even notice.
+[00:02:36] Speaker 1: That's the point. That's the whole point.
+[00:02:39] Speaker 3: Me, mostly tickets. Oh, and I rewrote the help article on rescheduling, because the old one had screenshots from like two versions ago. That's live now.
+[00:02:49] You: Oh great, that one was embarrassing.
+[00:02:52] Speaker 3: It was so embarrassing. It still had the old purple logo.
+[00:02:57] You: And me, mostly I've been in pricing stuff with Marcus, which we'll get to, and the quarterly report for the board, that went out on Monday.
+[00:03:07] Speaker 1: How did it look?
+[00:03:09] You: Fine. Growth is okay, churn is a bit up. Which, the email thing probably isn't helping.
+[00:03:16] Speaker 3: Definitely isn't helping.
+[00:03:18] You: Okay, so let's start there, since that's been on fire.
+[00:03:22] Speaker 1: Sure. So, quick recap for everyone. Our transactional emails, so booking confirmations, password resets, the invoice emails, they all go through SendGrid. And over the last month our bounce rate went from like one and a half percent to four point eight.
+[00:03:38] Speaker 3: And I feel that, by the way. I had, um, eleven tickets last week from clinics saying patients never got the confirmation.
+[00:03:46] You: Eleven. Okay.
+[00:03:48] Speaker 3: Eleven that mentioned it explicitly. Northgate Physio called me twice. They think patients are no-showing because the email never arrives.
+[00:03:56] Speaker 1: Which, could be true. So the first thing, and this is the DNS stuff, the new sending domain didn't have proper DKIM and SPF set up. That's fixed, I finished it this morning, the records are live and verified.
+[00:04:10] You: Oh, nice. So is that the whole problem?
+[00:04:14] Speaker 1: Probably not the whole problem. It should help, but it's, uh, it's too early to say. Like, I want a week of numbers before I believe anything.
+[00:04:24] Speaker 2: What else could it be?
+[00:04:27] Speaker 1: Shared IP reputation, mostly. We're on SendGrid's shared pool, and if someone else on that pool is spamming, we eat it. Which is why I started looking at other providers.
+[00:04:38] You: Right. So you looked at, what was it, Postmark and Resend?
+[00:04:43] Speaker 1: Yeah, those two. Postmark is, they're known for transactional only, they don't let you mix marketing on the same stream, so the reputation is really good. For our volume, which is around a hundred and ten thousand emails a month, it'd be roughly a hundred and fifteen dollars a month.
+[00:05:01] Speaker 3: And what are we paying now?
+[00:05:04] Speaker 1: Eighty-nine, on SendGrid. So it's more, but not dramatically more.
+[00:05:09] Speaker 2: And Resend?
+[00:05:11] Speaker 1: Resend is, uh, it's newer, really nice developer experience, the API is lovely. About ninety dollars a month for us. But they're younger, so I don't have, like, years of deliverability data on them.
+[00:05:24] You: Okay. So, um, my gut says Postmark. But I don't know if my gut is worth anything here.
+[00:05:31] Speaker 1: I mean, my gut also says Postmark. But Priya owns the infra budget, and she had opinions about SendGrid last year, she's the one who negotiated that contract.
+[00:05:41] Speaker 3: Is there a contract? Like, are we locked in?
+[00:05:46] Speaker 1: That's, honestly, I don't know. I think it's month to month now, but there might be an annual commitment left over. Priya would know.
+[00:05:55] You: Okay, so that's a question for Priya.
+[00:05:58] Speaker 2: Could we, like, try both? Send half the traffic through Postmark for a couple of weeks and compare?
+[00:06:05] Speaker 1: We could, technically. Split by clinic, maybe. It's not hard, it's basically a feature flag on the mailer.
+[00:06:13] You: Hmm. That's interesting. But it's also double the setup, double the DNS stuff, right?
+[00:06:18] Speaker 1: Yeah, I'd have to do the whole DKIM dance again for Postmark. Which, I just did it for SendGrid, so at least I know the steps now.
+[00:06:29] Speaker 3: From my side, I don't care which one, I just want the clinics to get their emails.
+[00:06:36] You: Fair.
+[00:06:37] Speaker 1: And there's option three, which is we do nothing, let the DKIM fix kick in, and see if the bounce rate comes down on its own.
+[00:06:47] You: Yeah. Honestly that's not crazy either.
+[00:06:50] Speaker 2: That's the cheapest option.
+[00:06:52] Speaker 1: It's the cheapest option, it's just the slowest one if it doesn't work.
+[00:06:58] You: Okay. Let's not commit to anything today on the email vendor. Priya's back on Monday the fourteenth, she knows the contract, and I'd rather she makes the call with the numbers in front of her.
+[00:07:11] Speaker 1: Makes sense.
+[00:07:13] Speaker 3: Can I at least tell Northgate something?
+[00:07:16] You: You can tell them we found a configuration issue, it's fixed, and we're watching the numbers. Which is all true.
+[00:07:24] Speaker 3: Okay. That I can say.
+[00:07:27] Speaker 1: Oh, and on that, the SMS reminders, I already moved them over to the new Twilio number pool last Tuesday. So the text reminders are fine, those were never bouncing anyway.
+[00:07:38] Speaker 3: Oh wait, that's already live?
+[00:07:41] Speaker 1: Yeah, it shipped last Tuesday. Didn't I post it in the channel?
+[00:07:47] Speaker 3: You might have. I might have missed it. Okay, good, because Bayside asked me about SMS last week and I told them it was coming.
+[00:07:56] Speaker 1: It's there. Nothing left to do on that one.
+[00:08:00] Speaker 3: Perfect.
+[00:08:02] You: Okay, cool. Onboarding next? Do you want to show something?
+[00:08:06] Speaker 2: Yeah, let me, uh, let me share. Can you see my screen?
+[00:08:11] You: Yep, I see Figma.
+[00:08:14] Speaker 2: Okay. So this is onboarding v2, very rough. The problem is that something like forty percent of new clinics never set up their first practitioner calendar in the first week. They sign up, they poke around, they leave.
+[00:08:28] Speaker 3: Yeah, I see that a lot. They think the setup is going to take forever, so they just, they don't start.
+[00:08:36] Speaker 2: Right. So I have two directions. Direction A is a checklist. A little panel on the right, five steps. Add your clinic details, add a practitioner, set opening hours, connect payments, send a test booking. You tick them off.
+[00:08:51] Speaker 1: Like the Stripe one.
+[00:08:53] Speaker 2: Kind of like the Stripe one, yeah. And direction B is a guided tour. So the first time you log in, it walks you through, step by step, it highlights the button, you click it, it moves on.
+[00:09:07] You: Hmm. I kind of like both.
+[00:09:10] Speaker 2: That's the problem, I also like both.
+[00:09:14] Speaker 3: Personally the tours always annoy me. I always click skip.
+[00:09:18] Speaker 1: Everyone clicks skip.
+[00:09:20] Speaker 2: Okay, but our users aren't us, they're, like, receptionists at a physio clinic who have never set up software before.
+[00:09:28] Speaker 3: That's fair, actually. Some of them really do need their hand held.
+[00:09:34] You: What does the data say? Do we have anything?
+[00:09:38] Speaker 2: Not really. I talked to five clinics, three said checklist, one said tour, one said "whatever's faster". So, inconclusive.
+[00:09:45] Speaker 1: Five clinics is not a lot.
+[00:09:48] Speaker 2: It's not. I know.
+[00:09:51] You: Could we do a hybrid? Like, checklist, but each item opens a mini tour?
+[00:09:57] Speaker 2: We could. That's more work though. Probably double.
+[00:10:00] Speaker 1: Everything is double today.
+[00:10:03] You: Ha. Yeah.
+[00:10:04] Speaker 2: I mean, maybe I could throw together a clickable prototype of the tour, in Figma, and we put it in front of a few more clinics. But, I don't know, I've also got the settings page, so I'm not sure I have time this sprint.
+[00:10:21] You: Yeah, let's not pile it on you. Let's keep that as an idea for now.
+[00:10:27] Speaker 3: If it ever happens, I could find clinics to test with. I've got a few that love giving feedback.
+[00:10:35] Speaker 2: That'd be useful. If it happens.
+[00:10:38] You: And then the other big question is timing. Like, does onboarding v2 have to ship before the price change, or after?
+[00:10:46] Speaker 1: Wait, is the price change actually happening? I thought that was still being discussed.
+[00:10:52] You: It's, it's mostly happening. Marcus wants it for February first. But that's not final either.
+[00:10:58] Speaker 3: Okay, that's news to me. February first?
+[00:11:01] You: That's what Marcus said in the finance sync. Not confirmed.
+[00:11:05] Speaker 3: Because the thing I keep getting asked is whether existing clinics keep their old price. Like, are they grandfathered.
+[00:11:13] You: Yeah. I don't know. Honestly, I don't know. That's for Marcus and Priya.
+[00:11:18] Speaker 1: Personally, I'd grandfather everyone for a year. It's just goodwill.
+[00:11:23] Speaker 3: I'd grandfather the small clinics at least. The big groups can afford it.
+[00:11:29] You: Okay, those are both good ideas, but that's way above our pay grade today. I'm writing it down as an open question.
+[00:11:37] Speaker 2: So then I can't really plan onboarding timing until we know the pricing timing.
+[00:11:43] You: Kind of, yeah. They're linked, because the onboarding flow has the plan picker in it.
+[00:11:49] Speaker 2: Right, step four.
+[00:11:51] You: So, open question, does onboarding v2 go out before or after the price change. Which depends on when the price change happens. Which nobody knows.
+[00:12:00] Speaker 2: Great. Love a circular dependency.
+[00:12:03] Speaker 1: That's every planning meeting.
+[00:12:06] You: Okay. Customer stuff, anything else besides the emails?
+[00:12:09] Speaker 3: Yeah, a couple. So, the big one. Bayside Dental, they have six locations, they're our biggest account in the south. They want two-way Google Calendar sync. Like, if a dentist blocks time in Google Calendar, it should block the slot in Fernbook, and the other way round.
+[00:12:26] Speaker 1: Oof.
+[00:12:28] Speaker 3: I know.
+[00:12:30] Speaker 1: We tried that. In, um, 2024, the spring. We had a prototype of two-way sync and it was a nightmare. Conflicts, duplicate events, Google API rate limits, recurring events completely broken.
+[00:12:42] You: I remember. That was the duplicate events thing, where some clinic ended up with like four hundred copies of a lunch break.
+[00:12:50] Speaker 1: Four hundred and twelve. I'll never forget it.
+[00:12:54] Speaker 2: Oh my god.
+[00:12:56] Speaker 3: Okay, but Bayside is paying about nine thousand a year. And they've hinted that a competitor has it.
+[00:13:03] You: Which competitor?
+[00:13:05] Speaker 3: They didn't say. Probably Clinico, I think they have it.
+[00:13:09] Speaker 1: I really don't think we should do it. One-way, sure, we already push bookings into Google. But two-way, I don't think so.
+[00:13:18] You: Yeah. I lean the same way. But I don't want to give Bayside a hard no on a call without Priya, because it's a big account.
+[00:13:28] Speaker 3: So what do I tell them?
+[00:13:31] You: Tell them we're looking into it. Which, I mean, we are. We just did.
+[00:13:37] Speaker 3: Ha. Okay. "Looking into it."
+[00:13:39] Speaker 1: Honestly, maybe there's a middle ground. Like, we only read busy blocks from Google, we never write anything back except bookings. That's less scary.
+[00:13:49] You: Hmm, yeah, that's an idea. Read-only busy blocks.
+[00:13:52] Speaker 1: It's still not trivial. Maybe two, three weeks of work.
+[00:13:57] You: Let's park it. That's a roadmap conversation, not a today conversation.
+[00:14:01] Speaker 3: Fine by me.
+[00:14:04] Speaker 3: The other customer thing is small. A few clinics asked for a Polish version of the patient booking page.
+[00:14:11] Speaker 2: Oh, we have, I think we have German and Spanish?
+[00:14:16] Speaker 3: German, Spanish, and French. Polish would be the fourth.
+[00:14:20] Speaker 1: The strings are all in the translation files already, so it's mostly just, you know, finding someone to translate.
+[00:14:28] You: How many clinics asked?
+[00:14:30] Speaker 3: Three. All in Manchester actually, they have a lot of Polish patients.
+[00:14:35] You: Okay. Interesting. Not urgent though?
+[00:14:38] Speaker 3: Not urgent. Just flagging it.
+[00:14:41] You: Let's keep it on the list. We could maybe fold it into the next batch of translations, but let's not promise anything to anyone.
+[00:14:50] Speaker 3: I won't.
+[00:14:51] Speaker 2: Can I ask a random one? Are we still doing the dark mode thing for the clinic dashboard? Because people keep asking me on the design channel.
+[00:15:02] You: Uh, it's on the list. It's not on the list for this quarter.
+[00:15:07] Speaker 1: There's a branch somewhere. From the hack day.
+[00:15:11] Speaker 2: From the hack day in, what, August?
+[00:15:14] Speaker 1: September. It's probably very dead now.
+[00:15:18] Speaker 2: Okay. I'll stop thinking about it.
+[00:15:21] You: You can think about it. Just don't design it.
+[00:15:25] Speaker 2: Ha. Fair.
+[00:15:27] You: Okay, offsite. Quick one, because I know everyone's been asking.
+[00:15:31] Speaker 2: Yes! Where are we going?
+[00:15:34] You: Nowhere yet. So, the idea floating around was Lisbon, end of January, three days.
+[00:15:39] Speaker 2: Lisbon would be amazing.
+[00:15:42] Speaker 1: Lisbon in January is nice actually, it's like fifteen degrees.
+[00:15:46] Speaker 3: I can't do the last week of January, just so you know. My partner's away that week, so I've got the kids.
+[00:15:55] You: Okay, noted. So maybe early February then. Or, we could even do something closer, like a day in Bristol, if the budget is tight.
+[00:16:04] Speaker 1: What is the budget?
+[00:16:07] You: That's the thing. I don't know. Marcus hasn't come back to me. He said "after the January numbers".
+[00:16:14] Speaker 2: So, after we'd already have to book.
+[00:16:17] You: Pretty much, yeah.
+[00:16:19] Speaker 1: We could also just do it in spring. March, April. The weather's better anyway.
+[00:16:25] Speaker 2: Ooh, spring could be nice.
+[00:16:28] You: Yeah, that's an option too. Let's not book anything until Marcus gives us a number. Priya's seeing him next week anyway.
+[00:16:36] Speaker 3: Okay. I'll stop asking.
+[00:16:38] You: You can keep asking, I just won't have an answer.
+[00:16:42] Speaker 3: Ha.
+[00:16:44] Speaker 1: Oh, one thing on the email numbers, before I forget. The four point eight, that's bounces only. Spam complaints are separate, and those are actually fine, like point zero two percent.
+[00:16:56] You: Okay, that's good to know. So it's delivery, not people hating us.
+[00:17:01] Speaker 1: Right. People don't hate us. Mail servers hate us.
+[00:17:05] Speaker 2: That's somehow worse.
+[00:17:07] Speaker 3: Is the four point eight across all clinics, or is it some of them?
+[00:17:13] Speaker 1: It's weirdly uneven. Outlook and Hotmail addresses are way worse, like nine percent. Gmail is fine.
+[00:17:20] Speaker 3: That tracks. Northgate's patients are, like, older, lots of Hotmail.
+[00:17:24] You: Interesting. Does Postmark do better with Outlook, do you know?
+[00:17:28] Speaker 1: Supposedly. That's their whole pitch. But I've only got their marketing page saying that, so.
+[00:17:35] You: Yeah. Okay. That's another reason I want Priya looking at the real numbers.
+[00:17:40] Speaker 2: Should we maybe also think about, like, an in-app confirmation? So if the email doesn't arrive, the patient still sees it on the booking page?
+[00:17:50] Speaker 3: Oh, they kind of already do, there's the confirmation screen.
+[00:17:54] Speaker 2: Right, but if they close the tab.
+[00:17:58] Speaker 1: We could send a second SMS instead of relying on email. We already have the number.
+[00:18:04] You: Hmm, costs money per text though.
+[00:18:07] Speaker 1: It does. Like four pence each.
+[00:18:10] You: Okay, I'm noting it as an idea. Not today.
+[00:18:14] Speaker 2: Everything is "not today" today.
+[00:18:17] You: I know. It's a, it's that kind of meeting. Okay, anything else from anyone? Anything I forgot?
+[00:18:24] Speaker 3: Um, no, I think that's my list.
+[00:18:27] Speaker 2: Nothing from me.
+[00:18:30] Speaker 1: I'm good.
+[00:18:31] You: Okay, quick wrap then. I'm aware we didn't decide anything today.
+[00:18:36] Speaker 1: Very on brand.
+[00:18:38] You: Ha. No, it's fine, it was a status thing, and the person who needs to decide half of it isn't here. So, open stuff. Email vendor, waiting for Priya. Onboarding, checklist or tour, still open. Onboarding timing versus the price change, open. Grandfathering, open, that's Marcus and Priya. Bayside sync, parked. Offsite, waiting on Marcus.
+[00:18:58] Speaker 2: That's a lot of open.
+[00:19:01] You: It's a lot of open. The one thing I'll actually do, I'll write up the email vendor comparison, the three options, the prices, the bounce numbers including the Outlook thing, and send it to Priya by Friday, so she has it before she's back on Monday.
+[00:19:17] Speaker 1: Do you need anything from me for that?
+[00:19:21] You: No, I've got your spreadsheet from Slack, that's enough.
+[00:19:25] Speaker 1: Okay, cool.
+[00:19:27] Speaker 3: Should I wait to say anything to Bayside until Priya's back?
+[00:19:32] You: Yeah, just "looking into it" for now. Same as we said.
+[00:19:36] Speaker 3: Got it.
+[00:19:38] You: Okay. Thanks, everyone. Enjoy the rest of your day.
+[00:19:42] Speaker 2: Bye!
+[00:19:44] Speaker 1: Cheers.
+[00:19:45] Speaker 3: Bye, see you.

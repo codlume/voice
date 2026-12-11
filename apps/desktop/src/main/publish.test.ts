@@ -146,6 +146,7 @@ describe("publish", () => {
       notes: "Ask about the discount",
       summary: { kind: "none" },
       speakers: [],
+      attendees: null,
       finalPassFailed: null,
       audio: { kind: "present" },
       transcriptRevision: 0,

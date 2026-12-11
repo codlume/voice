@@ -51,7 +51,7 @@ function speakersIn(transcript: readonly TranscriptEntry[] = []): Speaker[] {
   return [...new Set(names)].map((name, index) => ({
     id: name,
     label: `Speaker ${index + 1}`,
-    name,
+    naming: { kind: "confirmed", name, personId: null },
   }));
 }
 
@@ -83,6 +83,7 @@ function fixtureMeeting(
     notes: "",
     summary: { kind: "none" },
     speakers: [],
+    attendees: null,
     finalPassFailed: null,
     audio: { kind: "gone" },
     transcriptRevision: 0,
