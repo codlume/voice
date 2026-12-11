@@ -218,10 +218,13 @@ private func eventCases() -> [String: HelperEvent] {
             FinalSegment(source: .mic, startMs: 0, endMs: 1500.5, text: "Zażółć Ada 42", speaker: nil),
             FinalSegment(source: .system, startMs: 2000, endMs: 4000, text: "Synthetic reply", speaker: 0),
             FinalSegment(source: .system, startMs: 4500, endMs: 6000, text: "Synthetic second voice", speaker: 1),
+        ], speakers: [
+            FinalSpeaker(speaker: 0, speechMs: 2000, embedding: (0..<256).map { Float($0) / 256 }, voiceModel: "synthetic-diarizer@1"),
+            FinalSpeaker(speaker: 1, speechMs: 1500.5, embedding: nil, voiceModel: "synthetic-diarizer@1"),
         ]),
         "meeting.finalized.undiarized": .meetingFinalized(id: "m1", segments: [
             FinalSegment(source: .system, startMs: 2000, endMs: 4000, text: "Synthetic reply", speaker: nil),
-        ]),
+        ], speakers: []),
         "meeting.finalizeFailed": .meetingFinalizeFailed(id: "m1", reason: .transcript, message: "speech model is not downloaded"),
         "meeting.finalizeFailed.speakerModels": .meetingFinalizeFailed(id: "m1", reason: .speakerModels,
                                                                        message: "speaker detection is not downloaded"),
