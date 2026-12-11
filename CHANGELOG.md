@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.25.0 (2026-12-11)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+* test(voice-helper): stop Chrome's updater from hanging the page-navigation smoke at exit by @hadrysm in https://github.com/codlume/voice/pull/547
+* test(voice-helper): run the meeting pipeline suites one test at a time by @hadrysm in https://github.com/codlume/voice/pull/549
+* fix(web): fill the full width with the Targets marquee on wide screens by @hadrysm in https://github.com/codlume/voice/pull/550
+* fix(web): keep the Targets thread above the pill rows by @hadrysm in https://github.com/codlume/voice/pull/551
+* test(api): send only the sign-in starts each rate-limit regression needs by @hadrysm in https://github.com/codlume/voice/pull/553
+* test(api): fill the rate-limit bucket in D1 instead of with 99 requests by @hadrysm in https://github.com/codlume/voice/pull/556
+* test(cleanup): score summaries on structure, grounding and language by @hadrysm in https://github.com/codlume/voice/pull/554
+* feat(meetings): store speaker naming state and calendar attendees on the meeting by @hadrysm in https://github.com/codlume/voice/pull/555
+* feat(meetings): one-click speaker suggestions on the transcript and summary by @hadrysm in https://github.com/codlume/voice/pull/557
+* test(verify): keyed meeting audio and speaker scoring for the meeting command by @hadrysm in https://github.com/codlume/voice/pull/560
+* build(voice-helper): upgrade FluidAudio to 0.18.6 with exclusive segments by @hadrysm in https://github.com/codlume/voice/pull/558
+* fix(voice-helper): deliver the final transcript when speaker detection is unavailable by @hadrysm in https://github.com/codlume/voice/pull/559
+* feat(voice-helper): send one voiceprint per remote speaker at finalize (protocol 25) by @hadrysm in https://github.com/codlume/voice/pull/563
+* feat(meetings): name speakers from introductions, addressing and attendees by @hadrysm in https://github.com/codlume/voice/pull/562
+* fix(verify): read speaker names from speaker.naming in the meeting command by @hadrysm in https://github.com/codlume/voice/pull/565
+* feat(voice-calibrate): measure cross-meeting voice-match cutoffs on AMI by @hadrysm in https://github.com/codlume/voice/pull/561
+* feat(voice-helper): read calendar attendees for a meeting by @hadrysm in https://github.com/codlume/voice/pull/564
+* feat(meetings): recognize voices of people the user chose to remember by @hadrysm in https://github.com/codlume/voice/pull/566
+* feat(settings): speaker naming settings with People, calendar and voice controls by @hadrysm in https://github.com/codlume/voice/pull/567
+* fix(meetings): let a running title finish before the summary starts by @hadrysm in https://github.com/codlume/voice/pull/568
+
+
+**Full Changelog**: https://github.com/codlume/voice/compare/v0.24.0...v0.25.0
+
 ## 0.24.0 (2026-12-08)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
