@@ -43,14 +43,20 @@ import {
   type CategoryStyles,
 } from "./style.ts";
 
-export type PermissionKind = "microphone" | "accessibility" | "systemAudio";
+export type PermissionKind = "microphone" | "accessibility" | "systemAudio" | "calendar";
 export type PermissionState = "granted" | "denied" | "notDetermined";
 /** System Audio Recording is unavailable below macOS 14.4, where meetings record the mic only. */
 export type SystemAudioPermission = PermissionState | "unavailable";
+/**
+ * Full access to the user's calendars, which names meeting speakers from the event's guests. It is
+ * unavailable when a device-management profile or Screen Time restricts calendar access.
+ */
+export type CalendarPermission = PermissionState | "unavailable";
 export type Permissions = {
   microphone: PermissionState;
   accessibility: PermissionState;
   systemAudio: SystemAudioPermission;
+  calendar: CalendarPermission;
 };
 /**
  * The on-device models that tell the voices on system audio apart. They download only when the

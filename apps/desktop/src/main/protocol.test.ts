@@ -85,6 +85,7 @@ describe("parseHelperEvent", () => {
         microphone: "granted",
         accessibility: "denied",
         systemAudio: "notDetermined",
+        calendar: "unavailable",
       },
       { type: "asr.status", state: "ready", message: null },
       { type: "log", level: "info", message: "hello" },
@@ -382,6 +383,7 @@ describe("parseHelperEvent", () => {
         microphone: "maybe",
         accessibility: "granted",
         systemAudio: "notDetermined",
+        calendar: "granted",
       }),
     ],
   ])("rejects %s", (_name, input) => {
@@ -562,7 +564,7 @@ const commandCases = {
     language: "pl",
   },
   "meeting.models.download": { type: "meeting.models.download" },
-  "calendar.check": { type: "calendar.check" },
+  "permissions.request.calendar": { type: "permissions.request", kind: "calendar" },
   "calendar.attendees": {
     type: "calendar.attendees",
     id: "m1",
@@ -606,7 +608,6 @@ const eventTypes = {
   "meeting.finalized": true,
   "meeting.finalizeFailed": true,
   "meeting.models.status": true,
-  "calendar.permission": true,
   "calendar.attendees": true,
 } satisfies Record<HelperEvent["type"], true>;
 

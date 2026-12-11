@@ -199,7 +199,12 @@ function harness(initial: DiagnosticsConsent, dsn = DSN, tracesSampleRate = 1) {
     session: idle,
     transform: idleRun,
     meeting: noMeetingFocus,
-    permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },
+    permissions: {
+      microphone: "granted",
+      accessibility: "granted",
+      systemAudio: "notDetermined",
+      calendar: "notDetermined",
+    },
     speakerModel: "ready",
     loginItem: "off",
     models: {

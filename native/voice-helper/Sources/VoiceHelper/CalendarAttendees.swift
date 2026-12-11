@@ -28,6 +28,22 @@ enum CalendarSource: Equatable, Sendable {
         if let path = environment["VOICE_HELPER_TEST_CALENDAR"], !path.isEmpty { return .fixture(path) }
         return .disabled
     }
+
+    /// Test mode never touches EventKit: a fixture file stands in for full access, and no file for
+    /// a calendar Voice never asked about.
+    var permission: CalendarPermission {
+        switch self {
+        case .eventKit: EventKitCalendar.permission()
+        case .fixture(let path): FileManager.default.fileExists(atPath: path) ? .granted : .notDetermined
+        case .disabled: .notDetermined
+        }
+    }
+
+    /// Shows the macOS prompt when Voice has never asked, then calls `done`. Test mode only calls `done`.
+    func requestAccess(then done: @escaping @Sendable () -> Void) {
+        guard self == .eventKit else { return done() }
+        EventKitCalendar.requestAccess(then: done)
+    }
 }
 
 enum MeetingAttendees {
@@ -62,34 +78,26 @@ enum MeetingAttendees {
 }
 
 final class CalendarReader {
-    typealias Permission = @Sendable () -> PermissionState
     typealias Events = @Sendable (_ from: Double, _ to: Double) -> [CalendarEvent]?
 
     private let output: Output
-    private let permission: Permission
     private let events: Events
     private let reads = DispatchQueue(label: "voice.calendar", qos: .userInitiated)
 
-    init(output: Output, permission: @escaping Permission, events: @escaping Events) {
+    init(output: Output, events: @escaping Events) {
         self.output = output
-        self.permission = permission
         self.events = events
     }
 
     convenience init(output: Output, source: CalendarSource) {
         switch source {
         case .eventKit:
-            self.init(output: output, permission: EventKitCalendar.permission, events: EventKitCalendar.events)
+            self.init(output: output, events: EventKitCalendar.events)
         case .fixture(let path):
-            let read: @Sendable () -> [CalendarEvent]? = { Self.fixtureEvents(at: path, output: output) }
-            self.init(output: output, permission: { read() == nil ? .notDetermined : .granted }, events: { _, _ in read() })
+            self.init(output: output, events: { _, _ in Self.fixtureEvents(at: path, output: output) })
         case .disabled:
-            self.init(output: output, permission: { .notDetermined }, events: { _, _ in nil })
+            self.init(output: output, events: { _, _ in nil })
         }
-    }
-
-    func check() {
-        reads.async { [output, permission] in output.emit(.calendarPermission(state: permission())) }
     }
 
     func attendees(id: String, startedAt: Double, endedAt: Double) {
@@ -116,12 +124,19 @@ final class CalendarReader {
 }
 
 private enum EventKitCalendar {
-    @Sendable static func permission() -> PermissionState {
+    static func permission() -> CalendarPermission {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: .granted
         case .notDetermined: .notDetermined
+        case .restricted: .unavailable
         default: .denied
         }
+    }
+
+    static func requestAccess(then done: @escaping @Sendable () -> Void) {
+        let store = EKEventStore()
+        // The store has to outlive the request, so the answer holds on to it.
+        store.requestFullAccessToEvents { _, _ in withExtendedLifetime(store) { done() } }
     }
 
     @Sendable static func events(from: Double, to: Double) -> [CalendarEvent]? {

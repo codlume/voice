@@ -7,6 +7,7 @@ const granted: Permissions = {
   microphone: "granted",
   accessibility: "granted",
   systemAudio: "notDetermined",
+  calendar: "notDetermined",
 };
 
 const labels = (permissions: Permissions) =>

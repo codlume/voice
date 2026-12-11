@@ -634,7 +634,8 @@ export function createDictation(options: DictationOptions): Dictation {
         store.update((s) =>
           s.permissions.microphone === event.microphone &&
           s.permissions.accessibility === event.accessibility &&
-          s.permissions.systemAudio === event.systemAudio
+          s.permissions.systemAudio === event.systemAudio &&
+          s.permissions.calendar === event.calendar
             ? s
             : {
                 ...s,
@@ -642,6 +643,7 @@ export function createDictation(options: DictationOptions): Dictation {
                   microphone: event.microphone,
                   accessibility: event.accessibility,
                   systemAudio: event.systemAudio,
+                  calendar: event.calendar,
                 },
               },
         );

@@ -18,6 +18,23 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Foldery automatyczne",
   "meetingSettings.autoFoldersDetail":
     "Dodaje spotkanie do każdego folderu automatycznego, którego słowo występuje w tytule spotkania.",
+  "meetingSettings.speakerNamesTitle": "Imiona mówiących",
+  "meetingSettings.nameFromCalendarTitle": "Nadawaj mówiącym imiona z mojego kalendarza",
+  "meetingSettings.nameFromCalendarDetail":
+    "Gdy zatrzymasz spotkanie, Voice odczytuje listę gości wydarzenia z kalendarza, które trwało w tym czasie, i na jej podstawie nadaje imiona mówiącym. Po wyłączeniu tej opcji Voice przestaje odczytywać kalendarz.",
+  "meetingSettings.calendarNeedsAccess":
+    "Voice potrzebuje dostępu do kalendarzy, aby odczytać listę gości.",
+  "meetingSettings.calendarAllow": "Zezwól na dostęp",
+  "meetingSettings.calendarGranted": "Voice odczytuje gości wydarzenia, które nagrywasz.",
+  "meetingSettings.calendarDenied":
+    "Dostęp do kalendarza jest wyłączony dla Voice. Włącz go w Ustawieniach systemowych.",
+  "meetingSettings.calendarOpenSettings": "Otwórz Ustawienia systemowe",
+  "meetingSettings.calendarUnavailable":
+    "Dostępem do kalendarza na tym Macu zarządza organizacja lub Czas przed ekranem.",
+  "meetingSettings.calendarAccessFailed": "Nie udało się poprosić o dostęp do kalendarza.",
+  "meetingSettings.peopleDetail":
+    "Zmieniaj nazwy osób, które zna Voice, zapominaj ich głos albo je usuwaj.",
+  "meetingSettings.peopleManage": "Zarządzaj osobami",
   "meetingSettings.recognizeVoicesTitle": "Rozpoznawanie głosów",
   "meetingSettings.recognizeVoicesDetail":
     "Zapamiętuje głosy osób, którym nadasz imię, aby rozpoznawać je w kolejnych spotkaniach. Odciski głosu zostają na tym Macu, a wyłączenie tej opcji je usuwa.",

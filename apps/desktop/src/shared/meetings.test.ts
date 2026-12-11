@@ -121,16 +121,22 @@ describe("meetings", () => {
         silencePrompt: false,
         autoFolders: "yes",
         recognizeVoices: "on",
+        nameFromCalendar: 1,
       }),
     ).toEqual({ retention: "month", silencePrompt: false });
-    expect(parseMeetingsSettingsPatch({ recognizeVoices: true })).toEqual({
+    expect(parseMeetingsSettingsPatch({ recognizeVoices: true, nameFromCalendar: true })).toEqual({
       recognizeVoices: true,
+      nameFromCalendar: true,
     });
     expect(parseMeetingsSettingsPatch(null)).toEqual({});
   });
 
   test("voices are recognized only after the user turns it on", () => {
     expect(DEFAULT_MEETINGS_SETTINGS.recognizeVoices).toBe(false);
+  });
+
+  test("the calendar is read only after the user turns it on", () => {
+    expect(DEFAULT_MEETINGS_SETTINGS.nameFromCalendar).toBe(false);
   });
 
   test("folder drafts need a name, and an auto folder needs its rule", () => {

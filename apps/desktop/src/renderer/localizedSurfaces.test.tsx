@@ -42,7 +42,12 @@ const baseSnapshot: Snapshot = {
     status: { kind: "idle" },
   },
   session: { kind: "idle" },
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "granted" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "granted",
+    calendar: "granted",
+  },
   speakerModel: "ready",
   loginItem: "off",
   models: {

@@ -885,7 +885,6 @@ describe("meeting recorder", () => {
 
     expect(h.sentTypes()).toEqual([
       "meeting.start",
-      "calendar.attendees",
       "meeting.stop",
       "meeting.transcribe",
       "meeting.finalize",
@@ -910,7 +909,7 @@ describe("meeting recorder", () => {
     await h.settle();
     expect(await h.recorder.toggle()).toEqual({ kind: "ok", id: started.id });
     expect(h.store.get(started.id)?.status.kind).toBe("finishing");
-    expect(h.sentTypes()).toEqual(["meeting.start", "calendar.attendees", "meeting.stop"]);
+    expect(h.sentTypes()).toEqual(["meeting.start", "meeting.stop"]);
   });
 
   test("the toggle stops a paused meeting instead of starting another", async () => {
@@ -2610,12 +2609,35 @@ function calendarAsks(h: ReturnType<typeof harness>) {
   return h.sent.filter(({ type }) => type === "calendar.attendees");
 }
 
+async function namingFromCalendar() {
+  const h = harness();
+  await h.store.updateSettings({ nameFromCalendar: true });
+  return h;
+}
+
 describe("calendar attendees", () => {
   const ada = { name: "Ada Example", email: "ada@example.com" };
   const grace = { name: "Grace Example", email: null };
 
-  test("Stop asks once who was invited, from the meeting's start to the stop, and finishes without an answer", async () => {
+  test("the calendar is read only while the setting is on, from the next Stop, and saved guests stay", async () => {
     const h = harness();
+    await finishedMeeting(h);
+    expect(calendarAsks(h)).toEqual([]);
+
+    await h.store.updateSettings({ nameFromCalendar: true });
+    const named = await finishedMeeting(h);
+    expect(calendarAsks(h)).toMatchObject([{ id: named }]);
+    h.emit({ type: "calendar.attendees", id: named, attendees: [ada] });
+    await h.settle();
+
+    await h.store.updateSettings({ nameFromCalendar: false });
+    await finishedMeeting(h);
+    expect(calendarAsks(h)).toHaveLength(1);
+    expect(h.store.get(named)?.attendees).toEqual([ada]);
+  });
+
+  test("Stop asks once who was invited, from the meeting's start to the stop, and finishes without an answer", async () => {
+    const h = await namingFromCalendar();
     const id = await h.start();
     await h.segment(id, "mic", 0, TEN_WORDS);
     h.advance(25 * 60_000);
@@ -2633,7 +2655,7 @@ describe("calendar attendees", () => {
   });
 
   test("Pause asks nothing, and Stop on the paused meeting asks once", async () => {
-    const h = harness();
+    const h = await namingFromCalendar();
     const id = await h.start();
     await h.segment(id, "mic", 0, TEN_WORDS);
     h.advance(60_000);
@@ -2651,7 +2673,7 @@ describe("calendar attendees", () => {
   });
 
   test("an answer with a list is saved on the meeting", async () => {
-    const h = harness();
+    const h = await namingFromCalendar();
     const id = await finishedMeeting(h);
     h.emit({ type: "calendar.attendees", id, attendees: [ada, grace] });
     await h.settle();
@@ -2660,7 +2682,7 @@ describe("calendar attendees", () => {
   });
 
   test("an answer without calendar access keeps the attendees the meeting has", async () => {
-    const h = harness();
+    const h = await namingFromCalendar();
     const id = await finishedMeeting(h);
     h.emit({ type: "calendar.attendees", id, attendees: [ada] });
     await h.settle();
@@ -2671,7 +2693,7 @@ describe("calendar attendees", () => {
   });
 
   test("an answer for a deleted meeting changes nothing", async () => {
-    const h = harness();
+    const h = await namingFromCalendar();
     const id = await finishedMeeting(h);
     await h.recorder.remove(id);
     await h.settle();

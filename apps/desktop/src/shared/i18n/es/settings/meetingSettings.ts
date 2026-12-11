@@ -17,6 +17,23 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Carpetas automáticas",
   "meetingSettings.autoFoldersDetail":
     "Añade una reunión a cada carpeta automática cuya palabra aparezca en su título.",
+  "meetingSettings.speakerNamesTitle": "Nombres de quienes hablan",
+  "meetingSettings.nameFromCalendarTitle": "Nombrar a quienes hablan desde mi calendario",
+  "meetingSettings.nameFromCalendarDetail":
+    "Al detener una reunión, Voice lee la lista de invitados del evento del calendario en el que estabas y la usa para nombrar a quienes hablan. Si lo desactivas, Voice deja de leer tu calendario.",
+  "meetingSettings.calendarNeedsAccess":
+    "Voice necesita acceso a tus calendarios para leer la lista de invitados.",
+  "meetingSettings.calendarAllow": "Permitir acceso",
+  "meetingSettings.calendarGranted": "Voice lee los invitados del evento que grabas.",
+  "meetingSettings.calendarDenied":
+    "El acceso al calendario está desactivado para Voice. Actívalo en Ajustes del Sistema.",
+  "meetingSettings.calendarOpenSettings": "Abrir Ajustes del Sistema",
+  "meetingSettings.calendarUnavailable":
+    "Tu organización o Tiempo de uso gestiona el acceso al calendario en este Mac.",
+  "meetingSettings.calendarAccessFailed": "No se pudo pedir acceso al calendario.",
+  "meetingSettings.peopleDetail":
+    "Cambia el nombre de las personas que Voice conoce, u olvida su voz o elimínalas.",
+  "meetingSettings.peopleManage": "Gestionar personas",
   "meetingSettings.recognizeVoicesTitle": "Reconocer voces",
   "meetingSettings.recognizeVoicesDetail":
     "Recuerda las voces de las personas que nombras para que las reuniones posteriores puedan nombrarlas. Las huellas de voz se quedan en este Mac y se olvidan al desactivar esta opción.",

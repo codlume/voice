@@ -9,6 +9,7 @@ type Permissions = {
   microphone: PermissionState;
   accessibility: PermissionState;
   systemAudio: PermissionState | "unavailable";
+  calendar: PermissionState | "unavailable";
 };
 type Config = {
   /** What `permissions.check` answers. A `permissions` line on the control socket replaces it. */
@@ -46,6 +47,7 @@ const permissions: Permissions = {
   microphone: "granted",
   accessibility: "granted",
   systemAudio: "notDetermined",
+  calendar: "notDetermined",
   ...config.permissions,
 };
 
@@ -190,7 +192,7 @@ for (const { at, action } of config.script ?? []) {
   setTimeout(() => act(action), Math.max(0, startedAt + at - Date.now()));
 }
 
-const ready = () => emit({ type: "ready", version: config.version ?? 26 });
+const ready = () => emit({ type: "ready", version: config.version ?? 27 });
 
 if (config.control) {
   const path = config.control;

@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
 
+import type { CalendarPermission } from "../shared/api.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
   maxLengths,
@@ -12,7 +13,7 @@ import {
   type MeetingsSettings,
   type MeetingsSettingsPatch,
 } from "../shared/meetings.ts";
-import { t } from "../shared/i18n/catalog.ts";
+import { t, type PlainMessageKey } from "../shared/i18n/catalog.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { ConfirmDialog, DialogBackdrop, dialogStyles, transitionHidden } from "./ConfirmDialog.tsx";
@@ -20,7 +21,7 @@ import { expiredBy, maxLengthLabels, retentionLabels, retentionSentence } from "
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { Select } from "./Select.tsx";
-import { resetTo, Row } from "./settingsParts.tsx";
+import { resetTo, Row, Section, styles as settingsStyles } from "./settingsParts.tsx";
 import { Switch } from "./Switch.tsx";
 import { surfaces } from "./surfaces.ts";
 import { leading, space, text } from "./tokens.stylex.ts";
@@ -46,7 +47,34 @@ const styles = stylex.create({
   popupHidden: { transform: `${centered} scale(0.98)` },
   head: { display: "flex", alignItems: "center", justifyContent: "space-between" },
   title: { margin: 0, fontSize: text.xl, fontWeight: 600, lineHeight: leading.xl },
+  // Sits under the calendar row, so the access state reads as part of that setting.
+  calendarAccess: {
+    display: "flex",
+    alignItems: "center",
+    gap: space.xl,
+    paddingInline: space.base,
+    paddingBottom: space.md,
+  },
+  calendarAccessText: { flexGrow: 1 },
 });
+
+/** What the calendar row says about access, and the button that fixes it when one can. */
+const calendarAccess: Record<
+  CalendarPermission,
+  { text: PlainMessageKey; action: PlainMessageKey | null }
+> = {
+  notDetermined: {
+    text: "meetingSettings.calendarNeedsAccess",
+    action: "meetingSettings.calendarAllow",
+  },
+  granted: { text: "meetingSettings.calendarGranted", action: null },
+  // Main turns the request into the System Settings pane once access was refused.
+  denied: {
+    text: "meetingSettings.calendarDenied",
+    action: "meetingSettings.calendarOpenSettings",
+  },
+  unavailable: { text: "meetingSettings.calendarUnavailable", action: null },
+};
 
 // Outside the component so the purity lint sees the clock read happens on a change, not a render.
 const expiringNow = (meetings: readonly Meeting[], to: MeetingRetention) =>
@@ -59,11 +87,15 @@ export function MeetingsSettingsDialog({
   onOpenChange,
   settings,
   meetings,
+  calendar,
+  onOpenPeople,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   settings: MeetingsSettings;
   meetings: readonly Meeting[];
+  calendar: CalendarPermission;
+  onOpenPeople: () => void;
 }) {
   const locale = useLocale();
   const maxLengthOptions = maxLengths.map((value) => ({
@@ -95,6 +127,17 @@ export function MeetingsSettingsDialog({
     key: K,
     apply: (value: MeetingsSettings[K]) => void = change(key),
   ) => resetTo(settings[key], DEFAULT_MEETINGS_SETTINGS[key], apply);
+  const requestCalendar = () =>
+    void action.run(
+      () => hubApi().requestPermission("calendar"),
+      t(locale, "meetingSettings.calendarAccessFailed"),
+    );
+  // Turning it on is when the user expects the question, so a calendar never asked about is asked now.
+  const changeNameFromCalendar = (on: boolean) => {
+    save({ nameFromCalendar: on });
+    if (on && calendar === "notDetermined") requestCalendar();
+  };
+  const access = calendarAccess[calendar];
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -184,19 +227,59 @@ export function MeetingsSettingsDialog({
                 onChange={change("autoFolders")}
               />
             </Row>
-            <Row
-              title={t(locale, "meetingSettings.recognizeVoicesTitle")}
-              detail={t(locale, "meetingSettings.recognizeVoicesDetail")}
-              nativeLabel
-              onReset={reset("recognizeVoices")}
-            >
-              <Switch
-                id="meetings-recognize-voices"
-                checked={settings.recognizeVoices}
-                onChange={change("recognizeVoices")}
-              />
-            </Row>
           </Card>
+          <Section label={t(locale, "meetingSettings.speakerNamesTitle")}>
+            <Card>
+              <Row
+                title={t(locale, "meetingSettings.nameFromCalendarTitle")}
+                detail={t(locale, "meetingSettings.nameFromCalendarDetail")}
+                nativeLabel
+                onReset={reset("nameFromCalendar", changeNameFromCalendar)}
+              >
+                <Switch
+                  id="meetings-name-from-calendar"
+                  checked={settings.nameFromCalendar}
+                  onChange={changeNameFromCalendar}
+                />
+              </Row>
+              {settings.nameFromCalendar && (
+                <div {...stylex.props(styles.calendarAccess)}>
+                  <p
+                    role="status"
+                    {...stylex.props(settingsStyles.rowDetail, styles.calendarAccessText)}
+                  >
+                    {t(locale, access.text)}
+                  </p>
+                  {access.action && (
+                    <Button variant="secondary" onClick={requestCalendar}>
+                      {t(locale, access.action)}
+                    </Button>
+                  )}
+                </div>
+              )}
+              <Row
+                title={t(locale, "meetingSettings.recognizeVoicesTitle")}
+                detail={t(locale, "meetingSettings.recognizeVoicesDetail")}
+                nativeLabel
+                onReset={reset("recognizeVoices")}
+              >
+                <Switch
+                  id="meetings-recognize-voices"
+                  checked={settings.recognizeVoices}
+                  onChange={change("recognizeVoices")}
+                />
+              </Row>
+              <Row
+                title={t(locale, "navPeople")}
+                detail={t(locale, "meetingSettings.peopleDetail")}
+                onReset={undefined}
+              >
+                <Button variant="secondary" onClick={onOpenPeople}>
+                  {t(locale, "meetingSettings.peopleManage")}
+                </Button>
+              </Row>
+            </Card>
+          </Section>
           {action.error && (
             <p role="alert" {...stylex.props(pageStyles.error)}>
               {action.error}

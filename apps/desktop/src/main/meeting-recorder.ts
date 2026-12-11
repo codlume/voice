@@ -240,7 +240,8 @@ export function createMeetingRecorder(deps: MeetingRecorderDeps): MeetingRecorde
       clearSilence(id);
     }
     if (recording && before?.status.kind !== "recording") armSilence(id);
-    if (after.status.kind === "finishing" && before?.status.kind !== "finishing") {
+    const finishing = after.status.kind === "finishing" && before?.status.kind !== "finishing";
+    if (finishing && config().nameFromCalendar) {
       deps.send({ type: "calendar.attendees", id, startedAt: after.createdAt, endedAt: now() });
     }
   }

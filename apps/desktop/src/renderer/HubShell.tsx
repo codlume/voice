@@ -133,12 +133,16 @@ const appPageViews: Record<AppPage, (view: PageView) => ReactNode> = {
   home: ({ snapshot, history, openPage }) => (
     <Home snapshot={snapshot} history={history} onOpenInsights={() => openPage("insights")} />
   ),
-  meetings: ({ snapshot, meetingSettings, openMeeting, sidebar }) => (
+  meetings: ({ snapshot, meetingSettings, openMeeting, sidebar, openSettingsPage }) => (
     <Meetings
       snapshot={snapshot}
       settings={meetingSettings}
       request={openMeeting}
       sidebar={sidebar}
+      onOpenPeople={() => {
+        meetingSettings.setOpen(false);
+        openSettingsPage("people");
+      }}
     />
   ),
   insights: ({ snapshot }) => <Insights assignments={snapshot.settings.cleanup.assignments} />,

@@ -29,6 +29,7 @@ const granted: Permissions = {
   microphone: "granted",
   accessibility: "granted",
   systemAudio: "granted",
+  calendar: "notDetermined",
 };
 const actions = { allow() {}, open() {}, copyLastTranscript() {}, update() {} };
 

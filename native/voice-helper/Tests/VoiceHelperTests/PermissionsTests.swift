@@ -6,7 +6,7 @@ import os
 
 struct PermissionsTests {
     private static func answer(microphone: PermissionState) -> HelperEvent {
-        .permissions(microphone: microphone, accessibility: .granted, systemAudio: .granted)
+        .permissions(microphone: microphone, accessibility: .granted, systemAudio: .granted, calendar: .notDetermined)
     }
 
     @Test func aCheckReturnsBeforeMacOSHasAnswered() async throws {
@@ -15,6 +15,7 @@ struct PermissionsTests {
         let readFinishedAfterTheCaller = OSAllocatedUnfairLock(initialState: false)
         let permissions = Permissions(
             output: lines.output(),
+            calendar: .disabled,
             read: { _ in
                 let returned = callerReturned.wait(timeout: .now() + .seconds(2)) == .success
                 readFinishedAfterTheCaller.withLock { $0 = returned }
@@ -36,6 +37,7 @@ struct PermissionsTests {
         let reads = OSAllocatedUnfairLock(initialState: 0)
         let permissions = Permissions(
             output: lines.output(),
+            calendar: .disabled,
             read: { _ in
                 let first = reads.withLock { count in
                     count += 1
@@ -54,5 +56,16 @@ struct PermissionsTests {
         let deadline = ContinuousClock.now + .seconds(5)
         while lines.snapshot().count < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         #expect(lines.snapshot().map { $0["microphone"] as? String } == ["denied", "granted"])
+    }
+
+    @Test func askingForTheCalendarInTestModeAnswersWithACheck() async throws {
+        let lines = EmittedLines()
+        let permissions = Permissions(output: lines.output(), calendar: .disabled,
+                                      read: { _ in Self.answer(microphone: .granted) }, onAccessibility: { _ in })
+
+        permissions.request(.calendar)
+
+        let events = try await lines.wait(for: "permissions")
+        #expect(events.map { $0["calendar"] as? String } == ["notDetermined"])
     }
 }

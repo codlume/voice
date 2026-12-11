@@ -62,6 +62,7 @@ const base: Snapshot = {
     microphone: "notDetermined",
     accessibility: "notDetermined",
     systemAudio: "notDetermined",
+    calendar: "notDetermined",
   },
   speakerModel: "ready",
   loginItem: "off",
@@ -91,7 +92,12 @@ const base: Snapshot = {
 
 const ready: Snapshot = {
   ...base,
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "notDetermined",
+    calendar: "notDetermined",
+  },
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "missing" } },
 };
 
@@ -267,7 +273,12 @@ const hubScenes: Record<string, HubScene> = {
   fresh: { ...base, history: [] },
   progress: {
     ...base,
-    permissions: { microphone: "granted", accessibility: "denied", systemAudio: "notDetermined" },
+    permissions: {
+      microphone: "granted",
+      accessibility: "denied",
+      systemAudio: "notDetermined",
+      calendar: "notDetermined",
+    },
     models: {
       asr: { state: "downloading", progress: 0.42 },
       cleanup: {
@@ -283,6 +294,7 @@ const hubScenes: Record<string, HubScene> = {
       microphone: "granted",
       accessibility: "notDetermined",
       systemAudio: "notDetermined",
+      calendar: "notDetermined",
     },
     models: {
       asr: { state: "ready" },

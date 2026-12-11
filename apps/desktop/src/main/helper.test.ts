@@ -107,6 +107,7 @@ describe("startHelper", () => {
       microphone: "granted",
       accessibility: "granted",
       systemAudio: "notDetermined",
+      calendar: "notDetermined",
     });
     expect(h.of("asr.status")[0]?.event).toEqual({
       type: "asr.status",
