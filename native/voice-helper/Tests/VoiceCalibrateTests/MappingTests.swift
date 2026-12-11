@@ -11,7 +11,7 @@ private func turn(_ speaker: String, _ start: Double, _ end: Double) -> Turn {
     let reference = [turn("A", 0, 8), turn("B", 6, 7), turn("B", 8, 10)]
     let diarization = Diarization(
         turns: [turn("S1", 0, 4), turn("S1", 4, 12)],
-        centroids: ["S1": [1, 2]],
+        voiceprints: ["S1": [1, 2]],
         audioSeconds: 12,
         encodedBytes: nil
     )
@@ -25,11 +25,11 @@ private func turn(_ speaker: String, _ start: Double, _ end: Double) -> Turn {
     #expect(print?.speaker == "A")
     #expect(print?.purity == 0.8)
     #expect(print?.cleanSeconds == 7)
-    #expect(print?.centroid == [1, 2])
+    #expect(print?.embedding == [1, 2])
     #expect(print?.meeting == meeting)
 }
 
-@Test func mappingDropsImpureSilentAndCentroidlessClusters() {
+@Test func mappingDropsImpureSilentAndVoiceprintlessClusters() {
     let reference = [
         turn("A", 0, 8), turn("B", 8, 10),
         turn("C", 20, 27.9), turn("D", 27.9, 30),
@@ -42,7 +42,7 @@ private func turn(_ speaker: String, _ start: Double, _ end: Double) -> Turn {
             turn("S3", 60, 70),
             turn("S4", 80, 90),
         ],
-        centroids: ["S1": [1], "S2": [1], "S3": [1]],
+        voiceprints: ["S1": [1], "S2": [1], "S3": [1]],
         audioSeconds: 90,
         encodedBytes: nil
     )
@@ -51,5 +51,5 @@ private func turn(_ speaker: String, _ start: Double, _ end: Double) -> Turn {
 
     #expect(mapping.voiceprints.map(\.cluster) == ["S1"])
     #expect(mapping.voiceprints.first?.purity == 0.8)
-    #expect(mapping.drops == [.impure: 1, .noReferenceSpeech: 1, .noCentroid: 1])
+    #expect(mapping.drops == [.impure: 1, .noReferenceSpeech: 1, .noVoiceprint: 1])
 }

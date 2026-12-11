@@ -17,7 +17,7 @@ func trials(_ voiceprints: [Voiceprint]) -> [Trial] {
     return enrolments.flatMap { enrolment in
         tests.map { test in
             Trial(
-                score: cosine(enrolment.centroid, test.centroid),
+                score: cosine(enrolment.embedding, test.embedding),
                 isTarget: enrolment.speaker == test.speaker,
                 sameSeries: enrolment.meeting.series == test.meeting.series,
                 minCleanSeconds: min(enrolment.cleanSeconds, test.cleanSeconds)

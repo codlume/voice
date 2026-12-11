@@ -1,7 +1,7 @@
 let minimumPurity = 0.80
 
 enum DropReason: String, CaseIterable {
-    case noCentroid = "no centroid"
+    case noVoiceprint = "no voiceprint"
     case noReferenceSpeech = "no reference speech"
     case impure = "purity < 0.80"
 }
@@ -13,10 +13,10 @@ struct Mapping {
 
 func map(_ diarization: Diarization, reference: [Turn], meeting: Meeting) -> Mapping {
     var mapping = Mapping()
-    let clusters = Set(diarization.turns.map(\.speaker)).union(diarization.centroids.keys).sorted()
+    let clusters = Set(diarization.turns.map(\.speaker)).union(diarization.voiceprints.keys).sorted()
     for cluster in clusters {
-        guard let centroid = diarization.centroids[cluster] else {
-            mapping.drops[.noCentroid, default: 0] += 1
+        guard let embedding = diarization.voiceprints[cluster] else {
+            mapping.drops[.noVoiceprint, default: 0] += 1
             continue
         }
         let overlap = Overlap(inside: diarization.turns.filter { $0.speaker == cluster }, reference: reference)
@@ -35,7 +35,7 @@ func map(_ diarization: Diarization, reference: [Turn], meeting: Meeting) -> Map
             speaker: dominant.key,
             purity: purity,
             cleanSeconds: overlap.soloSecondsBySpeaker[dominant.key, default: 0],
-            centroid: centroid
+            embedding: embedding
         ))
     }
     return mapping

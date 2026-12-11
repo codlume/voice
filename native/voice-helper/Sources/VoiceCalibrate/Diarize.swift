@@ -1,15 +1,17 @@
 import FluidAudio
 import Foundation
 
-let configTag = "fluidaudio-0.18.6-exclusive"
+let configTag = "fluidaudio-0.18.6-exclusive-clean-embeddings"
 
-func diarize(_ samples: [Int16], models: OfflineDiarizerModels) async throws -> (turns: [Turn], centroids: [String: [Float]]) {
-    let manager = OfflineDiarizerManager(config: OfflineDiarizerConfig(exclusiveSegments: true))
+func diarize(_ samples: [Int16], models: OfflineDiarizerModels) async throws -> (turns: [Turn], voiceprints: [String: [Float]]) {
+    var config = OfflineDiarizerConfig(exclusiveSegments: true)
+    config.exposeChunkEmbeddings = true
+    let manager = OfflineDiarizerManager(config: config)
     manager.initialize(models: models)
     let audio = ArrayAudioSampleSource(samples: samples.map { Float($0) / 32768 })
     let result = try await manager.process(audioSource: audio, audioLoadingSeconds: 0)
     let turns = result.segments.map { Turn(speaker: $0.speakerId, start: Double($0.startTimeSeconds), end: Double($0.endTimeSeconds)) }
-    return (turns, result.speakerDatabase ?? [:])
+    return (turns, SpeakerUtilities.cleanEmbeddingsBySpeaker(result))
 }
 
 struct OpusError: Error, CustomStringConvertible {

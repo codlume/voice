@@ -102,7 +102,7 @@ for meeting in ready {
             let clock = ContinuousClock.now
             let output = try await diarize(samples, models: models!)
             let wall = (ContinuousClock.now - clock) / .seconds(1)
-            let diarization = Diarization(turns: output.turns, centroids: output.centroids, audioSeconds: audioSeconds, encodedBytes: encodedBytes)
+            let diarization = Diarization(turns: output.turns, voiceprints: output.voiceprints, audioSeconds: audioSeconds, encodedBytes: encodedBytes)
             try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try encoder.encode(diarization).write(to: destination, options: .atomic)
             conditions[condition, default: ConditionEvidence()].diarized += 1

@@ -17,7 +17,7 @@ struct Turn: Codable, Equatable {
 
 struct Diarization: Codable {
     let turns: [Turn]
-    let centroids: [String: [Float]]
+    let voiceprints: [String: [Float]]
     let audioSeconds: Double
     let encodedBytes: Int?
 }
@@ -28,7 +28,7 @@ struct Voiceprint {
     let speaker: String
     let purity: Double
     let cleanSeconds: Double
-    let centroid: [Float]
+    let embedding: [Float]
 }
 
 struct Trial: Equatable {

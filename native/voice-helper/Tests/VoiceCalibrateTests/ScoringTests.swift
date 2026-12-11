@@ -53,8 +53,8 @@ import Testing
 }
 
 @Test func trialsPairEnrolmentsWithLaterSessions() {
-    func print(_ series: String, _ session: Character, _ speaker: String, _ clean: Double, _ centroid: [Float]) -> Voiceprint {
-        Voiceprint(meeting: Meeting(series: series, session: session), cluster: "S1", speaker: speaker, purity: 1, cleanSeconds: clean, centroid: centroid)
+    func print(_ series: String, _ session: Character, _ speaker: String, _ clean: Double, _ embedding: [Float]) -> Voiceprint {
+        Voiceprint(meeting: Meeting(series: series, session: session), cluster: "S1", speaker: speaker, purity: 1, cleanSeconds: clean, embedding: embedding)
     }
     let all = trials([
         print("X", "a", "p", 40, [1, 0]),
