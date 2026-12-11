@@ -87,6 +87,14 @@ const fold = (text) =>
 const majority = (words) =>
   Object.entries(words).reduce((best, entry) => (entry[1] > best[1] ? entry : best));
 
+const nameOf = ({ naming }) => naming.name?.trim() || null;
+
+export const speakerLine = (speaker) => {
+  const name = nameOf(speaker);
+  const mark = speaker.naming.kind === "suggested" ? " (suggested)" : "";
+  return `${speaker.id}: ${name ? name + mark : speaker.label}`;
+};
+
 export function scoreSpeakers(turns, segments, speakers) {
   const system = turns.filter((turn) => turn.source === "system");
   const clusters = {};
@@ -103,12 +111,14 @@ export function scoreSpeakers(turns, segments, speakers) {
     cluster.speaker = majority(cluster.words)[0];
   }
   const names = { right: [], wrong: [], missing: [] };
-  for (const { id, name } of speakers) {
+  for (const speaker of speakers) {
+    const { id } = speaker;
     const label = clusters[id]?.speaker;
     const expected = label && !/^(you|other|speaker \d+)$/i.test(label) ? label : null;
-    const given = name?.trim() || null;
-    if (given && expected && fold(given) === fold(expected)) names.right.push(`${id}: ${given}`);
-    else if (given) names.wrong.push(`${id}: ${given}, expected ${expected ?? "none"}`);
+    const given = nameOf(speaker);
+    const shown = speakerLine(speaker);
+    if (given && expected && fold(given) === fold(expected)) names.right.push(shown);
+    else if (given) names.wrong.push(`${shown}, expected ${expected ?? "none"}`);
     else if (expected) names.missing.push(`${id}: expected ${expected}`);
   }
   return {

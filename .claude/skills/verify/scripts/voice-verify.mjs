@@ -37,7 +37,7 @@ import { clickExpression, visible } from "./click-expression.mjs";
 import { parseDictateFlags } from "./dictate-flags.mjs";
 import { keyEvents } from "./key-events.mjs";
 import { keyedMeeting } from "./meeting-audio.mjs";
-import { scoreMeeting, scoreSpeakers, scoreSummary } from "./meeting-score.mjs";
+import { scoreMeeting, scoreSpeakers, scoreSummary, speakerLine } from "./meeting-score.mjs";
 import {
   expectedLanding,
   freshLast,
@@ -1394,9 +1394,7 @@ const commands = {
         firstYouLineMs: liveSegments.find((entry) => entry.source === "mic")?.arrivedMs ?? null,
         youLatencyMs: youLatency,
         filesAfter: readdirSync(folder).toSorted(),
-        speakers: detail.meeting.speakers.map(
-          (speaker) => `${speaker.id}: ${speaker.name ?? speaker.label}`,
-        ),
+        speakers: detail.meeting.speakers.map((speaker) => speakerLine(speaker)),
         ...(turns && {
           live: scoreMeeting(turns, liveSegments),
           final: scoreMeeting(turns, finalSegments),
