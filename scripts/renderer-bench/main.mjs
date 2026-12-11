@@ -49,7 +49,12 @@ let snapshot = {
     status: { kind: "idle" },
   },
   session: { kind: "idle" },
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "granted" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "granted",
+    calendar: "notDetermined",
+  },
   speakerModel: "ready",
   loginItem: "on",
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "ready" } },

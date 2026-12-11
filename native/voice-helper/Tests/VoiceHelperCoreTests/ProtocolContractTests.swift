@@ -144,7 +144,7 @@ private func commandCases() -> [String: HelperCommand] {
                                                  fromMs: MeetingCursor(mic: 1250.5, system: 0), language: .en),
         "meeting.finalize": .meetingFinalize(id: "m1", dir: "/tmp/synthetic/meetings/m1", baseMs: 600_000, language: .pl),
         "meeting.models.download": .meetingModelsDownload,
-        "calendar.check": .calendarCheck,
+        "permissions.request.calendar": .permissionsRequest(kind: .calendar),
         "calendar.attendees": .calendarAttendees(id: "m1", startedAt: 1_793_520_000_000, endedAt: 1_793_521_800_500),
     ]
 }
@@ -193,9 +193,13 @@ private func eventCases() -> [String: HelperEvent] {
         "insert.result.unconfirmed": .insertResult(id: "s1", outcome: .refused(.unconfirmed)),
         "insert.result.paste": .insertResult(id: "s1", outcome: .paste(.unchanged, clipboardSaveMs: 1.5)),
         "insert.result.accessibility": .insertResult(id: "s1", outcome: .accessibility(.direct)),
-        "permissions": .permissions(microphone: .granted, accessibility: .notDetermined, systemAudio: .notDetermined),
-        "permissions.denied": .permissions(microphone: .denied, accessibility: .granted, systemAudio: .denied),
-        "permissions.systemAudio.unavailable": .permissions(microphone: .granted, accessibility: .granted, systemAudio: .unavailable),
+        "permissions": .permissions(microphone: .granted, accessibility: .notDetermined, systemAudio: .notDetermined,
+                                    calendar: .notDetermined),
+        "permissions.denied": .permissions(microphone: .denied, accessibility: .granted, systemAudio: .denied, calendar: .denied),
+        "permissions.calendar.unavailable": .permissions(microphone: .granted, accessibility: .granted, systemAudio: .granted,
+                                                         calendar: .unavailable),
+        "permissions.systemAudio.unavailable": .permissions(microphone: .granted, accessibility: .granted, systemAudio: .unavailable,
+                                                            calendar: .granted),
         "asr.status": .asrStatus(state: .failed, message: "Synthetic model failure"),
         "asr.status.ready": .asrStatus(state: .ready, message: nil),
         "log": .log(level: .info, message: "Synthetic protocol log"),
@@ -232,8 +236,6 @@ private func eventCases() -> [String: HelperEvent] {
                                                                        message: "speaker detection is not downloaded"),
         "meeting.models.status": .meetingModelsStatus(state: .missing, message: nil),
         "meeting.models.status.failed": .meetingModelsStatus(state: .failed, message: "The Internet connection appears to be offline."),
-        "calendar.permission": .calendarPermission(state: .granted),
-        "calendar.permission.notDetermined": .calendarPermission(state: .notDetermined),
         "calendar.attendees": .calendarAttendees(id: "m1", attendees: [
             CalendarAttendee(name: "Ada Example", email: "ada@example.com"),
             CalendarAttendee(name: "Grace Example", email: nil),
@@ -271,7 +273,6 @@ private func commandType(_ command: HelperCommand) -> String {
     case .meetingTranscribe: "meeting.transcribe"
     case .meetingFinalize: "meeting.finalize"
     case .meetingModelsDownload: "meeting.models.download"
-    case .calendarCheck: "calendar.check"
     case .calendarAttendees: "calendar.attendees"
     }
 }
@@ -312,7 +313,6 @@ private func eventType(_ event: HelperEvent) -> String {
     case .meetingFinalized: "meeting.finalized"
     case .meetingFinalizeFailed: "meeting.finalizeFailed"
     case .meetingModelsStatus: "meeting.models.status"
-    case .calendarPermission: "calendar.permission"
     case .calendarAttendees: "calendar.attendees"
     }
 }

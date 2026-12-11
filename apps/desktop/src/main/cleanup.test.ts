@@ -609,6 +609,7 @@ describe("followSettings", () => {
         microphone: "granted",
         accessibility: "granted",
         systemAudio: "notDetermined",
+        calendar: "notDetermined",
       },
       speakerModel: "ready",
       loginItem: "off",

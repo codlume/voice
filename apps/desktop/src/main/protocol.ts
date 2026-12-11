@@ -15,7 +15,7 @@ import type { Target } from "../shared/style.ts";
 import type { HelperShortcut, Shortcut } from "../shared/transforms.ts";
 
 // Bump together with the helper's `ready` version whenever a line's shape changes.
-export const HELPER_PROTOCOL_VERSION = 26;
+export const HELPER_PROTOCOL_VERSION = 27;
 
 export type HelperCommand =
   | {
@@ -96,8 +96,6 @@ export type HelperCommand =
     }
   // Downloads the speaker detection models; meeting.models.status reports the progress.
   | { type: "meeting.models.download" }
-  // Reports calendar access in calendar.permission. Never asks for it.
-  | { type: "calendar.check" }
   // The attendees of the calendar event that overlaps the meeting's start; calendar.attendees
   // answers. Times are epoch ms.
   | { type: "calendar.attendees"; id: string; startedAt: number; endedAt: number };
@@ -310,6 +308,7 @@ const HelperEventSchema = Schema.Union([
     microphone: permissionState,
     accessibility: permissionState,
     systemAudio: Schema.Literals(["granted", "denied", "notDetermined", "unavailable"]),
+    calendar: Schema.Literals(["granted", "denied", "notDetermined", "unavailable"]),
   }),
   Schema.Struct({
     type: Schema.Literal("asr.status"),
@@ -419,7 +418,6 @@ const HelperEventSchema = Schema.Union([
     state: Schema.Literals(["unavailable", "missing", "downloading", "ready", "failed"]),
     message: statusMessage,
   }),
-  Schema.Struct({ type: Schema.Literal("calendar.permission"), state: permissionState }),
   // Null when Voice has no full calendar access; empty when no event matched or nobody is left
   // once the user and those who declined are left out.
   Schema.Struct({

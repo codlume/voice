@@ -5,10 +5,13 @@ public enum HotkeyKey: String, Codable, Sendable { case fn, rightOption, rightCo
 /// `down`, `up`, and `chord` come from the hold key, `toggle` from a clean tap of the toggle key,
 /// and `cancel` from Escape.
 public enum HotkeyAction: String, Codable, Sendable { case down, up, chord, cancel, toggle }
-public enum PermissionKind: String, Codable, Sendable { case microphone, accessibility, systemAudio }
+public enum PermissionKind: String, Codable, Sendable { case microphone, accessibility, systemAudio, calendar }
 public enum PermissionState: String, Codable, Sendable { case granted, denied, notDetermined }
 /// System Audio Recording is `unavailable` below macOS 14.4, where Voice records no system audio.
 public enum SystemAudioPermission: String, Codable, Sendable { case granted, denied, notDetermined, unavailable }
+/// Full access to the user's calendars, which names meeting speakers from the event's guests.
+/// `unavailable` when a device-management profile or Screen Time restricts it.
+public enum CalendarPermission: String, Codable, Sendable { case granted, denied, notDetermined, unavailable }
 public enum MeetingSource: String, Codable, Sendable { case mic, system }
 /// How a meeting leg's source started: recording, or left out because the Mac cannot record it
 /// or the user has not allowed it.
@@ -171,8 +174,6 @@ public enum HelperCommand: Equatable, Sendable {
     case meetingFinalize(id: String, dir: String, baseMs: Double, language: DictationLanguage)
     /// Downloads the speaker detection models; `meeting.models.status` reports the progress.
     case meetingModelsDownload
-    /// Reports calendar access in `calendar.permission`. Never asks for it.
-    case calendarCheck
     /// Answers with `calendar.attendees` for the event that overlaps the meeting's start. Times are
     /// epoch ms.
     case calendarAttendees(id: String, startedAt: Double, endedAt: Double)
@@ -222,7 +223,7 @@ public struct CalendarAttendee: Equatable, Sendable {
 
 /// Wire version the helper announces in `ready`. The desktop rejects any other value, and
 /// `test-fixtures/helper-protocol.json` pins it for both sides' contract tests.
-public let helperProtocolVersion = 26
+public let helperProtocolVersion = 27
 
 public enum HelperEvent: Equatable, Sendable {
     case microphonesChanged(devices: [Microphone], defaultUid: String?)
@@ -251,7 +252,8 @@ public enum HelperEvent: Equatable, Sendable {
     case transcript(Transcript)
     case transcriptFailed(id: String, reason: TranscriptFailure, message: String)
     case insertResult(id: String, outcome: InsertOutcome)
-    case permissions(microphone: PermissionState, accessibility: PermissionState, systemAudio: SystemAudioPermission)
+    case permissions(microphone: PermissionState, accessibility: PermissionState, systemAudio: SystemAudioPermission,
+                     calendar: CalendarPermission)
     case asrStatus(state: AsrState, message: String?)
     case log(level: LogLevel, message: String)
     case appsListed(apps: [InstalledApp])
@@ -278,7 +280,6 @@ public enum HelperEvent: Equatable, Sendable {
     case meetingFinalizeFailed(id: String, reason: MeetingFinalizeFailure, message: String)
     /// The speaker detection models: once after `ready`, and whenever they change.
     case meetingModelsStatus(state: SpeakerModelsState, message: String?)
-    case calendarPermission(state: PermissionState)
     /// Nil when Voice has no full calendar access; empty when no event matched or nobody is left
     /// once the user and those who declined are left out.
     case calendarAttendees(id: String, attendees: [CalendarAttendee]?)
@@ -299,7 +300,7 @@ private enum Key: String, CodingKey {
     case systemAudio, dir, baseMs, fromMs, mic, system, source, endMs, failure, meeting, segments
     case speaker, atMs, keepOnClipboard, ms, start, speakers, embedding, voiceModel
     case optionCharacters, character
-    case startedAt, endedAt, attendees, email
+    case startedAt, endedAt, attendees, email, calendar
 }
 
 extension HelperCommand: Decodable {
@@ -370,7 +371,6 @@ extension HelperCommand: Decodable {
             self = .meetingFinalize(id: try c.decode(String.self, forKey: .id), dir: try c.decode(String.self, forKey: .dir),
                                     baseMs: try c.decode(Double.self, forKey: .baseMs),
                                     language: try c.decode(DictationLanguage.self, forKey: .language))
-        case "calendar.check": self = .calendarCheck
         case "calendar.attendees":
             let startedAt = try c.decode(Double.self, forKey: .startedAt)
             let endedAt = try c.decode(Double.self, forKey: .endedAt)
@@ -517,11 +517,12 @@ extension HelperEvent: Encodable {
                 try c.encode("none", forKey: .method)
                 try c.encode(reason, forKey: .reason)
             }
-        case .permissions(let microphone, let accessibility, let systemAudio):
+        case .permissions(let microphone, let accessibility, let systemAudio, let calendar):
             try c.encode("permissions", forKey: .type)
             try c.encode(microphone, forKey: .microphone)
             try c.encode(accessibility, forKey: .accessibility)
             try c.encode(systemAudio, forKey: .systemAudio)
+            try c.encode(calendar, forKey: .calendar)
         case .asrStatus(let state, let message):
             try c.encode("asr.status", forKey: .type)
             try c.encode(state, forKey: .state)
@@ -585,9 +586,6 @@ extension HelperEvent: Encodable {
             try c.encode("meeting.models.status", forKey: .type)
             try c.encode(state, forKey: .state)
             try c.encode(message, forKey: .message)
-        case .calendarPermission(let state):
-            try c.encode("calendar.permission", forKey: .type)
-            try c.encode(state, forKey: .state)
         case .calendarAttendees(let id, let attendees):
             try c.encode("calendar.attendees", forKey: .type)
             try c.encode(id, forKey: .id)

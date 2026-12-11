@@ -49,7 +49,10 @@ final class Helper {
             capture.isActive ? .capturing : selection.isActive ? .transforming : .idle
         }
         self.hotkeyTap = hotkeyTap
-        permissions = Permissions(output: output) { trusted in trusted ? hotkeyTap.install() : hotkeyTap.remove() }
+        let calendarSource = CalendarSource.resolve(environment: environment)
+        permissions = Permissions(output: output, calendar: calendarSource) { trusted in
+            trusted ? hotkeyTap.install() : hotkeyTap.remove()
+        }
         installedApps = InstalledApps(output: output)
         let transcriber = transcriber
         let diarizer = SpeakerDiarizer(modelsDir: modelsDir, output: output)
@@ -64,7 +67,7 @@ final class Helper {
                             decode: { try await transcriber.decodeMeeting($0, language: $1) },
                             newDetector: { await voiceDetection.detector() }, finalPass: finalPass, isDictating: { capture.isDictating },
                             isCapturingDictation: { capture.isCapturingDictation })
-        calendar = CalendarReader(output: output, source: .resolve(environment: environment))
+        calendar = CalendarReader(output: output, source: calendarSource)
         diarizer.reportStatus()
         Self.reportKeyboard(to: output)
         _ = DistributedNotificationCenter.default().addObserver(
@@ -162,8 +165,6 @@ final class Helper {
             meetings.finalize(id: id, dir: dir, baseMs: baseMs, language: language)
         case .meetingModelsDownload:
             diarizer.download()
-        case .calendarCheck:
-            calendar.check()
         case .calendarAttendees(let id, let startedAt, let endedAt):
             calendar.attendees(id: id, startedAt: startedAt, endedAt: endedAt)
         }

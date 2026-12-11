@@ -14,6 +14,7 @@ import { general } from "./pt/settings/general.ts";
 import { meetingSettings } from "./pt/settings/meetingSettings.ts";
 import { models } from "./pt/settings/models.ts";
 import { parts } from "./pt/settings/parts.ts";
+import { people } from "./pt/settings/people.ts";
 import { privacy } from "./pt/settings/privacy.ts";
 import { shortcuts } from "./pt/settings/shortcuts.ts";
 import { system } from "./pt/settings/system.ts";
@@ -30,6 +31,7 @@ export const pt = {
   ...shortcuts,
   ...account,
   ...privacy,
+  ...people,
   ...meetingSettings,
   ...home,
   ...flowBar,

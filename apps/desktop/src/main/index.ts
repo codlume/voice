@@ -108,6 +108,7 @@ const PERMISSION_PANES: Record<PermissionKind, string> = {
   microphone: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
   accessibility: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
   systemAudio: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture",
+  calendar: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars",
 };
 
 const development = !app.isPackaged;
@@ -308,6 +309,7 @@ async function main() {
       microphone: "notDetermined",
       accessibility: "notDetermined",
       systemAudio: "notDetermined",
+      calendar: "notDetermined",
     },
     speakerModel: "missing",
     loginItem: "unavailable",

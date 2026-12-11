@@ -7,6 +7,7 @@ final class Permissions {
     typealias Read = @Sendable (_ accessibilityRequested: Bool) -> HelperEvent
 
     private let output: Output
+    private let calendar: CalendarSource
     private let read: Read
     private let isTrusted: @Sendable () -> Bool
     private let onAccessibility: (_ trusted: Bool) -> Void
@@ -17,11 +18,12 @@ final class Permissions {
     private var watch: DispatchSourceTimer?
     private let reads = DispatchQueue(label: "voice.permissions", qos: .userInitiated)
 
-    init(output: Output, read: @escaping Read = Permissions.readSystem(accessibilityRequested:),
+    init(output: Output, calendar: CalendarSource, read: Read? = nil,
          isTrusted: @escaping @Sendable () -> Bool = { AXIsProcessTrusted() },
          onAccessibility: @escaping (_ trusted: Bool) -> Void) {
         self.output = output
-        self.read = read
+        self.calendar = calendar
+        self.read = read ?? { Self.readSystem(accessibilityRequested: $0, calendar: calendar) }
         self.isTrusted = isTrusted
         self.onAccessibility = onAccessibility
     }
@@ -70,10 +72,12 @@ final class Permissions {
             check()
         case .systemAudio:
             SystemAudioAccess.request { self.check() }
+        case .calendar:
+            calendar.requestAccess { DispatchQueue.main.async { self.check() } }
         }
     }
 
-    @Sendable static func readSystem(accessibilityRequested: Bool) -> HelperEvent {
+    static func readSystem(accessibilityRequested: Bool, calendar: CalendarSource) -> HelperEvent {
         let microphone: PermissionState =
             switch AVCaptureDevice.authorizationStatus(for: .audio) {
             case .authorized: .granted
@@ -82,6 +86,7 @@ final class Permissions {
             @unknown default: .denied
             }
         let accessibility: PermissionState = AXIsProcessTrusted() ? .granted : accessibilityRequested ? .denied : .notDetermined
-        return .permissions(microphone: microphone, accessibility: accessibility, systemAudio: SystemAudioAccess.state)
+        return .permissions(microphone: microphone, accessibility: accessibility, systemAudio: SystemAudioAccess.state,
+                            calendar: calendar.permission)
     }
 }

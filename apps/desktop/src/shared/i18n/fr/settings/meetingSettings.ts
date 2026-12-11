@@ -17,6 +17,23 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Dossiers automatiques",
   "meetingSettings.autoFoldersDetail":
     "Ajoute une réunion à chaque dossier automatique dont le mot figure dans son titre.",
+  "meetingSettings.speakerNamesTitle": "Noms des intervenants",
+  "meetingSettings.nameFromCalendarTitle": "Nommer les intervenants depuis mon calendrier",
+  "meetingSettings.nameFromCalendarDetail":
+    "Quand vous arrêtez une réunion, Voice lit la liste des invités de l’événement du calendrier auquel vous participiez et s’en sert pour nommer les intervenants. Si vous désactivez cette option, Voice ne lit plus votre calendrier.",
+  "meetingSettings.calendarNeedsAccess":
+    "Voice a besoin d’accéder à vos calendriers pour lire la liste des invités.",
+  "meetingSettings.calendarAllow": "Autoriser l’accès",
+  "meetingSettings.calendarGranted": "Voice lit les invités de l’événement que vous enregistrez.",
+  "meetingSettings.calendarDenied":
+    "L’accès au calendrier est désactivé pour Voice. Activez-le dans Réglages Système.",
+  "meetingSettings.calendarOpenSettings": "Ouvrir Réglages Système",
+  "meetingSettings.calendarUnavailable":
+    "Votre organisation ou Temps d’écran gère l’accès au calendrier sur ce Mac.",
+  "meetingSettings.calendarAccessFailed": "Impossible de demander l’accès au calendrier.",
+  "meetingSettings.peopleDetail":
+    "Renommez les personnes que Voice connaît, ou oubliez leur voix ou supprimez-les.",
+  "meetingSettings.peopleManage": "Gérer les personnes",
   "meetingSettings.recognizeVoicesTitle": "Reconnaître les voix",
   "meetingSettings.recognizeVoicesDetail":
     "Mémorise la voix des personnes que vous nommez, pour que les réunions suivantes puissent les nommer. Les empreintes vocales restent sur ce Mac et sont oubliées si vous désactivez cette option.",

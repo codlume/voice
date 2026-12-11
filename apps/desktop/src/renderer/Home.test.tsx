@@ -74,7 +74,12 @@ const ready: Snapshot = {
     status: { kind: "disabled", reason: fixtureText("Test") },
   },
   session: { kind: "idle" },
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "notDetermined",
+    calendar: "notDetermined",
+  },
   speakerModel: "ready",
   loginItem: "off",
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "missing" } },

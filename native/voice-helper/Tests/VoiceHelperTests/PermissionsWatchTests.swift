@@ -17,10 +17,11 @@ private final class WatchedMac: @unchecked Sendable {
         let tapCalls = tapCalls
         permissions = Permissions(
             output: lines.output(),
+            calendar: .disabled,
             read: { requested in
                 .permissions(microphone: .granted,
                              accessibility: state.withLock { $0 } ? .granted : requested ? .denied : .notDetermined,
-                             systemAudio: .granted)
+                             systemAudio: .granted, calendar: .notDetermined)
             },
             isTrusted: { state.withLock { $0 } },
             onAccessibility: { trusted in tapCalls.withLock { $0.append(trusted) } })

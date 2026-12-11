@@ -15,6 +15,7 @@ import {
   MAX_EXEMPLARS,
   newPerson,
   openPeopleStore,
+  rememberVoice,
   removeExemplar,
   renamePerson,
   touchExemplars,
@@ -133,6 +134,22 @@ describe("people", () => {
     expect(deletePerson(people, "person:anna" as PersonId).map(({ id }) => id)).toEqual([
       "person:bob",
     ]);
+  });
+  test("remembering a forgotten voice starts with no sample, and the next confirm keeps one", () => {
+    const people = [
+      addExemplar(anna(), sample("e0", NOW)),
+      newPerson("Bob", [], NOW, "person:bob" as PersonId),
+    ];
+    const forgotten = forgetVoice(people, "person:anna" as PersonId);
+    const remembered = rememberVoice(forgotten, "person:anna" as PersonId, NOW + DAY);
+    expect(remembered[0]?.voice).toEqual({ consentedAt: NOW + DAY, exemplars: [] });
+    expect(remembered[1]).toBe(forgotten[1]);
+    expect(sampleIds(addExemplar(remembered[0]!, sample("e1", NOW + DAY)))).toEqual(["e1"]);
+  });
+
+  test("remembering a voice already remembered keeps its consent and samples", () => {
+    const people = [addExemplar(anna(), sample("e0", NOW))];
+    expect(rememberVoice(people, "person:anna" as PersonId, NOW + DAY)).toEqual(people);
   });
 });
 

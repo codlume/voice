@@ -452,11 +452,13 @@ export function Meetings({
   settings,
   request = null,
   sidebar,
+  onOpenPeople,
 }: {
   snapshot: Snapshot;
   settings: SettingsDialog;
   request?: OpenMeetingRequest | null;
   sidebar: HTMLElement | null;
+  onOpenPeople: () => void;
 }) {
   const meetings = useMeetingsRead();
   const today = useToday();
@@ -484,6 +486,7 @@ export function Meetings({
       state={meetings.value}
       today={today}
       request={request}
+      onOpenPeople={onOpenPeople}
     />
   );
 }
@@ -495,6 +498,7 @@ function MeetingsPage({
   state,
   today,
   request,
+  onOpenPeople,
 }: {
   snapshot: Snapshot;
   settings: SettingsDialog;
@@ -502,6 +506,7 @@ function MeetingsPage({
   state: MeetingsState;
   today: DayKey;
   request: OpenMeetingRequest | null;
+  onOpenPeople: () => void;
 }) {
   const { meetings, folders } = state;
   const [openId, setOpenId] = useState<MeetingId | null>(request?.id ?? null);
@@ -577,6 +582,8 @@ function MeetingsPage({
         onOpenChange={settings.setOpen}
         settings={state.settings}
         meetings={meetings}
+        calendar={snapshot.permissions.calendar}
+        onOpenPeople={onOpenPeople}
       />
     </>
   );

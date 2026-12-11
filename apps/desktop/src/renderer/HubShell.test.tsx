@@ -36,7 +36,12 @@ const snapshot = (restartNotice: MeetingBanner | null): Snapshot => ({
     status: { kind: "idle" },
   },
   session: { kind: "idle" },
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "granted" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "granted",
+    calendar: "notDetermined",
+  },
   speakerModel: "ready",
   loginItem: "off",
   models: {

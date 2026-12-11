@@ -48,6 +48,7 @@ import type { MicrophoneTest } from "./microphone-test.ts";
 import {
   deletePerson,
   forgetVoice,
+  rememberVoice,
   renamePerson,
   type PeopleStore,
   type Person,
@@ -63,7 +64,10 @@ import { parseRestartRequest, type createUpdates } from "./updates.ts";
 const LOGIN_ITEMS_PANE = "x-apple.systempreferences:com.apple.LoginItems-Settings.extension";
 
 const isPermissionKind = (kind: unknown): kind is PermissionKind =>
-  kind === "microphone" || kind === "accessibility" || kind === "systemAudio";
+  kind === "microphone" ||
+  kind === "accessibility" ||
+  kind === "systemAudio" ||
+  kind === "calendar";
 
 export type HubCommandDeps = {
   store: Store;
@@ -446,6 +450,10 @@ function registerMeetingCommands(hubCommands: Commands<HubApi>, deps: HubCommand
       );
     };
   hubCommands.handle(Channel.forgetPersonVoice, changePeople("forget voice", forgetVoice));
+  hubCommands.handle(
+    Channel.rememberPersonVoice,
+    changePeople("remember voice", (people, id) => rememberVoice(people, id, Date.now())),
+  );
   hubCommands.handle(Channel.deletePerson, changePeople("delete person", deletePerson));
   hubCommands.handle(Channel.renamePerson, async (_event, raw: unknown, name: unknown) => {
     const id = parsePersonId(raw);

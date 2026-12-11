@@ -17,6 +17,23 @@ export const meetingSettings = {
   "meetingSettings.autoFoldersTitle": "Pastas automáticas",
   "meetingSettings.autoFoldersDetail":
     "Adiciona a reunião a cada pasta automática cuja palavra aparece no título dela.",
+  "meetingSettings.speakerNamesTitle": "Nomes de quem fala",
+  "meetingSettings.nameFromCalendarTitle": "Nomear quem fala pelo meu calendário",
+  "meetingSettings.nameFromCalendarDetail":
+    "Ao parar uma reunião, o Voice lê a lista de convidados do evento do calendário em que você estava e a usa para nomear quem fala. Ao desativar esta opção, o Voice deixa de ler seu calendário.",
+  "meetingSettings.calendarNeedsAccess":
+    "O Voice precisa de acesso aos seus calendários para ler a lista de convidados.",
+  "meetingSettings.calendarAllow": "Permitir acesso",
+  "meetingSettings.calendarGranted": "O Voice lê os convidados do evento que você grava.",
+  "meetingSettings.calendarDenied":
+    "O acesso ao calendário está desativado para o Voice. Ative em Ajustes do Sistema.",
+  "meetingSettings.calendarOpenSettings": "Abrir Ajustes do Sistema",
+  "meetingSettings.calendarUnavailable":
+    "Sua organização ou o Tempo de Uso gerencia o acesso ao calendário neste Mac.",
+  "meetingSettings.calendarAccessFailed": "Não foi possível pedir acesso ao calendário.",
+  "meetingSettings.peopleDetail":
+    "Renomeie as pessoas que o Voice conhece, ou esqueça a voz delas ou apague-as.",
+  "meetingSettings.peopleManage": "Gerir pessoas",
   "meetingSettings.recognizeVoicesTitle": "Reconhecer vozes",
   "meetingSettings.recognizeVoicesDetail":
     "Lembra as vozes das pessoas que você nomeia, para que reuniões seguintes possam nomeá-las. As impressões de voz ficam neste Mac e são esquecidas ao desativar esta opção.",

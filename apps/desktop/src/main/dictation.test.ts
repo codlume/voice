@@ -126,7 +126,12 @@ function harness(opts: Options = {}) {
     session: idle,
     transform: idleRun,
     meeting: noMeetingFocus,
-    permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },
+    permissions: {
+      microphone: "granted",
+      accessibility: "granted",
+      systemAudio: "notDetermined",
+      calendar: "notDetermined",
+    },
     speakerModel: "ready",
     loginItem: "off",
     models: {
@@ -2222,12 +2227,14 @@ describe("createDictation", () => {
       microphone: "denied",
       accessibility: "granted",
       systemAudio: "unavailable",
+      calendar: "denied",
     });
     h.dictation.onHelperEvent({ type: "asr.status", state: "failed", message: "corrupt" });
     expect(h.store.state.permissions).toEqual({
       microphone: "denied",
       accessibility: "granted",
       systemAudio: "unavailable",
+      calendar: "denied",
     });
     expect(h.store.state.models.asr).toEqual({
       state: "failed",
@@ -2262,6 +2269,7 @@ describe("createDictation", () => {
       microphone: "denied",
       accessibility: "granted",
       systemAudio: "notDetermined",
+      calendar: "notDetermined",
     } as const;
     h.dictation.onHelperEvent(denied);
     h.dictation.onHelperEvent(denied);
@@ -2270,10 +2278,13 @@ describe("createDictation", () => {
 
     h.dictation.onHelperEvent({ ...denied, microphone: "granted" });
     expect(h.phases).toHaveLength(2);
+    h.dictation.onHelperEvent({ ...denied, microphone: "granted", calendar: "granted" });
+    expect(h.phases).toHaveLength(3);
     expect(h.store.state.permissions).toEqual({
       microphone: "granted",
       accessibility: "granted",
       systemAudio: "notDetermined",
+      calendar: "granted",
     });
   });
 });

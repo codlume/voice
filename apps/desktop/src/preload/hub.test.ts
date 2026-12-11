@@ -87,6 +87,7 @@ describe("hub preload", () => {
       "openRelease",
       "pauseMeeting",
       "rejectSpeakerSuggestion",
+      "rememberPersonVoice",
       "renameMeeting",
       "renameMeetingSpeaker",
       "renamePerson",
@@ -162,11 +163,13 @@ describe("hub preload", () => {
     await api.getPeople();
     await api.renamePerson(ola, "Ola K.");
     await api.forgetPersonVoice(ola);
+    await api.rememberPersonVoice(ola);
     await api.deletePerson(ola);
     expect(invoked).toEqual([
       [Channel.getPeople],
       [Channel.renamePerson, ola, "Ola K."],
       [Channel.forgetPersonVoice, ola],
+      [Channel.rememberPersonVoice, ola],
       [Channel.deletePerson, ola],
     ]);
   });

@@ -19,6 +19,7 @@ const fresh: Snapshot = {
     microphone: "notDetermined",
     accessibility: "notDetermined",
     systemAudio: "notDetermined",
+    calendar: "notDetermined",
   },
   speakerModel: "ready",
   loginItem: "off",
@@ -69,7 +70,12 @@ const fresh: Snapshot = {
 
 const allReady: Snapshot = {
   ...fresh,
-  permissions: { microphone: "granted", accessibility: "granted", systemAudio: "notDetermined" },
+  permissions: {
+    microphone: "granted",
+    accessibility: "granted",
+    systemAudio: "notDetermined",
+    calendar: "notDetermined",
+  },
   models: { asr: { state: "ready" }, cleanup: { state: "ready" }, transform: { state: "missing" } },
 };
 

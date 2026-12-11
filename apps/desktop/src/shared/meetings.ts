@@ -181,6 +181,8 @@ export type MeetingsSettings = {
   autoFolders: boolean;
   /** Opt-in consent to keep voiceprints of people the user names. */
   recognizeVoices: boolean;
+  /** Opt-in consent to read the guests of the calendar event a meeting was recorded during. */
+  nameFromCalendar: boolean;
 };
 
 export const DEFAULT_MEETINGS_SETTINGS: MeetingsSettings = {
@@ -190,6 +192,7 @@ export const DEFAULT_MEETINGS_SETTINGS: MeetingsSettings = {
   retention: "forever",
   autoFolders: true,
   recognizeVoices: false,
+  nameFromCalendar: false,
 };
 
 export type MeetingsSettingsPatch = Partial<MeetingsSettings>;
@@ -211,6 +214,7 @@ export function parseMeetingsSettingsPatch(raw: unknown): MeetingsSettingsPatch 
     "openSummaryWhenReady",
     "autoFolders",
     "recognizeVoices",
+    "nameFromCalendar",
   ] as const) {
     const value = record[key];
     if (typeof value === "boolean") patch[key] = value;

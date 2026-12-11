@@ -1,5 +1,5 @@
 {
-  "protocolVersion": 26,
+  "protocolVersion": 27,
   "selectionReadMaxMs": 4400,
   "insertMaxMs": 6150,
   "languages": [
@@ -32,19 +32,19 @@
   ],
   "versions": [
     {
-      "version": 24,
-      "compatible": false
-    },
-    {
       "version": 25,
       "compatible": false
     },
     {
       "version": 26,
-      "compatible": true
+      "compatible": false
     },
     {
       "version": 27,
+      "compatible": true
+    },
+    {
+      "version": 28,
       "compatible": false
     }
   ],
@@ -473,11 +473,12 @@
       "required": ["type", "kind"]
     },
     {
-      "name": "calendar.check",
+      "name": "permissions.request.calendar",
       "wire": {
-        "type": "calendar.check"
+        "type": "permissions.request",
+        "kind": "calendar"
       },
-      "required": ["type"]
+      "required": ["type", "kind"]
     },
     {
       "name": "calendar.attendees",
@@ -718,11 +719,11 @@
       "name": "ready",
       "wire": {
         "type": "ready",
-        "version": 26
+        "version": 27
       },
       "parsed": {
         "type": "ready",
-        "version": 26
+        "version": 27
       },
       "required": ["type", "version"]
     },
@@ -1260,15 +1261,17 @@
         "type": "permissions",
         "microphone": "granted",
         "accessibility": "notDetermined",
-        "systemAudio": "notDetermined"
+        "systemAudio": "notDetermined",
+        "calendar": "notDetermined"
       },
       "parsed": {
         "type": "permissions",
         "microphone": "granted",
         "accessibility": "notDetermined",
-        "systemAudio": "notDetermined"
+        "systemAudio": "notDetermined",
+        "calendar": "notDetermined"
       },
-      "required": ["type", "microphone", "accessibility", "systemAudio"]
+      "required": ["type", "microphone", "accessibility", "systemAudio", "calendar"]
     },
     {
       "name": "permissions.denied",
@@ -1276,15 +1279,35 @@
         "type": "permissions",
         "microphone": "denied",
         "accessibility": "granted",
-        "systemAudio": "denied"
+        "systemAudio": "denied",
+        "calendar": "denied"
       },
       "parsed": {
         "type": "permissions",
         "microphone": "denied",
         "accessibility": "granted",
-        "systemAudio": "denied"
+        "systemAudio": "denied",
+        "calendar": "denied"
       },
-      "required": ["type", "microphone", "accessibility", "systemAudio"]
+      "required": ["type", "microphone", "accessibility", "systemAudio", "calendar"]
+    },
+    {
+      "name": "permissions.calendar.unavailable",
+      "wire": {
+        "type": "permissions",
+        "microphone": "granted",
+        "accessibility": "granted",
+        "systemAudio": "granted",
+        "calendar": "unavailable"
+      },
+      "parsed": {
+        "type": "permissions",
+        "microphone": "granted",
+        "accessibility": "granted",
+        "systemAudio": "granted",
+        "calendar": "unavailable"
+      },
+      "required": ["type", "microphone", "accessibility", "systemAudio", "calendar"]
     },
     {
       "name": "permissions.systemAudio.unavailable",
@@ -1292,15 +1315,17 @@
         "type": "permissions",
         "microphone": "granted",
         "accessibility": "granted",
-        "systemAudio": "unavailable"
+        "systemAudio": "unavailable",
+        "calendar": "granted"
       },
       "parsed": {
         "type": "permissions",
         "microphone": "granted",
         "accessibility": "granted",
-        "systemAudio": "unavailable"
+        "systemAudio": "unavailable",
+        "calendar": "granted"
       },
-      "required": ["type", "microphone", "accessibility", "systemAudio"]
+      "required": ["type", "microphone", "accessibility", "systemAudio", "calendar"]
     },
     {
       "name": "asr.status",
@@ -1900,30 +1925,6 @@
       "required": ["type", "state"]
     },
     {
-      "name": "calendar.permission",
-      "wire": {
-        "type": "calendar.permission",
-        "state": "granted"
-      },
-      "parsed": {
-        "type": "calendar.permission",
-        "state": "granted"
-      },
-      "required": ["type", "state"]
-    },
-    {
-      "name": "calendar.permission.notDetermined",
-      "wire": {
-        "type": "calendar.permission",
-        "state": "notDetermined"
-      },
-      "parsed": {
-        "type": "calendar.permission",
-        "state": "notDetermined"
-      },
-      "required": ["type", "state"]
-    },
-    {
       "name": "calendar.attendees",
       "wire": {
         "type": "calendar.attendees",
@@ -2336,7 +2337,7 @@
     },
     {
       "name": "unknown-system-audio-permission",
-      "line": "{\"type\":\"permissions\",\"microphone\":\"granted\",\"accessibility\":\"granted\",\"systemAudio\":\"future\"}"
+      "line": "{\"type\":\"permissions\",\"microphone\":\"granted\",\"accessibility\":\"granted\",\"systemAudio\":\"future\",\"calendar\":\"granted\"}"
     },
     {
       "name": "short-voiceprint",
@@ -2348,7 +2349,7 @@
     },
     {
       "name": "unknown-calendar-permission",
-      "line": "{\"type\":\"calendar.permission\",\"state\":\"writeOnly\"}"
+      "line": "{\"type\":\"permissions\",\"microphone\":\"granted\",\"accessibility\":\"granted\",\"systemAudio\":\"granted\",\"calendar\":\"writeOnly\"}"
     },
     {
       "name": "nameless-calendar-attendee",

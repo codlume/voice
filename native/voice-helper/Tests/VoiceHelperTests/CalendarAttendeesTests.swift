@@ -157,10 +157,6 @@ private func attendees(in events: [[String: Any]]) throws -> [CalendarAttendee]?
     return try list.map { CalendarAttendee(name: try #require($0["name"] as? String), email: $0["email"] as? String) }
 }
 
-private func permission(in events: [[String: Any]]) -> [String?] {
-    events.filter { $0["type"] as? String == "calendar.permission" }.map { $0["state"] as? String }
-}
-
 struct CalendarReaderTests {
     private func fixture(_ contents: String?) throws -> String {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("calendar-\(UUID().uuidString)")
@@ -183,14 +179,13 @@ struct CalendarReaderTests {
         {"name":"Omar Example","email":"omar@example.com","isCurrentUser":false,"declined":false,"isRoomOrResource":false}]}]}
         """
         let lines = EmittedLines()
-        let reader = CalendarReader(output: lines.output(), source: .fixture(try fixture(json)))
+        let source = CalendarSource.fixture(try fixture(json))
+        let reader = CalendarReader(output: lines.output(), source: source)
 
-        reader.check()
         reader.attendees(id: "m1", startedAt: meetingStart, endedAt: meetingEnd)
 
-        let events = try await lines.wait(for: "calendar.attendees")
-        #expect(permission(in: events) == ["granted"])
-        #expect(try attendees(in: events) == adaAndGrace)
+        #expect(source.permission == .granted)
+        #expect(try attendees(in: try await lines.wait(for: "calendar.attendees")) == adaAndGrace)
     }
 
     @Test func aFixtureWithNoMatchingEventAnswersAnEmptyList() async throws {
@@ -204,14 +199,13 @@ struct CalendarReaderTests {
 
     @Test func aMissingFixtureIsNoAccess() async throws {
         let lines = EmittedLines()
-        let reader = CalendarReader(output: lines.output(), source: .fixture(try fixture(nil)))
+        let source = CalendarSource.fixture(try fixture(nil))
+        let reader = CalendarReader(output: lines.output(), source: source)
 
-        reader.check()
         reader.attendees(id: "m1", startedAt: meetingStart, endedAt: meetingEnd)
 
-        let events = try await lines.wait(for: "calendar.attendees")
-        #expect(permission(in: events) == ["notDetermined"])
-        #expect(try attendees(in: events) == nil)
+        #expect(source.permission == .notDetermined)
+        #expect(try attendees(in: try await lines.wait(for: "calendar.attendees")) == nil)
     }
 
     @Test func aMalformedFixtureIsNoAccessAndLogsWithoutItsContents() async throws {
@@ -231,19 +225,17 @@ struct CalendarReaderTests {
         let lines = EmittedLines()
         let reader = CalendarReader(output: lines.output(), source: .disabled)
 
-        reader.check()
         reader.attendees(id: "m1", startedAt: meetingStart, endedAt: meetingEnd)
 
-        let events = try await lines.wait(for: "calendar.attendees")
-        #expect(permission(in: events) == ["notDetermined"])
-        #expect(try attendees(in: events) == nil)
+        #expect(CalendarSource.disabled.permission == .notDetermined)
+        #expect(try attendees(in: try await lines.wait(for: "calendar.attendees")) == nil)
     }
 
     @Test func askingReturnsBeforeTheCalendarHasAnswered() async throws {
         let lines = EmittedLines()
         let callerReturned = DispatchSemaphore(value: 0)
         let readFinishedAfterTheCaller = OSAllocatedUnfairLock(initialState: false)
-        let reader = CalendarReader(output: lines.output(), permission: { .granted }, events: { _, _ in
+        let reader = CalendarReader(output: lines.output(), events: { _, _ in
             let returned = callerReturned.wait(timeout: .now() + .seconds(2)) == .success
             readFinishedAfterTheCaller.withLock { $0 = returned }
             return []

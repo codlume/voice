@@ -15,6 +15,7 @@ export const shell = {
   navShortcuts: "Raccourcis",
   navAccount: "Compte",
   navPrivacy: "Données et confidentialité",
+  navPeople: "Personnes",
   navBeta: "Bêta",
   shellLoading: "Chargement",
   shellSettings: "Réglages",

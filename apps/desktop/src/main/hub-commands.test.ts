@@ -319,6 +319,24 @@ describe("hub commands for remembered voices", () => {
     expect(h.people()).toEqual([]);
   });
 
+  test("remembering a forgotten voice again keeps no sample until a meeting confirms one", async () => {
+    const h = speakerCommands({ kind: "unnamed" });
+    await h.invoke(Channel.forgetPersonVoice, OLA);
+    const before = Date.now();
+    await h.invoke(Channel.rememberPersonVoice, OLA);
+    const [remembered] = h.people();
+    expect(remembered?.voice?.exemplars).toEqual([]);
+    expect(remembered?.voice?.consentedAt).toBeGreaterThanOrEqual(before);
+    await h.invoke(Channel.rememberPersonVoice, OLA);
+    expect(h.people()).toEqual([remembered]);
+    expect(await h.invoke(Channel.getPeople)).toEqual([
+      expect.objectContaining({
+        id: OLA,
+        voice: { consentedAt: remembered?.voice?.consentedAt, samples: 0 },
+      }),
+    ]);
+  });
+
   test("turning Recognize voices off forgets every kept voice after saving the setting", async () => {
     const h = speakerCommands({ kind: "unnamed" });
     await h.invoke(Channel.updateMeetingsSettings, { recognizeVoices: true });
