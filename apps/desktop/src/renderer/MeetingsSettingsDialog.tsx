@@ -127,11 +127,12 @@ export function MeetingsSettingsDialog({
     key: K,
     apply: (value: MeetingsSettings[K]) => void = change(key),
   ) => resetTo(settings[key], DEFAULT_MEETINGS_SETTINGS[key], apply);
-  const requestCalendar = () =>
+  const requestCalendar = () => {
     void action.run(
       () => hubApi().requestPermission("calendar"),
       t(locale, "meetingSettings.calendarAccessFailed"),
     );
+  };
   // Turning it on is when the user expects the question, so a calendar never asked about is asked now.
   const changeNameFromCalendar = (on: boolean) => {
     save({ nameFromCalendar: on });

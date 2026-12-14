@@ -72,6 +72,7 @@ import { SystemSettings } from "./SystemSettings.tsx";
 import { Transforms } from "./Transforms.tsx";
 import { titlebar } from "./titlebar.ts";
 import { TitlebarAccount } from "./TitlebarAccount.tsx";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { RestartNotice } from "./RestartNotice.tsx";
 import { SidebarUpdates } from "./Updates.tsx";
 import { hubApi } from "./voice.ts";
@@ -867,7 +868,9 @@ export function HubShell({
         ],
     { reachAppModal: true },
   );
-  useMeetingShortcut(snapshot.settings.meetingShortcut, () => void hubApi().toggleMeeting());
+  useMeetingShortcut(snapshot.settings.meetingShortcut, () => {
+    hubApi().toggleMeeting().catch(rethrowUncaught);
+  });
   const commandHeld = useCommandHeld(snapshot.settings);
 
   const locale = useLocale();

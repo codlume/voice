@@ -141,11 +141,12 @@ export function DataPrivacySettings({
             {
               label: t(locale, "privacy.clearConfirm"),
               variant: "destructive",
-              onClick: () =>
+              onClick: () => {
                 void clearAction.run(
                   () => hubApi().clearInsights(),
                   t(locale, "privacy.clearInsightsFailed"),
-                ),
+                );
+              },
             },
           ]}
         />
@@ -159,11 +160,12 @@ type Asking = { open: boolean; to: HistoryRetention } & ReturnType<typeof lossQu
 function HistorySection({ history: { entries, retention } }: { history: HistoryState }) {
   const locale = useLocale();
   const action = useAction();
-  const apply = (to: HistoryRetention) =>
+  const apply = (to: HistoryRetention) => {
     void action.run(
       () => hubApi().setHistoryRetention(to),
       t(locale, "privacy.changeRetentionFailed"),
     );
+  };
   const [asking, setAsking] = useState<Asking | null>(null);
   const change = (to: HistoryRetention) => {
     const loss = lossNow(entries, retention, to);
@@ -232,11 +234,12 @@ function HistorySection({ history: { entries, retention } }: { history: HistoryS
           {
             label: t(locale, "privacy.clearConfirm"),
             variant: "destructive",
-            onClick: () =>
+            onClick: () => {
               void action.run(
                 () => hubApi().clearHistory(),
                 t(locale, "privacy.clearHistoryFailed"),
-              ),
+              );
+            },
           },
         ]}
       />

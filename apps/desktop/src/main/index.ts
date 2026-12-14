@@ -558,7 +558,9 @@ async function main() {
   installedApps = createInstalledApps({ send: helper.send });
 
   const runWhenIdle = whenIdle(store);
-  const restoreAccount = () => void account.restore();
+  const restoreAccount = () => {
+    background("account: restore", account.restore());
+  };
   const updates = createUpdates({
     whenIdle: runWhenIdle,
     loadEngine:
@@ -805,7 +807,9 @@ async function main() {
       await acceptRestart(request, {
         meetings: () => meetingsApp.store.state().meetings,
         history: () => history.state(),
-        assertRestartable: () => void updates.assertRestartable(),
+        assertRestartable: () => {
+          updates.assertRestartable();
+        },
         copy: (entry) => clipboard.writeText(copyText(entry)),
         blockedByMeeting: meetingsApp.raiseRestartBlocked,
         restart: () => updates.restart(),
@@ -862,14 +866,20 @@ async function main() {
   const modelControls: Record<ModelId, { install(): void; uninstall(): Promise<void> }> = {
     asr: {
       install: () => helper.send({ type: "asr.prepare", download: true }),
-      uninstall: async () => void helper.send({ type: "asr.remove" }),
+      uninstall: async () => {
+        helper.send({ type: "asr.remove" });
+      },
     },
     cleanup: {
-      install: () => void cleanup.install(),
+      install: () => {
+        background("cleanup: install", cleanup.install());
+      },
       uninstall: () => cleanup.uninstall(),
     },
     transform: {
-      install: () => void transformModel.install(),
+      install: () => {
+        background("transform: install", transformModel.install());
+      },
       uninstall: () => transformModel.uninstall(),
     },
   };
@@ -908,7 +918,9 @@ async function main() {
     restartForUpdate,
     updateSettings,
     requestPermission,
-    downloadSpeakerModel: () => void helper.send({ type: "meeting.models.download" }),
+    downloadSpeakerModel: () => {
+      helper.send({ type: "meeting.models.download" });
+    },
     watchMeetingPermissions: (watching) => {
       meetingSetupShown = watching;
       if (watching) helper.send({ type: "permissions.check" });

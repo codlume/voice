@@ -106,13 +106,14 @@ export function SidebarUpdates({
           actions={prompt.actions.map((option) => ({
             label: option.label,
             variant: "primary",
-            onClick: () =>
+            onClick: () => {
               void run(() =>
                 hubApi().restartForUpdate({
                   choice: option.choice,
                   latest: confirm.history.entries[0]?.id ?? null,
                 }),
-              ),
+              );
+            },
           }))}
         />
       )}
