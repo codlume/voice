@@ -29,7 +29,7 @@ function timeoutSeconds(line) {
 
 export function violations(dir) {
   const found = [];
-  for (const name of readdirSync(dir, { recursive: true })) {
+  for (const name of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
     if (!name.endsWith(".swift")) continue;
     const file = join(dir, name);
     const lines = readFileSync(file, "utf8").split("\n");
