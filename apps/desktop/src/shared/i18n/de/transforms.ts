@@ -60,6 +60,7 @@ export const transforms = {
   transformsRestoreFailed:
     "Die Standards konnten nicht wiederhergestellt werden. Versuche es erneut.",
   transformsLast: "Letzte Umformung",
+  transformsLastLoadFailed: "Die letzte Umformung konnte nicht geladen werden.",
   transformsLastEmpty:
     "Hier erscheint deine letzte Umformung, damit du das Original zurückkopieren kannst. Voice vergisst sie beim Beenden.",
   transformsBefore: "Vorher",

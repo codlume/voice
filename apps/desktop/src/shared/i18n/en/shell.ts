@@ -15,6 +15,8 @@ export const shell = {
   navPeople: "People",
   navBeta: "Beta",
   shellLoading: "Loading",
+  shellTryAgain: "Try again",
+  shellHistoryLoadFailed: "Could not load your history.",
   shellSettings: "Settings",
   shellCloseSettings: "Close settings",
   shellCloseSettingsTitle: "Close settings (Esc)",

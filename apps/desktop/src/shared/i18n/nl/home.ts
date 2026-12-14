@@ -50,6 +50,7 @@ export const home = {
   insightsTitle: "Inzichten",
   insightsLede:
     "Geteld op deze Mac op basis van je dictaten. Voice bewaart de cijfers en de apps, nooit je woorden.",
+  insightsLoadFailed: "Kan je inzichten niet laden.",
   insightsEmptyLede:
     "Dicteer in een willekeurige app, of in Probeer het op Start, om te beginnen met tellen.",
   insightsAbout: "Over {label}",

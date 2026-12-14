@@ -61,6 +61,7 @@ export const home = {
   insightsTitle: "Statystyki",
   insightsLede:
     "Liczone na tym Macu na podstawie dyktowań. Voice przechowuje liczby i nazwy aplikacji, nigdy to, co mówisz.",
+  insightsLoadFailed: "Nie udało się wczytać statystyk.",
   insightsEmptyLede:
     "Dyktuj w dowolnej aplikacji albo w polu Wypróbuj na stronie Start, aby zacząć liczenie.",
   insightsAbout: "Informacje: {label}",

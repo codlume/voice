@@ -56,6 +56,7 @@ export const transforms = {
   transformsRestore: "Przywróć",
   transformsRestoreFailed: "Nie udało się przywrócić ustawień domyślnych. Spróbuj ponownie.",
   transformsLast: "Ostatnie przekształcenie",
+  transformsLastLoadFailed: "Nie udało się wczytać ostatniego przekształcenia.",
   transformsLastEmpty:
     "Tu pojawia się ostatnie przekształcenie, aby można było skopiować oryginał. Voice zapomina je po zakończeniu.",
   transformsBefore: "Przed",

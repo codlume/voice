@@ -9,6 +9,7 @@ import { t } from "../shared/i18n/catalog.ts";
 import { dateFormat } from "../shared/i18n/format.ts";
 import { Card } from "./Card.tsx";
 import { Popover, PopoverPopup, PopoverTrigger } from "./Popover.tsx";
+import { ReadFailed } from "./ReadFailed.tsx";
 import { ProgressBar } from "./Skeleton.tsx";
 import {
   cellLabel,
@@ -424,7 +425,8 @@ export const Insights = memo(function Insights({
 }: {
   assignments: readonly Assignment[];
 }) {
-  const insights = useInsights();
+  const read = useInsights();
+  const insights = read.kind === "read" ? read.value : null;
   const today = useToday();
   const installed = useInstalledApps().apps;
   const [fit, weeks] = useWeeksThatFit();
@@ -447,6 +449,11 @@ export const Insights = memo(function Insights({
           <p {...stylex.props(styles.lede)}>{t(locale, "insightsEmptyLede")}</p>
         )}
       </header>
+      {read.kind === "failed" && (
+        <Card>
+          <ReadFailed messageKey="insightsLoadFailed" retry={read.retry} />
+        </Card>
+      )}
       {view && (
         <div {...stylex.props(styles.cards)}>
           <div {...stylex.props(styles.stats)}>

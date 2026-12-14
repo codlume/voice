@@ -54,6 +54,7 @@ export const home = {
   insightsTitle: "Estadísticas",
   insightsLede:
     "Se calculan en este Mac a partir de tus dictados. Voice guarda las cifras y las apps, nunca tus palabras.",
+  insightsLoadFailed: "No se pudieron cargar tus estadísticas.",
   insightsEmptyLede: "Dicta en cualquier app, o en Pruébalo en Inicio, para empezar a contar.",
   insightsAbout: "Información sobre {label}",
   insightsPace: "Ritmo",

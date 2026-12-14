@@ -20,7 +20,8 @@ import { useLocale } from "./locale.tsx";
 import { segmentStyles } from "./segmentStyles.ts";
 import { color, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
-import { useMeetingPartials, useMeetingTranscript, type Read } from "./useMeetings.ts";
+import { useMeetingPartials, useMeetingTranscript } from "./useMeetings.ts";
+import type { Read } from "./useRead.ts";
 import { useNow } from "./useNow.ts";
 
 type Look = "page" | "notepad";

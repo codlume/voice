@@ -52,6 +52,7 @@ export const transforms = {
   transformsRestore: "Restore",
   transformsRestoreFailed: "Could not restore the defaults. Try again.",
   transformsLast: "Last transform",
+  transformsLastLoadFailed: "Could not load the last transform.",
   transformsLastEmpty:
     "Your last transform shows here, so you can copy the original back. Voice forgets it when it quits.",
   transformsBefore: "Before",

@@ -1,20 +1,11 @@
-import { useEffect, useState } from "react";
-
 import { applyHistoryChange, type HistoryState } from "../shared/history.ts";
-import { rethrowUncaught } from "./rethrowUncaught.ts";
+import { useRead, type Change, type Read } from "./useRead.ts";
 import { hubApi } from "./voice.ts";
 
-/** Null until the first list arrives. The hub root waits for it, so pages never see null. */
-export function useHistory(): HistoryState | null {
-  const [history, setHistory] = useState<HistoryState | null>(null);
-  useEffect(() => {
-    const unsubscribe = hubApi().onHistory((change) =>
-      setHistory((current) => applyHistoryChange(current, change)),
-    );
-    void hubApi()
-      .getHistory()
-      .then((first) => setHistory((current) => current ?? first), rethrowUncaught);
-    return unsubscribe;
-  }, []);
-  return history;
-}
+const getHistory = () => hubApi().getHistory();
+const onHistory = (apply: (change: Change<HistoryState>) => void) =>
+  hubApi().onHistory((change) =>
+    apply((held) => applyHistoryChange(held ?? null, change) ?? undefined),
+  );
+
+export const useHistory = (): Read<HistoryState> => useRead(getHistory, onHistory);
