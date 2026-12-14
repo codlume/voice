@@ -1,6 +1,7 @@
 import {
   createGemmaSummaryProvider,
   estimateTokens,
+  meetingLanguage,
   renderSummaryMarkdown,
   type Speaker,
   type SummaryFailure,
@@ -161,6 +162,7 @@ export function createMeetingSummarizer({
           ...input,
           notes: meeting.notes,
           title: meeting.title === null ? "generate" : "keep",
+          language: meetingLanguage(input.lines) ?? undefined,
           signal,
           ...(onProgress && { onProgress }),
         }),
@@ -185,7 +187,12 @@ export function createMeetingSummarizer({
       if (meeting === null || meeting.title !== null) return { ok: true, title: null };
       const input = summaryInput(await store.transcript(id), meeting.speakers);
       const outcome = await run(signal, () =>
-        provider.generateTitle({ ...input, notes: meeting.notes, signal }),
+        provider.generateTitle({
+          ...input,
+          notes: meeting.notes,
+          language: meetingLanguage(input.lines) ?? undefined,
+          signal,
+        }),
       );
       signal.throwIfAborted();
       if (!outcome.ok) return outcome;

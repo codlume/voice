@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { meetingMarkdown } from "./meeting-markdown.ts";
 import type { Meeting, MeetingId, SpeakerId, TranscriptEntry } from "./meetings.ts";
+import { fixtureText } from "./testing/ui-text.ts";
 
 const START = Date.UTC(2026, 9, 31, 14, 5);
 
@@ -106,7 +107,11 @@ describe("meeting markdown", () => {
     if (meeting.summary.kind !== "ready") throw new Error("the fixture has a summary");
     const failed: Meeting = {
       ...meeting,
-      summary: { kind: "failed", message: "The model stopped.", previous: meeting.summary.summary },
+      summary: {
+        kind: "failed",
+        message: fixtureText("The model stopped."),
+        previous: meeting.summary.summary,
+      },
     };
     expect(meetingMarkdown(failed, [], { locale: "en-US", timeZone: "UTC" })).toContain(
       "## Summary\n\n*Previous summary. Updating it failed.*\n\nWe agreed to ship on Friday.",

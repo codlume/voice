@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import * as NodePath from "node:path";
 
 import type {
-  MeetingSummary,
+  MeetingSummaryV2,
   SummaryProgress,
   SummaryProvider,
   SummaryResult,
@@ -25,6 +25,7 @@ import { meetingMarkdown } from "../shared/meeting-markdown.ts";
 import { createMeetingSummarizer, STEP_BUDGET_MS, summaryInput } from "./meeting-summary.ts";
 import { createMeetingsStore } from "./meetings-store.ts";
 import type { GenerateRequest, GenerateResult } from "./transform-model.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const MIN = 60_000;
 const START = Date.UTC(2026, 9, 31, 9, 0);
@@ -70,14 +71,21 @@ const transcript: TranscriptEntry[] = [
   },
 ];
 
-const summary: MeetingSummary = {
+const cited = { evidence: [1] as [number], atMs: 0 };
+const summary: MeetingSummaryV2 = {
+  version: 2,
+  language: "en",
   title: "Hotfix Release Plan",
-  overview: "The hotfix ships today, as Speaker 1 asked.",
-  decisions: ["Ship the hotfix today."],
-  nextSteps: [
-    { owner: "you", task: "Ship the hotfix." },
-    { owner: "s1", task: "Tell support." },
+  tldr: "The hotfix ships today, as Speaker 1 asked.",
+  decisions: [{ ...cited, text: "Ship the hotfix today." }],
+  actionItems: [
+    { ...cited, owner: "you", task: "Ship the hotfix.", due: null },
+    { ...cited, owner: "s1", task: "Tell support.", due: null },
   ],
+  openQuestions: [],
+  topics: [],
+  dropped: 0,
+  partial: false,
 };
 
 const previous: Summary = {
@@ -185,10 +193,10 @@ describe("summarizeMeeting", () => {
           "### Next Steps",
           "",
           "**{{speaker:you}}**",
-          "- Ship the hotfix.",
+          "- [00:00] Ship the hotfix.",
           "",
           "**{{speaker:s1}}**",
-          "- Tell support.",
+          "- [00:00] Tell support.",
           "",
         ].join("\n"),
         coversUntilMs: 30 * MIN,
@@ -211,7 +219,9 @@ describe("summarizeMeeting", () => {
     );
     const exported = meetingMarkdown(renamed!, await store.transcript(ID));
     expect(exported).toContain("as Ana asked");
-    expect(exported).toContain("**You**\n- Ship the hotfix.\n\n**Ana**\n- Tell support.");
+    expect(exported).toContain(
+      "**You**\n- [00:00] Ship the hotfix.\n\n**Ana**\n- [00:00] Tell support.",
+    );
     expect(calls).toEqual(["summarize"]);
   });
 
@@ -250,6 +260,7 @@ describe("summarizeMeeting", () => {
     expect(seen).toMatchObject({
       title: "keep",
       notes: "ship today",
+      language: "en",
       lines: [
         { speaker: "s1", startMs: 0, text: "Can you ship the hotfix today?" },
         { speaker: "you", startMs: 5000, text: "Yes, I will." },
@@ -282,7 +293,7 @@ describe("summarizeMeeting", () => {
 
   test("a failure after a failure still keeps the last good summary", async () => {
     const { summarizer, saved } = await harness({
-      stored: meeting({ summary: { kind: "failed", message: "x", previous } }),
+      stored: meeting({ summary: { kind: "failed", message: fixtureText("x"), previous } }),
       provider: { summarize: async () => ({ ok: false, failure: { kind: "timedOut" } }) },
     });
 
@@ -363,17 +374,31 @@ describe("summarizeMeeting", () => {
     const { summarizer, store, saved } = await harness({
       generate: async (request) => {
         steps.push(request);
+        if (request.user.includes("Give the part a heading")) {
+          return { ok: true, truncated: false, text: "The hotfix" };
+        }
         if (request.jsonSchema) {
           return {
             ok: true,
             truncated: false,
             text: JSON.stringify({
-              topics: ["The hotfix."],
-              decisions: [{ decision: "Ship today.", status: "final" }],
-              nextSteps: [{ owner: "You", task: "Ship the hotfix today.", status: "agreed" }],
-              overview: "The hotfix ships today.",
+              topics: [{ start: 1, title: "The hotfix" }],
+              decisions: [{ evidence: [1], text: "Ship the hotfix today.", status: "final" }],
+              actions: [
+                {
+                  evidence: [2],
+                  owner: "You",
+                  task: "Ship the hotfix today.",
+                  due: "",
+                  status: "agreed",
+                },
+              ],
+              questions: [{ evidence: [1], text: "Can the hotfix ship?", status: "answered" }],
             }),
           };
+        }
+        if (!request.user.includes('<field name="title">')) {
+          return { ok: true, truncated: false, text: "The hotfix ships today." };
         }
         return { ok: true, truncated: false, text: "title: Hotfix Plan For Today" };
       },
@@ -394,16 +419,32 @@ describe("summarizeMeeting", () => {
       onProgress: (step) => progress.push(step),
     });
 
-    expect(steps.map(({ budgetMs }) => budgetMs)).toEqual([STEP_BUDGET_MS, STEP_BUDGET_MS]);
+    expect(steps.map(({ budgetMs }) => budgetMs)).toEqual([
+      STEP_BUDGET_MS,
+      STEP_BUDGET_MS,
+      STEP_BUDGET_MS,
+      STEP_BUDGET_MS,
+      STEP_BUDGET_MS,
+    ]);
+    // The detected language is named in every step.
+    for (const step of steps) expect(step.user).toContain("in English");
+    // The second read for decisions is counted once the first read has come back whole.
     expect(progress).toEqual([
-      { step: 1, total: 2 },
-      { step: 2, total: 2 },
+      { step: 1, total: 4 },
+      { step: 2, total: 5 },
+      { step: 3, total: 5 },
+      { step: 4, total: 5 },
+      { step: 5, total: 5 },
     ]);
     const written = await saved();
     expect(written.title).toEqual("Hotfix Plan For Today");
     expect(written.summary).toMatchObject({
       kind: "ready",
-      summary: { markdown: expect.stringMatching(/^The hotfix ships today\.\n/) },
+      summary: {
+        markdown: expect.stringMatching(
+          /^The hotfix ships today\.\n[\s\S]*### Topics\n\n- \[00:00\] The hotfix\n$/,
+        ),
+      },
     });
   });
 });

@@ -12,6 +12,7 @@ import {
   type SpeakerId,
   type TranscriptEntry,
 } from "../../shared/meetings.ts";
+import { fixtureText } from "../../shared/testing/ui-text.ts";
 
 export type MeetingFixtures = {
   state: MeetingsState;
@@ -169,7 +170,7 @@ export function sampleMeetings({ recording = false } = {}): MeetingFixtures {
     fixtureMeeting(5, "Customer call: Northwind", customerAt, 28, {
       summary: {
         kind: "failed",
-        message: "The cleanup model stopped before it finished.",
+        message: fixtureText("The cleanup model stopped before it finished."),
         previous: summaryOf(customerCall, 28),
       },
     }),

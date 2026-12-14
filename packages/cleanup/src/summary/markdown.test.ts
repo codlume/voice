@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
 import { renderSummaryMarkdown, SPEAKER_TOKEN } from "./markdown.ts";
-import type { MeetingSummary, Speaker } from "./provider.ts";
+import type { MeetingSummaryV2, Speaker } from "./provider.ts";
 
 const speakers: Speaker[] = [
   { id: "you", label: "You" },
@@ -9,18 +9,40 @@ const speakers: Speaker[] = [
   { id: "s2", label: "Speaker 2" },
 ];
 
-const summary: MeetingSummary = {
+const at = { evidence: [1] as [number], atMs: 0 };
+const nothing: MeetingSummaryV2 = {
+  version: 2,
+  language: "en",
   title: null,
-  overview: "The hotfix ships today. Speaker 1 fixes the export and You review it.",
-  decisions: ["Ship 4.12.1 as a hotfix today.", "Column reordering moves to next sprint."],
-  nextSteps: [
-    { owner: "s1", task: "Open the PR by 2 pm, as Speaker 2 asked." },
-    { owner: null, task: "Tell the support team." },
-    { owner: "you", task: "Review the PR." },
+  tldr: "",
+  decisions: [],
+  actionItems: [],
+  openQuestions: [],
+  topics: [],
+  dropped: 0,
+  partial: false,
+};
+
+const summary: MeetingSummaryV2 = {
+  ...nothing,
+  tldr: "The hotfix ships today. Speaker 1 fixes the export and You review it.",
+  decisions: [
+    { ...at, text: "Ship 4.12.1 as a hotfix today." },
+    { ...at, text: "Column reordering moves to next sprint." },
+  ],
+  actionItems: [
+    { ...at, atMs: 754_000, owner: "s1", task: "Open the PR, as Speaker 2 asked.", due: "by 2 pm" },
+    { ...at, owner: null, task: "Tell the support team.", due: null },
+    { ...at, owner: "you", task: "Review the PR.", due: null },
+  ],
+  openQuestions: [{ ...at, text: "does the export need a migration" }],
+  topics: [
+    { title: "The export bug", start: 1, atMs: 3000, points: [] },
+    { title: "Column reordering", start: 40, atMs: 3_725_000, points: [] },
   ],
 };
 
-test("renders Wispr's shape with every speaker as a token written by code", () => {
+test("renders every section with each speaker as a token written by code", () => {
   expect(renderSummaryMarkdown(summary, speakers)).toBe(
     [
       "The hotfix ships today. {{speaker:s1}} fixes the export and You review it.",
@@ -33,13 +55,22 @@ test("renders Wispr's shape with every speaker as a token written by code", () =
       "### Next Steps",
       "",
       "**{{speaker:you}}**",
-      "- Review the PR.",
+      "- [00:00] Review the PR.",
       "",
       "**{{speaker:s1}}**",
-      "- Open the PR by 2 pm, as {{speaker:s2}} asked.",
+      "- [12:34] Open the PR, as {{speaker:s2}} asked. — by 2 pm",
       "",
       "**Unassigned**",
-      "- Tell the support team.",
+      "- [00:00] Tell the support team.",
+      "",
+      "### Open Questions",
+      "",
+      "- Does the export need a migration.",
+      "",
+      "### Topics",
+      "",
+      "- [00:03] The export bug",
+      "- [1:02:05] Column reordering",
       "",
     ].join("\n"),
   );
@@ -56,7 +87,7 @@ test("a rename needs no regeneration: tokens resolve to the current name", () =>
     names.get(id)!,
   );
 
-  expect(renamed).toContain("**Anna**\n- Open the PR");
+  expect(renamed).toContain("**Anna**\n- [12:34] Open the PR");
   expect(renamed).toContain("as Speaker 2 asked");
   expect(renamed).not.toContain("{{speaker:");
 });
@@ -67,7 +98,7 @@ test("a label is matched whole, so Speaker 1 is not found inside Speaker 12", ()
     { id: "s12", label: "Speaker 12" },
   ];
   const markdown = renderSummaryMarkdown(
-    { ...summary, overview: "Speaker 12 and Speaker 1 agreed.", decisions: [], nextSteps: [] },
+    { ...nothing, tldr: "Speaker 12 and Speaker 1 agreed." },
     many,
   );
 
@@ -77,26 +108,42 @@ test("a label is matched whole, so Speaker 1 is not found inside Speaker 12", ()
 test("English headings over Polish text, and empty sections left out", () => {
   const markdown = renderSummaryMarkdown(
     {
-      ...summary,
-      overview: "Przechodzimy na Przelewy24.",
-      decisions: [],
-      nextSteps: [{ owner: null, task: "Zadzwonić do Kasi." }],
+      ...nothing,
+      tldr: "Przechodzimy na Wplatomat24.",
+      actionItems: [{ ...at, owner: null, task: "Zadzwonić do Mirki", due: "do piątku" }],
     },
     speakers,
   );
 
   expect(markdown).toBe(
-    "Przechodzimy na Przelewy24.\n\n### Next Steps\n\n**Unassigned**\n- Zadzwonić do Kasi.\n",
+    "Przechodzimy na Wplatomat24.\n\n### Next Steps\n\n**Unassigned**\n- [00:00] Zadzwonić do Mirki. — do piątku\n",
   );
+});
+
+test("a due that says nothing is not printed", () => {
+  const markdown = renderSummaryMarkdown(
+    {
+      ...nothing,
+      actionItems: [
+        { ...at, owner: "s1", task: "Send the contract.", due: '""' },
+        { ...at, owner: "s1", task: "Call the venue.", due: "" },
+      ],
+    },
+    speakers,
+  );
+
+  expect(markdown).toContain("- [00:00] Send the contract.\n- [00:00] Call the venue.");
+  expect(markdown).not.toContain(" — ");
 });
 
 test("bullets read as sentences, and a word cased on purpose keeps its case", () => {
   const markdown = renderSummaryMarkdown(
     {
-      title: null,
-      overview: "",
-      decisions: ["iOS ships first", "the launch moves to Tuesday", "Ask “why now?”"],
-      nextSteps: [{ owner: "s1", task: "zadzwonić do Kasi (biuro)" }],
+      ...nothing,
+      decisions: ["iOS ships first", "the launch moves to Tuesday", "Ask “why now?”"].map(
+        (text) => ({ text, evidence: at.evidence, atMs: at.atMs }),
+      ),
+      actionItems: [{ ...at, owner: "s1", task: "zadzwonić do Mirki (biuro)", due: null }],
     },
     speakers,
   );
@@ -104,5 +151,14 @@ test("bullets read as sentences, and a word cased on purpose keeps its case", ()
   expect(markdown).toContain(
     "- iOS ships first.\n- The launch moves to Tuesday.\n- Ask “why now?”\n",
   );
-  expect(markdown).toContain("- Zadzwonić do Kasi (biuro).\n");
+  expect(markdown).toContain("- [00:00] Zadzwonić do Mirki (biuro).\n");
+});
+
+test("a meeting that settled nothing says so, and a partial summary says what is missing", () => {
+  expect(renderSummaryMarkdown(nothing, speakers)).toBe(
+    "No decisions, tasks or open questions were found.\n",
+  );
+  expect(
+    renderSummaryMarkdown({ ...nothing, tldr: "The hotfix ships today.", partial: true }, speakers),
+  ).toBe("The hotfix ships today.\n\nPart of the meeting could not be summarized.\n");
 });

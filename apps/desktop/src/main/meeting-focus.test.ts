@@ -15,6 +15,7 @@ import {
   toPillMeeting,
   type MeetingFocus,
 } from "./meeting-focus.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}` as MeetingId;
 
@@ -243,13 +244,13 @@ describe("notices on the Meetings page", () => {
       2,
       { kind: "ready" },
       {
-        summary: { kind: "failed", message: "No model", previous: null },
+        summary: { kind: "failed", message: fixtureText("No model"), previous: null },
       },
     );
     const summary = raise(
       follow(noMeetingFocus, [failed]),
       failed.id,
-      { kind: "summaryFailed", message: "No model" },
+      { kind: "summaryFailed", message: fixtureText("No model") },
       0,
     );
     expect(texts(summary)).toEqual(["The summary could not be written. No model"]);
@@ -299,7 +300,10 @@ describe("notices on the Meetings page", () => {
   });
 
   test("a failed start has no meeting; it stays until one records", () => {
-    const start = { kind: "startFailed", message: "Recording did not start." } as const;
+    const start = {
+      kind: "startFailed",
+      message: fixtureText("Recording did not start."),
+    } as const;
     const focus = raise(noMeetingFocus, id(1), start, 0);
     expect(texts(follow(focus, []))).toEqual(["Recording did not start."]);
     expect(texts(follow(focus, [recording(2)]))).toEqual([]);
