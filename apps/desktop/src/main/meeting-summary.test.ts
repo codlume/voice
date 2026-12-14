@@ -319,11 +319,36 @@ describe("summarizeMeeting", () => {
     expect(calls).toEqual(["refresh", "summarize"]);
   });
 
-  test("a model that breaks mid-run is reported stopped and logged", async () => {
+  const crash = new Error("The transform model stopped unexpectedly.");
+
+  test("a model that crashes once is retried and the summary is written", async () => {
+    let attempts = 0;
     const { summarizer, logs, saved } = await harness({
       provider: {
         summarize: async () => {
-          throw new Error("The transform model stopped unexpectedly.");
+          attempts += 1;
+          if (attempts === 1) throw crash;
+          return { ok: true, summary };
+        },
+      },
+    });
+
+    expect(await summarizer.summarizeMeeting(ID, { signal: signal() })).toEqual({ ok: true });
+    expect(attempts).toBe(2);
+    expect(logs).toEqual([
+      "meetings: summary model stopped (The transform model stopped unexpectedly.)",
+    ]);
+    expect((await saved()).summary).toMatchObject({ kind: "ready" });
+  });
+
+  test("a model that crashes twice is reported stopped, keeping the transcript and previous summary", async () => {
+    let attempts = 0;
+    const { summarizer, store, logs, saved } = await harness({
+      stored: meeting({ summary: { kind: "ready", summary: previous } }),
+      provider: {
+        summarize: async () => {
+          attempts += 1;
+          throw crash;
         },
       },
     });
@@ -332,18 +357,43 @@ describe("summarizeMeeting", () => {
       ok: false,
       failure: { kind: "stopped" },
     });
+    expect(attempts).toBe(2);
     expect(logs).toEqual([
       "meetings: summary model stopped (The transform model stopped unexpectedly.)",
+      "meetings: summary model stopped (The transform model stopped unexpectedly.)",
     ]);
-    expect((await saved()).summary).toMatchObject({ kind: "failed" });
+    expect((await saved()).summary).toEqual({
+      kind: "failed",
+      message: t("en", "summaryModelStopped"),
+      previous,
+    });
+    expect(await store.transcript(ID)).toHaveLength(transcript.length);
   });
 
-  test("an abort rejects with its reason and writes nothing", async () => {
+  test("a failure that is not a crash is not retried", async () => {
+    let attempts = 0;
+    const { summarizer } = await harness({
+      provider: {
+        summarize: async () => {
+          attempts += 1;
+          return { ok: false, failure: { kind: "rejected" } };
+        },
+      },
+    });
+
+    await summarizer.summarizeMeeting(ID, { signal: signal() });
+
+    expect(attempts).toBe(1);
+  });
+
+  test("an abort rejects with its reason, writes nothing and never retries", async () => {
     const controller = new AbortController();
     const reason = new Error("Meeting deleted");
+    let attempts = 0;
     const { summarizer, saved } = await harness({
       provider: {
         summarize: async () => {
+          attempts += 1;
           controller.abort(reason);
           throw reason;
         },
@@ -353,7 +403,31 @@ describe("summarizeMeeting", () => {
     await expect(summarizer.summarizeMeeting(ID, { signal: controller.signal })).rejects.toBe(
       reason,
     );
+    expect(attempts).toBe(1);
     expect((await saved()).summary).toEqual({ kind: "none" });
+  });
+
+  test("an abort during the retry rejects with its reason and writes nothing", async () => {
+    const controller = new AbortController();
+    const reason = new Error("Meeting deleted");
+    let attempts = 0;
+    const { summarizer, saved } = await harness({
+      stored: meeting({ summary: { kind: "ready", summary: previous } }),
+      provider: {
+        summarize: async () => {
+          attempts += 1;
+          if (attempts === 1) throw crash;
+          controller.abort(reason);
+          throw reason;
+        },
+      },
+    });
+
+    await expect(summarizer.summarizeMeeting(ID, { signal: controller.signal })).rejects.toBe(
+      reason,
+    );
+    expect(attempts).toBe(2);
+    expect((await saved()).summary).toEqual({ kind: "ready", summary: previous });
   });
 
   test("runs the Gemma provider step by step through the transform model, with progress", async () => {
