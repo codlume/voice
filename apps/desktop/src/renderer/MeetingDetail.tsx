@@ -120,6 +120,7 @@ const styles = stylex.create({
   bannerText: { margin: 0, flexGrow: 1, fontSize: size.sm, lineHeight: leading.sm },
   bannerTextError: { color: color.errorForeground },
   bannerTitle: { fontWeight: 600 },
+  bannerBare: { padding: 0, borderStyle: "none", backgroundColor: "transparent" },
   muted: { margin: 0, color: color.mutedForeground, fontSize: size.sm, lineHeight: leading.sm },
   summaryCard: { padding: space.lg },
   stack: { display: "flex", flexDirection: "column", gap: space.md },
@@ -238,12 +239,12 @@ function Banner({
   error = false,
   action,
 }: {
-  text: string;
+  text: string | null;
   error?: boolean;
   action?: { label: string; onClick: () => void; disabled: boolean } | null;
 }) {
   return (
-    <Card style={[styles.banner, error && styles.bannerError]}>
+    <Card style={[styles.banner, error && styles.bannerError, text === null && styles.bannerBare]}>
       <p {...stylex.props(styles.bannerText, error && styles.bannerTextError)}>{text}</p>
       {action && (
         <Button variant="secondary" disabled={action.disabled} onClick={action.onClick}>
@@ -291,6 +292,7 @@ const noticeActions = {
   generate: "meetingsGenerateSummary",
   retry: "meetingsTryAgain",
   update: "meetingsUpdateSummary",
+  regenerate: "meetingsRegenerateSummary",
 } as const satisfies Record<string, MessageKey>;
 
 function SummaryPanel({
@@ -324,19 +326,17 @@ function SummaryPanel({
           counted={false}
         />
       )}
-      {notice && (
-        <Banner
-          text={notice.text}
-          error={notice.error}
-          action={
-            notice.action && {
-              label: t(locale, noticeActions[notice.action]),
-              onClick: generate,
-              disabled: action.pending,
-            }
+      <Banner
+        text={notice.text}
+        error={notice.error}
+        action={
+          notice.action && {
+            label: t(locale, noticeActions[notice.action]),
+            onClick: generate,
+            disabled: action.pending,
           }
-        />
-      )}
+        }
+      />
       {action.error && (
         <p role="alert" {...stylex.props(pageStyles.error)}>
           {action.error}

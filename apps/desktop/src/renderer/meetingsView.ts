@@ -77,9 +77,9 @@ export function durationLabel(ms: number, locale?: string): string {
 }
 
 type SummaryNotice = {
-  text: string;
+  text: string | null;
   error: boolean;
-  action: "generate" | "retry" | "update" | null;
+  action: "generate" | "retry" | "update" | "regenerate" | null;
 };
 
 const say = (text: string, action: SummaryNotice["action"] = null, error = false) => ({
@@ -90,9 +90,9 @@ const say = (text: string, action: SummaryNotice["action"] = null, error = false
 
 /**
  * What to say about the meeting's summary beside or instead of it, the same on the meeting page
- * and in the overview panel; null when the summary needs no words.
+ * and in the overview panel. A current summary needs no words, only the offer to regenerate it.
  */
-export function summaryNotice(meeting: Meeting, locale?: string): SummaryNotice | null {
+export function summaryNotice(meeting: Meeting, locale?: string): SummaryNotice {
   const { summary, status } = meeting;
   const short = t(locale, "meetingsSummaryShortOnRequest");
   if (status.kind === "summarizing") {
@@ -121,7 +121,7 @@ export function summaryNotice(meeting: Meeting, locale?: string): SummaryNotice 
     return say(summarizesOnStop(meeting) ? t(locale, "meetingsSummaryNone") : short, "generate");
   }
   if (summaryStale(meeting)) return say(t(locale, "meetingsSummaryStale"), "update");
-  return null;
+  return { text: null, error: false, action: "regenerate" };
 }
 
 /** `line` is where the text starts in the Markdown, which keys it when rendered. */

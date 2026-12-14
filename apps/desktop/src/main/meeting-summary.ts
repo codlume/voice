@@ -139,6 +139,7 @@ export function createMeetingSummarizer({
   ): Promise<T | { ok: false; failure: SummaryOutcomeFailure }> {
     if (!model.onDisk()) await model.refresh();
     if (!model.onDisk()) return { ok: false, failure: { kind: "modelUnavailable" } };
+    signal.throwIfAborted();
     try {
       return await work();
     } catch (error) {
@@ -157,16 +158,20 @@ export function createMeetingSummarizer({
       if (meeting === null) return { ok: false, failure: { kind: "noTranscript" } };
       const coversUntilMs = recordedMs(meeting, now());
       const input = summaryInput(await store.transcript(id), meeting.speakers);
-      const outcome = await run(signal, () =>
-        provider.summarize({
-          ...input,
-          notes: meeting.notes,
-          title: meeting.title === null ? "generate" : "keep",
-          language: meetingLanguage(input.lines) ?? undefined,
-          signal,
-          ...(onProgress && { onProgress }),
-        }),
-      );
+      const attempt = () =>
+        run(signal, () =>
+          provider.summarize({
+            ...input,
+            notes: meeting.notes,
+            title: meeting.title === null ? "generate" : "keep",
+            language: meetingLanguage(input.lines) ?? undefined,
+            signal,
+            ...(onProgress && { onProgress }),
+          }),
+        );
+      // A crashed model process reloads on the next call, so one crash is worth one retry.
+      let outcome = await attempt();
+      if (!outcome.ok && outcome.failure.kind === "stopped") outcome = await attempt();
       signal.throwIfAborted();
       if (!outcome.ok) {
         await store.update(id, (latest) => failed(latest, outcome.failure));

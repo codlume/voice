@@ -8,6 +8,7 @@ export const enMeetings = {
   meetingsGenerateSummary: "Generate summary",
   meetingsTryAgain: "Try again",
   meetingsUpdateSummary: "Update summary",
+  meetingsRegenerateSummary: "Regenerate",
   meetingsSummaryStartFailed: "Could not start the summary.",
   meetingsSummaries: "Summaries",
   meetingsSpeakerNameLabel: "Name for {speaker}",

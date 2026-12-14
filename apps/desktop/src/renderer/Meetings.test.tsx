@@ -558,6 +558,16 @@ describe("a failed final pass", () => {
 });
 
 describe("a ready summary", () => {
+  test("offers Regenerate, which asks main for a new summary", async () => {
+    const main = fakeMain(sample());
+    await render();
+    await click(byText("Weekly product sync"));
+    await waitForText("Regenerate");
+    await click(byText("Regenerate"));
+    expect(main.generateMeetingSummary).toHaveBeenCalledWith(id(1));
+    await waitForText("Writing the summary…");
+  });
+
   test("main's request opens its meeting on the Summary tab, even over another tab", async () => {
     fakeMain(sample());
     await render();
