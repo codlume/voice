@@ -198,12 +198,12 @@ describe("summary", () => {
   });
 });
 
-describe("summaryNotice", () => {
-  const withSummary = (coversUntilMs: number) =>
-    meeting("sync", at(22, 9), {
-      summary: { kind: "ready", summary: { markdown: "Shipped.", coversUntilMs } },
-    });
+const withSummary = (coversUntilMs: number) =>
+  meeting("sync", at(22, 9), {
+    summary: { kind: "ready", summary: { markdown: "Shipped.", coversUntilMs } },
+  });
 
+describe("summaryNotice", () => {
   test("a current summary has nothing to say and offers to regenerate it", () => {
     expect(summaryNotice(withSummary(30 * 60_000))).toEqual({
       text: null,
