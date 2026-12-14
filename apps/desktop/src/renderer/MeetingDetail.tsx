@@ -13,7 +13,7 @@ import {
   MoreHorizontalIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
+import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 
 import { t, type MessageKey } from "../shared/i18n/catalog.ts";
 import {
@@ -42,9 +42,9 @@ import {
   useTranscriptRows,
 } from "./MeetingParts.tsx";
 import { ThoughtsEditor } from "./MeetingThoughts.tsx";
-import { SummaryMarkdown } from "./MeetingSummary.tsx";
+import { SummaryView } from "./MeetingSummary.tsx";
 import { useLocale } from "./locale.tsx";
-import { durationLabel, meetingWhen, summaryNotice } from "./meetingsView.ts";
+import { durationLabel, meetingWhen, rowAt, summaryNotice } from "./meetingsView.ts";
 import {
   commandRefusal,
   promptView,
@@ -57,10 +57,15 @@ import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { Skeleton } from "./Skeleton.tsx";
 import { SpeakerChips } from "./SpeakerChip.tsx";
 import { surfaces } from "./surfaces.ts";
-import { color, icon, leading, radius, space, text as size } from "./tokens.stylex.ts";
+import { color, icon, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
 import { tooltipPopupClass, tooltipPositionerClass } from "./tooltip.ts";
 import { useAction } from "./useAction.ts";
 import { hubApi } from "./voice.ts";
+
+// The line a summary item opened the transcript at, tinted a moment so the eye finds it.
+const found = stylex.keyframes({
+  from: { backgroundColor: `color-mix(in srgb, ${color.primary} 14%, transparent)` },
+});
 
 const styles = stylex.create({
   page: { display: "flex", flexDirection: "column", gap: space.lg },
@@ -126,6 +131,12 @@ const styles = stylex.create({
   menuLabel: { flexGrow: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   menuEnd: { display: "flex", color: color.mutedForeground },
   menuEmpty: { margin: 0 },
+  found: {
+    borderRadius: radius.small,
+    animationName: found,
+    animationDuration: "1.6s",
+    animationTimingFunction: motion.easeOut,
+  },
 });
 
 type DetailTab = "summary" | "thoughts" | "transcript";
@@ -205,16 +216,18 @@ function SummaryCard({
   meeting,
   summary,
   dimmed = false,
+  onJump,
 }: {
   meeting: Meeting;
   summary: Summary;
   dimmed?: boolean;
+  onJump: (startMs: number) => void;
 }) {
   return (
     <Card style={[styles.summaryCard, styles.stack]}>
       <SpeakerChips meeting={meeting} />
       <div {...stylex.props(dimmed && styles.stale)}>
-        <SummaryMarkdown markdown={summary.markdown} speakers={meeting.speakers} />
+        <SummaryView summary={summary} speakers={meeting.speakers} onJump={onJump} />
       </div>
     </Card>
   );
@@ -283,9 +296,11 @@ const noticeActions = {
 function SummaryPanel({
   meeting,
   summaryModel,
+  onJump,
 }: {
   meeting: Meeting;
   summaryModel: ChecklistRow | null;
+  onJump: (startMs: number) => void;
 }) {
   const action = useAction();
   const locale = useLocale();
@@ -332,6 +347,7 @@ function SummaryPanel({
           meeting={meeting}
           summary={shown}
           dimmed={meeting.status.kind === "summarizing"}
+          onJump={onJump}
         />
       )}
     </>
@@ -356,9 +372,30 @@ function TranscriptSkeleton() {
   );
 }
 
-function Transcript({ meeting }: { meeting: Meeting }) {
+function Transcript({
+  meeting,
+  jumpTo,
+  onJumped,
+}: {
+  meeting: Meeting;
+  /** A summary item's time to bring into view once the lines show. */
+  jumpTo: number | null;
+  onJumped: () => void;
+}) {
   const transcript = useTranscriptRows(hubApi(), meeting);
   const locale = useLocale();
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (jumpTo === null || transcript.kind !== "read") return;
+    const row = list.current?.querySelector("ol")?.children[rowAt(transcript.value, jumpTo)];
+    if (row) {
+      row.scrollIntoView({ block: "center" });
+      const flash = stylex.props(styles.found).className?.split(" ") ?? [];
+      row.classList.add(...flash);
+      row.addEventListener("animationend", () => row.classList.remove(...flash), { once: true });
+    }
+    onJumped();
+  }, [jumpTo, transcript, onJumped]);
   if (transcript.kind === "failed") {
     return (
       <Banner
@@ -384,7 +421,9 @@ function Transcript({ meeting }: { meeting: Meeting }) {
   return (
     <Card style={[styles.transcript, styles.stack]}>
       <SpeakerChips meeting={meeting} />
-      <TranscriptList rows={rows} look="page" />
+      <div ref={list}>
+        <TranscriptList rows={rows} look="page" />
+      </div>
     </Card>
   );
 }
@@ -538,6 +577,16 @@ export function MeetingDetail({
   onBack: () => void;
 }) {
   const [tab, setTab] = useState<DetailTab>("summary");
+  const [jumpTo, setJumpTo] = useState<number | null>(null);
+  const jump = (startMs: number) => {
+    setJumpTo(startMs);
+    setTab("transcript");
+  };
+  const changeTab = (next: DetailTab) => {
+    setJumpTo(null);
+    setTab(next);
+  };
+  const jumped = useCallback(() => setJumpTo(null), []);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [feedback, setFeedback] = useState<keyof typeof feedbackText | null>(null);
   const action = useAction();
@@ -657,12 +706,12 @@ export function MeetingDetail({
       <MeetingTabs
         tabs={tabs.map(({ value, label }) => ({ value, label: t(locale, label) }))}
         value={tab}
-        onChange={setTab}
+        onChange={changeTab}
         look="page"
         style={styles.page}
       >
         <Tabs.Panel value="summary" {...stylex.props(styles.panel)}>
-          <SummaryPanel meeting={meeting} summaryModel={summaryModel} />
+          <SummaryPanel meeting={meeting} summaryModel={summaryModel} onJump={jump} />
         </Tabs.Panel>
         <Tabs.Panel value="thoughts" {...stylex.props(styles.panel)}>
           <ThoughtsEditor
@@ -673,7 +722,7 @@ export function MeetingDetail({
           />
         </Tabs.Panel>
         <Tabs.Panel value="transcript" {...stylex.props(styles.panel)}>
-          <Transcript meeting={meeting} />
+          <Transcript meeting={meeting} jumpTo={jumpTo} onJumped={jumped} />
         </Tabs.Panel>
       </MeetingTabs>
       <ConfirmDialog

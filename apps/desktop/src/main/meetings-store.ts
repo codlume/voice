@@ -611,10 +611,51 @@ function parseStatus(raw: unknown): MeetingStatus | null {
   }
 }
 
+/** Every item must parse, or the list is malformed: a summary is never shown with holes in it. */
+function parseItems<T>(
+  raw: unknown,
+  parse: (item: Record<string, unknown>) => T | null,
+): (T & { startMs: number })[] | null {
+  if (!Array.isArray(raw)) return null;
+  const items: (T & { startMs: number })[] = [];
+  for (const item of raw) {
+    if (!isRecord(item) || !isTime(item.startMs)) return null;
+    const parsed = parse(item);
+    if (parsed === null) return null;
+    items.push({ ...parsed, startMs: item.startMs });
+  }
+  return items;
+}
+
+const isTextOrNull = (value: unknown): value is string | null => value === null || isText(value);
+
+const parsePoint = (raw: Record<string, unknown>) => (isText(raw.text) ? { text: raw.text } : null);
+
+/** A summary saved before summaries were structured has `markdown` and no `version`. */
 function parseSummaryBody(raw: unknown): Summary | null {
-  if (!isRecord(raw) || !isText(raw.markdown)) return null;
-  if (!isTime(raw.coversUntilMs)) return null;
-  return { markdown: raw.markdown, coversUntilMs: raw.coversUntilMs };
+  if (!isRecord(raw) || !isTime(raw.coversUntilMs)) return null;
+  const { coversUntilMs } = raw;
+  if (!("version" in raw)) {
+    return isText(raw.markdown) ? { markdown: raw.markdown, coversUntilMs } : null;
+  }
+  if (raw.version !== 2 || !isText(raw.tldr) || typeof raw.partial !== "boolean") return null;
+  const decisions = parseItems(raw.decisions, parsePoint);
+  const openQuestions = parseItems(raw.openQuestions, parsePoint);
+  const actionItems = parseItems(raw.actionItems, ({ owner, task, due }) =>
+    isTextOrNull(owner) && isText(task) && isTextOrNull(due) ? { owner, task, due } : null,
+  );
+  const topics = parseItems(raw.topics, ({ title }) => (isText(title) ? { title } : null));
+  if (!decisions || !openQuestions || !actionItems || !topics) return null;
+  return {
+    version: 2,
+    tldr: raw.tldr,
+    decisions,
+    actionItems,
+    openQuestions,
+    topics,
+    partial: raw.partial,
+    coversUntilMs,
+  };
 }
 
 function parseSummary(raw: unknown): SummaryState | null {

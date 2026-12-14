@@ -2,7 +2,7 @@ import {
   createGemmaSummaryProvider,
   estimateTokens,
   meetingLanguage,
-  renderSummaryMarkdown,
+  storedSummary,
   type Speaker,
   type SummaryFailure,
   type SummaryProgress,
@@ -173,10 +173,10 @@ export function createMeetingSummarizer({
         return outcome;
       }
       const { summary } = outcome;
-      const markdown = renderSummaryMarkdown(summary, input.speakers);
+      const stored = { ...storedSummary(summary, input.speakers), coversUntilMs };
       await store.update(id, (latest) => ({
         ...withTitle(latest, summary.title),
-        summary: { kind: "ready", summary: { markdown, coversUntilMs } },
+        summary: { kind: "ready", summary: stored },
       }));
       return { ok: true };
     },

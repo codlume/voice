@@ -5,6 +5,7 @@
 // system turn claims runs of two or more words, since one shared word ("the", "w") is coincidence.
 
 /** @import { Speaker } from "../../../../apps/desktop/src/shared/meetings.ts" */
+/** @import { StoredSummary } from "../../../../packages/cleanup/src/summary/markdown.ts" */
 
 const MARGIN_MS = 1000;
 
@@ -161,13 +162,39 @@ function sections(markdown, speakerOf) {
   return { decisions, actions };
 }
 
+const pad = (value) => String(value).padStart(2, "0");
+
+/** The time the markdown summary printed before each next step, as `renderSummaryMarkdown` writes it. */
+const clock = (ms) => {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const hours = Math.floor(seconds / 3600);
+  return `${hours > 0 ? `${hours}:` : ""}${pad(minutes)}:${pad(seconds % 60)}`;
+};
+
+/**
+ * The lines `sections` would read from this summary rendered as markdown. An action line keeps the
+ * time and the ` — due` the markdown printed: a key alternative such as "12" or "2:00" can match
+ * the time, and both kinds of summary must score alike.
+ * @param {StoredSummary} summary
+ */
+const storedSections = (summary, speakerOf) => ({
+  decisions: summary.decisions.map(({ text }) => `- ${text}`),
+  actions: summary.actionItems.map(({ owner, task, due, startMs }) => ({
+    owner: owner === null ? "Unassigned" : (speakerOf(owner) ?? `{{speaker:${owner}}}`),
+    line: `- [${clock(startMs)}] ${task}${due === null ? "" : ` — ${due}`}`,
+  })),
+});
+
 const hits = (items, field) => ({
   kept: items.filter((item) => item[field]).length,
   total: items.length,
 });
 
-export function scoreSummary(key, markdown, speakerOf) {
-  const s = sections(markdown, speakerOf);
+/** @param {string | StoredSummary} summary markdown from before summaries were structured, or a structured one */
+export function scoreSummary(key, summary, speakerOf) {
+  const s =
+    typeof summary === "string" ? sections(summary, speakerOf) : storedSections(summary, speakerOf);
   const decisions = key.decisions.map((d) => ({
     id: d.id,
     hit: s.decisions.some((line) => matches(line, d.mustMention)),

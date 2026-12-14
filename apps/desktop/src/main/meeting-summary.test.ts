@@ -79,7 +79,7 @@ const summary: MeetingSummaryV2 = {
   tldr: "The hotfix ships today, as Speaker 1 asked.",
   decisions: [{ ...cited, text: "Ship the hotfix today." }],
   actionItems: [
-    { ...cited, owner: "you", task: "Ship the hotfix.", due: null },
+    { evidence: [2], atMs: 5000, owner: "you", task: "Ship the hotfix.", due: null },
     { ...cited, owner: "s1", task: "Tell support.", due: null },
   ],
   openQuestions: [],
@@ -183,22 +183,16 @@ describe("summarizeMeeting", () => {
     expect(written.summary).toEqual({
       kind: "ready",
       summary: {
-        markdown: [
-          "The hotfix ships today, as {{speaker:s1}} asked.",
-          "",
-          "### Decisions",
-          "",
-          "- Ship the hotfix today.",
-          "",
-          "### Next Steps",
-          "",
-          "**{{speaker:you}}**",
-          "- [00:00] Ship the hotfix.",
-          "",
-          "**{{speaker:s1}}**",
-          "- [00:00] Tell support.",
-          "",
-        ].join("\n"),
+        version: 2,
+        tldr: "The hotfix ships today, as {{speaker:s1}} asked.",
+        decisions: [{ text: "Ship the hotfix today.", startMs: 0 }],
+        actionItems: [
+          { owner: "you", task: "Ship the hotfix.", due: null, startMs: 5000 },
+          { owner: "s1", task: "Tell support.", due: null, startMs: 0 },
+        ],
+        openQuestions: [],
+        topics: [],
+        partial: false,
         coversUntilMs: 30 * MIN,
       },
     });
@@ -213,15 +207,13 @@ describe("summarizeMeeting", () => {
     );
 
     const { summary: state } = renamed!;
-    const markdown = state.kind === "ready" ? state.summary.markdown : "";
-    expect(resolveSpeakerTokens(markdown, renamed!.speakers).split("\n")[0]).toBe(
+    const tldr = state.kind === "ready" && "version" in state.summary ? state.summary.tldr : "";
+    expect(resolveSpeakerTokens(tldr, renamed!.speakers)).toBe(
       "The hotfix ships today, as Ana asked.",
     );
     const exported = meetingMarkdown(renamed!, await store.transcript(ID));
     expect(exported).toContain("as Ana asked");
-    expect(exported).toContain(
-      "**You**\n- [00:00] Ship the hotfix.\n\n**Ana**\n- [00:00] Tell support.",
-    );
+    expect(exported).not.toContain("{{speaker:");
     expect(calls).toEqual(["summarize"]);
   });
 
@@ -441,9 +433,10 @@ describe("summarizeMeeting", () => {
     expect(written.summary).toMatchObject({
       kind: "ready",
       summary: {
-        markdown: expect.stringMatching(
-          /^The hotfix ships today\.\n[\s\S]*### Topics\n\n- \[00:00\] The hotfix\n$/,
-        ),
+        version: 2,
+        tldr: "The hotfix ships today.",
+        actionItems: [{ owner: "you", task: "Ship the hotfix today.", due: null, startMs: 5000 }],
+        topics: [{ title: "The hotfix", startMs: 0 }],
       },
     });
   });

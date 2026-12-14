@@ -18,8 +18,10 @@ import {
   type Speaker,
   type SpeakerId,
   type SpeakerName,
+  type StructuredSummary,
   type TranscriptEntry,
 } from "../shared/meetings.ts";
+import { LocaleScope } from "./locale.tsx";
 import { Meetings } from "./Meetings.tsx";
 import { fakeMeetingsMain } from "./testing/meetingsFake.ts";
 import { fixtureText } from "../shared/testing/ui-text.ts";
@@ -223,11 +225,21 @@ function Page({
   );
 }
 
-async function render(snapshot: Snapshot = setUp, sidebar: HTMLElement | null = null) {
+async function render(
+  snapshot: Snapshot = setUp,
+  sidebar: HTMLElement | null = null,
+  locale?: string,
+) {
   const host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  await act(async () => root!.render(<Page snapshot={snapshot} sidebar={sidebar} />));
+  await act(async () =>
+    root!.render(
+      <LocaleScope locale={locale}>
+        <Page snapshot={snapshot} sidebar={sidebar} />
+      </LocaleScope>,
+    ),
+  );
   await settle();
 }
 
@@ -557,6 +569,93 @@ describe("a ready summary", () => {
     await waitForText("Next Steps");
     const selected = document.querySelector("[role=tab][aria-selected=true]");
     expect(selected?.textContent).toBe("Summary");
+  });
+});
+
+const headings = (selector: string) =>
+  [...document.querySelectorAll(selector)].map((heading) => heading.textContent);
+
+const timeOf = (said: string) =>
+  [...document.querySelectorAll("li")]
+    .find((item) => item.textContent?.includes(said))!
+    .querySelector("button")!;
+
+// The rows `scrollIntoView` was called on, as the page scrolls to them.
+function spyOnScrolls() {
+  const scrolled: Element[] = [];
+  const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+    this: Element,
+  ) {
+    scrolled.push(this);
+  });
+  return { scrolled, [Symbol.dispose]: () => spy.mockRestore() };
+}
+
+describe("a structured summary", () => {
+  const structured: StructuredSummary = {
+    version: 2,
+    tldr: "{{speaker:s1}} fixed the export bug.",
+    decisions: [{ text: "Ship the fix on Thursday.", startMs: 3000 }],
+    actionItems: [
+      { owner: null, task: "Book the demo room.", due: null, startMs: 3000 },
+      {
+        owner: TOM,
+        task: "Draft the launch email.",
+        due: "before {{speaker:s1}} is back",
+        startMs: 5000,
+      },
+    ],
+    openQuestions: [{ text: "Who tells support?", startMs: 5500 }],
+    topics: [{ title: "Export fix", startMs: 0 }],
+    partial: true,
+    coversUntilMs: 30 * MINUTE,
+  };
+
+  async function openStructured(locale?: string) {
+    fakeMain([
+      meeting(1, "Weekly product sync", hoursAgo(0), {
+        summary: { kind: "ready", summary: structured },
+        speakers: syncSpeakers,
+      }),
+    ]);
+    await render(setUp, null, locale);
+    await click(byText("Weekly product sync"));
+    await waitForText(structured.decisions[0]!.text);
+  }
+
+  test("shows its sections under headings in the UI language, tasks under their owner", async () => {
+    await openStructured("pl");
+    expect(headings("h3")).toEqual(["Decyzje", "Zadania", "Otwarte pytania", "Tematy"]);
+    expect(headings("h4")).toEqual(["Mówca 2", "Nieprzypisane"]);
+    expect(text()).toContain("Draft the launch email. — before Priya Shah is back");
+    expect(text()).toContain("Części spotkania nie udało się podsumować.");
+    expect(
+      document.querySelector("button[aria-label='Pokaż 00:05 w transkrypcji']")?.textContent,
+    ).toBe("00:05");
+  });
+
+  test("a decision's time opens the transcript at the line it was said, every time", async () => {
+    using spy = spyOnScrolls();
+    await openStructured();
+    expect(timeOf("Ship the fix").getAttribute("aria-label")).toBe("Show 00:03 in the transcript");
+    await click(timeOf("Ship the fix"));
+    expect(document.querySelector("[role=tab][aria-selected=true]")?.textContent).toBe(
+      "Transcript",
+    );
+    await vi.waitFor(() => expect(spy.scrolled).toHaveLength(1));
+    expect(spy.scrolled[0]!.textContent).toContain("The export bug is fixed");
+    await click(byText("Summary"));
+    await click(timeOf("Ship the fix"));
+    await vi.waitFor(() => expect(spy.scrolled).toHaveLength(2));
+    expect(spy.scrolled[1]!.textContent).toContain("The export bug is fixed");
+  });
+
+  test("a question's time between two lines opens the line said before it", async () => {
+    using spy = spyOnScrolls();
+    await openStructured();
+    await click(timeOf("Who tells support?"));
+    await vi.waitFor(() => expect(spy.scrolled).toHaveLength(1));
+    expect(spy.scrolled[0]!.textContent).toContain("I will draft the email");
   });
 });
 
