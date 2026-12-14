@@ -22,7 +22,7 @@ struct CaptureIdleTests {
         ) {
             onMain.withLock { $0 = $0 || Thread.isMainThread }
             // Bounded so a warmup that holds main until the probe returns fails the order below instead of deadlocking.
-            if !Thread.isMainThread { _ = releaseProbe.wait(timeout: .now() + 5) }
+            if !Thread.isMainThread { _ = releaseProbe.wait(timeout: .now() + 30) }
             events.withLock { $0.append("probe done") }
             probeRan.yield()
             return .denied

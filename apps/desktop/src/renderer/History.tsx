@@ -285,19 +285,21 @@ export const History = memo(function History({
   const { run: runCopy } = copyAction;
   const { run: runDelete } = deleteAction;
   const copy = useCallback(
-    (id: string, version: TranscriptVersion) =>
+    (id: string, version: TranscriptVersion) => {
       void runCopy(
         async () => {
           await hubApi().copyHistoryEntry(id, version);
           setCopied({ id, version });
         },
         t(locale, "historyCopyFailed"),
-      ),
+      );
+    },
     [runCopy, locale],
   );
   const remove = useCallback(
-    (id: string) =>
-      void runDelete(() => hubApi().deleteHistoryEntry(id), t(locale, "historyDeleteFailed")),
+    (id: string) => {
+      void runDelete(() => hubApi().deleteHistoryEntry(id), t(locale, "historyDeleteFailed"));
+    },
     [runDelete, locale],
   );
 

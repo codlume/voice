@@ -95,6 +95,8 @@ export default defineConfig({
               ],
             },
           ],
+          // `() => void p` hides p from no-floating-promises. Write `() => { void p; }`, then end p in `.catch(rethrowUncaught)` or make it `Handled`.
+          "eslint/no-void": ["error", { allowAsStatement: true }],
         },
       },
       {

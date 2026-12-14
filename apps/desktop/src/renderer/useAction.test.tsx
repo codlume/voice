@@ -75,7 +75,9 @@ describe("useAction", () => {
       await action.run(() => Promise.reject(new Error("first")), "x");
     });
     const work = deferred();
-    act(() => void action.run(() => work.promise, "x"));
+    act(() => {
+      void action.run(() => work.promise, "x");
+    });
     expect(action.error).toBe("");
     await act(async () => work.resolve());
   });
@@ -83,8 +85,12 @@ describe("useAction", () => {
   test("a slow earlier attempt cannot overwrite the newest outcome", async () => {
     const slow = deferred();
     const fast = deferred();
-    act(() => void action.run(() => slow.promise, "slow failed"));
-    act(() => void action.run(() => fast.promise, "fast failed"));
+    act(() => {
+      void action.run(() => slow.promise, "slow failed");
+    });
+    act(() => {
+      void action.run(() => fast.promise, "fast failed");
+    });
     await act(async () => fast.resolve());
     expect(action.pending).toBe(false);
     await act(async () => slow.reject("late"));
@@ -95,8 +101,12 @@ describe("useAction", () => {
   test("an earlier attempt finishing does not end the newest one's pending", async () => {
     const slow = deferred();
     const fast = deferred();
-    act(() => void action.run(() => slow.promise, "x"));
-    act(() => void action.run(() => fast.promise, "x"));
+    act(() => {
+      void action.run(() => slow.promise, "x");
+    });
+    act(() => {
+      void action.run(() => fast.promise, "x");
+    });
     await act(async () => slow.resolve());
     expect(action.pending).toBe(true);
     await act(async () => fast.resolve());

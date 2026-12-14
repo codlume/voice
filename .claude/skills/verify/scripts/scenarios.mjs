@@ -35,7 +35,7 @@ function keepsAnchors(text, { fixture, anchors }, skip) {
     if (label !== skip) assert.match(text, pattern, `${fixture} transcript lost ${label}`);
 }
 
-function insertedSession(result, previousIds, language, { rewrites } = {}) {
+function insertedSession(result, previousIds, language, rewrites) {
   const dictation = dictations[language];
   assert.equal(result.fixture, dictation.fixture);
   assert.equal(result.end, "audio");
@@ -86,7 +86,7 @@ export const scenarios = {
       dictionary: [{ id: "synthetic-word", phrase: "THURSDAY", replacement: null }],
     },
     assert(result, previousIds) {
-      insertedSession(result, previousIds, "en", { rewrites: "Thursday" });
+      insertedSession(result, previousIds, "en", "Thursday");
       assert.match(result.inserted, /\bTHURSDAY\b/, "saved dictionary spelling was not inserted");
       assert.match(result.latest.raw, /\bThursday\b/, "raw lost the original spelling");
       assert.doesNotMatch(result.latest.raw, /\bTHURSDAY\b/, "raw contains the dictionary rewrite");
@@ -106,7 +106,7 @@ export const scenarios = {
       ],
     },
     assert(result, previousIds) {
-      insertedSession(result, previousIds, "en", { rewrites: "Thursday" });
+      insertedSession(result, previousIds, "en", "Thursday");
       assert.ok(
         result.inserted.includes("Friday at noon"),
         "saved snippet expansion was not inserted",

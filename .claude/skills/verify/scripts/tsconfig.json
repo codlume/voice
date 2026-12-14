@@ -1,0 +1,17 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node"],
+    "noImplicitAny": false
+  },
+  "include": ["*.mjs"],
+  "exclude": [
+    "voice-verify.mjs",
+    "voice-verify.test.mjs",
+    "scenario-lifecycle.test.mjs",
+    "statecharts.mjs",
+    "statecharts.test.mjs"
+  ]
+}

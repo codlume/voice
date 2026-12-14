@@ -199,7 +199,9 @@ export function Style({ settings }: { settings: SettingsValue }) {
         <Switch
           id={cleanupId}
           checked={cleanupEnabled}
-          onChange={(enabled) => void changeCleanup({ enabled })}
+          onChange={(enabled) => {
+            void changeCleanup({ enabled });
+          }}
         />
       </div>
 
@@ -237,14 +239,18 @@ export function Style({ settings }: { settings: SettingsValue }) {
               onPickerOpenChange={(open) =>
                 setOpenPicker((current) => (open ? value : current === value ? null : current))
               }
-              onRemove={(assignment) => void removeAssignment(assignment)}
+              onRemove={(assignment) => {
+                void removeAssignment(assignment);
+              }}
             />
             <StyleCards
               id={`${name}-${value}`}
               category={value}
               style={settings.cleanup.styles[value]}
               enabled={cleanupEnabled}
-              onChange={(style) => void changeCleanup({ styles: { [value]: style } })}
+              onChange={(style) => {
+                void changeCleanup({ styles: { [value]: style } });
+              }}
             />
           </Tabs.Panel>
         ))}

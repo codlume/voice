@@ -255,7 +255,7 @@ function MeetingNotepad({ meeting, prompt, notesLang }: NotepadSnapshot) {
   const status = statusView(meeting.status, locale);
   const [tab, setTab] = useState<NotepadTab>("transcript");
   const action = useAction();
-  const run = (command: PromptCommand) =>
+  const run = (command: PromptCommand) => {
     void action.run(
       async () => {
         const result = await send(command, meeting.id);
@@ -264,6 +264,7 @@ function MeetingNotepad({ meeting, prompt, notesLang }: NotepadSnapshot) {
       },
       t(locale, "meetingsRecordingChangeFailed"),
     );
+  };
   return (
     <div {...stylex.props(styles.root)}>
       <header data-drag-region {...stylex.props(styles.header)}>

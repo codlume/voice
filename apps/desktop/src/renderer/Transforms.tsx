@@ -228,12 +228,12 @@ export function Transforms({
             value={autoApply ?? NO_AUTO_APPLY}
             options={autoApplyOptions(items, locale)}
             disabled={!enabled}
-            onChange={(value) =>
+            onChange={(value) => {
               void update(
                 { autoApply: autoApplyChoice(items, value) },
                 t(locale, "transformsAutoApplyFailed"),
-              )
-            }
+              );
+            }}
           />
         </div>
       </Card>
@@ -362,11 +362,12 @@ export function Transforms({
             {
               label: t(locale, "transformsRestore"),
               variant: "primary",
-              onClick: () =>
+              onClick: () => {
                 void update(
                   { items: restoreDefaults(items) },
                   t(locale, "transformsRestoreFailed"),
-                ),
+                );
+              },
             },
           ]}
         />
@@ -382,7 +383,9 @@ export function Transforms({
             {
               label: t(locale, "transformsDownloadAndTurnOn"),
               variant: "primary",
-              onClick: () => void update({ enabled: true }, t(locale, "transformsTurnFailed")),
+              onClick: () => {
+                void update({ enabled: true }, t(locale, "transformsTurnFailed"));
+              },
             },
           ]}
         />
@@ -416,23 +419,23 @@ function LastTransformPanel() {
               title={t(locale, "transformsBefore")}
               body={last.before}
               copyLabel={t(locale, "transformsCopyOriginal")}
-              onCopy={() =>
+              onCopy={() => {
                 void copy.run(
                   () => hubApi().copyLastTransform("before"),
                   t(locale, "transformsCopyOriginalFailed"),
-                )
-              }
+                );
+              }}
             />
             <LastColumn
               title={t(locale, "transformsAfterNamed", { name: last.name })}
               body={last.after}
               copyLabel={t(locale, "transformsCopyResult")}
-              onCopy={() =>
+              onCopy={() => {
                 void copy.run(
                   () => hubApi().copyLastTransform("after"),
                   t(locale, "transformsCopyResultFailed"),
-                )
-              }
+                );
+              }}
             />
           </div>
         )}

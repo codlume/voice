@@ -317,8 +317,7 @@ private final class Leg {
         _ = try leg.capture.start()
         watching.withLock { $0 = true }
 
-        let deadline = ContinuousClock.now + .seconds(120)
-        while leg.losses.isEmpty, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        try await waitUntil("the mic leg lose its permission", timeout: .seconds(120)) { !leg.losses.isEmpty }
 
         #expect(leg.losses == [AudioLoss(source: .mic, reason: .permission)])
         #expect(!askedOnMain.withLock { $0 })

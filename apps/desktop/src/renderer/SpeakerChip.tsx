@@ -19,6 +19,7 @@ import { SpeakerDot } from "./MeetingParts.tsx";
 import { speakerToneAt } from "./meetingsView.ts";
 import { pageStyles } from "./pageStyles.ts";
 import { Popover, PopoverPopup, PopoverTrigger } from "./Popover.tsx";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { surfaces } from "./surfaces.ts";
 import { color, leading, motion, radius, space, text as size } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
@@ -279,16 +280,22 @@ function SpeakerChip({
   const run = (command: () => Promise<void>) => action.run(command, failed);
   const trigger = useRef<HTMLButtonElement>(null);
   // The clicked button goes away with the naming it answered, so focus stays on the chip.
-  const settle = (command: () => Promise<void>) =>
-    void run(command).then((saved) => {
-      if (saved) trigger.current?.focus();
-    });
+  const settle = (command: () => Promise<void>) => {
+    run(command)
+      .then((saved) => {
+        if (saved) trigger.current?.focus();
+      })
+      .catch(rethrowUncaught);
+  };
   const confirm = () => settle(() => hubApi().confirmSpeaker(meeting.id, speaker.id));
   const reject = () => settle(() => hubApi().rejectSpeakerSuggestion(meeting.id, speaker.id));
-  const rename = (name: string) =>
-    void run(() => hubApi().renameMeetingSpeaker(meeting.id, speaker.id, name)).then((saved) => {
-      if (saved) setOpen(false);
-    });
+  const rename = (name: string) => {
+    run(() => hubApi().renameMeetingSpeaker(meeting.id, speaker.id, name))
+      .then((saved) => {
+        if (saved) setOpen(false);
+      })
+      .catch(rethrowUncaught);
+  };
   const alert = action.error && (
     <p role="alert" {...stylex.props(pageStyles.error, styles.alert)}>
       {action.error}

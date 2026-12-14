@@ -36,14 +36,13 @@ private final class WatchedMac: @unchecked Sendable {
 
     /// The accessibility state of every permissions event, once `count` of them have arrived.
     func reported(count: Int) async throws -> [String] {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while true {
-            let states = lines.snapshot().filter { $0["type"] as? String == "permissions" }
+        var states: [String] = []
+        try await waitUntil("\(count) permissions events, got \(states)") {
+            states = lines.snapshot().filter { $0["type"] as? String == "permissions" }
                 .compactMap { $0["accessibility"] as? String }
-            if states.count >= count { return states }
-            guard ContinuousClock.now < deadline else { throw ProtocolError("only \(states) within 5s") }
-            try await Task.sleep(for: .milliseconds(10))
+            return states.count >= count
         }
+        return states
     }
 }
 
