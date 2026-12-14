@@ -96,7 +96,7 @@ test("short dictation accepts model punctuation and time variants", () => {
   check(session({ inserted: spelled, latest: { ...session().latest, text: spelled } }), []);
 });
 
-for (const [name, change, pattern] of [
+for (const [name, change, pattern] of /** @type {[string, object, RegExp][]} */ ([
   ["doubled target", { inserted: text + text }, /target differs/],
   ["truncated target", { inserted: text.slice(0, -12) }, /target differs/],
   ["empty target", { inserted: "" }, /target is empty/],
@@ -120,7 +120,7 @@ for (const [name, change, pattern] of [
   ],
   ["ended early", { captureEndedEarly: { afterMs: 100, session: "processing" } }, /capture ended/],
   ["cleanup disabled", { cleanup: { enabled: false } }, /cleanup must be enabled/],
-]) {
+])) {
   test(`short dictation rejects ${name}`, () => {
     assert.throws(() => scenarioNamed("short-dictation").assert(session(change), []), pattern);
   });
