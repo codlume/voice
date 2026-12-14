@@ -388,7 +388,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
 
 function OverviewPanel({ meeting }: { meeting: Meeting }) {
   const shown = shownSummary(meeting);
-  const text = shown && overview(shown.markdown);
+  const text = shown && overview(shown);
   const locale = useLocale();
   return (
     <aside

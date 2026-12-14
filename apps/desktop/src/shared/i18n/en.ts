@@ -6,6 +6,7 @@ import { mainApp } from "./en/main-app.ts";
 import { mainHub } from "./en/main-hub.ts";
 import { mainMeetings } from "./en/main-meetings.ts";
 import { meetingSpeakers } from "./en/meeting-speakers.ts";
+import { meetingSummary } from "./en/meeting-summary.ts";
 import { onboarding } from "./en/onboarding.ts";
 import { records } from "./en/records.ts";
 import { settings } from "./settings.ts";
@@ -37,4 +38,5 @@ export const en = {
   ...mainHub,
   ...mainMeetings,
   ...meetingSpeakers,
+  ...meetingSummary,
 } as const;

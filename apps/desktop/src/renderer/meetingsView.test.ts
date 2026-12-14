@@ -6,6 +6,7 @@ import type {
   MeetingId,
   Speaker,
   SpeakerId,
+  StructuredSummary,
   TranscriptEntry,
 } from "../shared/meetings.ts";
 import {
@@ -14,6 +15,7 @@ import {
   meetingDays,
   overview,
   retentionSentence,
+  rowAt,
   searchResults,
   summaryBlocks,
   transcriptRows,
@@ -88,6 +90,18 @@ describe("meetingDays", () => {
   });
 });
 
+const saved = (text: string) => ({ markdown: text, coversUntilMs: 0 });
+
+const structured = (tldr: string): StructuredSummary => ({
+  version: 2,
+  tldr,
+  decisions: [{ text: "Ship Friday.", startMs: 0 }],
+  actionItems: [],
+  openQuestions: [],
+  topics: [],
+  partial: false,
+  coversUntilMs: 0,
+});
 describe("summary", () => {
   const markdown = [
     "Ania and Tomek agreed to ship the beta on Friday. Annual planning moves to November.",
@@ -104,16 +118,25 @@ describe("summary", () => {
   ].join("\n");
 
   test("the overview is the first paragraph", () => {
-    expect(overview(markdown)).toBe(
+    expect(overview(saved(markdown))).toBe(
       "Ania and Tomek agreed to ship the beta on Friday. Annual planning moves to November.",
     );
-    expect(overview("### Decisions\n- None")).toBeNull();
+    expect(overview(saved("### Decisions\n- None"))).toBeNull();
   });
 
   test("a summary with no overview paragraph has no overview, not its first owner", () => {
     expect(
-      overview("### Decisions\n\n- Ship\n\n### Next Steps\n\n**{{speaker:s1}}**\n- Tell support\n"),
+      overview(
+        saved("### Decisions\n\n- Ship\n\n### Next Steps\n\n**{{speaker:s1}}**\n- Tell support\n"),
+      ),
     ).toBeNull();
+  });
+
+  test("a structured summary's overview is its TL;DR, and none when it is empty", () => {
+    expect(overview(structured("{{speaker:s1}} will ship the beta."))).toBe(
+      "{{speaker:s1}} will ship the beta.",
+    );
+    expect(overview(structured(" "))).toBeNull();
   });
 
   test("next steps keep their owners with the owner's tasks", () => {
@@ -207,6 +230,11 @@ test("transcript rows name each voice once per turn and mark pauses and dictatio
     expect.objectContaining({ speaker: "Others", tone: "others", continues: false }),
     expect.objectContaining({ kind: "marker", text: "Paused at 01:10" }),
   ]);
+  // A summary item's time finds the line said then, else the last line said before it.
+  expect(rowAt(rows, 2000)).toBe(1);
+  expect(rowAt(rows, 30_000)).toBe(1);
+  expect(rowAt(rows, 80_000)).toBe(3);
+  expect(rowAt(rows, -1)).toBe(-1);
 });
 
 const said = (id: string, speakerId: string | null): TranscriptEntry => ({

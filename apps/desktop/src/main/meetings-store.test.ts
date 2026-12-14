@@ -16,6 +16,7 @@ import {
   type Segment,
   type Speaker,
   type SpeakerId,
+  type Summary,
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
@@ -906,4 +907,90 @@ describe("saved speakers and attendees", () => {
     await store.settled();
     expect((await loadedMeeting())?.attendees).toEqual(kept);
   });
+});
+
+async function writeSummary(id: MeetingId, summary: unknown) {
+  const { attendees: _attendees, ...saved } = meeting(id);
+  await mkdir(meetingDir(id), { recursive: true });
+  await writeFile(
+    NodePath.join(meetingDir(id), "meeting.json"),
+    JSON.stringify({ version: 1, meeting: { ...saved, summary } }),
+  );
+}
+
+describe("saved summaries", () => {
+  const structured: Summary = {
+    version: 2,
+    tldr: "{{speaker:s1}} ships the hotfix today.",
+    decisions: [{ text: "Ship 4.12.1 today.", startMs: 1000 }],
+    actionItems: [
+      { owner: "s1", task: "Open the PR.", due: "by 2 pm", startMs: 754_000 },
+      { owner: null, task: "Tell support.", due: null, startMs: 0 },
+    ],
+    openQuestions: [{ text: "Does the export need a migration?", startMs: 2000 }],
+    topics: [{ title: "The export bug", startMs: 3000 }],
+    partial: true,
+    coversUntilMs: 30 * 60_000,
+  };
+
+  test("a markdown summary saved by an older build still loads as it was", async () => {
+    const old = { markdown: "### Decisions\n- Ship it.", coversUntilMs: 60_000 };
+    await writeRaw({ summary: { kind: "ready", summary: old } });
+
+    expect((await loadedMeeting())?.summary).toEqual({ kind: "ready", summary: old });
+  });
+
+  test("a structured summary survives a save and a relaunch, ready or kept behind a failure", async () => {
+    const first = harness();
+    await first.loaded;
+    await seed(first.store, meeting(A, { summary: { kind: "ready", summary: structured } }));
+    await seed(
+      first.store,
+      meeting(B, { summary: { kind: "failed", message: "Timed out", previous: structured } }),
+    );
+
+    const { store } = await relaunch();
+    expect(store.get(A)?.summary).toEqual({ kind: "ready", summary: structured });
+    expect(store.get(B)?.summary).toEqual({
+      kind: "failed",
+      message: "Timed out",
+      previous: structured,
+    });
+  });
+
+  test.each([
+    ["an item without a time", { decisions: [{ text: "Ship it." }] }],
+    [
+      "an owner that is not text",
+      { actionItems: [{ owner: 1, task: "x", due: null, startMs: 0 }] },
+    ],
+    ["a list that is not a list", { topics: "The export bug" }],
+    ["no partial flag", { partial: undefined }],
+    ["an unknown version", { version: 3 }],
+  ])(
+    "a structured summary with %s is malformed, as a markdown one without text is",
+    async (_, broken) => {
+      const malformed = { ...structured, ...broken };
+      const noText = { coversUntilMs: 60_000 };
+      await writeSummary(A, { kind: "ready", summary: malformed });
+      await writeSummary(B, { kind: "ready", summary: noText });
+      await writeSummary(C, { kind: "failed", message: "Timed out", previous: malformed });
+      const D = "44444444-4444-4444-8444-444444444444" as MeetingId;
+      await writeSummary(D, { kind: "failed", message: "Timed out", previous: noText });
+
+      const { store } = await relaunch();
+      expect(store.get(A)).toBeNull();
+      expect(store.get(B)).toBeNull();
+      expect(store.get(C)?.summary).toEqual({
+        kind: "failed",
+        message: "Timed out",
+        previous: null,
+      });
+      expect(store.get(D)?.summary).toEqual({
+        kind: "failed",
+        message: "Timed out",
+        previous: null,
+      });
+    },
+  );
 });

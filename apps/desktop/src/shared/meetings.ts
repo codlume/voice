@@ -1,4 +1,4 @@
-import { SPEAKER_TOKEN } from "@voice/cleanup/summary";
+import { SPEAKER_TOKEN, type StoredSummary, type SummaryTask } from "@voice/cleanup/summary";
 import { t, type MessageKey, type PlainMessageKey, type Translate } from "./i18n/catalog.ts";
 import type { Shortcut } from "./transforms.ts";
 
@@ -37,10 +37,22 @@ export type MeetingStatus =
   | { kind: "ready" };
 
 /**
- * `coversUntilMs` is the recorded length the summary was made from; more recording makes it stale.
- * `markdown` names speakers with `speakerToken`, so a rename needs no regeneration.
+ * A summary saved before summaries were structured. `markdown` names speakers with
+ * `speakerToken`, so a rename needs no regeneration. It still loads and renders as it was.
  */
-export type Summary = { markdown: string; coversUntilMs: number };
+export type MarkdownSummary = { markdown: string; coversUntilMs: number };
+
+export type StructuredSummary = StoredSummary & { coversUntilMs: number };
+
+/** `coversUntilMs` is the recorded length the summary was made from; more recording makes it stale. */
+export type Summary = MarkdownSummary | StructuredSummary;
+
+export type { SummaryTask };
+
+/** Whether a structured summary found nothing to act on; its topics alone do not count. */
+export const foundNothing = (summary: StoredSummary): boolean =>
+  summary.tldr.trim() === "" &&
+  summary.decisions.length + summary.actionItems.length + summary.openQuestions.length === 0;
 
 export type SummaryState =
   | { kind: "none" }
@@ -501,6 +513,39 @@ export const resolveSpeakerTokens = (
   locale?: string,
 ) => markdown.replace(SPEAKER_TOKEN, (_token, id: string) => tokenName(id, speakers, locale));
 
+export type TaskGroup = { owner: string | null; tasks: SummaryTask[] };
+
+/**
+ * Action items by person, in speaker order with the user first and the unassigned last. Two
+ * speakers the user or recognition named as one person share a group; a suggestion does not
+ * merge them. A group is headed by its first task's owner and sits where its earliest speaker does.
+ */
+export function taskGroups(
+  tasks: readonly SummaryTask[],
+  speakers: readonly Speaker[],
+): TaskGroup[] {
+  const person = (owner: string) => {
+    const naming = speakers.find(({ id }) => id === owner)?.naming;
+    return (naming?.kind === "auto" || naming?.kind === "confirmed") && naming.personId !== null
+      ? `person:${naming.personId}`
+      : owner;
+  };
+  const groups = Map.groupBy(tasks, ({ owner }) => (owner === null ? null : person(owner)));
+  const order = [YOU_ID, ...speakers.map(({ id }) => id)];
+  const rank = ({ tasks: grouped }: TaskGroup) =>
+    Math.min(
+      ...grouped.map(({ owner }) => {
+        if (owner === null) return Infinity;
+        const at = order.indexOf(owner);
+        return at === -1 ? order.length : at;
+      }),
+    );
+  return Array.from(groups.values(), (grouped) => ({
+    owner: grouped[0]!.owner,
+    tasks: grouped,
+  })).toSorted((a, b) => rank(a) - rank(b));
+}
+
 const confirmedName = (name: string): SpeakerName =>
   name === "" ? { kind: "unnamed" } : { kind: "confirmed", name, personId: null };
 
@@ -616,11 +661,22 @@ function fold(text: string): { folded: string; from: number[] } {
   return { folded, from };
 }
 
-const summaryText = (markdown: string, speakers: readonly Speaker[], locale?: string) =>
-  resolveSpeakerTokens(markdown, speakers, locale)
-    .replace(/^#+\s*/gm, "")
-    .replace(/^\s*-\s+/gm, "")
-    .replaceAll("**", "");
+function summaryText(summary: Summary, speakers: readonly Speaker[], locale?: string): string {
+  if ("markdown" in summary) {
+    return resolveSpeakerTokens(summary.markdown, speakers, locale)
+      .replace(/^#+\s*/gm, "")
+      .replace(/^\s*-\s+/gm, "")
+      .replaceAll("**", "");
+  }
+  const lines = [
+    summary.tldr,
+    ...summary.decisions.map(({ text }) => text),
+    ...summary.actionItems.map(({ task, due }) => (due === null ? task : `${task} — ${due}`)),
+    ...summary.openQuestions.map(({ text }) => text),
+    ...summary.topics.map(({ title }) => title),
+  ];
+  return resolveSpeakerTokens(lines.filter((line) => line !== "").join("\n"), speakers, locale);
+}
 
 /** The transcript as search reads it: each line with the name of whoever said it. */
 export const spokenText = (
@@ -650,7 +706,7 @@ export function searchMeeting(
   if (needle === "") return null;
   const summary =
     meeting.summary.kind === "ready"
-      ? summaryText(meeting.summary.summary.markdown, meeting.speakers, locale)
+      ? summaryText(meeting.summary.summary, meeting.speakers, locale)
       : "";
   const fields: [MeetingSearchField, string][] = [
     ["title", meeting.title ?? ""],

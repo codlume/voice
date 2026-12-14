@@ -16,6 +16,7 @@ import {
   searchMeeting,
   speakerDisplayName,
   spokenText,
+  taskGroups,
   type Folder,
   type FolderId,
   type Meeting,
@@ -24,6 +25,9 @@ import {
   type MeetingsState,
   type SpeakerId,
   type SpeakerName,
+  type PersonId,
+  type Speaker,
+  type SummaryTask,
   type TranscriptEntry,
 } from "./meetings.ts";
 import { speakerToken } from "@voice/cleanup/summary";
@@ -294,5 +298,100 @@ describe("searchMeeting", () => {
     ).toMatchObject({
       field: "transcript",
     });
+  });
+});
+
+const speaker = (n: number, naming: SpeakerName): Speaker => ({
+  id: `s${n}` as SpeakerId,
+  label: `Speaker ${n}`,
+  naming,
+});
+const task = (owner: string | null, name: string): SummaryTask => ({
+  owner,
+  task: name,
+  due: null,
+  startMs: 0,
+});
+describe("structured summaries", () => {
+  const ewa = "p-ewa" as PersonId;
+  const speakers = [
+    speaker(1, { kind: "confirmed", name: "Ola", personId: null }),
+    speaker(2, { kind: "auto", name: "Ewa", personId: ewa, reasons: [] }),
+    speaker(3, { kind: "confirmed", name: "Ewa", personId: ewa }),
+    speaker(4, { kind: "suggested", name: "Ewa", personId: ewa, reasons: [] }),
+  ];
+  const owners = (tasks: SummaryTask[]) =>
+    taskGroups(tasks, speakers).map((group) => [group.owner, group.tasks.map((item) => item.task)]);
+
+  test("groups tasks by person, the user first and the unassigned last", () => {
+    expect(
+      owners([
+        task(null, "Book a room"),
+        task("s3", "Send notes"),
+        task("s1", "Fix export"),
+        task("you", "Ask legal"),
+        task("s2", "Draft post"),
+      ]),
+    ).toEqual([
+      ["you", ["Ask legal"]],
+      ["s1", ["Fix export"]],
+      ["s3", ["Send notes", "Draft post"]],
+      [null, ["Book a room"]],
+    ]);
+  });
+
+  test("a person's group sits where the earliest of their speakers does", () => {
+    const named = [
+      speaker(1, { kind: "auto", name: "Ewa", personId: ewa, reasons: [] }),
+      speaker(2, { kind: "confirmed", name: "Ola", personId: null }),
+      speaker(3, { kind: "confirmed", name: "Ewa", personId: ewa }),
+    ];
+    const tasks = [task("s3", "Send notes"), task("s2", "Fix export"), task("s1", "Draft post")];
+    expect(
+      taskGroups(tasks, named).map((group) => [group.owner, group.tasks.map((item) => item.task)]),
+    ).toEqual([
+      ["s3", ["Send notes", "Draft post"]],
+      ["s2", ["Fix export"]],
+    ]);
+  });
+
+  test("a suggested name does not merge a speaker into a person, and unknown owners follow", () => {
+    expect(
+      owners([task("others", "Call back"), task("s4", "Review"), task("s2", "Draft post")]),
+    ).toEqual([
+      ["s2", ["Draft post"]],
+      ["s4", ["Review"]],
+      ["others", ["Call back"]],
+    ]);
+  });
+
+  test("search reads every section with names, deadlines included", () => {
+    const met = meeting(A, 1, {
+      speakers,
+      summary: {
+        kind: "ready",
+        summary: {
+          version: 2,
+          tldr: "The team planned the launch.",
+          decisions: [{ text: "Ship on Friday.", startMs: 0 }],
+          actionItems: [
+            { owner: "s1", task: "{{speaker:s1}} books the venue.", due: "by May 3", startMs: 0 },
+          ],
+          openQuestions: [{ text: "Who pays for catering?", startMs: 0 }],
+          topics: [{ title: "Launch logistics", startMs: 0 }],
+          partial: false,
+          coversUntilMs: 1,
+        },
+      },
+    });
+    const match = (query: string) => searchMeeting(met, "", query);
+    expect(match("ola books")).toMatchObject({
+      field: "summary",
+      snippet: { match: "Ola books", after: " the venue. — by May 3 Who pays for cate…" },
+    });
+    expect(match("may 3")?.field).toBe("summary");
+    expect(match("catering")?.field).toBe("summary");
+    expect(match("logistics")?.field).toBe("summary");
+    expect(match("speaker:")).toBeNull();
   });
 });

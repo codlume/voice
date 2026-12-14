@@ -19,6 +19,7 @@ import {
   type MeetingSnippet,
   type MeetingSource,
   type Speaker,
+  type Summary,
   type TranscriptEntry,
   type Voice,
 } from "../shared/meetings.ts";
@@ -170,11 +171,12 @@ export function summaryBlocks(markdown: string): Block[] {
 }
 
 /**
- * The paragraph a summary opens with, which the side panel shows as the overview. A summary that
- * opens with a heading has none: its first paragraph further down is an owner's name.
+ * The paragraph a summary opens with, which the side panel shows as the overview. A Markdown
+ * summary that opens with a heading has none: its first paragraph further down is an owner's name.
  */
-export function overview(markdown: string): string | null {
-  const [first] = summaryBlocks(markdown);
+export function overview(summary: Summary): string | null {
+  if (!("markdown" in summary)) return summary.tldr.trim() || null;
+  const [first] = summaryBlocks(summary.markdown);
   return first?.kind === "paragraph" ? first.text : null;
 }
 
@@ -260,6 +262,8 @@ export type TranscriptRow =
       speaker: string;
       tone: SpeakerTone;
       time: string;
+      /** Where a saved line starts, which a summary item jumps to; unconfirmed text has none. */
+      startMs?: number;
       text: string;
       final: boolean;
       /** True when the same voice spoke the row before, so the label is left out. */
@@ -291,6 +295,7 @@ export function transcriptRows(
       speaker,
       tone: speakerTone(entry, speakers),
       time: clock(entry.startMs),
+      startMs: entry.startMs,
       text: entry.text,
       final: true,
       continues: speaker === lastSpeaker,
@@ -298,6 +303,20 @@ export function transcriptRows(
     lastSpeaker = speaker;
   }
   return rows;
+}
+
+/**
+ * The row a summary item at `startMs` points at: the line said then, else the last line before
+ * it. -1 when the transcript has none.
+ */
+export function rowAt(rows: readonly TranscriptRow[], startMs: number): number {
+  const said = (row: TranscriptRow) => (row.kind === "speech" ? row.startMs : undefined);
+  const exact = rows.findIndex((row) => said(row) === startMs);
+  if (exact !== -1) return exact;
+  return rows.findLastIndex((row) => {
+    const at = said(row);
+    return at !== undefined && at < startMs;
+  });
 }
 
 /**
