@@ -12,6 +12,7 @@ import { step, type LifecycleConfig, type MeetingEvent } from "./meeting-lifecyc
 import { createMeetingRecorder } from "./meeting-recorder.ts";
 import { createMeetingsStore } from "./meetings-store.ts";
 import type { HelperCommand } from "./protocol.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs/promises")>();
@@ -41,7 +42,7 @@ const anyEvent: fc.Arbitrary<MeetingEvent> = fc.oneof(
     arbitrary: fc.record({
       type: fc.constant("captureFailed"),
       leg,
-      message: fc.constant("no microphone"),
+      message: fc.constant(fixtureText("no microphone")),
     }),
   },
   {

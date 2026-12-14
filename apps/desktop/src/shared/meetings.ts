@@ -1,5 +1,11 @@
 import { SPEAKER_TOKEN } from "@voice/cleanup/summary";
-import { t, type MessageKey, type PlainMessageKey, type Translate } from "./i18n/catalog.ts";
+import {
+  t,
+  type MessageKey,
+  type PlainMessageKey,
+  type Translate,
+  type UiText,
+} from "./i18n/catalog.ts";
 import type { Shortcut } from "./transforms.ts";
 
 export type MeetingId = string & { readonly __brand: "MeetingId" };
@@ -45,7 +51,7 @@ export type Summary = { markdown: string; coversUntilMs: number };
 export type SummaryState =
   | { kind: "none" }
   | { kind: "ready"; summary: Summary }
-  | { kind: "failed"; message: string; previous: Summary | null };
+  | { kind: "failed"; message: UiText; previous: Summary | null };
 
 export type SpeakerId = string & { readonly __brand: "SpeakerId" };
 
@@ -289,7 +295,7 @@ export const meetingToggleLabels = {
 /** `refused` carries a message for the user: the command did nothing. */
 export type MeetingCommandResult =
   | { kind: "ok"; id: MeetingId }
-  | { kind: "refused"; message: string };
+  | { kind: "refused"; message: UiText };
 
 /** Why a source stopped mid-meeting: its permission was taken away, or its device went silent. */
 export type AudioLoss = { source: MeetingSource; reason: "permission" | "device" };
@@ -298,8 +304,8 @@ export type AudioLoss = { source: MeetingSource; reason: "permission" | "device"
 export type FinalPassFailure = "speakerModels" | "other";
 
 export type MeetingNotice =
-  | { kind: "startFailed"; message: string }
-  | { kind: "resumeFailed"; message: string }
+  | { kind: "startFailed"; message: UiText }
+  | { kind: "resumeFailed"; message: UiText }
   /** `loss` is null when capture failed some other way, such as the helper stopping. */
   | { kind: "captureLost"; loss: AudioLoss | null }
   | { kind: "systemAudioMissing"; reason: AudioLoss["reason"] }
@@ -316,7 +322,7 @@ export type MeetingNotice =
   /** `open` brings the Voice window up on the summary, without taking focus. */
   | { kind: "summaryReady"; open: boolean }
   /** `message` says why, as the meeting's summary state does. */
-  | { kind: "summaryFailed"; message: string | null };
+  | { kind: "summaryFailed"; message: UiText | null };
 
 /**
  * A warning or question the notepad and the Flow Bar show where the user is, until it is

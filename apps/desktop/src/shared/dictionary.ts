@@ -1,4 +1,4 @@
-import { t } from "./i18n/catalog.ts";
+import { t, type UiText } from "./i18n/catalog.ts";
 import { matchKey, samePhrase } from "./phrase.ts";
 import type { Snippet } from "./snippets.ts";
 
@@ -8,7 +8,7 @@ export type DictionaryEntry = { id: string; phrase: string; replacement: string 
 export const PHRASE_MAX_LENGTH = 100;
 export const REPLACEMENT_MAX_LENGTH = 500;
 
-export type DictionaryProblem = { field: "phrase" | "replacement"; message: string };
+export type DictionaryProblem = { field: "phrase" | "replacement"; message: UiText };
 
 export function dictionaryEntry({ id, phrase, replacement }: DictionaryEntry): DictionaryEntry {
   const text = replacement?.trim() ?? "";

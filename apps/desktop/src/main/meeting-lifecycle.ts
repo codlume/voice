@@ -1,3 +1,4 @@
+import type { UiText } from "../shared/i18n/catalog.ts";
 import {
   maxLengthMs,
   recordedMs,
@@ -30,7 +31,7 @@ export type MeetingEvent =
   | { type: "start"; id: MeetingId }
   | { type: "resume" }
   | { type: "captureStarted"; leg: number }
-  | { type: "captureFailed"; leg: number; message: string }
+  | { type: "captureFailed"; leg: number; message: UiText }
   | { type: "captureLost"; leg: number; loss: AudioLoss }
   | { type: "systemAudioMissing"; leg: number; reason: AudioLoss["reason"] }
   | { type: "pause" }
@@ -181,7 +182,7 @@ const LOSS_MESSAGES: Record<AudioLoss["reason"], Record<MeetingSource, PlainMess
 
 const lossMessage = ({ source, reason }: AudioLoss) => uiText(LOSS_MESSAGES[reason][source]);
 
-function startFailure(event: MeetingEvent): string | null {
+function startFailure(event: MeetingEvent): UiText | null {
   switch (event.type) {
     case "captureFailed":
       return event.message;

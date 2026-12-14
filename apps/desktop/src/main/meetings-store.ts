@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { appendFile, mkdir, open, readdir, readFile, rm, stat } from "node:fs/promises";
 import * as NodePath from "node:path";
 
+import type { UiText } from "../shared/i18n/catalog.ts";
 import {
   DEFAULT_MEETINGS_SETTINGS,
   endedAt,
@@ -578,6 +579,8 @@ const isTime = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 0;
 const isText = (value: unknown): value is string => typeof value === "string";
 
+const parseUiText = (value: unknown): UiText | null => (isText(value) ? (value as UiText) : null);
+
 function parseSpan(raw: unknown): Span | null {
   if (!isRecord(raw) || !isTime(raw.startedAt) || !isTime(raw.endedAt)) return null;
   return raw.endedAt >= raw.startedAt ? { startedAt: raw.startedAt, endedAt: raw.endedAt } : null;
@@ -621,8 +624,9 @@ function parseSummary(raw: unknown): SummaryState | null {
     const summary = parseSummaryBody(raw.summary);
     return summary ? { kind: "ready", summary } : null;
   }
-  if (raw.kind === "failed" && isText(raw.message)) {
-    return { kind: "failed", message: raw.message, previous: parseSummaryBody(raw.previous) };
+  const message = raw.kind === "failed" ? parseUiText(raw.message) : null;
+  if (message !== null) {
+    return { kind: "failed", message, previous: parseSummaryBody(raw.previous) };
   }
   return null;
 }
