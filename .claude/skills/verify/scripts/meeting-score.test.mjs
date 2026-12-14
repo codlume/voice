@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import {
+  renderSummaryMarkdown,
+  storedSummary,
+} from "../../../../packages/cleanup/src/summary/markdown.ts";
 import { scoreMeeting, scoreSpeakers, scoreSummary, speakerLine } from "./meeting-score.mjs";
 
 /** @import { Speaker } from "../../../../apps/desktop/src/shared/meetings.ts" */
@@ -416,4 +420,61 @@ test("a heading with more than one speaker token stays as written", () => {
   assert.deepEqual(scoreSummary(key, shared, speakerOf).wrongOwner, [
     "a2: {{speaker:s1}} and {{speaker:you}}",
   ]);
+});
+
+test("a structured summary scores as its markdown did", () => {
+  /** @type {import("../../../../packages/cleanup/src/summary/provider.ts").MeetingSummaryV2} */
+  const structured = {
+    version: 2,
+    language: "en",
+    title: null,
+    tldr: "Speaker 1 ships the hotfix today.",
+    decisions: [
+      { evidence: [1], atMs: 0, text: "ship the hotfix today" },
+      { evidence: [4], atMs: 61_000, text: "Wdrożenie przesunięte na piątek." },
+    ],
+    actionItems: [
+      { evidence: [2], atMs: 5000, owner: "s1", task: "add a regression test", due: "by 2 pm" },
+      { evidence: [3], atMs: 9000, owner: "you", task: "Tell Speaker 2 in support.", due: '""' },
+      { evidence: [5], atMs: 725_000, owner: null, task: "Order the cables.", due: null },
+      { evidence: [6], atMs: 3_725_000, owner: "s2", task: "Zadzwonić do Łukasza.", due: null },
+    ],
+    openQuestions: [{ evidence: [1], atMs: 0, text: "Does the export need a migration?" }],
+    topics: [{ title: "The hotfix", start: 1, atMs: 0, points: [] }],
+    dropped: 0,
+    partial: true,
+  };
+  const speakers = [
+    { id: "you", label: "You" },
+    { id: "s1", label: "Speaker 1" },
+    { id: "s2", label: "Speaker 2" },
+  ];
+  const scored = {
+    decisions: [
+      { id: "d1", mustMention: [["hotfix"], ["today"]] },
+      { id: "d2", mustMention: [["wdrożenie"], ["piątek"]] },
+      { id: "d3", mustMention: [["migration"]] },
+    ],
+    actions: [
+      { id: "a1", owner: "Anna", mustMention: [["test"], ["by 2", "2 pm"]] },
+      { id: "a2", owner: "Anna", mustMention: [["support"]] },
+      // Matched only by the time the action was said, 12:05.
+      { id: "a3", owner: "Unassigned", mustMention: [["cables"], ["12"]] },
+      { id: "a4", owner: "Unassigned", mustMention: [["łukasz"]] },
+      { id: "a5", owner: "You", mustMention: [["deploy"]] },
+    ],
+  };
+  const fromMarkdown = scoreSummary(scored, renderSummaryMarkdown(structured, speakers), speakerOf);
+
+  assert.deepEqual(fromMarkdown, {
+    decisions: { kept: 2, total: 3 },
+    actions: { kept: 4, total: 5 },
+    owners: { kept: 2, total: 5 },
+    missed: ["d3", "a5"],
+    wrongOwner: ["a2: You", "a4: {{speaker:s2}}"],
+  });
+  assert.deepEqual(
+    scoreSummary(scored, storedSummary(structured, speakers), speakerOf),
+    fromMarkdown,
+  );
 });

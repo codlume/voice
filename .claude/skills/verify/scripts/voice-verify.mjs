@@ -1511,7 +1511,11 @@ const commands = {
             ...summary,
             ...(summary.kind === "ready" &&
               keyed?.key && {
-                score: scoreSummary(keyed.key, summary.summary.markdown, speakerOf),
+                score: scoreSummary(
+                  keyed.key,
+                  "markdown" in summary.summary ? summary.summary.markdown : summary.summary,
+                  speakerOf,
+                ),
               }),
           },
         }),
