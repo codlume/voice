@@ -18,6 +18,8 @@ export const shell = {
   navPeople: "Personnes",
   navBeta: "Bêta",
   shellLoading: "Chargement",
+  shellTryAgain: "Réessayer",
+  shellHistoryLoadFailed: "Impossible de charger votre historique.",
   shellSettings: "Réglages",
   shellCloseSettings: "Fermer les réglages",
   shellCloseSettingsTitle: "Fermer les réglages (Échap)",

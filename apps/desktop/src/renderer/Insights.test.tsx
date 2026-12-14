@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
 import type { HubApi } from "../shared/api.ts";
 import { parseBundleId } from "../shared/app-categories.ts";
@@ -22,10 +22,10 @@ const counted: InsightsData = {
   apps: { [mail]: 120 },
 };
 
-async function show(insights: InsightsData) {
+async function show(insights: InsightsData, getInsights = async () => insights) {
   (window as { voice?: HubApi }).voice = {
     getSnapshot: () => new Promise(() => {}),
-    getInsights: async () => insights,
+    getInsights,
     onInsights: () => () => {},
     getInstalledApps: async () => [],
   } as Partial<HubApi> as HubApi;
@@ -78,4 +78,20 @@ test("usage bars show each category's share without extra announcements", async 
   const bars = [...host.querySelectorAll('[role="progressbar"]')];
   expect(bars).toHaveLength(4);
   expect(bars.every((bar) => bar.closest('[aria-hidden="true"]'))).toBe(true);
+});
+
+test("insights that cannot be read say so and can be read again", async () => {
+  const getInsights = vi.fn<() => Promise<InsightsData>>();
+  getInsights.mockRejectedValueOnce(new Error("io")).mockResolvedValue(counted);
+  await show(counted, getInsights);
+  expect(host.textContent).toContain("Could not load your insights.");
+  expect(host.textContent).not.toContain("WPM");
+
+  const retry = [...host.querySelectorAll("button")].find(
+    (button) => button.textContent === "Try again",
+  );
+  await act(async () => retry?.click());
+
+  expect(host.textContent).not.toContain("Could not load your insights.");
+  expect(host.textContent).toContain("WPM");
 });

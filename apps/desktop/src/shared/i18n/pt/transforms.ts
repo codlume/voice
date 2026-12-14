@@ -56,6 +56,7 @@ export const transforms = {
   transformsRestore: "Restaurar",
   transformsRestoreFailed: "Não foi possível restaurar os padrões. Tente novamente.",
   transformsLast: "Última transformação",
+  transformsLastLoadFailed: "Não foi possível carregar a última transformação.",
   transformsLastEmpty:
     "Sua última transformação aparece aqui, para você poder copiar o original de volta. O Voice a esquece quando é encerrado.",
   transformsBefore: "Antes",

@@ -18,6 +18,7 @@ import {
   type MeetingEvent,
 } from "./meeting-lifecycle.ts";
 import { uiText } from "./ui-text.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b" as MeetingId;
 const MIN = 60_000;
@@ -135,7 +136,7 @@ describe("meeting lifecycle", () => {
 
   test("a new meeting whose capture fails to start is deleted and the user told", () => {
     for (const failure of [
-      { type: "captureFailed", leg: 0, message: "Recording could not start." },
+      { type: "captureFailed", leg: 0, message: fixtureText("Recording could not start.") },
       { type: "stalled", watch: "start" },
       { type: "helperExited" },
     ] satisfies MeetingEvent[]) {
@@ -205,7 +206,7 @@ describe("meeting lifecycle", () => {
       expect(resumed.meeting?.status).toEqual({ kind: "starting", from });
       const cleared = from === "ready" ? ["deleteAudio"] : [];
       for (const failure of [
-        { type: "captureFailed", leg: 1, message: "busy" },
+        { type: "captureFailed", leg: 1, message: fixtureText("busy") },
         { type: "stalled", watch: "start" },
       ] satisfies MeetingEvent[]) {
         const failed = step(resumed.meeting, failure, T0 + 30 * MIN, config);
@@ -226,7 +227,7 @@ describe("meeting lifecycle", () => {
 
   test("a resume of a finished meeting that ends before it records deletes the files its start made", () => {
     const ended: MeetingEvent[] = [
-      { type: "captureFailed", leg: 1, message: "busy" },
+      { type: "captureFailed", leg: 1, message: fixtureText("busy") },
       { type: "stalled", watch: "start" },
       { type: "helperExited" },
       { type: "pause" },

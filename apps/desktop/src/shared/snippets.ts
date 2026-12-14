@@ -1,4 +1,4 @@
-import { t } from "./i18n/catalog.ts";
+import { t, type UiText } from "./i18n/catalog.ts";
 import { samePhrase } from "./phrase.ts";
 import { isSnippetHtml } from "./snippet-html.ts";
 
@@ -14,7 +14,7 @@ export const TRIGGER_MAX_LENGTH = 60;
 export const EXPANSION_MAX_LENGTH = 4000;
 export const EXPANSION_HTML_MAX_LENGTH = EXPANSION_MAX_LENGTH * 8;
 
-type SnippetProblem = { field: "trigger" | "expansion"; message: string };
+type SnippetProblem = { field: "trigger" | "expansion"; message: UiText };
 
 export function snippetProblem(
   snippet: Snippet,

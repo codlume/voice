@@ -25,6 +25,7 @@ import { meetingMarkdown } from "../shared/meeting-markdown.ts";
 import { createMeetingSummarizer, STEP_BUDGET_MS, summaryInput } from "./meeting-summary.ts";
 import { createMeetingsStore } from "./meetings-store.ts";
 import type { GenerateRequest, GenerateResult } from "./transform-model.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 
 const MIN = 60_000;
 const START = Date.UTC(2026, 9, 31, 9, 0);
@@ -284,7 +285,7 @@ describe("summarizeMeeting", () => {
 
   test("a failure after a failure still keeps the last good summary", async () => {
     const { summarizer, saved } = await harness({
-      stored: meeting({ summary: { kind: "failed", message: "x", previous } }),
+      stored: meeting({ summary: { kind: "failed", message: fixtureText("x"), previous } }),
       provider: { summarize: async () => ({ ok: false, failure: { kind: "timedOut" } }) },
     });
 

@@ -3,7 +3,6 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import * as stylex from "@stylexjs/stylex";
 import {
   AudioLinesIcon,
-  CircleAlertIcon,
   CircleDotIcon,
   SearchIcon,
   SettingsIcon,
@@ -31,6 +30,7 @@ import { Card } from "./Card.tsx";
 import { meetingsChecklist, summaryModelRow, type ChecklistRow } from "./checklist.ts";
 import { EmptyState } from "./EmptyState.tsx";
 import { PageSearch } from "./Input.tsx";
+import { ReadFailed } from "./ReadFailed.tsx";
 import { runSetupCommand } from "./SetupChecklist.tsx";
 import { MeetingDetail } from "./MeetingDetail.tsx";
 import { MeetingFolders } from "./MeetingFolders.tsx";
@@ -463,18 +463,13 @@ export function Meetings({
 }) {
   const meetings = useMeetingsRead();
   const today = useToday();
-  const locale = useLocale();
   if (meetings.kind === "reading") return <LoadingPage />;
   if (meetings.kind === "failed") {
     return (
       <div {...stylex.props(styles.main, styles.mainAlone)}>
         <Header />
         <Card>
-          <EmptyState icon={<CircleAlertIcon size={16} />} title={t(locale, "meetingsLoadFailed")}>
-            <Button variant="secondary" onClick={meetings.retry}>
-              {t(locale, "meetingsTryAgain")}
-            </Button>
-          </EmptyState>
+          <ReadFailed messageKey="meetingsLoadFailed" retry={meetings.retry} />
         </Card>
       </div>
     );

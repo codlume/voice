@@ -20,6 +20,7 @@ import {
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import { createMeetingsStore, type MeetingsStore } from "./meetings-store.ts";
+import { fixtureText } from "../shared/testing/ui-text.ts";
 import { setUiLocale } from "./ui-text.ts";
 
 const DAY = 86_400_000;
@@ -946,7 +947,9 @@ describe("saved summaries", () => {
     await seed(first.store, meeting(A, { summary: { kind: "ready", summary: structured } }));
     await seed(
       first.store,
-      meeting(B, { summary: { kind: "failed", message: "Timed out", previous: structured } }),
+      meeting(B, {
+        summary: { kind: "failed", message: fixtureText("Timed out"), previous: structured },
+      }),
     );
 
     const { store } = await relaunch();

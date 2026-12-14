@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { MeetingControls } from "../shared/api.ts";
 import {
@@ -12,32 +12,19 @@ import {
   type TranscriptEntry,
 } from "../shared/meetings.ts";
 import { mergeTranscript } from "./meetingsView.ts";
+import { useRead, type Change, type Read } from "./useRead.ts";
 import { hubApi } from "./voice.ts";
-
-export type Read<T> =
-  | { kind: "reading" }
-  | { kind: "failed"; retry: () => void }
-  | { kind: "read"; value: T };
-
-type HeldMeetings = MeetingsState | "reading" | "failed";
-
-function askForMeetings(setState: Dispatch<SetStateAction<HeldMeetings>>) {
-  void hubApi()
-    .getMeetings()
-    .then(
-      (first) => setState((current) => (typeof current === "string" ? first : current)),
-      () => setState((current) => (current === "reading" ? "failed" : current)),
-    );
-}
 
 const unlessEqual = <T>(held: T, next: T) =>
   JSON.stringify(held) === JSON.stringify(next) ? held : next;
 
-function applyChange(current: HeldMeetings, change: MeetingsChange): HeldMeetings {
-  const held = typeof current === "string" ? null : current;
-  const next = applyMeetingsChange(held, change);
-  if (next === null) return current;
-  if (held === null) return next;
+function applyChange(
+  held: MeetingsState | undefined,
+  change: MeetingsChange,
+): MeetingsState | undefined {
+  const next = applyMeetingsChange(held ?? null, change);
+  if (next === null) return held;
+  if (held === undefined) return next;
   return {
     meetings: next.meetings,
     folders: unlessEqual(held.folders, next.folders),
@@ -45,27 +32,11 @@ function applyChange(current: HeldMeetings, change: MeetingsChange): HeldMeeting
   };
 }
 
-export function useMeetingsRead(): Read<MeetingsState> {
-  const [state, setState] = useState<HeldMeetings>("reading");
-  useEffect(() => {
-    const unsubscribe = hubApi().onMeetings((change) =>
-      setState((current) => applyChange(current, change)),
-    );
-    askForMeetings(setState);
-    return unsubscribe;
-  }, []);
-  if (state === "reading") return { kind: "reading" };
-  if (state === "failed") {
-    return {
-      kind: "failed",
-      retry: () => {
-        setState("reading");
-        askForMeetings(setState);
-      },
-    };
-  }
-  return { kind: "read", value: state };
-}
+const getMeetings = () => hubApi().getMeetings();
+const onMeetings = (apply: (change: Change<MeetingsState>) => void) =>
+  hubApi().onMeetings((change) => apply((held) => applyChange(held, change)));
+
+export const useMeetingsRead = (): Read<MeetingsState> => useRead(getMeetings, onMeetings);
 
 export function useMeetings(): MeetingsState | null {
   const meetings = useMeetingsRead();

@@ -600,7 +600,13 @@ function Titlebar({ zoomLevel, children }: { zoomLevel: number; children: ReactN
 }
 
 /** What the Voice window draws until the first snapshot and history arrive. */
-export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: boolean }) {
+export function HubShellSkeleton({
+  collapsed = readCollapsed(),
+  page,
+}: {
+  collapsed?: boolean;
+  page?: ReactNode;
+}) {
   const locale = useLocale();
   return (
     <div {...stylex.props(styles.shell)}>
@@ -627,19 +633,23 @@ export function HubShellSkeleton({ collapsed = readCollapsed() }: { collapsed?: 
         </div>
       </div>
       <main
-        aria-busy="true"
-        aria-label={t(locale, "shellLoading")}
+        aria-busy={!page}
+        aria-label={page ? undefined : t(locale, "shellLoading")}
         {...stylex.props(styles.main, collapsed && styles.mainBesideCollapsed)}
       >
         <div {...stylex.props(styles.column, styles.skeletonPage)}>
-          <div {...stylex.props(styles.skeletonHeadline)}>
-            <Skeleton width="40%" height="32px" />
-          </div>
-          <Skeleton width="64%" height="14px" />
-          <Skeleton shape="card" height="120px" />
-          <Skeleton shape="card" height="56px" />
-          <Skeleton shape="card" height="56px" />
-          <Skeleton shape="card" height="56px" />
+          {page ?? (
+            <>
+              <div {...stylex.props(styles.skeletonHeadline)}>
+                <Skeleton width="40%" height="32px" />
+              </div>
+              <Skeleton width="64%" height="14px" />
+              <Skeleton shape="card" height="120px" />
+              <Skeleton shape="card" height="56px" />
+              <Skeleton shape="card" height="56px" />
+              <Skeleton shape="card" height="56px" />
+            </>
+          )}
         </div>
       </main>
     </div>

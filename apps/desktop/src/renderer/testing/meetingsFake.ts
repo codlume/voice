@@ -18,6 +18,7 @@ import {
   type PersonId,
 } from "../../shared/meetings.ts";
 import type { MeetingFixtures } from "./meetingsFixtures.ts";
+import { fixtureText } from "../../shared/testing/ui-text.ts";
 
 type MeetingsApi = Pick<
   HubApi,
@@ -35,7 +36,10 @@ const empty: MeetingFixtures = {
 };
 
 const ok = (id: MeetingId): MeetingCommandResult => ({ kind: "ok", id });
-const refused = (message: string): MeetingCommandResult => ({ kind: "refused", message });
+const refused = (message: string): MeetingCommandResult => ({
+  kind: "refused",
+  message: fixtureText(message),
+});
 
 const closeLeg = (meeting: Meeting): Meeting =>
   meeting.status.kind === "recording"

@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { Trash2Icon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { ModelStatus, OptionCharacters, Settings, SettingsPatch } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
@@ -19,7 +19,7 @@ import { Keys } from "./Keycap.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
 import { RecordEditor, type Copy } from "./RecordList.tsx";
-import { rethrowUncaught } from "./rethrowUncaught.ts";
+import { ReadFailed } from "./ReadFailed.tsx";
 import { Select } from "./Select.tsx";
 import { styles as settingsStyles } from "./settingsParts.tsx";
 import { meetingShortcutHolder, shortcutKeys } from "./shortcutCapture.ts";
@@ -44,6 +44,7 @@ import {
 } from "./transformsView.ts";
 import { useAction } from "./useAction.ts";
 import { useKeyboardLayout } from "./useKeyboardLayout.ts";
+import { useRead, type Change } from "./useRead.ts";
 import { hubApi } from "./voice.ts";
 
 const styles = stylex.create({
@@ -393,36 +394,22 @@ export function Transforms({
   );
 }
 
-function useLastTransform(): LastTransform | null {
-  const [last, setLast] = useState<LastTransform | null>(null);
-  useEffect(() => {
-    let answerStale = false;
-    const unsubscribe = hubApi().onLastTransform((next) => {
-      answerStale = true;
-      setLast(next);
-    });
-    void hubApi()
-      .getLastTransform()
-      .then((first) => {
-        if (!answerStale) setLast(first);
-      }, rethrowUncaught);
-    return () => {
-      answerStale = true;
-      unsubscribe();
-    };
-  }, []);
-  return last;
-}
+const getLastTransform = () => hubApi().getLastTransform();
+const onLastTransform = (apply: (change: Change<LastTransform | null>) => void) =>
+  hubApi().onLastTransform((next) => apply(() => next));
 
 function LastTransformPanel() {
   const locale = useLocale();
-  const last = useLastTransform();
+  const read = useRead(getLastTransform, onLastTransform);
+  const last = read.kind === "read" ? read.value : null;
   const copy = useAction();
   return (
     <section aria-label={t(locale, "transformsLast")} {...stylex.props(settingsStyles.section)}>
       <h2 {...stylex.props(settingsStyles.sectionLabel)}>{t(locale, "transformsLast")}</h2>
       <Card>
-        {last === null ? (
+        {read.kind === "failed" ? (
+          <ReadFailed messageKey="transformsLastLoadFailed" retry={read.retry} />
+        ) : last === null ? (
           <p {...stylex.props(settingsStyles.hint, styles.empty)}>
             {t(locale, "transformsLastEmpty")}
           </p>

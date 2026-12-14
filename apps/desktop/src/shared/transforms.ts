@@ -1,4 +1,4 @@
-import { t } from "./i18n/catalog.ts";
+import { t, type UiText } from "./i18n/catalog.ts";
 import { codeForKeycode } from "./keycodes.ts";
 
 export type TransformId = string & { readonly __brand: "TransformId" };
@@ -64,7 +64,7 @@ export type LastTransform = { name: string; before: string; after: string; finis
 
 export type TransformProblem = {
   field: "name" | "instruction" | "shortcut";
-  message: string;
+  message: UiText;
 };
 
 export const newTransformId = () => crypto.randomUUID() as TransformId;
