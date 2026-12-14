@@ -291,7 +291,7 @@ function SummaryPanel({
   const locale = useLocale();
   const notice = summaryNotice(meeting, locale);
   const shown = shownSummary(meeting);
-  const generate = () =>
+  const generate = () => {
     void action.run(
       async () => {
         const refusal = commandRefusal(await hubApi().generateMeetingSummary(meeting.id), locale);
@@ -299,6 +299,7 @@ function SummaryPanel({
       },
       t(locale, "meetingsSummaryStartFailed"),
     );
+  };
   return (
     <>
       {summaryModel && meeting.summary.kind !== "ready" && (
@@ -544,7 +545,7 @@ export function MeetingDetail({
   const status = statusLabel(meeting, locale);
   const when = [meetingWhen(meeting, locale), status ?? durationLabel(closedMs(meeting), locale)];
   const recording = useAction();
-  const command = (name: PageCommand) =>
+  const command = (name: PageCommand) => {
     void recording.run(
       async () => {
         const api = hubApi();
@@ -560,6 +561,7 @@ export function MeetingDetail({
       },
       t(locale, "meetingsRecordingChangeFailed"),
     );
+  };
 
   useEffect(() => {
     if (!feedback) return;
@@ -567,7 +569,7 @@ export function MeetingDetail({
     return () => clearTimeout(timer);
   }, [feedback]);
 
-  const copy = () =>
+  const copy = () => {
     void action.run(
       async () => {
         await hubApi().copyMeetingMarkdown(meeting.id);
@@ -575,14 +577,16 @@ export function MeetingDetail({
       },
       t(locale, "meetingsCopyFailed"),
     );
-  const exportFile = () =>
+  };
+  const exportFile = () => {
     void action.run(
       async () => {
         if ((await hubApi().exportMeetingMarkdown(meeting.id)) === "saved") setFeedback("saved");
       },
       t(locale, "meetingsExportFailed"),
     );
-  const remove = () =>
+  };
+  const remove = () => {
     void action.run(
       async () => {
         await hubApi().deleteMeeting(meeting.id);
@@ -590,14 +594,16 @@ export function MeetingDetail({
       },
       t(locale, "meetingsDeleteFailed"),
     );
+  };
   const [creatingFolder, setCreatingFolder] = useState(false);
   // A retry after a failed move adds the meeting to the folder already made, not a second one.
   const madeFolder = useRef<Folder | null>(null);
-  const toggleFolder = (folder: Folder, inFolder: boolean) =>
+  const toggleFolder = (folder: Folder, inFolder: boolean) => {
     void action.run(
       () => hubApi().setMeetingInFolder(meeting.id, folder.id, inFolder),
       t(locale, "meetingsFoldersChangeFailed"),
     );
+  };
 
   return (
     <div {...stylex.props(styles.page, styles.readable)}>

@@ -22,6 +22,7 @@ import {
   type MeetingLook,
   type PillView,
 } from "./pillView.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { font, darkPill, motion, radius } from "./tokens.stylex.ts";
 import { useNow } from "./useNow.ts";
 import { pillApi } from "./voice.ts";
@@ -303,9 +304,15 @@ function MeetingButton({ look, text, locale }: { look: MeetingLook; text: string
     <button
       type="button"
       aria-label={t(locale, "flowBarOpenNotepad", { status: text })}
-      onPointerEnter={() => void pillApi().setPillClickable(true)}
-      onPointerLeave={() => void pillApi().setPillClickable(false)}
-      onClick={() => void pillApi().openNotepad()}
+      onPointerEnter={() => {
+        pillApi().setPillClickable(true).catch(rethrowUncaught);
+      }}
+      onPointerLeave={() => {
+        pillApi().setPillClickable(false).catch(rethrowUncaught);
+      }}
+      onClick={() => {
+        pillApi().openNotepad().catch(rethrowUncaught);
+      }}
       {...stylex.props(styles.text, styles.button)}
     >
       <MeetingGlyph look={look} />
@@ -318,9 +325,15 @@ function AllowButton({ permission, text }: Extract<PillView, { kind: "allow" }>)
   return (
     <button
       type="button"
-      onPointerEnter={() => void pillApi().setPillClickable(true)}
-      onPointerLeave={() => void pillApi().setPillClickable(false)}
-      onClick={() => void pillApi().allowPermission(permission)}
+      onPointerEnter={() => {
+        pillApi().setPillClickable(true).catch(rethrowUncaught);
+      }}
+      onPointerLeave={() => {
+        pillApi().setPillClickable(false).catch(rethrowUncaught);
+      }}
+      onClick={() => {
+        pillApi().allowPermission(permission).catch(rethrowUncaught);
+      }}
       {...stylex.props(styles.text, styles.button)}
     >
       <span {...stylex.props(styles.ellipsis)}>{text}</span>

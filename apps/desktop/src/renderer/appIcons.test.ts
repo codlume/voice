@@ -105,7 +105,9 @@ describe("icon loader invalidated while a fetch is in flight", () => {
           }),
         ),
     );
-    const mounted = () => void loader.load(MAIL);
+    const mounted = () => {
+      void loader.load(MAIL);
+    };
     loader.subscribe(mounted);
     mounted();
     return { loader, fetches };

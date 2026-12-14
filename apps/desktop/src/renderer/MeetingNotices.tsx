@@ -13,6 +13,7 @@ import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { color, leading, space, text as size } from "./tokens.stylex.ts";
 import { hubApi } from "./voice.ts";
 
@@ -102,7 +103,12 @@ export function MeetingNotices({
               </Button>
             )}
             {dismissable && (
-              <Button variant="text" onClick={() => void hubApi().dismissMeetingNotice(key)}>
+              <Button
+                variant="text"
+                onClick={() => {
+                  hubApi().dismissMeetingNotice(key).catch(rethrowUncaught);
+                }}
+              >
                 {t(locale, "meetingsDismiss")}
               </Button>
             )}

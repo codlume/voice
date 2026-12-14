@@ -328,9 +328,9 @@ function SummaryModelNotice({ row }: { row: ChecklistRow }) {
               action: action.label,
               title: row.title,
             })}
-            onClick={() =>
-              void setupAction.run(() => runSetupCommand(action.command), action.failure)
-            }
+            onClick={() => {
+              void setupAction.run(() => runSetupCommand(action.command), action.failure);
+            }}
           >
             {action.label}
           </Button>
@@ -349,7 +349,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
   const { status } = meeting;
   const action = useAction();
   const locale = useLocale();
-  const run = (command: RecordingCommand) =>
+  const run = (command: RecordingCommand) => {
     void action.run(
       async () => {
         const api = hubApi();
@@ -359,6 +359,7 @@ function LiveCard({ meeting, onOpen }: { meeting: LiveMeeting; onOpen: () => voi
       },
       t(locale, "meetingsRecordingChangeFailed"),
     );
+  };
   return (
     <>
       <Card style={styles.live}>
@@ -560,7 +561,7 @@ function MeetingsPage({
     };
   }, [asksForSetup]);
 
-  const startMeeting = () =>
+  const startMeeting = () => {
     void start.run(
       async () => {
         setNotice("");
@@ -569,6 +570,7 @@ function MeetingsPage({
       },
       t(locale, "meetingsStartFailed"),
     );
+  };
 
   const setupCard = !setup.ready && (
     <MeetingsSetup rows={setup.rows} consent={t(locale, "meetingsConsentReminder")} />

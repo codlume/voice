@@ -1,12 +1,13 @@
 import type { AppIcons, InstalledApp } from "../shared/api.ts";
 import type { BundleId } from "../shared/app-categories.ts";
+import type { Handled } from "../shared/handled.ts";
 import { hubApi } from "./voice.ts";
 
 type IconLoader = {
   /** The icon in memory, fresh or stale. */
   get(bundleId: BundleId): string | null;
   /** Fetches the icon unless a fresh one is in memory. Requests made in the same tick travel as one fetch. Resolves null when it could not be rendered and forgets the id, so a later call asks again. */
-  load(bundleId: BundleId): Promise<string | null>;
+  load(bundleId: BundleId): Handled<string | null>;
   /** Marks every icon in memory stale. A stale icon stays on show until a load replaces it. */
   invalidate(): void;
   /** Calls the listener after an invalidation and after a fetch changed an icon. */
@@ -39,9 +40,11 @@ export function createIconLoader(fetch: (bundleIds: BundleId[]) => Promise<AppIc
     return batch.result;
   }
 
-  function load(bundleId: BundleId): Promise<string | null> {
+  function load(bundleId: BundleId): Handled<string | null> {
     const memo = icons.get(bundleId);
-    if (memo !== undefined && memo.generation === generation) return Promise.resolve(memo.icon);
+    if (memo !== undefined && memo.generation === generation) {
+      return Promise.resolve(memo.icon) as Handled<string | null>;
+    }
     let pending = inFlight.get(bundleId);
     if (pending === undefined) {
       const requested = generation;
@@ -51,7 +54,7 @@ export function createIconLoader(fetch: (bundleIds: BundleId[]) => Promise<AppIc
       );
       inFlight.set(bundleId, pending);
     }
-    return pending;
+    return pending as Handled<string | null>;
   }
 
   function settle(

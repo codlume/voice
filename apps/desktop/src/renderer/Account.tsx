@@ -143,7 +143,9 @@ function SignedOutRow({ account }: { account: Extract<AccountState, { kind: "sig
             id="setting-sign-in"
             variant="secondary"
             disabled={pending}
-            onClick={() => void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))}
+            onClick={() => {
+              void run(() => hubApi().signIn(), t(locale, "account.signInFailed"));
+            }}
           >
             <GoogleIcon width={16} height={16} />
             {t(locale, "account.signInWithGoogle")}
@@ -192,9 +194,9 @@ function SigningInRow({ account }: { account: Extract<AccountState, { kind: "sig
           <Button
             variant="secondary"
             disabled={account.purpose === "deleteAccount" && account.phase === "finishing"}
-            onClick={() =>
-              void run(() => hubApi().cancelSignIn(), t(locale, "account.cancelSignInFailed"))
-            }
+            onClick={() => {
+              void run(() => hubApi().cancelSignIn(), t(locale, "account.cancelSignInFailed"));
+            }}
           >
             {t(locale, "account.cancelSignIn")}
           </Button>
@@ -280,10 +282,9 @@ function SignedInRow({
 }) {
   const locale = useLocale();
   const { pending, error, run, clearError } = useAction();
-  const signOut = useSignOutConfirm(
-    signInGate,
-    () => void run(() => hubApi().signOut(), t(locale, "account.signOutFailed")),
-  );
+  const signOut = useSignOutConfirm(signInGate, () => {
+    void run(() => hubApi().signOut(), t(locale, "account.signOutFailed"));
+  });
   const deletion = account.deletion;
   const [draft, setDraft] = useState<AccountName | null>(null);
   const shown = draft ?? account;
@@ -305,8 +306,9 @@ function SignedInRow({
       t(locale, "account.saveNameFailed"),
     );
   };
-  const cancelDeletion = () =>
+  const cancelDeletion = () => {
     void run(() => hubApi().cancelAccountDeletion(), t(locale, "account.cancelDeletionFailed"));
+  };
   return (
     <>
       <Card>
@@ -376,12 +378,12 @@ function SignedInRow({
               id="setting-delete-account"
               variant="ghostDestructive"
               disabled={pending || deletion !== undefined}
-              onClick={() =>
+              onClick={() => {
                 void run(
                   () => hubApi().requestAccountDeletion(),
                   t(locale, "account.startDeletionFailed"),
-                )
-              }
+                );
+              }}
             >
               <Trash2Icon size={16} aria-hidden />
               {deletion?.kind === "deleting"
@@ -397,9 +399,9 @@ function SignedInRow({
               <div {...stylex.props(settings.actions)}>
                 <Button
                   disabled={pending}
-                  onClick={() =>
-                    void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))
-                  }
+                  onClick={() => {
+                    void run(() => hubApi().signIn(), t(locale, "account.signInFailed"));
+                  }}
                 >
                   {deletion.kind === "reauthFailed"
                     ? t(locale, "account.retry")
@@ -424,12 +426,12 @@ function SignedInRow({
               <div {...stylex.props(settings.actions)}>
                 <Button
                   disabled={pending}
-                  onClick={() =>
+                  onClick={() => {
                     void run(
                       () => hubApi().retryAccountDeletion(),
                       t(locale, "account.retryDeletionFailed"),
-                    )
-                  }
+                    );
+                  }}
                 >
                   {t(locale, "account.retry")}
                 </Button>
@@ -453,8 +455,9 @@ function SignedInRow({
           {
             label: t(locale, "account.deleteAccount"),
             variant: "destructive",
-            onClick: () =>
-              void run(() => hubApi().confirmAccountDeletion(), t(locale, "account.deleteFailed")),
+            onClick: () => {
+              void run(() => hubApi().confirmAccountDeletion(), t(locale, "account.deleteFailed"));
+            },
           },
         ]}
       />
@@ -477,19 +480,21 @@ function ErrorRow({ account }: { account: Extract<AccountState, { kind: "error" 
           <div {...stylex.props(settings.actions)}>
             <Button
               disabled={pending}
-              onClick={() => void run(() => hubApi().signIn(), t(locale, "account.signInFailed"))}
+              onClick={() => {
+                void run(() => hubApi().signIn(), t(locale, "account.signInFailed"));
+              }}
             >
               {t(locale, "account.retry")}
             </Button>
             <Button
               variant="secondary"
               disabled={pending}
-              onClick={() =>
+              onClick={() => {
                 void run(
                   () => hubApi().dismissAccountError(),
                   t(locale, "account.dismissErrorFailed"),
-                )
-              }
+                );
+              }}
             >
               {t(locale, "account.dismiss")}
             </Button>
