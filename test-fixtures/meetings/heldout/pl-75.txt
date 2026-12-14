@@ -1,0 +1,566 @@
+[00:00:02] You: Dobra, to chyba jesteśmy wszyscy. Wojtek, słychać cię? Bo widzę, że masz włączony mikrofon, ale nic nie mówisz.
+[00:00:10] Speaker 2: Słychać, słychać. Sorry, myłem ręce, bo właśnie skończyłem centrować koło i wyglądam jak mechanik samochodowy po zmianie.
+[00:00:18] Speaker 3: No bo jesteś mechanikiem.
+[00:00:21] Speaker 2: Rowerowym. To jest różnica klasowa, Daria.
+[00:00:24] Speaker 3: Przepraszam, panie inżynierze.
+[00:00:27] Speaker 1: Cześć wszystkim. Ja jestem w Nowej Hucie, w punkcie, więc jakby coś stukało w tle, to chłopaki przestawiają stojaki przed sezonem.
+[00:00:37] You: Spoko, nie przeszkadza. Daria, a ty z domu?
+[00:00:42] Speaker 3: Z domu, z kotem na klawiaturze. Jakby nagle w czacie pojawiło się "jjjjjjjj", to nie ja, to Bąbel.
+[00:00:51] You: Ha. Pozdrów Bąbla. Dobra, jak tam weekend? Ktoś w ogóle jeździł na rowerze, czy wszyscy tylko o rowerach gadamy?
+[00:01:00] Speaker 1: Ja jeździłam! Pierwszy raz w tym roku. Wzdłuż Wisły do Tyńca i z powrotem. Na wałach jeszcze trochę błota, ale ludzi już sporo, serio.
+[00:01:11] Speaker 2: Sporo ludzi w marcu to jest dobry znak. Znaczy, dla nas dobry.
+[00:01:17] Speaker 3: Ja nie jeździłam, ja malowałam przedpokój. Trzy dni. Jestem teraz cała w kolorze "szałwia poranna".
+[00:01:25] You: Szałwia poranna. Brzmi jak herbata z apteki.
+[00:01:29] Speaker 3: Wygląda jak korytarz w przychodni, szczerze. Ale mąż mówi, że ładnie, więc już nie przemalowuję.
+[00:01:36] Speaker 1: Ja bym przemalowała. Na biało. Biały zawsze wygrywa.
+[00:01:41] Speaker 3: Biały to ja miałam przed szałwią. Mąż mówił, że jak w szpitalu.
+[00:01:47] You: Czyli z deszczu pod rynnę.
+[00:01:51] Speaker 3: Z bieli pod szałwię.
+[00:01:53] Speaker 2: A ja w sobotę zrobiłem w końcu przegląd własnego roweru i znalazłem pękniętą ramę. Przy suporcie. Szewc bez butów chodzi, nie?
+[00:02:03] Speaker 1: Serio? Ten stary stalowy, zielony?
+[00:02:06] Speaker 2: Ten. Dwanaście lat jeździł. Pochowam go z honorami, za warsztatem.
+[00:02:11] Speaker 3: Zrobimy mu stypę. Z pączkami.
+[00:02:14] Speaker 2: Pączki to były w czwartek, spóźniłaś się.
+[00:02:18] Speaker 3: Ja w czwartek byłam u dentysty. Pączek by mi nie pomógł.
+[00:02:24] Speaker 1: Pączek zawsze pomaga. Ja dzisiaj jechałam do Huty pięćdziesiąt minut, bo tramwaj stanął na Rondzie Czyżyńskim. Gdybym miała pączka, byłoby mi lżej.
+[00:02:35] You: Pięćdziesiąt minut? Rowerem byś była w dwadzieścia.
+[00:02:40] Speaker 1: Wiem. Od przyszłego tygodnia jeżdżę rowerem. Obiecuję sobie to od trzech lat.
+[00:02:45] Speaker 2: To jest ten sam rower, co stoi u mnie w warsztacie od listopada z flakiem?
+[00:02:53] Speaker 1: Ten sam. Kiedyś go odbiorę.
+[00:02:55] Speaker 2: Mówiłaś to w grudniu.
+[00:02:58] You: Dobra, przed pogrzebem ramy... Słuchajcie, mamy dzisiaj sporo, bo to jest planowanie drugiego kwartału, czyli w praktyce cały początek sezonu. Kwiecień, maj, czerwiec. Mam zarezerwowane półtorej godziny, ale bardzo bym chciał skończyć szybciej.
+[00:03:13] You: I jeszcze tak ogólnie, zanim zaczniemy. Ja bym chciał, żebyśmy z tego spotkania wyszli z konkretami, kto co robi i do kiedy, a nie z listą pomysłów. Bo w zeszłym roku zrobiliśmy takie fajne spotkanie w marcu, wszyscy byli zadowoleni, a potem w maju się okazało, że połowa rzeczy wisi, bo nikt nie wiedział, że to jego. Więc dzisiaj będę trochę marudny i przy każdej rzeczy będę pytał, kto i kiedy.
+[00:03:46] Speaker 3: Zawsze tak mówisz.
+[00:03:48] You: I zawsze w to wierzę. To jest moja najlepsza cecha.
+[00:03:54] Speaker 1: Optymizm.
+[00:03:56] You: Właśnie. Dobra, tematy. Otwarcie sezonu i gotowość floty, e-rowery, ceny i kaucje, ludzie na sezon, punkty, czyli Niepołomice i ten nieszczęsny Tyniec, serwis dla klientów z zewnątrz i na koniec marketing. Coś byście dorzucili?
+[00:04:12] Speaker 1: Wyprzedaż starych rowerów. Bo mamy w Hucie czterdzieści sztuk, które zajmują mi pół magazynu i potykam się o nie codziennie.
+[00:04:21] Speaker 2: Czterdzieści dwa, dokładnie. Ale dwa to są dawcy części, ich nie ruszamy, więc realnie czterdzieści.
+[00:04:29] You: Dobra, dopisuję. Wyprzedaż. Coś jeszcze?
+[00:04:32] Speaker 3: U mnie hotele, ale to mogę przy marketingu.
+[00:04:36] You: Okej. Zanim przejdziemy do planów, dwa słowa o tym, jak nam poszła zima, żebyśmy wiedzieli, skąd startujemy. Gosia, masz liczby?
+[00:04:46] Speaker 1: Mam. Więc styczeń i luty razem: wynajem dziewięć tysięcy czterysta, to głównie Kazimierz i turyści w weekendy, a serwis zewnętrzny dwadzieścia jeden tysięcy. Koszty stałe w tym czasie mniej więcej czterdzieści sześć tysięcy. Czyli za dwa miesiące jesteśmy na minusie jakieś piętnaście tysięcy.
+[00:05:06] You: Mhm. A rok temu?
+[00:05:09] Speaker 1: Rok temu było minus dziewiętnaście. Czyli trochę lepiej, ale głównie dzięki serwisowi. Wojtek nas w zimie uratował, szczerze mówiąc.
+[00:05:19] Speaker 2: Ja zawsze ratuję. Tylko nikt mi nie stawia pomnika.
+[00:05:23] Speaker 3: Postawimy ci pomnik z tej pękniętej ramy.
+[00:05:27] Speaker 2: O, to jest w sumie dobry pomysł. Przed warsztatem, z tabliczką.
+[00:05:32] You: Ha. A Wieliczka? Bo ja mam wrażenie, że Wieliczka w zimie to jest w ogóle bez sensu.
+[00:05:41] Speaker 1: Wieliczka w zimie zrobiła tysiąc sto złotych przez dwa miesiące. Przy czynszu tysiąc osiemset miesięcznie. Także tak, w zimie bez sensu. Ale w lipcu i sierpniu to jest nasz drugi najlepszy punkt, przez turystów z kopalni soli.
+[00:05:58] Speaker 2: I tam są najlepsze drożdżówki w okolicy. To też się liczy.
+[00:06:04] Speaker 1: Drożdżówki nie są w budżecie, Wojtek.
+[00:06:08] Speaker 2: A powinny być. Osobna linijka.
+[00:06:11] You: Dobra, Wieliczka w zimie to nie jest temat na dziś. Teraz patrzymy na sezon. Daria, a u ciebie coś się ruszyło przez zimę?
+[00:06:22] Speaker 3: U mnie Instagram urósł o jakieś tysiąc dwieście osób, głównie przez te filmiki z warsztatu, jak Wojtek wymienia łańcuch na czas. Ten jeden filmik ma czterdzieści tysięcy wyświetleń.
+[00:06:35] Speaker 2: Do dziś nie wiem, czemu ludzie to oglądają.
+[00:06:39] Speaker 3: Bo jak skończysz, to się śmiejesz jak złoczyńca z bajki.
+[00:06:45] Speaker 2: Nie śmieję się jak złoczyńca.
+[00:06:48] Speaker 1: Śmiejesz się. Trochę.
+[00:06:50] Speaker 3: I komentarze pod tym, połowa z zagranicy, "where is this shop", "do you rent bikes". Więc zainteresowanie jest, tylko trzeba je zamienić na wynajem.
+[00:07:01] You: Dobra, dobrze to słyszeć. To w skrócie: zima trochę lepiej niż rok temu, serwis nas trzymał, Instagram rośnie. I jeszcze jedno, zanim wejdziemy w szczegóły. Chciałbym, żebyśmy mieli jeden cel na kwartał, w złotówkach. Gosia, ile zrobiliśmy w zeszłym roku w drugim kwartale?
+[00:07:22] Speaker 1: Trzysta pięćdziesiąt dwa tysiące przychodu. Wynajem plus serwis, razem.
+[00:07:27] You: To ja bym chciał w tym roku czterysta dwadzieścia.
+[00:07:32] Speaker 2: Czterysta dwadzieścia? To jest prawie dwadzieścia procent więcej. Z czego?
+[00:07:37] You: No z nowych elektryków, z wyższych cen, z Niepołomic od maja, jak nam się uda.
+[00:07:44] Speaker 1: Policzyłam to sobie wczoraj wieczorem, bo wiedziałam, że o to zapytasz. Realnie, jak wszystko pójdzie dobrze, to wychodzi mi trzysta dziewięćdziesiąt, może czterysta. Czterysta dwadzieścia to by musiała być pogoda jak z katalogu przez trzy miesiące.
+[00:08:01] Speaker 3: A zeszły maj to było co? Dwa tygodnie deszczu?
+[00:08:05] Speaker 1: Siedemnaście dni deszczowych. Sprawdzałam.
+[00:08:08] Speaker 2: Ona wszystko sprawdza. To jest trochę przerażające.
+[00:08:12] You: Dobra, nie chcę celu, w który nikt z nas nie wierzy. To niech będzie czterysta tysięcy przychodu na drugi kwartał. Ambitnie, ale do zrobienia.
+[00:08:24] Speaker 1: Czterysta mi pasuje.
+[00:08:26] Speaker 2: W czterysta to jeszcze uwierzę.
+[00:08:30] Speaker 3: Czterysta. Ładna, okrągła liczba.
+[00:08:32] You: Dobra. To lecimy od otwarcia. Wojtek, jak wygląda flota po zimie?
+[00:08:47] Speaker 2: No więc tak. Mamy sto sześćdziesiąt rowerów miejskich i trekkingowych plus dwadzieścia pięć elektryków. Razem sto osiemdziesiąt pięć. Z tego przeglądy po zimie skończone mam na... yyy, pięćdziesięciu ośmiu.
+[00:09:00] You: Pięćdziesiąt osiem ze stu osiemdziesięciu pięciu. A które są gotowe? Bo to jest różnica, czy to są elektryki, czy miejskie.
+[00:09:10] Speaker 2: Z tych pięćdziesięciu ośmiu to jest czterdzieści miejskich i osiemnaście elektryków. Elektryki robiłem najpierw, bo one są najdroższe i najbardziej szkoda, jakby stały.
+[00:09:21] Speaker 1: I dobrze, elektryki są najważniejsze na start, ludzie o nie pytają najpierw.
+[00:09:27] Speaker 2: No. A z miejskimi mam jeszcze jeden problem, opony. Połowa jest popękana na bokach, bo stały całą zimę w Hucie przy grzejniku.
+[00:09:38] Speaker 1: To nie ja je tam postawiłam.
+[00:09:42] Speaker 2: Nie mówię, że ty. Mówię, że grzejnik.
+[00:09:46] Speaker 3: Biedny grzejnik, zawsze on winny.
+[00:09:49] You: Dobra, czyli ile jest jeszcze do zrobienia?
+[00:09:53] Speaker 2: Sto dwadzieścia siedem. Wiem, jak to brzmi. Ale nie panikujcie. Reszta to w większości łańcuchy, klocki, linki, czasem opona. Rzeczy na godzinę roboty na rower, nie więcej. Problem jest tylko jeden i nazywa się części.
+[00:10:09] Speaker 1: Rotor?
+[00:10:11] Speaker 2: Rotor. Zamówiłem w lutym łańcuchy, kasety, klocki do hydrauliki, opony, dętki, wszystko na sezon. Miało być na początku marca. Pan Janusz mówi, że kontener stoi w Gdańsku na odprawie i że "lada dzień".
+[00:10:26] Speaker 3: Lada dzień to ja słyszę od hydraulika od października.
+[00:10:31] Speaker 1: A ja od dewelopera od dwóch lat.
+[00:10:36] Speaker 2: I żeby było jasne, ja z Rotorem pracuję od sześciu lat i oni zawsze byli w porządku. Ceny mają najlepsze w Polsce południowej, dowożą do warsztatu, a jak coś jest wadliwe, to wymieniają bez gadania. Ale w tym roku coś im się posypało z importem, bo wszystko idzie z Azji przez Gdańsk, a w Gdańsku od stycznia są jakieś kontrole i kolejki. Nie tylko u nas, inne serwisy też czekają, gadałem z chłopakami z Podgórza.
+[00:11:10] You: Czyli to nie jest tak, że Janusz nas olewa.
+[00:11:15] Speaker 2: Nie, Janusz jest uczciwy. Tylko optymista. Tak jak ty. Ale bez łańcuchów i klocków to ja te rowery mogę co najwyżej umyć i ładnie ustawić.
+[00:11:27] You: Dobra. To jaki termin otwarcia jest realny? Bo pamiętacie, w zeszłym roku otwieraliśmy dziesiątego kwietnia i, szczerze, straciliśmy jeden piękny weekend.
+[00:11:37] Speaker 1: Dokładnie. Pierwszy kwietniowy weekend było dwadzieścia stopni, a my mieliśmy zamknięte. Ludzie stali pod punktem na Kazimierzu i dzwonili do mnie na prywatny numer, bo był na drzwiach.
+[00:11:50] Speaker 2: Kto dał twój prywatny numer na drzwi?
+[00:11:53] Speaker 1: Ja. Bo myślałam, że nikt nie zadzwoni.
+[00:11:57] Speaker 3: Ha. Klasyka.
+[00:12:00] You: No i właśnie dlatego chciałbym w tym roku wcześniej. Sobota, trzeci kwietnia. Wszystkie trzy punkty całoroczne, czyli Kazimierz, Huta i Wieliczka.
+[00:12:10] Speaker 2: Trzeci kwietnia... Jeśli części przyjdą w tym tygodniu albo na początku następnego, to tak. Na styk, ale tak.
+[00:12:19] Speaker 1: A ludzi do obsługi będę miała na trzeciego? Bo sezonowi zwykle zaczynają mi od kwietnia, ale od połowy.
+[00:12:29] You: To pogadamy przy ludziach, za chwilę. Ale co do zasady, trzeci kwietnia jest okej?
+[00:12:35] Speaker 3: Mnie pasuje. Ludzie już pytają w wiadomościach na Instagramie, kiedy otwieramy. Codziennie ktoś.
+[00:12:42] You: Dobra, to przyjmujemy. Otwieramy sezon w sobotę trzeciego kwietnia, trzy punkty całoroczne.
+[00:12:48] Speaker 2: Ale ja proszę, żeby to było, no, z gwiazdką. Bo jak części nie dojadą, to ja nie wyczaruję.
+[00:12:56] You: Z gwiazdką, rozumiem. Zapisuję gwiazdkę.
+[00:12:59] Speaker 2: Bo ja wiem, jak to jest. Najpierw wszyscy się cieszą, a potem ja w Wielki Piątek siedzę do północy w warsztacie i wymieniam łańcuchy przy czołówce.
+[00:13:12] Speaker 1: Wielki Piątek jest w tym roku wcześnie, dwudziesty szósty marca.
+[00:13:17] Speaker 2: No to tym bardziej.
+[00:13:20] You: Dobra. Czyli kluczowe jest, żeby Rotor się ruszył. Kto do nich dzwoni? Wojtek, ty z nimi zawsze rozmawiasz.
+[00:13:30] Speaker 2: Ja zadzwonię do Janusza. Dzisiaj nie, bo on we wtorki jest w trasie po sklepach, ale jutro z rana. I poproszę, żeby chociaż łańcuchy i klocki wysłali kurierem osobno, bo to jest mała paczka, nie musi czekać na cały kontener.
+[00:13:48] You: Super. I zapytaj przy okazji, czy jak jest takie opóźnienie, to coś nam z ceny odpuszczą. Bo to nie pierwszy raz.
+[00:13:58] Speaker 2: Zapytam, ale Janusz nigdy nic nie odpuszcza. To jest człowiek z kamienia.
+[00:14:04] Speaker 3: Kup mu ciastka.
+[00:14:06] Speaker 2: Kupowałem. Zjadł wszystkie i nie odpuścił.
+[00:14:09] Speaker 1: Może trzeba było kupić lepsze ciastka.
+[00:14:13] Speaker 2: To były z Rozbratu, Gosia. Lepszych nie ma.
+[00:14:18] Speaker 1: A pamiętasz, jak dwa lata temu Rotor też się spóźnił z oponami? Wtedy przyszły dwudziestego kwietnia i przez dwa tygodnie wydawaliśmy rowery z oponami z poprzedniego sezonu.
+[00:14:31] Speaker 2: Pamiętam. I od tamtej pory zamawiam w lutym, a nie w marcu. Ale jak widać, nawet luty nie pomaga, jak jest kontener.
+[00:14:42] You: Dobra, czyli czekamy na to, co powie Janusz, i wtedy wiemy więcej. Jeszcze coś przy flocie, zanim pójdziemy dalej?
+[00:14:51] Speaker 2: Jedna rzecz. Dwa elektryki z zeszłego roku mają akumulatory, które trzymają może połowę zasięgu. Ale to jest na gwarancji, już wysłałem, wrócą w kwietniu.
+[00:15:02] You: Okej, to dobrze, że gwarancja. Dobra, to idziemy dalej.
+[00:15:17] You: E-rowery. Gosia, ty to liczyłaś, to ty prowadzisz.
+[00:15:22] Speaker 1: Tak. Więc najpierw liczby, żebyśmy wiedzieli, o czym mówimy. W zeszłym sezonie elektryki zrobiły nam trzydzieści osiem procent przychodu z wynajmu. A to jest tylko dwadzieścia pięć sztuk na sto osiemdziesiąt pięć. W weekendy w czerwcu nie było ani jednego wolnego elektryka od dziesiątej rano.
+[00:15:43] Speaker 3: I to są te recenzje na Google. "Nie było rowerów elektrycznych, jedna gwiazdka". Mam ich chyba z sześć, siedem.
+[00:15:52] You: Mhm.
+[00:15:54] Speaker 1: Więc propozycja jest taka, żeby dobrać piętnaście, może dwadzieścia sztuk. I mam dwie opcje. Pierwsza to kupno za gotówkę, to jest mniej więcej dziewięć tysięcy osiemset za sztukę, czyli przy piętnastu prawie sto pięćdziesiąt tysięcy. Druga to leasing z EkoLease. Oni mają te same modele, umowa na trzy lata, rata wychodzi około czterech tysięcy dwustu miesięcznie za piętnaście sztuk.
+[00:16:22] Speaker 2: A jakie modele dokładnie?
+[00:16:25] Speaker 1: Te trekkingowe z silnikiem centralnym. Te same, co mamy dziesięć sztuk z zeszłego roku, te z zielonym wyświetlaczem.
+[00:16:33] Speaker 2: To dobrze. Bardzo dobrze. Bo jak przyjdą jakieś nowe z silnikiem w piaście, to ja nie mam do nich ani części, ani testera do diagnostyki. A tester to jest kolejne trzy tysiące.
+[00:16:48] Speaker 1: I jeszcze jedno, ich handlowiec, pan Piotr, przywiózł nam w zeszłym tygodniu jeden egzemplarz do potestowania. Wojtek go jeździł.
+[00:16:57] Speaker 2: Jeździłem. Trzy dni. Do Wieliczki i z powrotem, pod górę na Bogucice, po kocich łbach na Kazimierzu. Powiem tak: bateria trzyma lepiej niż w naszych z zeszłego roku, mają nowszy akumulator. Hamulce te same. Siodełko twarde jak ławka w parku, ale to się wymienia za pięćdziesiąt złotych.
+[00:17:19] Speaker 3: A ładny jest?
+[00:17:21] Speaker 2: Daria, to jest rower. On ma jeździć, a nie być ładny.
+[00:17:27] Speaker 3: Każdy rower może być ładny. Tak samo jak każdy przedpokój.
+[00:17:32] Speaker 2: Twój przedpokój jest zielony jak szpital.
+[00:17:36] Speaker 3: Szałwiowy!
+[00:17:39] Speaker 1: Wojtek, a ładowanie? Bo przy czterdziestu elektrykach na Kazimierzu to już nie jest jedna listwa w kącie.
+[00:17:47] Speaker 2: Na Kazimierzu jest instalacja na dwadzieścia ładowarek, robiliśmy ją dwa lata temu. Nowe i tak się rozejdą po punktach, więc tam, gdzie jest prąd, damy więcej. Akumulatory się wyjmuje, więc można je ładować w nocy na zmianę.
+[00:18:04] You: Dobra, dobra. Czyli technicznie okej, tak?
+[00:18:07] Speaker 2: Technicznie bardzo okej. Ja bym brał.
+[00:18:10] You: A sto pięćdziesiąt tysięcy gotówką... no nie. Nie przed sezonem. Mamy na koncie tyle, żeby spokojnie przeżyć do maja, i ja wolę, żeby tak zostało. Wiecie, jak był w zeszłym roku kwiecień, deszcz przez trzy tygodnie.
+[00:18:27] Speaker 1: Też tak uważam. Leasing jest w sumie droższy, wiadomo, odsetki, ale nie zjada nam płynności w kwietniu, kiedy jeszcze nic nie zarabiamy, a płacimy wszystko.
+[00:18:39] Speaker 2: A po trzech latach co? Oddajemy je?
+[00:18:43] Speaker 1: Nie, po trzech latach wykupujemy za jeden procent wartości, czyli praktycznie za darmo. I wtedy są nasze. A po trzech latach intensywnego wynajmu, no, Wojtek wie najlepiej, ile one są warte.
+[00:18:58] Speaker 2: Po trzech latach u nas? Silnik jeszcze pociągnie, ale rama, przerzutka, napęd, to już jest do wymiany. Ale te nasze najstarsze mają cztery lata i jeszcze jeżdżą, więc nie jest źle.
+[00:19:13] You: Czyli po trzech latach mamy je praktycznie za darmo i jeszcze rok, dwa mogą pojeździć. To mi się podoba.
+[00:19:22] Speaker 3: A to piętnaście czy dwadzieścia w końcu?
+[00:19:26] Speaker 1: No to jest pytanie do was. Dwadzieścia to rata koło pięciu tysięcy sześciuset.
+[00:19:32] You: Ja bym poszedł w piętnaście. Wojtek, ile ty jesteś w stanie realnie obsłużyć w sezonie, żeby nie stały w warsztacie?
+[00:19:42] Speaker 2: Piętnaście nowych to jeszcze ogarnę. Dwadzieścia to już potrzebuję drugiego człowieka na serwis w weekendy. Bo elektryki się psują inaczej niż zwykłe. Czujniki, kable, wtyczki, ludzie je zalewają w deszczu, potem przychodzą i mówią, że samo się zepsuło.
+[00:20:00] Speaker 3: Samo się zepsuło. Znam to. Mój telefon też sam wpadł do wanny.
+[00:20:06] Speaker 2: No właśnie. Twój telefon i połowa naszych klientów.
+[00:20:10] You: Dobra, no to piętnaście. Bierzemy piętnaście e-rowerów w leasingu z EkoLease, ten sam model, który już mamy.
+[00:20:19] Speaker 1: Dobra. Piętnaście, leasing, ten sam model.
+[00:20:23] Speaker 1: Jeszcze dla jasności, przy leasingu jest wpłata własna dziesięć procent, czyli jakieś piętnaście tysięcy na start. To mamy.
+[00:20:32] You: To mamy, tak. To jest w porządku.
+[00:20:35] Speaker 2: A ubezpieczenie tych nowych? Bo w zeszłym roku ukradli nam dwa elektryki spod sklepu w Bieżanowie i do dziś się to ciągnie.
+[00:20:46] Speaker 1: W leasingu ubezpieczenie jest obowiązkowe i jest w racie. EkoLease ma swoją polisę, z kradzieżą. Sprawdzałam.
+[00:20:54] Speaker 2: A te dwa z Bieżanowa?
+[00:20:57] Speaker 1: Te dwa dalej czekają na decyzję ubezpieczyciela. Pół roku.
+[00:21:02] Speaker 3: Pół roku. Ja bym już dawno o nich zapomniała.
+[00:21:07] Speaker 1: Ja nie zapominam. Ja do nich dzwonię co miesiąc. Oni już mnie poznają po głosie.
+[00:21:15] You: Gosia, jesteś nieoceniona.
+[00:21:17] Speaker 3: A kiedy one by przyszły?
+[00:21:20] Speaker 1: Mówili, że od podpisania dwa, trzy tygodnie.
+[00:21:24] You: Czyli jak podpiszemy do końca marca, to mamy je w połowie kwietnia. Jeszcze przed majówką.
+[00:21:31] Speaker 1: Tak. Tylko jest jedna rzecz, o której muszę powiedzieć. EkoLease musi dostać zgodę z banku, który ich finansuje. Oni mówią, że to jest formalność, ale z naszymi wynikami z zimy, no, nie wiem. Zima to u nas zawsze minus.
+[00:21:49] Speaker 1: Oni chcą od nas bilans za zeszły rok, wyniki za styczeń i luty, zaświadczenia z ZUS-u i z urzędu skarbowego. To wszystko mam albo dostanę od biura w tym tygodniu. Ale bank patrzy na styczeń i luty i widzi minus piętnaście tysięcy, i nie każdy w banku rozumie, że wypożyczalnia rowerów w lutym zarabia tyle, co lodziarnia.
+[00:22:15] Speaker 2: A jak bank nie da zgody?
+[00:22:19] You: No to wtedy... wiesz co, wtedy ewentualnie moglibyśmy wziąć elektryki na sezon od Wolskiego z Myślenic. On ma chyba trzydzieści sztuk i w zeszłym roku pytał, czy nie chcemy ich brać na prowizję.
+[00:22:34] Speaker 2: Wolski ma te stare, z akumulatorem na bagażniku. Ludzie ich nienawidzą. Ciężkie, tylny koniec ucieka na zakrętach.
+[00:22:43] You: Wiem, wiem. Dlatego mówię, że to jest tylko takie jakby co. Na razie do Wolskiego nie dzwonimy, czekamy na leasing.
+[00:22:53] Speaker 1: Okej.
+[00:22:55] Speaker 3: To ja sobie tylko zapiszę "Wolski, jakby co".
+[00:22:59] You: Tak. Jakby co. Z dużym znakiem zapytania.
+[00:23:03] Speaker 1: I jeszcze jedno, zanim cokolwiek podpiszemy. Ja bym chciała, żeby pan Wojciech z biura rachunkowego na to spojrzał. Bo jest pytanie, czy leasing operacyjny, czy finansowy, jak to wpływa na VAT, na koszty, i ja tego nie chcę zgadywać.
+[00:23:21] Speaker 2: Ja mam się na tym znać? Bo ja się na tym kompletnie nie znam.
+[00:23:28] Speaker 1: Nie ty, Wojtek. Pan Wojciech. Z Bilansu.
+[00:23:32] Speaker 2: Ha, uff. Bo już się przestraszyłem, że mam liczyć VAT.
+[00:23:38] Speaker 3: Dwóch Wojtków w jednej firmie to i tak za dużo.
+[00:23:43] Speaker 2: On nie jest w firmie. I on jest Wojciech. Ja jestem Wojtek. To jest ogromna różnica. On nosi krawat.
+[00:23:53] Speaker 1: Raz go widziałam bez krawata. Na Wigilii u nich w biurze.
+[00:23:58] Speaker 2: I jak wyglądał?
+[00:24:00] Speaker 1: Jak inny człowiek.
+[00:24:02] You: Ha. Dobra, to Gosia, ty i tak jedziesz do Bilansu z fakturami w tym tygodniu, nie?
+[00:24:10] Speaker 1: W czwartek. To zapytam go w czwartek. Wezmę ze sobą ofertę z EkoLease i poproszę, żeby nam napisał mailem, co nam się bardziej opłaca i na co uważać w umowie.
+[00:24:24] You: Świetnie. A jak będzie zielone światło od niego, to ja podpisuję umowę z EkoLease. Do końca marca, żeby rowery były przed majówką.
+[00:24:35] Speaker 1: Dobra.
+[00:24:37] Speaker 3: A te nowe dostaną jakieś nasze oznaczenie? Bo mi się marzy, żeby były w naszym zielonym, jak logo.
+[00:24:46] Speaker 2: Daria, one przychodzą czarne. Matowe, czarne.
+[00:24:50] Speaker 3: Czarne też są ładne. Smutne, ale ładne.
+[00:24:54] Speaker 2: Jak pogrzeb mojej ramy.
+[00:24:56] You: Dobra, dobra. Temat e-rowerów zamknięty? Coś jeszcze?
+[00:25:00] Speaker 1: Nie, ja mam wszystko.
+[00:25:03] Speaker 2: Ja tylko powiem, że ładowarki do tych nowych też muszą gdzieś stać, a w Wieliczce mamy jedno gniazdko na cały punkt.
+[00:25:13] Speaker 1: To jest w ogóle osobny temat, Wieliczka ma prąd z lat dziewięćdziesiątych.
+[00:25:19] Speaker 2: Prawda. Jak włączysz trzy ładowarki i czajnik naraz, to wywala korki na cały punkt.
+[00:25:26] Speaker 1: Ja tam zimą siedziałam w kurtce, bo albo grzejnik, albo komputer.
+[00:25:32] Speaker 3: Albo kawa, albo internet. Wybór życia.
+[00:25:36] You: Dobra, to jest temat na inną rozmowę, bo się rozgadamy. Lecimy dalej.
+[00:25:52] You: Ceny. Daria, Gosia, wy miałyście przygotować porównanie z konkurencją, tak?
+[00:25:57] Speaker 3: Tak, ja zrobiłam przegląd, Gosia dołożyła nasze koszty. Więc tak. My mamy teraz rower miejski za czterdzieści pięć złotych za dzień i dwanaście za godzinę. Elektryk sto dziesięć za dzień. Bikeland przy Rynku ma pięćdziesiąt pięć za dzień i sto trzydzieści za elektryka. A ta nowa wypożyczalnia w Podgórzu, nie pamiętam, jak się nazywa...
+[00:26:22] Speaker 1: Wąż.
+[00:26:24] Speaker 3: Tak, Rowerowy Wąż. Oni mają pięćdziesiąt i sto dwadzieścia.
+[00:26:29] You: Czyli jesteśmy najtańsi.
+[00:26:31] Speaker 3: Najtańsi w centrum, zdecydowanie. Na Hucie i w Wieliczce nie bardzo mamy z kim porównać, bo tam nikogo nie ma.
+[00:26:41] You: A oceny? Bo cena to jedno, a jak oni wyglądają w Google?
+[00:26:48] Speaker 3: Bikeland ma cztery i dwa, my mamy cztery i sześć, Wąż jest nowy, ma cztery i dziewięć, ale z trzydziestu opinii, więc to się nie liczy, pewnie rodzina pisała.
+[00:27:02] Speaker 1: Albo pracownicy.
+[00:27:03] Speaker 3: Albo pracownicy rodziny.
+[00:27:05] Speaker 2: My mamy cztery i sześć mimo tych jedynek za elektryki?
+[00:27:10] Speaker 3: Mimo. Bo reszta pisze o obsłudze i o tym, że Wojtek naprawił komuś rower za darmo, jak się zepsuł w trakcie wypożyczenia.
+[00:27:21] Speaker 2: No bo co miałem zrobić, kazać mu płacić za nasz rower?
+[00:27:27] You: I właśnie za to mamy cztery i sześć. Dobra, czyli jakość mamy, ceny mamy niskie.
+[00:27:34] Speaker 1: A koszty nam przez zimę poszły w górę. Prąd w warsztacie, płaca minimalna, części, czynsz na Kazimierzu od stycznia plus osiem procent. Ja bym podniosła, szczerze.
+[00:27:47] Speaker 2: Ja też. Szczególnie elektryki, bo one najwięcej żrą serwisu. Jeden czujnik prędkości to sto osiemdziesiąt złotych.
+[00:27:55] Speaker 1: Ja to policzyłam na jednym rowerze miejskim, żeby było konkretnie. Koszt utrzymania przez sezon, czyli przegląd, części, mycie, magazyn zimą, kawałek czynszu i ubezpieczenia, wychodzi mi teraz około siedmiuset dwudziestu złotych. Rok temu było sześćset. Przy czterdziestu pięciu złotych za dzień rower musi być wypożyczony szesnaście dni w sezonie, żeby się w ogóle zwrócił, zanim zarobimy złotówkę. Przy pięćdziesięciu wychodzi czternaście i pół.
+[00:28:24] You: Mhm. A ile średnio jest wypożyczony?
+[00:28:27] Speaker 1: Miejski średnio trzydzieści jeden dni w sezonie. Elektryk pięćdziesiąt cztery. Czyli zarabiamy, ale margines się kurczy co roku.
+[00:28:36] You: Dobra. To ile proponujecie konkretnie?
+[00:28:39] Speaker 1: Miejski pięćdziesiąt za dzień. Godzina zostaje dwanaście, bo na godziny biorą turyści na szybko i oni porównują ceny na telefonie, stojąc przed punktem. Elektryk sto dwadzieścia.
+[00:28:51] Speaker 3: Ja bym nawet dała pięćdziesiąt pięć, jak Bikeland. Skoro oni mogą.
+[00:28:57] You: Nie, Bikeland ma Rynek, a my mamy Kazimierz i obsługę, której się chce rozmawiać z ludźmi. Nie gońmy ich, bądźmy trochę taniej i milej. Pięćdziesiąt i sto dwadzieścia.
+[00:29:10] Speaker 2: Mhm.
+[00:29:13] Speaker 3: Dobra, przekonałeś mnie tym "milej". Pięćdziesiąt i sto dwadzieścia.
+[00:29:18] Speaker 1: I jeszcze jedno. My w zeszłym roku podnosiliśmy ceny w czerwcu, w środku sezonu, i to był błąd. Ludzie, którzy byli u nas w maju, wracali i byli zdziwieni, że drożej.
+[00:29:33] Speaker 2: Pamiętam. Pani z Wieliczki do dziś mi to wypomina, jak przychodzi.
+[00:29:38] You: No właśnie. Dlatego jak zmieniamy, to raz, od otwarcia, i potem do końca sezonu nie ruszamy.
+[00:29:46] Speaker 3: Zgoda.
+[00:29:48] You: To ustalone. Od otwarcia sezonu rower miejski pięćdziesiąt złotych za dzień, elektryk sto dwadzieścia, godzina bez zmian, dwanaście złotych.
+[00:29:57] Speaker 3: To ja zmienię cennik na stronie, w wizytówce na Google Maps i przygotuję nowe tablice do punktów. Do końca miesiąca, żeby wszystko było gotowe przed otwarciem.
+[00:30:09] You: Super. Tylko pilnuj, żeby na Google nie wisiały stare ceny, bo potem ktoś przychodzi ze zrzutem ekranu i się kłóci.
+[00:30:19] Speaker 3: Wiem, wiem. Pamiętam pana z zeszłego roku. Ze zrzutem ekranu z dwa tysiące dwudziestego pierwszego.
+[00:30:27] Speaker 2: Ten pan z wąsem?
+[00:30:30] Speaker 3: Ten pan z wąsem i z wydrukiem.
+[00:30:40] You: Dobra. Kaucje. Gosia, to twój temat.
+[00:30:44] Speaker 1: Tak. Więc teraz mamy trzysta złotych kaucji gotówką za rower. I w zeszłym roku było z tym, no... Po pierwsze, w punkcie na Kazimierzu wieczorem leży w szufladzie kilka tysięcy złotych w gotówce, co mi się bardzo nie podoba. Po drugie, zagraniczni turyści często nie mają złotówek i biegną do kantoru, a my w tym czasie stoimy. I po trzecie, dwa razy była pomyłka w rozliczeniu i nie zgadzała się kasa.
+[00:31:15] Speaker 2: Raz brakowało, a raz było za dużo.
+[00:31:19] Speaker 1: Za dużo to też jest problem, Wojtek, bo potem nie wiesz, czyje to są pieniądze, i musisz to jakoś zaksięgować.
+[00:31:29] Speaker 2: No dobra, nie znam się. Ja tylko pamiętam, że było za dużo i nikt się nie cieszył.
+[00:31:37] You: I co proponujesz?
+[00:31:40] Speaker 1: Blokada na karcie. Preautoryzacja. Terminal blokuje klientowi trzysta złotych na karcie, jak oddaje rower cały, to blokada schodzi. Jak coś jest nie tak, to ściągamy tyle, ile trzeba, z protokołem. Nasz terminal to umie, sprawdzałam, tylko trzeba to włączyć u operatora.
+[00:31:59] Speaker 2: A to coś kosztuje? Ta blokada?
+[00:32:03] Speaker 1: Prowizja jest taka sama jak przy normalnej płatności, tylko liczona od tego, co faktycznie ściągniemy, a nie od całej blokady. Czyli jak klient odda rower w porządku, to za kaucję nie płacimy nic. Sprawdzałam to dwa razy, bo też nie wierzyłam.
+[00:32:22] Speaker 3: A karty zagraniczne? Bo połowa klientów na Kazimierzu to Niemcy, Brytyjczycy, Amerykanie.
+[00:32:28] Speaker 1: Karty zagraniczne działają tak samo, Visa i Mastercard to jest wszędzie to samo. Tylko blokada może im schodzić kilka dni dłużej, zależy od banku. Ale to im się tłumaczy przy wydaniu, jednym zdaniem, i jest w porządku.
+[00:32:45] Speaker 3: A ktoś, kto w ogóle nie ma karty? Starsze osoby na przykład?
+[00:32:51] Speaker 1: To są pojedyncze przypadki. Dla nich zostaje gotówka, ale tylko jako wyjątek.
+[00:32:57] You: Mi się podoba. Wojtek, ty coś?
+[00:33:00] Speaker 2: Jak nie ja liczę gotówkę, to mi się wszystko podoba.
+[00:33:06] You: Dobra, to robimy. Od sezonu kaucja to blokada trzystu złotych na karcie, gotówka tylko wyjątkowo.
+[00:33:14] Speaker 1: To ja zadzwonię do operatora terminali, włączę preautoryzację i zrobię krótką instrukcję dla ludzi w punktach, jedna strona, krok po kroku. Do końca miesiąca.
+[00:33:25] You: Dzięki, Gosia.
+[00:33:28] Speaker 3: Ej, a skoro jesteśmy przy cenach. Karnet sezonowy. Bo mnie pytało w zeszłym roku chyba ze dwadzieścia osób, w wiadomościach. Taki karnet na cały sezon, na przykład trzysta dziewięćdziesiąt złotych i jeździsz rowerem miejskim, ile chcesz.
+[00:33:44] Speaker 2: Ile chcesz? To mi ktoś weźmie rower w kwietniu i odda w październiku bez opon i bez siodełka.
+[00:33:53] Speaker 3: No nie, z limitem oczywiście. Na przykład maksymalnie cztery godziny dziennie i zwrot tego samego dnia.
+[00:34:01] Speaker 1: A jak to liczyć w systemie? Nasz system rezerwacji nie ma karnetów w ogóle. Musiałabym sprawdzić, czy się da to jakoś obejść.
+[00:34:11] Speaker 2: I czy to nie zje nam weekendów. Bo jak ktoś ma karnet, to bierze rower w najlepszą sobotę, a ktoś, kto by zapłacił pięćdziesiąt, odchodzi z niczym.
+[00:34:24] Speaker 3: No ale ten ktoś z karnetem przyprowadzi znajomych, którzy zapłacą.
+[00:34:29] Speaker 2: Albo nie przyprowadzi.
+[00:34:32] Speaker 1: Ja jeszcze dodam, że w Wiedniu i w Pradze mają takie karnety, sprawdzałam, ale tam to robią duże firmy z aplikacją, które mają po tysiąc rowerów. My mamy sto osiemdziesiąt pięć. Jak sprzedamy pięćdziesiąt karnetów i wszyscy przyjdą w tę samą słoneczną sobotę, to mamy problem.
+[00:34:53] Speaker 3: No dobra, ale można ograniczyć liczbę karnetów. Na przykład tylko trzydzieści na sezon. Wtedy to jest bardziej taki prestiż, a nie problem.
+[00:35:04] Speaker 2: Prestiż. Karnet na rower jako prestiż. Daria, ty powinnaś pracować w agencji reklamowej.
+[00:35:11] You: Słuchajcie, to jest dobry pomysł, ale ja dziś nie umiem powiedzieć ani tak, ani nie. Nie wiem, czy to nam nie zje weekendowych wynajmów. Zostawmy karnet otwarty, wrócimy do niego w maju, jak zobaczymy pierwszy miesiąc sezonu.
+[00:35:28] Speaker 3: Okej. Ale zapisuję, że wracamy. Grubo zapisuję.
+[00:35:31] You: Zapisz grubo.
+[00:35:44] You: Ludzie na sezon. Gosia, znowu ty.
+[00:35:48] Speaker 1: Dzisiaj jest mój dzień. No więc w zeszłym roku mieliśmy pięć osób sezonowych przez agencję pracy. Agencja brała, yyy, osiem złotych od godziny marży, ludzie dostawali dwadzieścia osiem na rękę i co chwilę ktoś znikał, bo agencja wysyłała go gdzie indziej, gdzie akurat płacili więcej.
+[00:36:09] Speaker 2: Pamiętam. W lipcu przez tydzień nie było nikogo na Wieliczce i ja tam stałem zamiast siedzieć w warsztacie. A w warsztacie leżało dwanaście rowerów do naprawy.
+[00:36:21] Speaker 1: Właśnie. Więc na ten sezon potrzebuję sześć osób. Dwie na Kazimierz, dwie na Hutę, jedna na Wieliczkę i jedna rotacyjnie, plus Niepołomice w weekendy, o czym za chwilę. I chcę ich zatrudnić sama, na umowę zlecenie, bez agencji. Stawka trzydzieści jeden złotych brutto na godzinę.
+[00:36:43] You: Trzydzieści jeden... to nam wychodzi taniej niż z agencją?
+[00:36:48] Speaker 1: Wychodzi mniej więcej tak samo w kosztach, może minimalnie drożej. Ale ludzie dostają więcej na rękę i są nasi, nie agencji. I ci studenci z AWF-u, co u nas byli dwa lata temu, pisali do mnie, że chętnie wrócą, ale nie przez agencję.
+[00:37:07] Speaker 3: Ci od siatkówki? Ten wysoki Kacper?
+[00:37:11] Speaker 1: Ten. Kacper i jeszcze dwie dziewczyny z jego roku.
+[00:37:15] Speaker 3: Kacper był super. Klienci go kochali. Jedna pani przyniosła mu ciasto.
+[00:37:21] Speaker 2: Mi nikt nigdy nie przyniósł ciasta.
+[00:37:24] Speaker 3: Bo ty klientom mówisz, że sami zepsuli.
+[00:37:29] Speaker 2: Bo sami zepsuli!
+[00:37:31] Speaker 2: A studenci w czerwcu nie mają sesji? Bo w zeszłym roku agencja przysłała nam w czerwcu same osoby, które co drugi dzień miały egzamin.
+[00:37:43] Speaker 1: Mają. Dlatego ja nie chcę samych studentów. Z tych sześciu chcę mieć co najmniej dwie osoby, które nie studiują. Na przykład emeryci, którzy lubią rowery. W zeszłym roku zgłosił się do mnie pan, który był maszynistą, ma siedemdziesiąt lat i jeździ po sto kilometrów w weekend.
+[00:38:04] Speaker 3: Ja chcę pana maszynistę. Od razu robię z nim filmik.
+[00:38:09] Speaker 2: Ja też chcę pana maszynistę. On pewnie wie więcej o łańcuchach niż ja.
+[00:38:16] Speaker 1: No to jak się zgłosi znowu, to go bierzemy. Ale to już moja działka.
+[00:38:23] You: Ha. Dobra. Ja jestem za. Sześć osób, zatrudniamy bezpośrednio, na zlecenie, trzydzieści jeden złotych brutto za godzinę. Agencja w tym roku odpada.
+[00:38:33] Speaker 1: Super. To ja w takim razie wystawiam ogłoszenie do piątku. OLX, Pracuj i grupy studenckie na Facebooku. A rozmowy robię w przyszłym tygodniu i w następnym.
+[00:38:45] Speaker 1: I tak jak zawsze, po rozmowie każdy ma jeden dzień próbny w punkcie, płatny oczywiście, z kimś doświadczonym. Bo na rozmowie każdy jest miły i uśmiechnięty, a potem przychodzi sobota, trzydzieści osób w kolejce, ktoś krzyczy po angielsku, ktoś przyprowadził zepsuty rower, i dopiero wtedy widać, kto się nadaje.
+[00:39:08] You: Mhm. To się zawsze sprawdzało.
+[00:39:11] Speaker 3: Tylko proszę, nie w Comic Sansie jak w zeszłym roku.
+[00:39:17] Speaker 1: To był Arial! Pogrubiony.
+[00:39:20] Speaker 2: A koszulki dla nich? Bo w zeszłym roku połowa była w rozmiarze XXL i studenci w nich pływali.
+[00:39:28] Speaker 1: Koszulek mamy jeszcze trzydzieści sztuk z zeszłego roku, w normalnych rozmiarach. Wystarczy. Te XXL oddałam do warsztatu na szmaty.
+[00:39:37] Speaker 2: A, to dlatego mam takie ładne zielone szmaty.
+[00:39:42] Speaker 3: Z logo! Wojtek wyciera smar naszym logo.
+[00:39:46] Speaker 2: Najlepszy marketing. Zero kosztów.
+[00:39:48] You: A wracając do otwarcia trzeciego kwietnia. Zdążysz z ludźmi?
+[00:39:53] Speaker 1: Na trzeciego... może będę miała trzy, cztery osoby. Na Kazimierz i Hutę wystarczy. Wieliczka w pierwszy weekend to będzie łatanie dziur.
+[00:40:04] Speaker 2: I jeszcze jedno. Ci nowi muszą umieć chociaż napompować koło i wyregulować hamulec. W zeszłym roku dziewczyna z agencji na Hucie wydała klientowi rower z poluzowanym siodełkiem.
+[00:40:17] Speaker 3: O nie.
+[00:40:19] Speaker 2: Klient wrócił na stojąco. Dosłownie. Pięć kilometrów na stojąco.
+[00:40:24] Speaker 1: On potem napisał bardzo miłą recenzję, swoją drogą. Że dzięki nam ma nogi jak kolarz.
+[00:40:31] You: Ha. Okej, czyli szkolenie dla nowych.
+[00:40:34] Speaker 2: Szkolenie. Jeden dzień w warsztacie, cztery godziny. Pompowanie, hamulce, przerzutki, zapięcia, jak sprawdzić rower przy wydaniu i przy zwrocie, jak wypełnić protokół szkody. Ale musi być przed otwarciem i jak już będą wszyscy zatrudnieni, bo nie będę robił trzy razy.
+[00:40:53] Speaker 1: To jak ruszę z rekrutacją, to ustalimy dzień. Ja ci dam znać, kiedy będę miała komplet.
+[00:41:01] You: Dobra. Datę ustalicie, jak będzie wiadomo więcej.
+[00:41:05] Speaker 2: Mhm.
+[00:41:14] Speaker 3: Słuchajcie, mogę na chwilę coś zupełnie z innej beczki? Bo mi się przypomniało przy Kacprze.
+[00:41:22] You: Dawaj, byle krótko.
+[00:41:25] Speaker 3: Ten pan z Holandii, co w zeszłym roku wypożyczył tandem na tydzień i pojechał nim do Zakopanego. Napisał do mnie wczoraj. Że wraca w maju z żoną i chce ten sam tandem.
+[00:41:39] Speaker 2: Ten tandem ma nowe koło po nim. Po Zakopanem.
+[00:41:44] Speaker 1: I nowy łańcuch.
+[00:41:46] Speaker 3: Ale on jest teraz naszym największym fanem. Wrzucił nas na swojego bloga, ma kilka tysięcy czytelników w Holandii.
+[00:41:55] Speaker 1: I od tego bloga mieliśmy we wrześniu chyba pięć rezerwacji od Holendrów. Wszyscy pytali o tandem.
+[00:42:03] Speaker 2: Jeden tandem. Mamy jeden tandem. Na całą Holandię.
+[00:42:07] You: To odpisz mu, że tandem czeka. Ładna historia.
+[00:42:12] Speaker 3: Odpisałam już wczoraj.
+[00:42:14] Speaker 2: Tylko niech tym razem nie jedzie do Zakopanego.
+[00:42:19] Speaker 3: Sorry, sekundę, ktoś dzwoni do drzwi, pewnie kurier. Zaraz wracam.
+[00:42:24] You: Jasne, czekamy.
+[00:42:46] Speaker 2: Jak Daria nie słyszy... Gosia, ten pan z wąsem z zeszłego roku, on naprawdę przyszedł z wydrukiem?
+[00:42:54] Speaker 1: Naprawdę. Laminowanym.
+[00:42:56] You: Laminowanym?
+[00:42:59] Speaker 1: Laminowanym. Żeby mu się nie zniszczył w deszczu. Miał go w teczce.
+[00:43:05] Speaker 2: Szacunek, szczerze. Takiego klienta to ja rozumiem.
+[00:43:09] Speaker 3: Jestem, sorry. Kurier z farbą, bo jednak będę poprawiać ten przedpokój.
+[00:43:15] You: Ha. Szałwia poranna przegrała?
+[00:43:18] Speaker 3: Szałwia poranna przegrała z rzeczywistością. Będzie "piasek pustyni".
+[00:43:22] Speaker 1: Brzmi jak kolejna herbata.
+[00:43:25] Speaker 3: Wszystkie kolory brzmią jak herbaty. To jest jakiś spisek.
+[00:43:34] You: Dobra, punkty. Niepołomice i Tyniec. Zacznijmy od Niepołomic, bo tam jest chyba prościej.
+[00:43:41] Speaker 1: W zeszłym roku Niepołomice to był kontener przy wjeździe do Puszczy, od czerwca do września, codziennie. I w tygodniu tam było, szczerze, pusto. Czasem dwa wypożyczenia na dzień. A w weekendy kolejka na pół parkingu.
+[00:43:57] Speaker 3: Bo w tygodniu wszyscy są w pracy, a w weekend cały Kraków przyjeżdża na rodzinne wycieczki z dziećmi.
+[00:44:06] Speaker 1: Cały Kraków.
+[00:44:08] Speaker 3: Cały Kraków, no przecież mówię. Dziękuję, pani polonistko.
+[00:44:13] Speaker 1: Proszę bardzo.
+[00:44:16] You: Ha. I co proponujesz?
+[00:44:18] Speaker 1: Otworzyć wcześniej, bo maj w Puszczy jest najpiękniejszy, ale tylko w weekendy. Od pierwszego maja soboty i niedziele, do końca czerwca. A od lipca codziennie, jak w wakacje, tak jak było.
+[00:44:32] Speaker 2: Ja tam wtedy co weekend nie dowiozę rowerów sam. Dwadzieścia rowerów to są dwa kursy busem w piątek wieczorem i dwa w niedzielę.
+[00:44:43] Speaker 1: Wiem, Wojtek. Ale rowery tam stoją w kontenerze cały tydzień, nie wozimy ich tam i z powrotem. Kontener ma porządny zamek, a teren ma monitoring gminy.
+[00:44:55] Speaker 2: A, no to okej. To zmienia postać rzeczy.
+[00:45:00] Speaker 2: Tylko ja bym ten kontener przed majem obejrzał. Bo jak go zamykaliśmy we wrześniu, to dach przeciekał w jednym rogu, a rowery przez tydzień w wilgoci to rdza na łańcuchach.
+[00:45:14] Speaker 1: Dach jest zrobiony, Wojtek. Gmina zrobiła w październiku, mam zdjęcia. To było w tym trzystronicowym piśmie, na drugiej stronie, pod koszami na śmieci.
+[00:45:25] Speaker 2: A, no to przepraszam. Nie doczytałem do drugiej strony.
+[00:45:31] Speaker 3: I w Niepołomicach w maju jest ten festyn w Puszczy, w zeszłym roku podobno były tłumy, nie było gdzie zaparkować.
+[00:45:41] Speaker 1: Trzeci weekend maja, z tego, co pamiętam. To by był nasz najlepszy weekend tam w całym maju.
+[00:45:49] Speaker 3: I ja bym w Niepołomicach mocno poszła w rodziny. Foteliki dla dzieci, przyczepki, te małe rowerki dla sześciolatków, które mamy w magazynie. W zeszłym roku najwięcej pytań z Niepołomic na Messengerze było właśnie o foteliki.
+[00:46:05] Speaker 1: Foteliki mamy, dziesięć sztuk, i dwie przyczepki. Wojtek je przeglądał jesienią.
+[00:46:10] Speaker 2: Tylko żeby nie było jak z tym żubrem.
+[00:46:15] You: Z jakim żubrem?
+[00:46:17] Speaker 2: Nie słyszałeś? Klient w zeszłym roku wrócił blady i mówił, że go żubr gonił. Okazało się, że to była krowa z gospodarstwa obok.
+[00:46:28] Speaker 3: Krowa to też jest zagrożenie. Krowy są duże.
+[00:46:33] Speaker 1: On chciał zwrotu pieniędzy za stres.
+[00:46:37] You: I co, dałaś?
+[00:46:39] Speaker 1: Dałam mu loda z budki. Był zadowolony.
+[00:46:43] You: Dobra, to mi się podoba. Niepołomice od pierwszego maja, w weekendy, do końca czerwca, a od lipca codziennie.
+[00:46:51] Speaker 1: Tylko że dzierżawę terenu od gminy mamy podpisaną od czerwca. Trzeba ją przesunąć na maj, aneksem albo jakkolwiek.
+[00:47:00] You: To ja to biorę na siebie. Ja zadzwonię do pani Małgorzaty Kasprzak z urzędu gminy, ona prowadziła tę dzierżawę w zeszłym roku. Zrobię to w przyszłym tygodniu, bo ona w tym tygodniu ma urlop, sprawdzałem.
+[00:47:16] Speaker 3: Pani Małgorzata... to jest ta, co nam przysłała pismo na trzy strony o koszach na śmieci?
+[00:47:24] You: Ta sama.
+[00:47:26] Speaker 2: Czyli druga Gosia, tylko groźniejsza.
+[00:47:30] Speaker 1: Ej! Ja nie jestem groźna.
+[00:47:33] Speaker 2: No właśnie mówię, że ona jest groźniejsza od ciebie. To był komplement.
+[00:47:40] Speaker 1: Dobra, wybaczam. Tym razem.
+[00:47:42] You: Ona nie jest groźna, ona jest dokładna. To jest różnica. Zadzwonię, poproszę, żeby aneks był od pierwszego maja. Jeśli trzeba będzie dopłacić za maj, to dopłacimy, to są małe pieniądze.
+[00:47:56] Speaker 1: W zeszłym roku było tysiąc dwieście miesięcznie za teren.
+[00:48:01] You: No to do przeżycia. Za jeden weekend to się zwraca.
+[00:48:14] You: Dobra. Tyniec.
+[00:48:16] Speaker 1: Tyniec. No więc. Mówimy o miejscu na Wiślanej Trasie Rowerowej, koło opactwa, przy tej zatoczce. Zeszłego lata licznik rowerowy, ten miejski, pokazywał tam w weekendy ponad trzy tysiące przejazdów dziennie. I nikt tam nie wypożycza rowerów. Jest jedna budka z lodami i tyle.
+[00:48:36] Speaker 3: Ja jestem bardzo za. To jest idealne miejsce na zdjęcia. Opactwo, Wisła, zachód słońca, rower. Instagram sam się robi.
+[00:48:45] Speaker 3: I pomyślcie, kto tam jeździ. To nie są ludzie, którzy mają swoje rowery i jadą na trening. To są turyści, którzy przyjechali autobusem do opactwa, zobaczyli trasę i mówią, o, fajnie by było przejechać się wzdłuż Wisły. A nie mają czym. My byśmy byli jedyni. Nie ma żadnej konkurencji w promieniu pięciu kilometrów.
+[00:49:10] Speaker 2: A ja jestem bardzo przeciw. Bo kto tam będzie serwisował? To jest dziesięć kilometrów od warsztatu, po wałach. Jak ktoś złapie gumę pod Tyńcem, to ja mam jechać z dętką na rowerze?
+[00:49:25] Speaker 3: Na tandemie.
+[00:49:27] Speaker 2: Bardzo śmieszne.
+[00:49:29] Speaker 1: Pytanie jest też, ile kosztuje teren i czyj on w ogóle jest. Tam część jest klasztoru, część miasta, ja nawet nie wiem, z kim rozmawiać.
+[00:49:41] Speaker 3: A gdyby to był tylko taki mały punkt, przyczepa, na kilka weekendów, na próbę?
+[00:49:48] Speaker 2: To i tak ktoś musi tam stać, a my nie mamy ludzi nawet na trzeciego kwietnia na pełny skład.
+[00:49:57] Speaker 1: I przyczepa musi gdzieś stać na noc. Tam nie ma żadnego zamykanego terenu, wszystko otwarte.
+[00:50:05] Speaker 3: No dobra, nie mam odpowiedzi na wszystko.
+[00:50:09] You: Nikt nie ma, spokojnie. Słuchajcie, ja nie umiem tego dziś zdecydować. Nie znamy kosztu terenu, nie wiemy, kto by tam stał, nie wiemy, czy Wojtek by to ogarnął serwisowo. Zostawiamy Tyniec otwarty. Nie mówię nie, nie mówię tak.
+[00:50:27] Speaker 2: Czyli nie.
+[00:50:30] You: Czyli nie wiem, Wojtek. To jest coś innego niż nie.
+[00:50:34] Speaker 2: U ciebie "nie wiem" to zwykle jest "tak, ale za rok".
+[00:50:40] You: Ha. Może. Gosia, ale żeby to nie wisiało w nieskończoność, możesz zebrać liczby? Kto jest właścicielem terenu, ile by kosztowało, dane z licznika z zeszłego roku miesiąc po miesiącu.
+[00:50:53] Speaker 1: Mogę. Do kiedy to potrzebujesz?
+[00:50:56] You: Do połowy maja wystarczy. Wtedy zobaczymy też, jak nam idzie sezon w pozostałych punktach.
+[00:51:04] Speaker 1: Dobra, to do piętnastego maja przygotuję zestawienie dla Tyńca.
+[00:51:09] Speaker 3: A ja wtedy zrobię zdjęcia na miejscu, jak już będziemy wiedzieć, że...
+[00:51:15] You: Daria. Nie rób jeszcze zdjęć.
+[00:51:18] Speaker 3: Dobrze, szefie.
+[00:51:35] Speaker 2: Słuchajcie, przepraszam, że przerywam, ale właśnie przyszedł mi SMS od Janusza. Mogę przeczytać? Bo to dotyczy otwarcia.
+[00:51:43] You: Dawaj.
+[00:51:45] Speaker 2: "Panie Wojtku, odprawa kontenera w Gdańsku przedłużona, dostawa do Bielska trzydziestego pierwszego marca, do was drugiego kwietnia. Przepraszam. Janusz."
+[00:51:54] Speaker 1: O nie.
+[00:51:56] Speaker 3: Drugi kwietnia. Czyli dzień przed otwarciem.
+[00:52:00] Speaker 2: No i to jest koniec trzeciego kwietnia. Ja w jeden dzień nie zrobię stu dwudziestu rowerów. Nawet z dwiema osobami do pomocy. Nawet jakbym nie spał.
+[00:52:12] Speaker 2: Bo żebyście rozumieli, przegląd to nie jest tylko łańcuch. Każdy rower trzeba postawić na stojak, sprawdzić hamulce, klocki, linki, przerzutki, luzy na sterach, koła, szprychy, ciśnienie, oświetlenie, dzwonek, zapięcie. Przy elektrykach jeszcze diagnostyka, aktualizacja, test akumulatora. Średnio czterdzieści minut na rower, jak wszystko idzie dobrze. A nigdy wszystko nie idzie dobrze.
+[00:52:36] Speaker 1: Wiem, Wojtek. Nikt nie mówi, że to jest szybkie.
+[00:52:41] You: Cholera. A ten kurier z łańcuchami osobno, o którym mówiłeś?
+[00:52:47] Speaker 2: No to jeszcze nie wiem, to trzeba jutro zapytać. Ale nawet jak przyślą łańcuchy, to opony i klocki są w kontenerze. A bez klocków ja roweru nie wypuszczę, to jest bezpieczeństwo, tu nie ma dyskusji.
+[00:53:02] You: Jasne, absolutnie. Tu nie ma o czym gadać.
+[00:53:07] Speaker 1: A może otworzymy trzeciego tylko z tymi rowerami, które są gotowe? Pięćdziesiąt osiem plus to, co Wojtek zrobi do tego czasu z tym, co ma na półce?
+[00:53:19] Speaker 2: Pięćdziesiąt osiem na trzy punkty to jest po dwadzieścia rowerów. W słoneczną sobotę to się rozejdzie do jedenastej, a potem cały dzień tłumaczymy ludziom, że nie ma.
+[00:53:32] Speaker 3: I znowu recenzje na Google. Jedna gwiazdka, "obiecali, a nie było".
+[00:53:38] Speaker 1: No dobra, masz rację. To by było gorsze niż zamknięte.
+[00:53:43] You: Dobra. To ja wolę otworzyć tydzień później z pełną flotą, niż otworzyć z połową i zbierać jedynki. Przesuwamy otwarcie sezonu na sobotę dziesiątego kwietnia. Trzeci kwietnia odpada.
+[00:53:56] Speaker 1: Szkoda, ale rozumiem.
+[00:53:59] Speaker 2: Dziękuję. Serio, dziękuję.
+[00:54:01] Speaker 3: Dobrze, że jeszcze nigdzie nie wrzuciłam tej daty. I szczerze, dziesiąty jest dla mnie nawet lepszy, bo mam tydzień więcej na kampanię przed otwarciem.
+[00:54:12] Speaker 1: A trzeci to był w ogóle tydzień po świętach. Ludzie by jeszcze jedli sernik zamiast jeździć.
+[00:54:20] Speaker 2: Ja bym jadł sernik. Na pewno nie jeździł.
+[00:54:24] You: No właśnie, Wojtek miał nosa z tą gwiazdką.
+[00:54:29] Speaker 2: Ja zawsze mam nosa. Tylko nikt mnie nie słucha.
+[00:54:34] You: Dobra, Wojtek, to jak części przyjdą drugiego, to do kiedy zrobisz całą flotę?
+[00:54:40] Speaker 2: Jak przyjdą drugiego, to... sześć dni roboczych, z jedną osobą do pomocy. Do środy siódmego kwietnia wszystko przejrzane. Wszystkie sto osiemdziesiąt pięć. Czwartek i piątek zostają na rozwiezienie do punktów.
+[00:54:55] You: A ta osoba do pomocy to kto?
+[00:54:59] Speaker 2: Szymek, mój siostrzeniec. On już mi pomagał w zimie przy serwisie, ma umowę do końca kwietnia. Zna się, nie trzeba go uczyć.
+[00:55:10] You: Dobra, to spokojnie. A to szkolenie dla nowych?
+[00:55:14] Speaker 2: To szkolenie zrobię w czwartek ósmego. Rano rozwożę rowery, po południu szkolenie w warsztacie. Gosia, zbierzesz mi ludzi na ósmego?
+[00:55:23] Speaker 1: Zbiorę. Na czternastą?
+[00:55:25] Speaker 2: Na czternastą. I niech wezmą stare ciuchy, bo będzie smar.
+[00:55:31] Speaker 1: Przekażę. Do tego czasu powinnam mieć komplet.
+[00:55:35] You: Dobra. To teraz wyprzedaż, bo to się łączy z flotą. Czterdzieści starych rowerów.
+[00:55:41] Speaker 2: Tak. To są te miejskie z dwa tysiące osiemnastego i dziewiętnastego. Ramy są dobre, ale wszystko inne do wymiany, a do nich już nawet części nie produkują. Ja bym je sprzedał po, nie wiem, trzysta, czterysta złotych sztuka, w zależności od stanu.
+[00:56:01] Speaker 1: Ludzie to kupią. Studenci kupią, działkowicze kupią, ludzie, którzy chcą rower do pociągu.
+[00:56:08] Speaker 2: Tylko ja nie chcę, żeby ktoś potem przyszedł z reklamacją, że mu łańcuch spadł po tygodniu. To są stare rowery, one mają prawo.
+[00:56:19] Speaker 1: To w ogłoszeniu i na kartce przy rowerze piszemy jasno, że to są rowery używane, z wypożyczalni, sprzedawane w stanie takim, jaki jest. Normalna rzecz.
+[00:56:31] You: I uczciwie, z opisem, co jest do wymiany. Lepiej, żeby ktoś wiedział z góry.
+[00:56:38] Speaker 2: Ja i tak każdy przejrzę. Hamulce będą sprawne, bo inaczej bym spać nie mógł.
+[00:56:45] Speaker 3: Zróbmy z tego wydarzenie! Wyprzedaż w sobotę, w Hucie, kawa, jakaś muzyka, ludzie przychodzą, a przy okazji widzą wypożyczalnię i serwis.
+[00:56:55] Speaker 3: Bo zobaczcie, to jest okazja, żeby ludzie z Huty w ogóle się dowiedzieli, że tam jesteśmy. Połowa osiedla myśli, że to jest jakiś magazyn. A jak zrobimy wyprzedaż, z kawą, z muzyką, to przyjdą, pooglądają, ktoś kupi stary rower, a ktoś inny weźmie ulotkę i za tydzień przyjdzie wypożyczyć elektryka na wycieczkę do Niepołomic.
+[00:57:19] You: Mi się podoba. Kiedy?
+[00:57:22] Speaker 3: Dwa tygodnie po otwarciu? Dwudziesty czwarty kwietnia.
+[00:57:26] Speaker 2: Dwudziesty czwarty mi pasuje, bo już będzie po największym zamieszaniu z otwarciem.
+[00:57:33] Speaker 1: I przed majówką, ludzie będą szukać rowerów na wyjazd.
+[00:57:38] You: To robimy. Wyprzedaż czterdziestu starych rowerów w sobotę dwudziestego czwartego kwietnia w Nowej Hucie.
+[00:57:45] Speaker 2: To ja wybiorę te czterdzieści, sprawdzę każdy i wycenię, zrobię listę z ceną i zdjęciem. Do dwudziestego marca, bo potem już siedzę tylko w przeglądach.
+[00:57:56] Speaker 3: A ja to ogłoszę. Facebook, Instagram, OLX, plakat w Hucie i na Kazimierzu. W przyszłym tygodniu wrzucę pierwszy post, że będzie wyprzedaż, a potem będę przypominać co tydzień.
+[00:58:10] You: Super. Tylko bez obiecywania konkretnych modeli, zanim Wojtek zrobi listę.
+[00:58:15] Speaker 3: Jasne, najpierw ogólnie, "stare dobre rowery szukają domu".
+[00:58:19] Speaker 1: "Stare dobre rowery szukają domu". Ładne. Jak ze schroniska.
+[00:58:24] Speaker 2: Bo to jest schronisko. Ja jestem wolontariuszem.
+[00:58:40] You: Dobra, serwis dla klientów z zewnątrz. Wojtek, twój temat.
+[00:58:45] Speaker 2: Tak. Więc w zeszłym roku w maju i czerwcu było tak, że ludzie przychodzili z ulicy z rowerami do naprawy, ja miałem kolejkę na tydzień, a nasze własne rowery z wypożyczalni stały, bo nie miałem kiedy ich zrobić. A nasze rowery to są nasze pieniądze.
+[00:59:07] Speaker 1: To była katastrofa w czerwcu. Pięć elektryków stało tydzień z powodu jednego czujnika, który miał wymienić Wojtek.
+[00:59:15] Speaker 2: Bo ja w tym czasie wymieniałem dętki pani z pieskiem w koszyku. Bardzo miła pani. Piesek też miły. Ale to nie są nasze pieniądze.
+[00:59:26] You: Nasze pieniądze, ale mniej.
+[00:59:28] Speaker 2: Mniej i później. Wymiana dętki to jest trzydzieści złotych. A elektryk, który stoi w sobotę, to jest sto dwadzieścia złotych, które nam przechodzi koło nosa. Co godzinę ktoś pyta o elektryka, a ja mówię, że jest w naprawie, bo pani z pieskiem.
+[00:59:48] Speaker 3: Biedna pani z pieskiem. Zawsze jest winna.
+[00:59:52] Speaker 2: Pani z pieskiem jest niewinna. Winny jest system.
+[00:59:56] Speaker 3: No ale serwis zewnętrzny to też są pieniądze. Ile to było w zeszłym roku, Gosia?
+[01:00:04] Speaker 1: Około sześćdziesięciu tysięcy przychodu za cały rok. Nie jest to mało.
+[01:00:10] Speaker 2: Ja nie mówię, żeby zamknąć. Broń Boże. Mówię, żeby od kwietnia klienci z zewnątrz byli tylko na umówioną godzinę. Od poniedziałku do piątku. A soboty tylko dla naszej floty, bo wtedy jest największy ruch w wypożyczalni i ja muszę mieć rowery gotowe na już.
+[01:00:31] You: Na zapisy, czyli jak? Przez telefon?
+[01:00:34] Speaker 2: Nie, telefonu ja nie odbieram, jak mam ręce w smarze. Przez stronę. Klient wybiera godzinę, opisuje, co się dzieje z rowerem, i przychodzi.
+[01:00:45] Speaker 3: Na stronie to się da zrobić. Nasz system do strony ma taki moduł rezerwacji, kosztuje dwadzieścia złotych miesięcznie. Tylko muszę wiedzieć, ile slotów dziennie i jak długie.
+[01:00:57] Speaker 2: Cztery sloty dziennie, po półtorej godziny, od dziewiątej. To mi zostawia popołudnia na flotę.
+[01:01:04] Speaker 3: Cztery po półtorej, od dziewiątej. Mam.
+[01:01:08] Speaker 1: A stali klienci? Bo mamy takich kilku, co przychodzą od lat. Pan Zdzisław z Kazimierza na przykład, co ma pięć rowerów i co tydzień przychodzi z którymś.
+[01:01:21] Speaker 2: Pan Zdzisław też się zapisze. Nauczy się. Jak się nauczył robić zdjęcia telefonem, to nauczy się kliknąć godzinę.
+[01:01:30] Speaker 3: Pan Zdzisław wysyła mi zdjęcia swoich rowerów na Messengerze. Co tydzień. W różnych ujęciach.
+[01:01:37] Speaker 2: Bo cię lubi.
+[01:01:40] Speaker 3: Bo nie ma komu innemu wysyłać.
+[01:01:43] You: Dobra. To ustalamy: od kwietnia serwis dla klientów z zewnątrz tylko po umówieniu przez stronę, w dni robocze, cztery sloty dziennie. Soboty tylko nasza flota.
+[01:01:55] Speaker 2: Super. Nareszcie.
+[01:01:57] Speaker 3: To ja ustawię ten moduł rezerwacji na stronie. Do pierwszego kwietnia, żeby od kwietnia już działało.
+[01:02:04] Speaker 2: Wreszcie będę mógł zjeść obiad o normalnej porze.
+[01:02:09] Speaker 1: Nie obiecuj sobie za dużo.
+[01:02:20] You: Dobra. Marketing. Daria, ile chcesz?
+[01:02:23] Speaker 3: Chcę dużo.
+[01:02:26] You: Wiem, że chcesz dużo. Ile realnie?
+[01:02:30] Speaker 3: Realnie... Proponuję osiemnaście tysięcy na cały kwartał. Większość na reklamy na Instagramie i Facebooku, trochę na Google, i trochę na influencerów z Krakowa, takich lokalnych, małych, co jeżdżą na rowerach i mają prawdziwych obserwujących, a nie boty.
+[01:02:47] Speaker 3: I żeby było jasne, to nie jest równo przez trzy miesiące. Najwięcej chcę wydać w kwietniu, na otwarcie, i przed majówką, bo wtedy ludzie planują. W czerwcu mniej, bo w czerwcu i tak przychodzą sami, jak jest pogoda. Z tego, co widzę w zeszłorocznych danych, ludzie szukają wypożyczalni dwa, trzy dni przed wyjazdem, nie wcześniej. Więc reklamy muszą lecieć w czwartki i piątki, a nie w poniedziałki.
+[01:03:17] Speaker 1: A ile z tego zeszłorocznego budżetu faktycznie zadziałało? Bo pamiętam ten billboard na Wielickiej.
+[01:03:24] Speaker 3: Billboard to był błąd, przyznaję. Trzy tysiące złotych i z ankiety w punktach wyszło, że przyszły przez niego może dwie osoby. Dwie. Za to Instagram i Google Maps to było ponad połowa nowych klientów.
+[01:03:40] Speaker 1: Ten billboard był ładny, swoją drogą. Wojtek na rowerze.
+[01:03:44] Speaker 3: To nie był Wojtek, to był model.
+[01:03:48] Speaker 2: Wiem, ale był podobny. Rodzina mi gratulowała.
+[01:03:53] You: Ha. Dobra, przynajmniej wiemy, co nie działa.
+[01:03:57] Speaker 1: Osiemnaście to jest więcej niż w zeszłym roku.
+[01:04:02] Speaker 3: W zeszłym roku było dwanaście i nie mieliśmy piętnastu nowych elektryków do sprzedania. Ani wyprzedaży, ani hoteli.
+[01:04:10] Speaker 2: A ci influencerzy to ile biorą?
+[01:04:13] Speaker 3: Ci mali, lokalni, po pięćset, tysiąc złotych za post i relację. Albo za rower na weekend, niektórzy.
+[01:04:21] Speaker 2: Za rower na weekend to ja bym sam został influencerem.
+[01:04:26] Speaker 1: Musiałbyś najpierw mieć rower bez pękniętej ramy.
+[01:04:30] Speaker 2: Bolesne. Ale prawdziwe.
+[01:04:33] You: Okej, ma to sens. Słuchajcie, skoro mówimy o nowościach. Daria, pamiętam, że chciałaś jeszcze coś z hulajnogami.
+[01:04:41] Speaker 3: Tak! No więc, hulajnogi elektryczne. Moglibyśmy wziąć dziesięć sztuk na Kazimierz. Turyści pytają, Bolt i Lime są wszędzie, ale u nas byłoby na cały dzień, z kaskiem, z mapą tras. Inny klient niż rower.
+[01:04:58] Speaker 3: Policzyłam nawet, że hulajnoga kosztuje mniej niż połowę elektryka, a turyści płacą za dzień prawie tyle samo. Jest taka firma z Katowic, co je dostarcza z serwisem. Ja wiem, że to jest coś nowego, ale wszyscy w centrum na nich jeżdżą.
+[01:05:17] Speaker 2: Nie, nie, nie. Ja hulajnóg nie serwisuję. To jest inna mechanika, inne części, i one się rozpadają po jednym sezonie.
+[01:05:26] Speaker 1: I ubezpieczenie. Broker w zeszłym roku mówił, że hulajnogi to jest trzy razy droższa polisa, bo ludzie się na nich masowo rozbijają.
+[01:05:37] Speaker 3: Ale pomyślcie, ilu jest ludzi, którzy nie umieją jeździć na rowerze. Albo nie chcą się spocić przed kolacją.
+[01:05:45] Speaker 1: Ci, co nie umieją jeździć na rowerze, na hulajnodze też nie powinni, szczerze mówiąc.
+[01:05:52] You: I przepisy się co chwilę zmieniają, raz można po chodniku, raz nie. Daria, sorry, ale nie. Hulajnóg nie robimy. Jesteśmy od rowerów.
+[01:06:03] Speaker 3: Wiedziałam, że tak będzie. Ale musiałam spróbować.
+[01:06:07] You: I dobrze, że spróbowałaś. Na serio. Dobra, wracając do budżetu. Osiemnaście tysięcy na marketing w drugim kwartale, przyjmujemy.
+[01:06:16] Speaker 3: Dziękuję! To ja rozpiszę, ile na co, miesiąc po miesiącu, i wyślę wam do końca tygodnia.
+[01:06:24] Speaker 1: I proszę, z jakimś mierzeniem, ile to faktycznie przynosi. Bo w zeszłym roku nie wiedzieliśmy, co działało.
+[01:06:33] Speaker 3: Będą kody rabatowe dla każdego kanału osobno. Zobaczysz czarno na białym.
+[01:06:38] Speaker 1: To mi się podoba.
+[01:06:41] You: Dobra. Hotele.
+[01:06:43] Speaker 3: A, tak. To ostatnie ode mnie. Rozmawiałam z recepcją w Hotelu Zbożowa i w Aparthotelu Sukiennicza. Oni by nam polecali gości, jakbyśmy im dawali prowizję. Pytali o dziesięć procent.
+[01:06:56] Speaker 3: Bo oni już teraz wysyłają gości do wypożyczalni, tylko do Bikelandu, bo Bikeland ma z nimi umowę od lat. Recepcjonistka w Zbożowej mi powiedziała wprost, że jakby dostawali od nas tyle samo, to wolą nas, bo goście wracają od Bikelandu niezadowoleni, że rowery są ciężkie i stare. Czyli my tu nie musimy nikogo przekonywać, tylko dać im powód.
+[01:07:23] Speaker 1: Od całego wynajmu?
+[01:07:25] Speaker 3: Od całego wynajmu poleconych klientów. Klient przychodzi z kodem hotelu, my zapisujemy w systemie, raz w miesiącu rozliczamy fakturą.
+[01:07:35] Speaker 2: Dziesięć procent to nie jest dużo za klienta, którego by w ogóle nie było.
+[01:07:42] Speaker 1: Zgadzam się. I to się da policzyć w systemie, mamy pole na kod.
+[01:07:49] Speaker 2: Tylko niech te kody będą proste. Nie jakieś ZBZ-dwa-tysiące-coś, tylko nazwa hotelu. Bo ludzie w punktach będą to wpisywać ręcznie, w kolejce, w słońcu.
+[01:08:00] Speaker 3: Nazwa hotelu. Zbożowa to Zbożowa. Nie skomplikuję, obiecuję.
+[01:08:04] You: Też się zgadzam. Dziesięć procent prowizji dla hoteli od poleconych klientów, rozliczenie raz w miesiącu. Robimy.
+[01:08:12] Speaker 3: To ja przygotuję taką jednostronicową ofertę i obejdę z nią dziesięć hoteli koło Kazimierza i Starego Miasta. Do piętnastego kwietnia, żeby od majówki to już działało.
+[01:08:24] You: Super.
+[01:08:27] Speaker 1: Dobry pomysł z tymi hotelami, serio.
+[01:08:40] You: Dobra. To chyba wszystko z agendy. Zróbmy szybkie podsumowanie, żeby każdy wiedział, co ma. Poprawiajcie mnie, jak coś pokręcę.
+[01:08:50] Speaker 1: Dawaj.
+[01:08:52] You: Otwarcie sezonu w sobotę dziesiątego kwietnia, wszystkie trzy punkty. Nie trzeciego, tylko dziesiątego.
+[01:08:59] Speaker 2: Dziesiątego. Mhm.
+[01:09:01] You: Piętnaście nowych elektryków w leasingu z EkoLease. Gosia w czwartek pyta pana Wojciecha w Bilansie o leasing i VAT, a ja podpisuję umowę do końca marca.
+[01:09:13] Speaker 1: Tak.
+[01:09:15] You: Ceny: miejski pięćdziesiąt, elektryk sto dwadzieścia, godzina dwanaście. Daria zmienia cennik na stronie, w Google i na tablicach do końca miesiąca.
+[01:09:25] Speaker 3: Zgadza się.
+[01:09:27] You: Kaucja jako blokada trzystu złotych na karcie, gotówka wyjątkowo. Gosia włącza to u operatora terminali i robi instrukcję, do końca miesiąca.
+[01:09:38] Speaker 1: Mhm.
+[01:09:40] You: Karnet sezonowy otwarty, wracamy w maju.
+[01:09:44] Speaker 3: Grubo zapisane.
+[01:09:47] You: Sześć osób na sezon, bezpośrednio, bez agencji, trzydzieści jeden brutto. Gosia, ogłoszenie do piątku.
+[01:09:53] Speaker 1: Do piątku.
+[01:09:55] You: Niepołomice od pierwszego maja w weekendy. Ja dzwonię do pani Kasprzak z gminy w przyszłym tygodniu w sprawie aneksu do dzierżawy.
+[01:10:05] Speaker 2: Do tej groźniejszej Gosi.
+[01:10:08] Speaker 1: Wojtek!
+[01:10:10] You: Tyniec otwarty, Gosia robi zestawienie do piętnastego maja.
+[01:10:14] Speaker 1: Tak.
+[01:10:17] You: Wojtek, przeglądy całej floty do środy siódmego kwietnia, szkolenie dla nowych w czwartek ósmego o czternastej. Wyprzedaż dwudziestego czwartego kwietnia w Hucie, Wojtek robi listę z cenami do dwudziestego marca, Daria ogłasza w przyszłym tygodniu.
+[01:10:33] Speaker 2: Zgadza się.
+[01:10:36] Speaker 3: Tak.
+[01:10:38] You: I jeszcze Janusz. Wojtek, ty jutro rano dzwonisz do Janusza w sprawie kuriera z łańcuchami i klockami.
+[01:10:46] Speaker 2: Słuchaj, a możesz ty to wziąć? Bo ja od jutra mam ręce w przeglądach, a z Januszem i tak trzeba twardo o ten rabat za opóźnienie. A ty jesteś szef, ciebie bardziej się boi.
+[01:11:02] You: Ha, nikt się mnie nie boi. Ale dobra, masz rację. To ja dzwonię do Janusza jutro rano. Kurier z łańcuchami i klockami osobno i rabat za opóźnienie. Ty się skupiasz tylko na flocie.
+[01:11:17] Speaker 2: Dzięki. Serio.
+[01:11:19] You: Dalej. Serwis zewnętrzny tylko na zapisy przez stronę, w dni robocze, soboty dla floty. Daria ustawia moduł rezerwacji do pierwszego kwietnia.
+[01:11:30] Speaker 3: Tak.
+[01:11:32] You: Osiemnaście tysięcy na marketing, Daria rozpisuje budżet do końca tygodnia. Hulajnóg nie robimy.
+[01:11:39] Speaker 3: Niestety.
+[01:11:41] You: I hotele, dziesięć procent prowizji, Daria obchodzi hotele z ofertą do piętnastego kwietnia.
+[01:11:48] Speaker 3: Tak jest.
+[01:11:50] You: Coś pominąłem?
+[01:11:52] Speaker 1: Wolski.
+[01:11:54] You: A, tak. Wolski tylko jakby bank nie dał zgody na leasing. Na razie nic z nim nie robimy.
+[01:12:03] Speaker 1: Okej. To wszystko.
+[01:12:05] Speaker 2: Ja mam jeszcze pytanie z zupełnie innej beczki. Kto w końcu zabrał mój dobry klucz dynamometryczny? Bo od tygodnia go szukam.
+[01:12:15] Speaker 3: Ja nawet nie wiem, jak wygląda klucz dynamometryczny.
+[01:12:20] Speaker 1: Nie ja. Ale widziałam coś takiego w busie, pod siedzeniem pasażera.
+[01:12:26] Speaker 2: W busie! Kto jeździł ostatnio busem?
+[01:12:29] You: Ja. Woziłem stojaki do Wieliczki. Przepraszam.
+[01:12:33] Speaker 2: Wiedziałem. Szef zawsze.
+[01:12:35] Speaker 3: Ha. Mamy winnego.
+[01:12:37] Speaker 1: A tak w ogóle, ktoś jedzie w weekend gdzieś? Bo prognoza na sobotę jest piętnaście stopni.
+[01:12:45] Speaker 2: Ja jadę szukać nowej ramy. Na giełdę do Tarnowskich Gór. Stalowej, oczywiście.
+[01:12:51] Speaker 3: Ja maluję. "Piasek pustyni".
+[01:12:54] You: Ja chyba pojadę z dziećmi do Niepołomic, do Puszczy, na żubry.
+[01:13:00] Speaker 1: Na krowy, chciałeś powiedzieć.
+[01:13:03] You: Na krowy, niech będzie. Dzieci i tak nie odróżnią.
+[01:13:07] Speaker 2: Tylko uważajcie, podobno gonią.
+[01:13:10] You: Dobra, dobra. Dzięki wszystkim. Szczerze, zmieściliśmy się w czasie, pierwszy raz od dawna.
+[01:13:16] Speaker 3: Bo nie było ciastek.
+[01:13:19] Speaker 2: Ciastek nie ma, bo Janusz zjadł.
+[01:13:22] Speaker 1: Ha. Dzięki, cześć.
+[01:13:25] Speaker 3: Pa, pa. Pozdrowienia od Bąbla.
+[01:13:28] You: Na razie.
+[01:13:30] Speaker 2: Cześć.

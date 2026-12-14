@@ -1,0 +1,262 @@
+[00:00:03] You: Okay, I think it's recording. Hi everyone. Dana, Ray, can you hear us okay?
+[00:00:09] Speaker 1: Hi! Yes, loud and clear. Happy new year, guys.
+[00:00:15] Speaker 4: Hey, morning. Well, afternoon for you, right?
+[00:00:20] You: Afternoon, yeah, it's almost four here. Happy new year to you too.
+[00:00:26] Speaker 2: Hi, happy new year.
+[00:00:29] Speaker 3: Cześć. Sorry, hi. Hi.
+[00:00:32] Speaker 1: So how was the break? Did you get any real time off?
+[00:00:38] You: A bit, yeah. And yesterday was a holiday here too, so today is kind of our first real day back.
+[00:00:49] Speaker 4: Wait, yesterday? What's on the sixth?
+[00:00:52] Speaker 2: Three Kings Day. Epiphany. There's a, um, a parade in Warsaw, and people wear paper crowns.
+[00:01:01] Speaker 4: Paper crowns. I love that.
+[00:01:03] Speaker 3: And you write letters on the door with chalk. K plus M plus B and the year.
+[00:01:12] Speaker 1: Oh, that's cute. Do you do that?
+[00:01:17] Speaker 3: My grandma does. I'm, uh, I'm not that organized.
+[00:01:22] You: Piotrek's door has nothing on it. Just a pizza flyer.
+[00:01:28] Speaker 3: Hej, to nieprawda. There's also a sticker from the gas company.
+[00:01:33] Speaker 4: Ha. Well, we had an ice storm in Austin over the weekend, so half the city just stayed home. Schools were closed Monday and Tuesday.
+[00:01:45] Speaker 1: Which in Austin means a quarter inch of ice and everyone loses their minds.
+[00:01:53] Speaker 4: It was more than a quarter inch! My son made an ice rink out of the driveway. Well, he tried. Mostly he fell down a lot.
+[00:02:04] Speaker 2: That's still more winter than we had. Here it's just, uh, gray. Three degrees and gray.
+[00:02:13] Speaker 1: Three Celsius, right? Not Fahrenheit.
+[00:02:15] Speaker 2: Celsius, yes. At three Fahrenheit I would not be on this call.
+[00:02:22] Speaker 1: Fair.
+[00:02:25] Speaker 4: Is that a dog I hear? Somebody's got a dog.
+[00:02:31] Speaker 3: Sorry, that's mine. Kluska. She hates the mailman. Kluska, cicho! Cicho, mówię.
+[00:02:37] Speaker 1: Kluska? What does that mean?
+[00:02:40] Speaker 3: It's like, um, a dumpling. A small noodle. She's very round.
+[00:02:46] Speaker 1: That is the best dog name I've ever heard.
+[00:02:52] Speaker 3: She agrees. She's still barking, so.
+[00:02:56] You: Kasia is the only one of us with a quiet home office. For one more week.
+[00:03:04] Speaker 2: Ha. Yes. I'm moving next Thursday, so after that I'll be on calls from a room full of boxes.
+[00:03:13] Speaker 4: Oh, nice, congrats! Bigger place?
+[00:03:16] Speaker 2: Bigger, and, um, with an actual door between the office and the kitchen. That's the whole dream.
+[00:03:25] Speaker 4: That's the American dream too, honestly.
+[00:03:29] You: Dobra. Kasia, masz otwartą Jirę?
+[00:03:33] Speaker 2: Mam, mam. Sprint dwadzieścia trzy już założony, wszystko wrzucone.
+[00:03:37] You: Okay, so let's start. I sent the agenda on Tuesday, but quickly. First the ACH thing, because customers are already angry. Then capacity for Sprint 23, then disputes, then the mobile release, then SOC 2, which, um, Dana, I know is urgent on your side. And at the end, if we have time, Plaid and how we run our syncs.
+[00:04:03] Speaker 1: That works. And yeah, SOC 2 is, uh, urgent-ish. We'll get there.
+[00:04:10] Speaker 4: Can we really do ACH first? I've had three support escalations this week alone.
+[00:04:17] You: Yes, ACH first. Kasia, you looked at it, right?
+[00:04:23] Speaker 2: Yes. So, um, I found it yesterday evening. Actually on the holiday, don't tell anyone.
+[00:04:29] Speaker 1: Our secret.
+[00:04:32] Speaker 2: So the problem is the same-day ACH cutoff. Tessera's cutoff for same-day payouts is two forty-five p.m. Eastern. In our payout scheduler the cutoff is stored as fourteen forty-five, which is fine, but it's compared in UTC. Not in Eastern time.
+[00:04:51] Speaker 4: Oh no.
+[00:04:53] Speaker 2: Yeah. So fourteen forty-five UTC is nine forty-five in the morning in New York. Any payout a customer asks for after nine forty-five Eastern gets pushed to the next business day. Even though it would easily make the real cutoff.
+[00:05:11] Speaker 1: That explains so much. We had a landscaping company in Phoenix, the owner kept saying his payouts were "randomly" next-day.
+[00:05:20] Speaker 2: It's not random. It's every payout after nine forty-five. Sorry.
+[00:05:26] Speaker 4: How long has this been live?
+[00:05:31] Speaker 2: Since the scheduler refactor, so, um, December second. About five weeks.
+[00:05:36] Speaker 4: Five weeks. Okay. Great. How many customers?
+[00:05:41] Speaker 2: I ran a query this morning. Around eleven hundred payouts went next-day when they shouldn't have. From, uh, three hundred and forty businesses.
+[00:05:51] Speaker 1: Okay, so support needs to know. Ray, does support have a macro for this, or—
+[00:05:59] Speaker 4: They've got a generic one. Monique updated it this morning, actually, so support's covered. Don't worry about that side.
+[00:06:09] You: And the fix itself is small?
+[00:06:12] Speaker 2: The fix is one line, more or less. We use the America/New_York zone instead of UTC. But I want tests around it, because, uh, daylight saving. In March the offset changes and I don't want to do this again.
+[00:06:30] Speaker 3: Kasia, a ten test na zmianę czasu to nie jest ten sam, co przy wyciągach?
+[00:06:37] Speaker 2: Nie, tamten jest dla miesięcznych wyciągów. Ten muszę napisać od nowa, ale to jest pół dnia, nie więcej.
+[00:06:45] Speaker 3: Aha, okej.
+[00:06:49] You: Okay. Ray, Dana, a proposal. This doesn't go into the sprint. We ship it as a separate hotfix on Monday, the eleventh, before any sprint work starts.
+[00:07:01] Speaker 4: Monday works. Do we need a special release window?
+[00:07:07] You: Normal hotfix window. So eight a.m. Central, three p.m. our time.
+[00:07:12] Speaker 1: Yeah, let's do that. Hotfix on Monday, outside the sprint.
+[00:07:17] Speaker 4: Agreed. The sooner the better.
+[00:07:22] You: Kasia, the PR?
+[00:07:24] Speaker 2: I'll have the PR ready tomorrow. Friday. So it can go through review first thing Monday morning.
+[00:07:33] Speaker 4: Good. And please, the daylight saving test.
+[00:07:37] Speaker 2: It's already on my list.
+[00:07:40] Speaker 1: And, um, Ray, the customers who got hit, are we doing anything for them? Like, a credit?
+[00:07:49] Speaker 4: Honestly I don't know yet. That's a finance question, it's not for this call.
+[00:07:56] Speaker 1: Okay, fair.
+[00:07:59] Speaker 3: The landscaping guy in Phoenix deserves a free lawnmower.
+[00:08:04] Speaker 1: He would take it. He's very, um, vocal.
+[00:08:23] You: Okay. Capacity. So, Ray, I saw your message on Slack, you were hoping for forty-two points this sprint.
+[00:08:31] Speaker 4: Yeah. I mean, look, our board meeting is February third, and I'd love to show disputes live. And forty-two is what we did in Sprint 21, so it didn't seem crazy.
+[00:08:45] You: Sure. Let me just check with the team quickly. Sorry, this'll be in Polish for a minute.
+[00:08:53] Speaker 1: Go for it.
+[00:08:56] You: Dobra, to jak to u was wygląda? Kasia, ty masz wolne czternastego i piętnastego, tak?
+[00:09:04] Speaker 2: Tak, czwartek i piątek. Przeprowadzka. Nie przesunę tego, firma już zamówiona i zapłacona.
+[00:09:11] Speaker 3: Gdzie ty się w ogóle przeprowadzasz?
+[00:09:15] Speaker 2: Na Pragę. Bliżej biura, w końcu. Dwadzieścia minut tramwajem zamiast godziny.
+[00:09:20] Speaker 3: O, to zazdroszczę.
+[00:09:23] You: Piotrek?
+[00:09:27] Speaker 3: Ja jestem cały sprint, ale release trzy dwa mi zje, nie wiem, trzy, cztery dni. Review w App Store, poprawki, jak zawsze.
+[00:09:37] You: No i jeszcze ten SOC 2, nie wiemy w ogóle, ile tego będzie.
+[00:09:44] Speaker 2: Szczerze? Czterdzieści dwa to jest fantazja. W dwudziestym pierwszym był jeszcze Michał na pełen etat.
+[00:09:51] Speaker 3: No. Ja bym powiedział trzydzieści, maks trzydzieści pięć.
+[00:09:55] Speaker 2: Trzydzieści cztery. Bo dispute'y na webie to i tak będzie jakieś dwadzieścia punktów.
+[00:10:03] You: Dobra, trzydzieści cztery. Zgadzacie się oboje?
+[00:10:07] Speaker 3: Tak.
+[00:10:10] Speaker 2: Tak. Trzydzieści cztery.
+[00:10:12] You: Okay, sorry about that. So, honestly, forty-two isn't realistic. In Sprint 21 we still had Michał full time. Kasia's out two days next week, Thursday and Friday. And Piotrek will spend three or four days just on the 3.2 release. So we'd commit to thirty-four points.
+[00:10:32] Speaker 4: Thirty-four. Hmm. That's, what, twenty percent less.
+[00:10:37] You: About that. I'd rather commit to thirty-four and deliver it, than say forty-two and explain on the twenty-second why we didn't.
+[00:10:47] Speaker 1: Ray, I'm with Bartek on this one. The board cares about disputes, not story points.
+[00:10:55] Speaker 4: Yeah. Okay. Fair. Thirty-four. As long as disputes are in.
+[00:10:59] You: Disputes are in. That's most of the thirty-four.
+[00:11:04] Speaker 4: And who's Michał, sorry? Did I miss something?
+[00:11:10] You: Michał moved to another project in December. I wrote about it in the monthly report.
+[00:11:19] Speaker 4: Right, right, I remember now. Okay.
+[00:11:39] You: So. Disputes. Dana, do you want to walk us through it?
+[00:11:45] Speaker 1: Yes. So, um, right now, if a customer sees a charge on their Ledgerline card that they don't recognize, they have to email support, and then support fills in a form in the Tessera portal by hand. It's slow. And we're at about two hundred disputes a month and growing.
+[00:12:07] Speaker 1: What I want is a dispute flow in the product. The customer picks the transaction, picks a reason, adds a note, maybe attaches a receipt, submits. And then they can see the status. Submitted, under review, resolved.
+[00:12:23] Speaker 2: Can I ask, is there a deadline on the customer side? Like, how old can a transaction be?
+[00:12:32] Speaker 1: Good question. These are business cards, so Reg E doesn't apply, it's the network rules. Tessera gives us a hundred and twenty days from the transaction. In practice people notice in the first month, when they do their books.
+[00:12:49] Speaker 2: Okay. Hundred and twenty. Thanks.
+[00:12:52] Speaker 4: And I'd like us to, uh, to just file it straight with Tessera through their disputes API. Customer hits submit, we call the API, done. No human in the loop. That's the whole point of automating this.
+[00:13:10] Speaker 1: Mm. I'm not sure about that one.
+[00:13:14] You: What does your ops team say?
+[00:13:18] Speaker 1: That's exactly it. I talked to Monique's team before the break. They see a lot of, um, friendly fraud? Like, an employee buys something on the company card, the owner doesn't recognize it, files a dispute, and then it turns out it was their own guy buying printer ink.
+[00:13:38] Speaker 4: Sure, but that's what the reason codes are for.
+[00:13:44] Speaker 1: And if we file a bad dispute with Tessera, we pay a fee. Twenty-five dollars each, even if we withdraw it. And Highmark watches our dispute ratio, it's in the program agreement.
+[00:13:59] Speaker 4: Okay. Yeah. The fee I forgot about.
+[00:14:03] Speaker 1: So no, I don't want auto-filing. Every dispute goes into an ops review queue first, someone from ops looks at it, and then ops files it with Tessera. We can automate later, once we see the patterns.
+[00:14:20] Speaker 4: Fine. I'm outvoted. Ops review first.
+[00:14:23] Speaker 3: Ha. Outvoted by one person.
+[00:14:26] Speaker 4: By the right person, apparently.
+[00:14:31] You: Okay. So for us that means the customer side, plus an internal queue for ops in the admin panel, plus the call to Tessera from the admin panel.
+[00:14:43] Speaker 1: Right. Exactly.
+[00:14:46] You: Kasia, Piotrek, chwila. Mobile do tego też wchodzi w tym sprincie, czy nie ma szans?
+[00:14:53] Speaker 3: Nie ma szans. Razem z release'em trzy dwa? Nie.
+[00:14:58] Speaker 2: Web i admin to i tak jest wszystko, co zmieszczę. Ja bym mobile dała na następny sprint, jak już API będzie stabilne.
+[00:15:10] Speaker 3: I tak lepiej, bo jak API się zmieni w trakcie, to ja będę wszystko przepisywał.
+[00:15:17] You: Dobra. Kasia, czyli dispute'y na webie i w adminie są twoje?
+[00:15:23] Speaker 2: Tak, biorę. Do końca sprintu.
+[00:15:26] You: Okay. So, proposal. In this sprint, disputes are web dashboard only, plus the ops queue in the admin panel. Mobile disputes come in Sprint 24, once the API is stable. Kasia builds it, by the end of the sprint, so the twenty-second.
+[00:15:44] Speaker 1: Web only is fine. Most of our admins dispute from the desktop anyway, they're the ones doing the books.
+[00:15:54] Speaker 4: Mobile in 24. Okay, that's fine.
+[00:15:58] You: And reasons. Dana, how many reasons do you want?
+[00:16:04] Speaker 1: Tessera supports, like, eleven reason codes. I don't want customers looking at eleven options. For the first version, two. "I don't recognize this transaction" and "I was charged twice". Everything else, they still email support.
+[00:16:18] Speaker 2: Two is great for me. Each reason has different evidence fields in Tessera, so fewer is much easier.
+[00:16:27] You: Okay. So web only, two reasons, unrecognized and duplicate. Everyone okay with that?
+[00:16:35] Speaker 1: Agreed.
+[00:16:37] Speaker 4: Yep.
+[00:16:40] Speaker 2: I'll need the copy for the screens, though. The reason texts, the confirmation, the status messages. Dana, can you get us the copy?
+[00:16:50] Speaker 1: Yes, I'll write it. Tuesday? Is Tuesday early enough?
+[00:16:56] Speaker 2: Tuesday is perfect. I'll start with the backend anyway.
+[00:17:02] Speaker 2: And one more thing. I need sandbox access to the Tessera disputes API. We only have keys for cards and payouts.
+[00:17:11] Speaker 4: That one's mine. I'll get you sandbox keys for the disputes API by Monday. Their support is slow, but I have an account manager there who answers.
+[00:17:24] Speaker 2: Thanks.
+[00:17:26] Speaker 3: A to API od dispute'ów w sandboksie w ogóle działa? Bo ostatnio webhooki im nie działały przez tydzień.
+[00:17:35] Speaker 2: Zobaczymy. Jak nie, to zamockuję i tyle.
+[00:17:40] Speaker 1: What was that about webhooks?
+[00:17:43] Speaker 2: Sorry. Piotrek reminded me their sandbox webhooks were down for a week last time. If it happens again, I'll mock them. It won't block us.
+[00:17:55] Speaker 1: Oh, God, yes, I remember that week. Ray was writing them very polite emails.
+[00:18:02] Speaker 4: Very, very polite. In capital letters.
+[00:18:19] You: Okay. Mobile. 3.2. Piotrek?
+[00:18:21] Speaker 3: Yes. So, um, 3.2 is mostly the Face ID for card reveal. When you want to see the full card number and the CVV in the app, now you need Face ID or the passcode. Plus small fixes. The, uh, the receipt photo crash on Android.
+[00:18:42] Speaker 4: The receipt crash is the big one for me, honestly. It's our top crash in Crashlytics.
+[00:18:49] Speaker 3: It's fixed already. It's in main. It was the, um, the old Samsung phones, the camera returns the photo rotated and huge, like twelve megabytes, and we ran out of memory.
+[00:19:03] Speaker 4: Twelve megabytes for a receipt from a gas station.
+[00:19:09] Speaker 3: A very detailed gas station.
+[00:19:12] Speaker 1: And the card reveal screen has to be approved by Highmark. Any change to how card data is shown, it goes to their compliance. I'll send the screens to Lorena.
+[00:19:26] Speaker 4: When are we releasing?
+[00:19:29] Speaker 3: I planned to submit to App Store review on Friday the fifteenth, and release on Tuesday the nineteenth.
+[00:19:37] Speaker 4: Nineteenth works for us. Let's do the nineteenth.
+[00:19:43] Speaker 1: Okay. Tuesday the nineteenth.
+[00:19:46] Speaker 3: For Highmark, the final screens are already in the Figma file, Dana, the one you have.
+[00:19:54] Speaker 4: Actually, Dana, let me send it to Lorena. I'm already on a thread with her about the card program renewal, and if it comes in a separate email it'll sit in her inbox for a week.
+[00:20:09] Speaker 1: Oh, yes, please. Take it.
+[00:20:13] Speaker 4: I'll send it today, with the Figma export.
+[00:20:19] You: And TestFlight? Ray, you said you wanted to try it on your own phone first.
+[00:20:26] Speaker 4: Yes, please. Piotrek, could you get a build with the Face ID reveal into TestFlight early? I want to play with it before it goes to Apple.
+[00:20:39] Speaker 3: Yeah, I'll do it. I'll have it in TestFlight by Wednesday. The thirteenth.
+[00:20:45] Speaker 4: Great.
+[00:20:47] Speaker 1: What happens if Lorena doesn't come back in time? Last time she took, what, two weeks?
+[00:20:56] Speaker 4: Twelve business days. I counted.
+[00:20:59] Speaker 3: Then maybe we could ship 3.2 without the Face ID, just the fixes? Hide it behind a flag, turn it on later.
+[00:21:10] Speaker 1: Maybe. I don't love it. Let's not decide that now, let's see if she answers. If she's not back by Friday the fifteenth, we talk again.
+[00:21:21] You: Okay. Piotrek, sekunda. Ten piątek na review, to jest w ogóle realne? Z tą akceptacją z banku i wszystkim?
+[00:21:31] Speaker 3: Szczerze, nie bardzo. Apple ostatnio trzyma review dwa, trzy dni. Jak wyślę w piątek, to wtorek jest na styk. A jak coś odrzucą, to w ogóle nie ma szans.
+[00:21:45] Speaker 2: Plus w poniedziałek jest hotfix ACH, wszyscy będziemy na tym siedzieć.
+[00:21:50] Speaker 3: No właśnie. Wolałbym czwartek. Dwudziesty pierwszy.
+[00:21:55] You: Okej. Ray, Dana, Piotrek just pointed out something. App Store review has been taking two or three days lately. So submitting Friday the fifteenth and releasing on Tuesday is really tight. If Apple rejects anything, we miss it. He'd rather release on Thursday, the twenty-first.
+[00:22:13] Speaker 4: Thursday's a better day anyway, honestly. Nobody's running payroll on a Thursday.
+[00:22:20] Speaker 1: Okay, Thursday the twenty-first, then. Not the nineteenth.
+[00:22:25] Speaker 4: Yeah. Thursday the twenty-first.
+[00:22:28] Speaker 3: Thanks. And I'll still submit to App Store review on Friday the fifteenth, so we have a buffer.
+[00:22:37] Speaker 1: Perfect.
+[00:22:39] Speaker 4: Does that change anything for the Android build?
+[00:22:44] Speaker 3: No, Android goes the same day. Google is faster, usually a few hours.
+[00:23:06] You: Okay. SOC 2. Dana.
+[00:23:09] Speaker 1: Okay. So, um, our SOC 2 Type II audit. The fieldwork starts February first, and the auditors are Carrow and Pike. And since you guys write most of our code, a lot of the evidence is about you. Access reviews, change management, who has access to production.
+[00:23:29] Speaker 4: And the, uh, the database thing.
+[00:23:33] Speaker 1: Right, that's the big one. Right now four people at Brzask have standing read-write access to the production database. Carrow and Pike flagged it in the readiness assessment. They want no standing access at all.
+[00:23:49] Speaker 2: Mhm. To ja, Piotrek, Bartek i Zuza.
+[00:23:53] Speaker 1: Sorry?
+[00:23:57] Speaker 2: Sorry. The four people are me, Piotrek, Bartek and Zuza. Zuza is our DevOps.
+[00:24:03] Speaker 4: My proposal: nobody has standing access, and you use Teleport for break-glass. You request access, I approve it, it's time-limited, like four hours, and everything is logged.
+[00:24:15] You: Honestly, that's fine for us. We almost never need write access. Kasia, Piotrek?
+[00:24:23] Speaker 3: Fine by me.
+[00:24:25] Speaker 2: Fine. As long as an approval doesn't take a whole day.
+[00:24:32] Speaker 4: It'll be fast during US hours, and Jordan is the backup approver for your mornings.
+[00:24:39] Speaker 1: Okay, so we agree. No standing production database access for Brzask, break-glass through Teleport, and Ray approves.
+[00:24:47] You: Agreed.
+[00:24:51] You: For the setup, Zuza has to do it, she owns the Terraform for IAM. She's not on the call, she's off today. I'll talk to Zuza tomorrow, and we'll remove the standing access and set up Teleport by the end of the sprint.
+[00:25:09] Speaker 4: End of the sprint is the twenty-second?
+[00:25:14] You: The twenty-second, yes.
+[00:25:16] Speaker 4: Good. That gives us a week before the auditors show up.
+[00:25:22] Speaker 1: Oh, and laptops. They'll ask if your laptops have disk encryption.
+[00:25:29] You: They do, all of them. FileVault, and it's managed centrally. We had the same question from a bank client last year, so we have the report ready.
+[00:25:41] Speaker 1: Oh, great. One less thing.
+[00:25:45] Speaker 1: Then change management. They want proof that every change to production was reviewed. So, for every PR merged to main from October to December, who approved it.
+[00:25:56] You: That's GitHub, we can export that. Kasia, weźmiesz to? Ty znasz te branch protection rules najlepiej.
+[00:26:04] Speaker 2: Jasne, wezmę.
+[00:26:08] Speaker 3: Kasia, czekaj. Ty masz hotfix, dispute'y i przeprowadzkę. Daj, ja to wezmę. I tak siedzę w GitHub Actions przez release, wyciągnę to z API.
+[00:26:19] Speaker 2: Serio? No dobra. Dzięki, Piotrek.
+[00:26:23] You: Okay, small change. The GitHub approval logs, Piotrek's taking those, not Kasia, she has enough. Pull request approvals from October to December. By the twenty-second?
+[00:26:33] Speaker 3: Yes, by the twenty-second. As a CSV, or what do they want?
+[00:26:40] Speaker 1: Dan will know the format. Actually, that reminds me. Dan has the auditor's evidence checklist, the full list of what they want from engineering. I'll ask Dan to send it to Bartek tomorrow.
+[00:26:55] You: Dan is your compliance guy?
+[00:26:59] Speaker 1: Yes, Dan, compliance. Not me, don't worry. I don't speak auditor.
+[00:27:05] Speaker 4: Dan and Dana. It confuses the auditors too.
+[00:27:09] Speaker 1: It confuses everyone. Last year I got his parking ticket.
+[00:27:15] You: Ha. Okay. And, um, one slightly uncomfortable thing. This SOC 2 work, the Teleport setup, the evidence, the exports, it's not in our statement of work. I estimate about forty hours.
+[00:27:29] Speaker 4: Yeah, I figured that was coming.
+[00:27:33] You: I'll ask Piotr from our sales team to send you a change order for the forty hours. By Monday. Piotr, not Piotrek. A different Piotr.
+[00:27:45] Speaker 3: Ja nie mam nic wspólnego z fakturami. I have nothing to do with invoices.
+[00:27:51] Speaker 1: Noted. Send it to both me and Ray, please.
+[00:27:57] You: Will do.
+[00:28:00] Speaker 4: Forty hours is fine, by the way. I'm not going to fight that one. Just put it in writing.
+[00:28:24] You: Okay, we have about seven minutes left. Plaid. Ray, you wanted to raise it.
+[00:28:30] Speaker 4: Yeah, quickly. Plaid sent our renewal, and it's thirty percent more from March. MX quoted us something like, um, forty percent less than the new Plaid price. So I'd like to think about moving bank linking to MX.
+[00:28:47] Speaker 2: Can I ask, how many linked accounts do we have?
+[00:28:54] Speaker 4: About twenty-six thousand.
+[00:28:56] Speaker 2: Bo migracja to jest... sorry. Migrating means every customer has to re-link their bank account. That's a lot of friction. And it's at least two sprints of work for us.
+[00:29:10] Speaker 3: Plus mobile. The Plaid SDK is in both apps.
+[00:29:14] Speaker 4: I know. I'm just saying, at our volume, that's real money. Like, sixty, seventy thousand a year.
+[00:29:23] Speaker 1: And our CFO hasn't even seen the MX quote yet. Elaine will want to look at it before anything happens.
+[00:29:33] Speaker 4: Sure, I'm not asking to decide now.
+[00:29:37] Speaker 1: Good. Because we're not deciding today. Elaine is back from vacation on the eighteenth, and it's her budget anyway.
+[00:29:47] Speaker 4: Fair. Parking it.
+[00:29:49] Speaker 2: Ile on powiedział, siedemdziesiąt tysięcy rocznie?
+[00:29:53] You: Dolarów. No, to nie są małe pieniądze.
+[00:29:58] You: Okay, so Plaid is open. Last thing, syncs.
+[00:30:02] Speaker 4: Yes. So, um, I'd like to do a daily standup. Video, all of us. Nine a.m. Central, so four p.m. for you. Fifteen minutes.
+[00:30:14] Speaker 3: Codziennie o szesnastej? Serio?
+[00:30:16] Speaker 2: Spokojnie, Piotrek.
+[00:30:19] You: Ray, I get why. Honestly, a daily call across seven hours is a lot for the team, four p.m. is when they're wrapping up. What if we do daily async updates in Slack, in the shared channel, everyone writes what they did and what's blocked, and a video sync twice a week? Tuesday and Thursday, nine Central, four p.m. here.
+[00:30:46] Speaker 1: I prefer that, actually. I can't do a daily call anyway, I have the leadership meeting at nine on Mondays and Wednesdays.
+[00:30:56] Speaker 4: Okay. No daily standup. Async in Slack every day, and video on Tuesday and Thursday. Let's try it this sprint.
+[00:31:06] You: Great. Thank you.
+[00:31:08] Speaker 4: If it doesn't work, we'll know in two weeks.
+[00:31:13] Speaker 3: It will work. I write very good Slack updates.
+[00:31:19] Speaker 2: Ha. Twoje update'y to są trzy słowa. "Fixed stuff. Wtorek."
+[00:31:24] Speaker 3: Treściwe.
+[00:31:35] You: Okay, let me run through it quickly, so we're all on the same page. ACH: Kasia has the PR tomorrow, Friday, and the hotfix ships Monday the eleventh, outside the sprint. Sprint 23 is thirty-four points.
+[00:31:51] Speaker 2: Mhm.
+[00:31:55] You: Disputes: web dashboard and the ops queue only, two reasons, unrecognized and duplicate, and every dispute is reviewed by ops before it goes to Tessera. Kasia builds it by the twenty-second. Dana, the copy by Tuesday. Ray, the Tessera sandbox keys by Monday.
+[00:32:13] Speaker 1: Yep.
+[00:32:16] Speaker 4: Yep.
+[00:32:18] You: Mobile 3.2 goes out Thursday the twenty-first. Piotrek gets the build into TestFlight by Wednesday and submits to Apple on Friday. Ray sends the screens to Lorena today. And if Highmark is slow, we talk again on the fifteenth.
+[00:32:36] Speaker 4: Right.
+[00:32:39] You: SOC 2: no standing database access, Teleport, Ray approves. I talk to Zuza, done by the end of the sprint. Piotrek exports the GitHub approval logs by the twenty-second. Dana asks Dan for the checklist tomorrow. And I ask Piotr in sales for the change order by Monday.
+[00:33:00] Speaker 1: The other Piotr.
+[00:33:03] You: The other Piotr. Plaid versus MX stays open until Elaine is back. And syncs on Tuesday and Thursday, async in Slack every day. Did I miss anything?
+[00:33:14] Speaker 3: Nie. No, I think that's everything.
+[00:33:18] Speaker 4: That's everything. Good meeting. Thanks, guys.
+[00:33:23] Speaker 1: Thanks, everyone! Enjoy your paper crowns.
+[00:33:27] Speaker 2: Ha, that was yesterday. Bye!
+[00:33:31] Speaker 3: Bye! Kluska says bye too.
+[00:33:34] Speaker 1: Bye, Kluska!
+[00:33:36] You: Bye, thanks. Na razie.
