@@ -47,7 +47,6 @@ const timed = (startMs: number, text: string) => `- [${clock(startMs)}] ${text}`
 const list = (items: readonly { startMs: number; text: string }[]) =>
   items.length === 0 ? [] : [items.map(({ startMs, text }) => timed(startMs, text)).join("\n")];
 
-/** A structured summary as the page shows it: localized headings, every item with its time. */
 function structuredMarkdown(
   summary: StructuredSummary,
   speakers: readonly Speaker[],

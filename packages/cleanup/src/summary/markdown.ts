@@ -76,7 +76,6 @@ const clock = (ms: number) => {
   return `${hours > 0 ? `${hours}:` : ""}${pad(minutes)}:${pad(seconds % 60)}`;
 };
 
-/** What the app stores: speakers as tokens, items as sentences, and a due that says nothing left out. */
 export function storedSummary(
   summary: MeetingSummaryV2,
   speakers: readonly Speaker[],

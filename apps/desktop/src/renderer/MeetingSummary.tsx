@@ -59,7 +59,6 @@ const styles = stylex.create({
     gap: space.xxs,
   },
   item: { display: "flex", alignItems: "baseline", gap: space.sm },
-  // The transcript's time, made a button: it opens the transcript at the line.
   time: {
     flexShrink: 0,
     padding: 0,
@@ -268,7 +267,6 @@ function StructuredSummaryView({
   );
 }
 
-/** A meeting's summary: structured with times that open the transcript, or Markdown as it was saved. */
 export function SummaryView({
   summary,
   speakers,
