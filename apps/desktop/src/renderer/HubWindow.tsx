@@ -28,13 +28,15 @@ export function HubWindow(props: { initialPage?: AppPage }) {
       {history.kind === "read" ? (
         <HubShell snapshot={snapshot} history={history.value} {...props} />
       ) : (
-        <HubShellSkeleton>
-          {history.kind === "failed" ? (
-            <Card>
-              <ReadFailed messageKey="shellHistoryLoadFailed" retry={history.retry} />
-            </Card>
-          ) : undefined}
-        </HubShellSkeleton>
+        <HubShellSkeleton
+          page={
+            history.kind === "failed" ? (
+              <Card>
+                <ReadFailed messageKey="shellHistoryLoadFailed" retry={history.retry} />
+              </Card>
+            ) : undefined
+          }
+        />
       )}
     </LocaleProvider>
   );

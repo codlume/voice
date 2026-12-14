@@ -598,13 +598,13 @@ function Titlebar({ zoomLevel, children }: { zoomLevel: number; children: ReactN
   );
 }
 
-/** The Voice window until the first snapshot and history arrive; `children` replace the page. */
+/** What the Voice window draws until the first snapshot and history arrive. */
 export function HubShellSkeleton({
   collapsed = readCollapsed(),
-  children,
+  page,
 }: {
   collapsed?: boolean;
-  children?: ReactNode;
+  page?: ReactNode;
 }) {
   const locale = useLocale();
   return (
@@ -632,12 +632,12 @@ export function HubShellSkeleton({
         </div>
       </div>
       <main
-        aria-busy={!children}
-        aria-label={children ? undefined : t(locale, "shellLoading")}
+        aria-busy={!page}
+        aria-label={page ? undefined : t(locale, "shellLoading")}
         {...stylex.props(styles.main, collapsed && styles.mainBesideCollapsed)}
       >
         <div {...stylex.props(styles.column, styles.skeletonPage)}>
-          {children ?? (
+          {page ?? (
             <>
               <div {...stylex.props(styles.skeletonHeadline)}>
                 <Skeleton width="40%" height="32px" />
