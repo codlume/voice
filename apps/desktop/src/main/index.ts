@@ -808,7 +808,7 @@ async function main() {
         meetings: () => meetingsApp.store.state().meetings,
         history: () => history.state(),
         assertRestartable: () => {
-          void updates.assertRestartable();
+          updates.assertRestartable();
         },
         copy: (entry) => clipboard.writeText(copyText(entry)),
         blockedByMeeting: meetingsApp.raiseRestartBlocked,
@@ -867,7 +867,7 @@ async function main() {
     asr: {
       install: () => helper.send({ type: "asr.prepare", download: true }),
       uninstall: async () => {
-        void helper.send({ type: "asr.remove" });
+        helper.send({ type: "asr.remove" });
       },
     },
     cleanup: {
@@ -919,7 +919,7 @@ async function main() {
     updateSettings,
     requestPermission,
     downloadSpeakerModel: () => {
-      void helper.send({ type: "meeting.models.download" });
+      helper.send({ type: "meeting.models.download" });
     },
     watchMeetingPermissions: (watching) => {
       meetingSetupShown = watching;
