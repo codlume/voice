@@ -473,7 +473,7 @@ describe("Past notes", () => {
     await waitForText("Recording ·");
     main.startMeeting.mockResolvedValueOnce({
       kind: "refused",
-      message: "Recording did not start.",
+      message: fixtureText("Recording did not start."),
     });
     await click(byText("Stop"));
     await click(document.querySelector<HTMLElement>('[data-help="meetings.start"]')!);
@@ -520,7 +520,8 @@ describe("a failed final pass", () => {
       async (meetingId: MeetingId) => ({ kind: "ok", id: meetingId }) as const,
     );
     const deleteMeetingAudio = vi.fn(
-      async () => ({ kind: "refused", message: "There is no kept audio to delete." }) as const,
+      async () =>
+        ({ kind: "refused", message: fixtureText("There is no kept audio to delete.") }) as const,
     );
     window.voice = { ...window.voice, retryMeetingTranscript, deleteMeetingAudio } as HubApi;
     await render({
@@ -566,7 +567,8 @@ async function openMeeting(status: Meeting["status"]) {
     keepMeeting: vi.fn(async (meetingId: MeetingId) => ({ kind: "ok", id: meetingId }) as const),
     discardMeeting: vi.fn(async (meetingId: MeetingId) => ({ kind: "ok", id: meetingId }) as const),
     pauseMeeting: vi.fn(
-      async () => ({ kind: "refused", message: "The meeting is not recording." }) as const,
+      async () =>
+        ({ kind: "refused", message: fixtureText("The meeting is not recording.") }) as const,
     ),
     stopMeeting: vi.fn(async (meetingId: MeetingId) => ({ kind: "ok", id: meetingId }) as const),
   };
@@ -1015,7 +1017,7 @@ describe("a meeting", () => {
 
   test("a summary that needed the missing model offers its download above the failure", async () => {
     const meetings = sample();
-    const message = "Download the summary model, then try again.";
+    const message = fixtureText("Download the summary model, then try again.");
     meetings[2] = { ...meetings[2]!, summary: { kind: "failed", message, previous: null } };
     const main = fakeMain(meetings);
     await render({ ...setUp, models: { ...setUp.models, transform: { state: "missing" } } });
