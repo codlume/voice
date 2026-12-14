@@ -8,7 +8,9 @@ import { color } from "./tokens.stylex.ts";
 function useAppIcon(bundleId: BundleId | null): string | null {
   useEffect(() => {
     if (bundleId === null) return;
-    const load = () => void iconLoader.load(bundleId);
+    const load = () => {
+      void iconLoader.load(bundleId);
+    };
     load();
     return iconLoader.subscribe(load);
   }, [bundleId]);

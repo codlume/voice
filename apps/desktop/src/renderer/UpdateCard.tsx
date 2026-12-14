@@ -7,6 +7,7 @@ import type { PendingUpdate } from "../shared/api.ts";
 import { t } from "../shared/i18n/catalog.ts";
 import { transitionHidden } from "./ConfirmDialog.tsx";
 import { useLocale } from "./locale.tsx";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { surfaces } from "./surfaces.ts";
 import { releaseCardTitle, type UpdateCard } from "./updateStatus.ts";
 import { color, leading, radius, space, text } from "./tokens.stylex.ts";
@@ -203,7 +204,9 @@ function ReleaseCard({ update }: { update: PendingUpdate }) {
       )}
       <button
         type="button"
-        onClick={() => void hubApi().openRelease()}
+        onClick={() => {
+          hubApi().openRelease().catch(rethrowUncaught);
+        }}
         {...stylex.props(styles.releaseLink)}
       >
         {t(locale, "updatesViewOnGitHub")}

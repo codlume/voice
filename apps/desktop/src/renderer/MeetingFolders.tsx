@@ -149,14 +149,15 @@ export function MeetingFolders({
             {
               label: t(locale, "meetingsFolderDelete"),
               variant: "destructive",
-              onClick: () =>
+              onClick: () => {
                 void action.run(
                   async () => {
                     await hubApi().deleteFolder(deleting.folder.id);
                     if (openId === deleting.folder.id) setOpenId(null);
                   },
                   t(locale, "meetingsFolderDeleteFailed"),
-                ),
+                );
+              },
             },
           ]}
         />
@@ -218,12 +219,12 @@ export function MeetingFolders({
           <Switch
             id="folders-auto"
             checked={meetingsSettings.autoFolders}
-            onChange={(autoFolders) =>
+            onChange={(autoFolders) => {
               void action.run(
                 () => hubApi().updateMeetingsSettings({ autoFolders }),
                 t(locale, "meetingsAutoFoldersChangeFailed"),
-              )
-            }
+              );
+            }}
           />
           <Field.Label {...stylex.props(styles.autoLabel)}>
             {t(locale, "meetingsAutoFolders")}

@@ -13,6 +13,7 @@ import { EmptyState } from "./EmptyState.tsx";
 import { Input } from "./Input.tsx";
 import { useLocale } from "./locale.tsx";
 import { pageStyles } from "./pageStyles.ts";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { Row, Section, styles as settings } from "./settingsParts.tsx";
 import { color, leading, space, text } from "./tokens.stylex.ts";
 import { useAction } from "./useAction.ts";
@@ -93,8 +94,9 @@ export function PeopleSettings({ onOpenMeetingSettings }: { onOpenMeetingSetting
   const [asking, setAsking] = useState<Asking | null>(null);
   const [agreed, setAgreed] = useState(false);
 
-  const change = (work: () => Promise<void>) =>
-    void action.run(work, t(locale, "people.changeFailed")).then(read);
+  const change = (work: () => Promise<void>) => {
+    action.run(work, t(locale, "people.changeFailed")).then(read).catch(rethrowUncaught);
+  };
   const ask = (kind: Asking["kind"], person: KnownPerson) => {
     setAgreed(false);
     setAsking({ kind, person, open: true });
