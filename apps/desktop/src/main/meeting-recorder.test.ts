@@ -163,10 +163,16 @@ async function summaryModelProcess() {
             return {
               ok: true,
               summary: {
+                version: 2,
+                language: "en",
                 title: title === "generate" ? GENERATED_TITLE : null,
-                overview: "The beta ships on Friday after review.",
+                tldr: "The beta ships on Friday after review.",
                 decisions: [],
-                nextSteps: [],
+                actionItems: [],
+                openQuestions: [],
+                topics: [],
+                dropped: 0,
+                partial: false,
               },
             };
           },

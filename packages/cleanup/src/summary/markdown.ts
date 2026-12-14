@@ -1,5 +1,5 @@
 import { UNASSIGNED } from "./ledger.ts";
-import type { MeetingSummary, Speaker, SpeakerId } from "./provider.ts";
+import type { MeetingSummaryV2, Speaker, SpeakerId } from "./provider.ts";
 
 /**
  * How a summary names a speaker: the id, never the name, so a rename shows in the summary without
@@ -35,31 +35,65 @@ function asSentence(text: string): string {
   return /[.!?…]["'”’)]*$/u.test(cased) ? cased : `${cased}.`;
 }
 
+/** A due of quotes or dashes alone is no deadline, and prints nothing. */
+const SAYS_SOMETHING = /[\p{L}\p{N}]/u;
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+const clock = (ms: number) => {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const hours = Math.floor(seconds / 3600);
+  return `${hours > 0 ? `${hours}:` : ""}${pad(minutes)}:${pad(seconds % 60)}`;
+};
+
 /**
- * Wispr's shape: the overview paragraph, `### Decisions`, then `### Next Steps` grouped by owner
- * in speaker order, unassigned last. Headings are English in every language, as Wispr writes
- * them; the text under them is in the meeting's language.
+ * The TL;DR paragraph, then `### Decisions`, `### Next Steps` grouped by owner in speaker order
+ * with the unassigned last, `### Open Questions` and `### Topics`. A section with nothing in it
+ * is left out. Headings are English in every language; the text under them is in the meeting's
+ * language. A next step shows when it was taken and its deadline; a topic shows where it starts.
  */
 export function renderSummaryMarkdown(
-  summary: MeetingSummary,
+  summary: MeetingSummaryV2,
   speakers: readonly Speaker[],
 ): string {
   const inline = (text: string) => mentionTokens(text.trim(), speakers);
-  const overview = inline(summary.overview);
+  const bullets = (items: readonly { text: string }[]) =>
+    items.map(({ text }) => `- ${inline(asSentence(text))}`).join("\n");
   const owners: (SpeakerId | null)[] = [...speakers.map(({ id }) => id), null];
   const groups = owners.flatMap((owner) => {
-    const tasks = summary.nextSteps.filter((step) => step.owner === owner);
+    const tasks = summary.actionItems.filter((item) => item.owner === owner);
     if (tasks.length === 0) return [];
     const heading = `**${owner === null ? UNASSIGNED : speakerToken(owner)}**`;
-    return [[heading, ...tasks.map(({ task }) => `- ${inline(asSentence(task))}`)].join("\n")];
+    return [
+      [
+        heading,
+        ...tasks.map(
+          ({ task, due, atMs }) =>
+            `- [${clock(atMs)}] ${inline(asSentence(task))}${due && SAYS_SOMETHING.test(due) ? ` — ${inline(due)}` : ""}`,
+        ),
+      ].join("\n"),
+    ];
   });
-  const sections = overview === "" ? [] : [overview];
-  if (summary.decisions.length > 0) {
+  const tldr = inline(summary.tldr);
+  const sections = tldr === "" ? [] : [tldr];
+  if (summary.decisions.length > 0) sections.push("### Decisions", bullets(summary.decisions));
+  if (groups.length > 0) sections.push("### Next Steps", ...groups);
+  if (summary.openQuestions.length > 0) {
+    sections.push("### Open Questions", bullets(summary.openQuestions));
+  }
+  if (summary.topics.length > 0) {
     sections.push(
-      "### Decisions",
-      summary.decisions.map((decision) => `- ${inline(asSentence(decision))}`).join("\n"),
+      "### Topics",
+      summary.topics.map(({ title, atMs }) => `- [${clock(atMs)}] ${inline(title)}`).join("\n"),
     );
   }
-  if (groups.length > 0) sections.push("### Next Steps", ...groups);
+  if (
+    tldr === "" &&
+    summary.decisions.length + groups.length + summary.openQuestions.length === 0
+  ) {
+    sections.unshift("No decisions, tasks or open questions were found.");
+  }
+  if (summary.partial) sections.push("Part of the meeting could not be summarized.");
   return `${sections.join("\n\n")}\n`;
 }
