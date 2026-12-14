@@ -11,6 +11,7 @@ export const meetings = {
   meetingsGenerateSummary: "Générer un résumé",
   meetingsTryAgain: "Réessayer",
   meetingsUpdateSummary: "Mettre à jour le résumé",
+  meetingsRegenerateSummary: "Régénérer",
   meetingsSummaryStartFailed: "Impossible de lancer le résumé.",
   meetingsSummaries: "Résumés",
   meetingsSpeakerNameLabel: "Nom de {speaker}",

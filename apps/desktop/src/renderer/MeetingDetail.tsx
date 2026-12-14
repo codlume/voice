@@ -238,7 +238,7 @@ function Banner({
   error = false,
   action,
 }: {
-  text: string;
+  text: string | null;
   error?: boolean;
   action?: { label: string; onClick: () => void; disabled: boolean } | null;
 }) {
@@ -291,6 +291,7 @@ const noticeActions = {
   generate: "meetingsGenerateSummary",
   retry: "meetingsTryAgain",
   update: "meetingsUpdateSummary",
+  regenerate: "meetingsRegenerateSummary",
 } as const satisfies Record<string, MessageKey>;
 
 function SummaryPanel({
@@ -324,19 +325,17 @@ function SummaryPanel({
           counted={false}
         />
       )}
-      {notice && (
-        <Banner
-          text={notice.text}
-          error={notice.error}
-          action={
-            notice.action && {
-              label: t(locale, noticeActions[notice.action]),
-              onClick: generate,
-              disabled: action.pending,
-            }
+      <Banner
+        text={notice.text}
+        error={notice.error}
+        action={
+          notice.action && {
+            label: t(locale, noticeActions[notice.action]),
+            onClick: generate,
+            disabled: action.pending,
           }
-        />
-      )}
+        }
+      />
       {action.error && (
         <p role="alert" {...stylex.props(pageStyles.error)}>
           {action.error}

@@ -18,6 +18,7 @@ import {
   rowAt,
   searchResults,
   summaryBlocks,
+  summaryNotice,
   transcriptRows,
 } from "./meetingsView.ts";
 
@@ -194,6 +195,29 @@ describe("summary", () => {
       { text: "You", bold: false, name: true },
     ]);
     expect(new Set(runs.map((run) => run.at)).size).toBe(runs.length);
+  });
+});
+
+describe("summaryNotice", () => {
+  const withSummary = (coversUntilMs: number) =>
+    meeting("sync", at(22, 9), {
+      summary: { kind: "ready", summary: { markdown: "Shipped.", coversUntilMs } },
+    });
+
+  test("a current summary has nothing to say and offers to regenerate it", () => {
+    expect(summaryNotice(withSummary(30 * 60_000))).toEqual({
+      text: null,
+      error: false,
+      action: "regenerate",
+    });
+  });
+
+  test("a summary behind the recording says so and offers to update it", () => {
+    expect(summaryNotice(withSummary(10 * 60_000))).toEqual({
+      text: "New recording since this summary.",
+      error: false,
+      action: "update",
+    });
   });
 });
 

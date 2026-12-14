@@ -11,6 +11,7 @@ export const meetings = {
   meetingsGenerateSummary: "Utwórz podsumowanie",
   meetingsTryAgain: "Spróbuj ponownie",
   meetingsUpdateSummary: "Zaktualizuj podsumowanie",
+  meetingsRegenerateSummary: "Utwórz ponownie",
   meetingsSummaryStartFailed: "Nie udało się rozpocząć tworzenia podsumowania.",
   meetingsSummaries: "Podsumowania",
   meetingsSpeakerNameLabel: "Nazwa: {speaker}",

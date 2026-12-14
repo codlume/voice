@@ -11,6 +11,7 @@ export const meetings = {
   meetingsGenerateSummary: "Maak samenvatting",
   meetingsTryAgain: "Probeer opnieuw",
   meetingsUpdateSummary: "Werk samenvatting bij",
+  meetingsRegenerateSummary: "Maak opnieuw",
   meetingsSummaryStartFailed: "Kan de samenvatting niet starten.",
   meetingsSummaries: "Samenvattingen",
   meetingsSpeakerNameLabel: "Naam voor {speaker}",
