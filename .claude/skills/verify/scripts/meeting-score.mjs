@@ -4,6 +4,8 @@
 // copies whole. Words no user turn claims are stray; stray words a system turn claims are echo. A
 // system turn claims runs of two or more words, since one shared word ("the", "w") is coincidence.
 
+/** @import { Speaker } from "../../../../apps/desktop/src/shared/meetings.ts" */
+
 const MARGIN_MS = 1000;
 
 const meetingWords = (text) =>
@@ -87,14 +89,17 @@ const fold = (text) =>
 const majority = (words) =>
   Object.entries(words).reduce((best, entry) => (entry[1] > best[1] ? entry : best));
 
-const nameOf = ({ naming }) => naming.name?.trim() || null;
+/** @param {Speaker} speaker */
+const nameOf = ({ naming }) => (naming.kind === "unnamed" ? null : naming.name.trim() || null);
 
+/** @param {Speaker} speaker */
 export const speakerLine = (speaker) => {
   const name = nameOf(speaker);
   const mark = speaker.naming.kind === "suggested" ? " (suggested)" : "";
   return `${speaker.id}: ${name ? name + mark : speaker.label}`;
 };
 
+/** @param {readonly Speaker[]} speakers */
 export function scoreSpeakers(turns, segments, speakers) {
   const system = turns.filter((turn) => turn.source === "system");
   const clusters = {};
@@ -110,6 +115,7 @@ export function scoreSpeakers(turns, segments, speakers) {
     cluster.words[truth.speaker] = (cluster.words[truth.speaker] ?? 0) + words;
     cluster.speaker = majority(cluster.words)[0];
   }
+  /** @type {Record<"right" | "wrong" | "missing", string[]>} */
   const names = { right: [], wrong: [], missing: [] };
   for (const speaker of speakers) {
     const { id } = speaker;
