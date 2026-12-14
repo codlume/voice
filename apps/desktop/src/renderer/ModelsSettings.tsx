@@ -106,9 +106,10 @@ function ModelSection({
                   variant={action === "Install" || action === "Retry" ? "primary" : "secondary"}
                   aria-label={t(locale, actionText[action].named, { name: model.name })}
                   disabled={pending || disabled}
-                  onClick={() =>
-                    action === "Uninstall" ? setConfirmingUninstall(true) : void run(action)
-                  }
+                  onClick={() => {
+                    if (action === "Uninstall") setConfirmingUninstall(true);
+                    else void run(action);
+                  }}
                 >
                   {t(locale, actionText[action].label)}
                 </Button>
@@ -131,7 +132,9 @@ function ModelSection({
           {
             label: t(locale, "models.uninstall"),
             variant: "destructive",
-            onClick: () => void run("Uninstall"),
+            onClick: () => {
+              void run("Uninstall");
+            },
           },
         ]}
       />

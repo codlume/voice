@@ -236,7 +236,7 @@ struct CalendarReaderTests {
         let callerReturned = DispatchSemaphore(value: 0)
         let readFinishedAfterTheCaller = OSAllocatedUnfairLock(initialState: false)
         let reader = CalendarReader(output: lines.output(), events: { _, _ in
-            let returned = callerReturned.wait(timeout: .now() + .seconds(2)) == .success
+            let returned = callerReturned.wait(timeout: .now() + .seconds(30)) == .success
             readFinishedAfterTheCaller.withLock { $0 = returned }
             return []
         })

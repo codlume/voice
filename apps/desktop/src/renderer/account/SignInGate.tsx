@@ -9,6 +9,7 @@ import { a11y } from "../a11y.ts";
 import { AvatarSpinner } from "../Avatar.tsx";
 import { GoogleIcon } from "../Icons.tsx";
 import { useLocale } from "../locale.tsx";
+import { rethrowUncaught } from "../rethrowUncaught.ts";
 import { useMeetingShortcut } from "../shortcuts.ts";
 import { color, elevation, font, leading, motion, space, text } from "../tokens.stylex.ts";
 import { useAction } from "../useAction.ts";
@@ -325,7 +326,9 @@ export function SignInGate({
 }) {
   const locale = useLocale();
   // Main refuses the start and shows the sign-in notice on the pill.
-  useMeetingShortcut(meetingShortcut, () => void hubApi().toggleMeeting());
+  useMeetingShortcut(meetingShortcut, () => {
+    hubApi().toggleMeeting().catch(rethrowUncaught);
+  });
   const { pending, error, run, clearError } = useAction();
   const [pasteOpen, setPasteOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -367,14 +370,15 @@ export function SignInGate({
       void run(() => hubApi().submitSignInCode(pasted), t(locale, "account.checkCodeFailed"));
     },
     // Closes the form once main has ended the attempt, so the waiting screen never flashes.
-    cancel: () =>
+    cancel: () => {
       void run(
         async () => {
           await hubApi().cancelSignIn();
           setPasteOpen(false);
         },
         t(locale, "account.cancelSignInFailed"),
-      ),
+      );
+    },
     dismiss: () => {
       if (!pending) {
         void run(() => hubApi().dismissAccountError(), t(locale, "account.dismissErrorFailed"));

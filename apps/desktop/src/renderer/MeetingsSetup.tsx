@@ -114,9 +114,9 @@ export function MeetingsSetup({
                     action: action.label,
                     title: row.title,
                   })}
-                  onClick={() =>
-                    void setupAction.run(() => runSetupCommand(action.command), action.failure)
-                  }
+                  onClick={() => {
+                    void setupAction.run(() => runSetupCommand(action.command), action.failure);
+                  }}
                   {...stylex.props(styles.action)}
                 >
                   {action.label}

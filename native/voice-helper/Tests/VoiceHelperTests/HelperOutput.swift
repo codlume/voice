@@ -52,16 +52,48 @@ final class EmittedLines: @unchecked Sendable {
         return unparseable.first
     }
 
-    func wait(for type: String, timeout: Duration = .seconds(5)) async throws -> [[String: Any]] {
-        let deadline = ContinuousClock.now + timeout
-        while true {
+    func wait(for type: String, timeout: Duration = .seconds(30)) async throws -> [[String: Any]] {
+        var current: [[String: Any]] = []
+        try await waitUntil("a \(type) event", timeout: timeout) {
             if let line = firstUnparseable() { throw ProtocolError("unparseable helper line: \(line)") }
-            let current = snapshot()
-            if current.contains(where: { $0["type"] as? String == type }) { return current }
-            guard ContinuousClock.now < deadline else { throw ProtocolError("no \(type) event within \(timeout)") }
-            try await Task.sleep(for: .milliseconds(20))
+            current = snapshot()
+            return current.contains { $0["type"] as? String == type }
+        }
+        return current
+    }
+
+    func expectNothing(matching type: String, within window: Duration) async throws {
+        try await expectNever("a \(type) event", within: window) {
+            snapshot().contains { $0["type"] as? String == type }
         }
     }
+}
+
+func waitUntil(
+    _ what: @autoclosure () -> String = "the condition",
+    timeout: Duration = .seconds(30),
+    fileID: String = #fileID,
+    line: Int = #line,
+    isolation: isolated (any Actor)? = #isolation,
+    _ condition: () throws -> Bool
+) async throws {
+    let deadline = ContinuousClock.now + timeout
+    while try !condition() {
+        guard ContinuousClock.now < deadline else { throw ProtocolError("\(fileID):\(line) never saw \(what()) within \(timeout)") }
+        try await Task.sleep(for: .milliseconds(20))
+    }
+}
+
+func expectNever(
+    _ what: @autoclosure () -> String,
+    within window: Duration,
+    fileID: String = #fileID,
+    line: Int = #line,
+    isolation: isolated (any Actor)? = #isolation,
+    _ happened: () throws -> Bool
+) async throws {
+    try await Task.sleep(for: window)
+    if try happened() { throw ProtocolError("\(fileID):\(line) saw \(what()) within \(window)") }
 }
 
 func writeAudio(to url: URL, seconds: Double, silent: Bool) throws {

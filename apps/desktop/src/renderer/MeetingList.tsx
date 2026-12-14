@@ -175,11 +175,12 @@ export function FolderMenu({
   useLayoutEffect(() => {
     if (menu?.focus) trigger.current?.focus();
   }, [menu]);
-  const toggle = (folder: Folder, inFolder: boolean) =>
+  const toggle = (folder: Folder, inFolder: boolean) => {
     void action.run(
       () => hubApi().setMeetingInFolder(meeting.id, folder.id, inFolder),
       t(locale, "meetingsFoldersChangeFailed"),
     );
+  };
   return (
     <>
       {menu === null ? (

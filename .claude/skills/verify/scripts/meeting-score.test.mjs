@@ -3,6 +3,8 @@ import { test } from "node:test";
 
 import { scoreMeeting, scoreSpeakers, scoreSummary, speakerLine } from "./meeting-score.mjs";
 
+/** @import { Speaker } from "../../../../apps/desktop/src/shared/meetings.ts" */
+
 const turn = (source, startMs, endMs, text) => ({ source, startMs, endMs, text });
 const mic = (startMs, endMs, text) => ({ source: "mic", startMs, endMs, text });
 const system = (startMs, endMs, text) => ({ source: "system", startMs, endMs, text });
@@ -293,11 +295,13 @@ const named = (names) =>
   scoreSpeakers(
     namedTurns,
     namedSegments,
-    Object.entries(names).map(([id, name]) => ({ id, label: id, naming: naming(name) })),
+    Object.entries(names).map(
+      ([id, name]) => /** @type {Speaker} */ ({ id, label: id, naming: naming(name) }),
+    ),
   ).names;
 
 test("a suggested, automatic or confirmed name is scored, and a suggested one is marked", () => {
-  const speakers = [
+  const speakers = /** @type {Speaker[]} */ ([
     {
       id: "s1",
       label: "Speaker 1",
@@ -314,7 +318,7 @@ test("a suggested, automatic or confirmed name is scored, and a suggested one is
       naming: { kind: "suggested", name: "Bob", personId: null, reasons: [] },
     },
     { id: "s4", label: "Speaker 4", naming: { kind: "confirmed", name: "Anna", personId: "p2" } },
-  ];
+  ]);
   assert.deepEqual(scoreSpeakers(namedTurns, namedSegments, speakers).names, {
     right: ["s1: Anna (suggested)", "s2: Łucja Wójcik", "s4: Anna"],
     wrong: ["s3: Bob (suggested), expected none"],
@@ -322,7 +326,8 @@ test("a suggested, automatic or confirmed name is scored, and a suggested one is
   });
 });
 
-const line = (given) => speakerLine({ id: "s1", label: "Speaker 1", naming: given });
+const line = (given) =>
+  speakerLine(/** @type {Speaker} */ ({ id: "s1", label: "Speaker 1", naming: given }));
 
 test("a speaker's line shows its name, marks a suggested one, and falls back to the label", () => {
   assert.equal(line({ kind: "unnamed" }), "s1: Speaker 1");

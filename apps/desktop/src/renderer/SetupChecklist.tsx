@@ -150,9 +150,9 @@ function SetupRow({ row }: { row: ChecklistRow }) {
           key={action.label}
           variant={action.command.type === "uninstallModel" ? "secondary" : "primary"}
           aria-label={t(locale, "setupActionLabel", { action: action.label, title: row.title })}
-          onClick={() =>
-            void setupAction.run(() => runSetupCommand(action.command), action.failure)
-          }
+          onClick={() => {
+            void setupAction.run(() => runSetupCommand(action.command), action.failure);
+          }}
         >
           {action.label}
         </Button>
@@ -182,12 +182,12 @@ export function CrashReportsRow({ on }: { on: boolean }) {
       <Switch
         id={id}
         checked={on}
-        onChange={(checked) =>
+        onChange={(checked) => {
           void diagnosticsAction.run(
             () => hubApi().updateSettings({ diagnostics: checked ? "on" : "off" }),
             t(locale, "setupSaveSettingsFailed"),
-          )
-        }
+          );
+        }}
       />
     </div>
   );

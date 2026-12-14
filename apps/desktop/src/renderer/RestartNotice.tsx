@@ -5,6 +5,7 @@ import type { MeetingBanner } from "../shared/meetings.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
 import { useLocale } from "./locale.tsx";
+import { rethrowUncaught } from "./rethrowUncaught.ts";
 import { color, leading, space, text } from "./tokens.stylex.ts";
 import { hubApi } from "./voice.ts";
 
@@ -38,7 +39,12 @@ export function RestartNotice({ notice }: { notice: MeetingBanner | null }) {
       <p role="status" {...stylex.props(styles.text)}>
         {notice.text}
       </p>
-      <Button variant="secondary" onClick={() => void hubApi().dismissMeetingNotice(notice.key)}>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          hubApi().dismissMeetingNotice(notice.key).catch(rethrowUncaught);
+        }}
+      >
         {t(locale, "meetingsDismiss")}
       </Button>
     </Card>

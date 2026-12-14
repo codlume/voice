@@ -83,14 +83,6 @@ private struct Harness {
         sessionEvents(lines.snapshot()).filter { $0["id"] as? String == id }.compactMap { $0["type"] as? String }
     }
 
-    func waitUntil(_ condition: @MainActor () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(10)
-        while !condition() {
-            guard ContinuousClock.now < deadline else { throw ProtocolError("condition not met within 10 s") }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     func transcriptText() async throws -> String {
         let transcript = try #require(sessionEvents(try await lines.wait(for: "transcript")).last)
         return try #require(transcript["text"] as? String)
@@ -158,7 +150,7 @@ struct CapturePauseDecodeTests {
         defer { h.tearDown() }
         h.transcriber.hold = true
         h.start()
-        try await h.waitUntil { h.transcriber.decodes.count == 1 }
+        try await waitUntil { h.transcriber.decodes.count == 1 }
         h.capture.cancel(id: "s1")
         #expect(sessionEvents(try await h.lines.wait(for: "capture.cancelled")).last?["id"] as? String == "s1")
         #expect(h.transcriber.decodes.first?.task.isCancelled == true)
@@ -192,7 +184,7 @@ struct CapturePauseDecodeTests {
         h.start("s2")
         try await h.waitForAudioToEnd(times: 2)
         h.capture.stop(id: "s2", receivedAt: .now())
-        try await h.waitUntil { !h.transcripts().isEmpty }
+        try await waitUntil { !h.transcripts().isEmpty }
         #expect(h.transcripts().map(\.id) == ["s2"])
         #expect(h.sessionTypes("s1") == ["capture.started", "capture.cancelled"])
     }
@@ -210,12 +202,12 @@ struct CapturePauseDecodeTests {
         h.start("s2")
         #expect(h.capture.isActive)
         h.transcriber.releaseHeldDecodes()
-        try await h.waitUntil { h.transcripts().contains { $0.id == "s1" } }
+        try await waitUntil { h.transcripts().contains { $0.id == "s1" } }
         #expect(h.transcripts().map(\.text) == ["from pause 1"])
         #expect(h.capture.isActive, "the detached transcript leaves the new session alone")
         try await h.waitForAudioToEnd(times: 2)
         h.capture.stop(id: "s2", receivedAt: .now())
-        try await h.waitUntil { h.transcripts().count == 2 }
+        try await waitUntil { h.transcripts().count == 2 }
         #expect(h.transcripts().map(\.id) == ["s1", "s2"])
         #expect(h.transcripts().last?.text == "from pause 2")
         #expect(!h.sessionTypes("s2").contains("capture.failed"))
@@ -227,7 +219,7 @@ struct CapturePauseDecodeTests {
         let h = try Harness(segments: [(1, false), (0.5, true)])
         defer { h.tearDown() }
         h.start()
-        try await h.waitUntil { h.sessionTypes("s1").contains("capture.started") }
+        try await waitUntil { h.sessionTypes("s1").contains("capture.started") }
         h.capture.detach(id: "s1")
         #expect(!h.capture.isActive)
         _ = try await h.lines.wait(for: "capture.cancelled")

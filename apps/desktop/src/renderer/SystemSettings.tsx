@@ -99,12 +99,12 @@ export function SystemSettings({
               id="setting-open-at-login"
               checked={loginItem === "on"}
               disabled={loginItem === "unavailable"}
-              onChange={(on) =>
+              onChange={(on) => {
                 void loginAction.run(
                   () => hubApi().setOpenAtLogin(on),
                   t(locale, "system.openAtLoginFailed"),
-                )
-              }
+                );
+              }}
             />
           </Row>
         </Card>

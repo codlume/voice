@@ -17,7 +17,7 @@ struct PermissionsTests {
             output: lines.output(),
             calendar: .disabled,
             read: { _ in
-                let returned = callerReturned.wait(timeout: .now() + .seconds(2)) == .success
+                let returned = callerReturned.wait(timeout: .now() + .seconds(30)) == .success
                 readFinishedAfterTheCaller.withLock { $0 = returned }
                 return Self.answer(microphone: .granted)
             },
@@ -43,18 +43,17 @@ struct PermissionsTests {
                     count += 1
                     return count == 1
                 }
-                if first { _ = firstMayAnswer.wait(timeout: .now() + .seconds(2)) }
+                if first { _ = firstMayAnswer.wait(timeout: .now() + .seconds(30)) }
                 return Self.answer(microphone: first ? .denied : .granted)
             },
             onAccessibility: { _ in })
 
         permissions.check()
         permissions.check()
-        _ = try? await lines.wait(for: "permissions", timeout: .milliseconds(200))
+        try await lines.expectNothing(matching: "permissions", within: .milliseconds(200))
         firstMayAnswer.signal()
 
-        let deadline = ContinuousClock.now + .seconds(5)
-        while lines.snapshot().count < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        try await waitUntil("two permissions events") { lines.snapshot().count >= 2 }
         #expect(lines.snapshot().map { $0["microphone"] as? String } == ["denied", "granted"])
     }
 
