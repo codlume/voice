@@ -46,6 +46,7 @@ export const home = {
   insightsTitle: "Insights",
   insightsLede:
     "Counted on this Mac from your dictations. Voice keeps the numbers and the apps, never your words.",
+  insightsLoadFailed: "Could not load your insights.",
   insightsEmptyLede: "Dictate in any app, or in Try it on Home, to start counting.",
   insightsAbout: "About {label}",
   insightsPace: "Pace",

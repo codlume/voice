@@ -138,4 +138,21 @@ describe("the Voice window", () => {
     expect(hubNavigation()).not.toBeNull();
     expect(document.querySelector("main h1")?.textContent).not.toBe("Welcome to Voice");
   });
+
+  test("a history that cannot be read says so and opens the hub once read again", async () => {
+    const voice = (window as unknown as { voice: Record<string, unknown> }).voice;
+    voice.getHistory = vi.fn().mockRejectedValueOnce(new Error("io")).mockResolvedValue(history);
+    await render(open);
+
+    expect(document.body.textContent).toContain("Could not load your history.");
+    expect(hubNavigation()).toBeNull();
+
+    const retry = [...document.querySelectorAll("button")].find(
+      (button) => button.textContent === "Try again",
+    );
+    await act(async () => retry?.click());
+
+    expect(hubNavigation()).not.toBeNull();
+    expect(document.body.textContent).not.toContain("Could not load your history.");
+  });
 });

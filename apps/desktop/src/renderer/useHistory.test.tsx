@@ -56,7 +56,11 @@ function fakeMain() {
 
 function Shown() {
   const history = useHistory();
-  return <p>{history ? history.entries.map((item) => item.id).join(",") : "loading"}</p>;
+  return (
+    <p>
+      {history.kind === "read" ? history.value.entries.map((item) => item.id).join(",") : "loading"}
+    </p>
+  );
 }
 
 async function mount(): Promise<() => string> {

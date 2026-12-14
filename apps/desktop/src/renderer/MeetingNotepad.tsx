@@ -14,7 +14,7 @@ import {
   useTranscriptRows,
 } from "./MeetingParts.tsx";
 import { ThoughtsEditor } from "./MeetingThoughts.tsx";
-import type { Read } from "./useMeetings.ts";
+import type { Read } from "./useRead.ts";
 import type { TranscriptRow } from "./meetingsView.ts";
 import { commandRefusal, promptView, statusView, type PromptCommand } from "./meetingStatus.ts";
 import { LocaleScope, useLocale } from "./locale.tsx";

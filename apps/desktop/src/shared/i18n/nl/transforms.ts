@@ -57,6 +57,7 @@ export const transforms = {
   transformsRestore: "Herstel",
   transformsRestoreFailed: "Kan de standaardinstellingen niet herstellen. Probeer het opnieuw.",
   transformsLast: "Laatste transformatie",
+  transformsLastLoadFailed: "Kan de laatste transformatie niet laden.",
   transformsLastEmpty:
     "Je laatste transformatie verschijnt hier, zodat je het origineel terug kunt kopiëren. Voice vergeet die als het stopt.",
   transformsBefore: "Voor",

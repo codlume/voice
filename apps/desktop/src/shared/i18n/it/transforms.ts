@@ -56,6 +56,7 @@ export const transforms = {
   transformsRestore: "Ripristina",
   transformsRestoreFailed: "Impossibile ripristinare le predefinite. Riprova.",
   transformsLast: "Ultima trasformazione",
+  transformsLastLoadFailed: "Impossibile caricare l'ultima trasformazione.",
   transformsLastEmpty:
     "Qui appare la tua ultima trasformazione, così puoi ricopiare l'originale. Voice la dimentica quando si chiude.",
   transformsBefore: "Prima",

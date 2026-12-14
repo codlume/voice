@@ -15,6 +15,7 @@ import {
   type InsightsView,
   type UsageView,
 } from "./insightsView.ts";
+import { ReadFailed } from "./ReadFailed.tsx";
 import { appNames } from "./styleView.ts";
 import { color, layout, leading, motion, space, text } from "./tokens.stylex.ts";
 import { useLocale } from "./locale.tsx";
@@ -201,7 +202,8 @@ export function YourStats({
   assignments: readonly Assignment[];
   onOpenInsights: () => void;
 }) {
-  const insights = useInsights();
+  const read = useInsights();
+  const insights = read.kind === "read" ? read.value : null;
   const installed = useInstalledApps().apps;
   const locale = useLocale();
   const view = useMemo(
@@ -214,7 +216,13 @@ export function YourStats({
   );
   return (
     <aside aria-label={t(locale, "homeStatsLabel")} {...stylex.props(styles.aside)}>
-      <Stats view={view} onOpen={onOpenInsights} />
+      {read.kind === "failed" ? (
+        <Card>
+          <ReadFailed messageKey="insightsLoadFailed" retry={read.retry} />
+        </Card>
+      ) : (
+        <Stats view={view} onOpen={onOpenInsights} />
+      )}
       {where && where.topApps.length > 0 && <TopApps where={where} onOpen={onOpenInsights} />}
     </aside>
   );
