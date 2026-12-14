@@ -39,14 +39,6 @@ private func write(_ samples: @autoclosure @Sendable () -> [Float], _ source: Me
     try writer.close()
 }
 
-private func until(_ condition: () -> Bool) async throws {
-    let deadline = ContinuousClock.now + .seconds(5)
-    while !condition() {
-        guard ContinuousClock.now < deadline else { throw ProtocolError("the condition never held") }
-        try await Task.sleep(for: .milliseconds(5))
-    }
-}
-
 private func soundWords(in samples: [Float]) -> [TimedWord] {
     let frames = stride(from: 0, to: samples.count, by: 1600).map { samples[$0..<min($0 + 1600, samples.count)].map(abs).max() ?? 0 }
     var words: [TimedWord] = []
@@ -208,7 +200,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
             return dictating
         }, idle: .milliseconds(5))
         let run = Task { await finalPass.run(id: "m1", dir: dir, baseMs: 0, language: .en) }
-        try await until { looks > 1 || decodes > 0 }
+        try await waitUntil { looks > 1 || decodes > 0 }
         dictating = false
         await run.value
         #expect(decodedWhileDictating == 0)
@@ -336,7 +328,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         job.update(dir: dir, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en)
         job.record([.mic, .system])
         let mine = { lines.snapshot().filter { $0["type"] as? String == "meeting.partial" && $0["source"] as? String == "mic" } }
-        try await until { !mine().isEmpty }
+        try await waitUntil { !mine().isEmpty }
         #expect(mine().first?["text"] as? String == "6250 ms")
     }
 
@@ -353,7 +345,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         try await write(tone(10, 0.3), .mic, in: dir)
         job.update(dir: dir, baseMs: 0, fromMs: MeetingCursor(mic: 0, system: 0), language: .en)
         job.record([.mic])
-        try await until { partials().contains("words 10") }
+        try await waitUntil { partials().contains("words 10") }
         try await write(silence(1), .mic, in: dir)
         job.drain()
         _ = try await lines.wait(for: "meeting.drained")
@@ -362,7 +354,7 @@ private func writeMeeting(in dir: URL, micHearsTheSpeakers: Bool = false, system
         try await write(tone(3, 0.3), .mic, in: dir)
         job.update(dir: dir, baseMs: 60_000, fromMs: MeetingCursor(mic: 60_000, system: 60_000), language: .en)
         job.record([.mic])
-        try? await until { partials().contains("words 3") }
+        try? await waitUntil { partials().contains("words 3") }
         #expect(partials().last == "words 3", "the new leg's speech shows while it is still being said")
     }
 }
@@ -441,7 +433,7 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         let job = job(newDetector: { hearsNoVoice })
         defer { job.cancel() }
         job.record([.mic])
-        try await until { hearsNoVoice.asked.withLock { $0 } > 0 || !micEvents().isEmpty }
+        try await waitUntil { hearsNoVoice.asked.withLock { $0 } > 0 || !micEvents().isEmpty }
         job.drain()
         _ = try await lines.wait(for: "meeting.drained")
         #expect(micEvents() == [])
@@ -473,7 +465,7 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         })
         defer { job.cancel() }
         job.record([.mic])
-        try await until { !micSegments().isEmpty }
+        try await waitUntil { !micSegments().isEmpty }
         job.drain()
         _ = try await lines.wait(for: "meeting.drained")
         #expect(micSegments() == ["0-2000"])
@@ -492,7 +484,7 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         try await write(Self.voiceThenKnock, .mic, in: dir)
         job.update(dir: dir, baseMs: 60_000, fromMs: MeetingCursor(mic: 60_000, system: 60_000), language: .en)
         job.drain()
-        try await until { lines.snapshot().filter { $0["type"] as? String == "meeting.drained" }.count == 2 }
+        try await waitUntil { lines.snapshot().filter { $0["type"] as? String == "meeting.drained" }.count == 2 }
         #expect(micSegments() == ["0-2000", "60000-62000"])
     }
 
@@ -521,9 +513,9 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         })
         defer { job.cancel() }
         job.record([.mic, .system])
-        try await until { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
+        try await waitUntil { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
         let seen = looks
-        try await until { looks >= seen + 4 }
+        try await waitUntil { looks >= seen + 4 }
 
         try await write(Array(lagMove.theirs.dropFirst(live)), .system, in: dir)
         try await write(Array(lagMove.mic.dropFirst(live)), .mic, in: dir)
@@ -544,9 +536,9 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         })
         defer { job.cancel() }
         job.record([.mic, .system])
-        try await until { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
+        try await waitUntil { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
         let seen = looks
-        try await until { looks >= seen + 4 }
+        try await waitUntil { looks >= seen + 4 }
         #expect(micEvents() == [], "the user said nothing")
     }
 
@@ -559,9 +551,9 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         let job = job(newDetector: { pause })
         defer { job.cancel() }
         job.record([.mic, .system])
-        try await until { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
+        try await waitUntil { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
         pause.arm()
-        try await until { pause.paused }
+        try await waitUntil { pause.paused }
 
         try await write(Array(lagMove.theirs.dropFirst(live)), .system, in: dir)
         try await write(Array(lagMove.mic.dropFirst(live)), .mic, in: dir)
@@ -583,9 +575,9 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         })
         defer { job.cancel() }
         job.record([.mic, .system])
-        try await until { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
+        try await waitUntil { lines.snapshot().contains { $0["type"] as? String == "meeting.segment" && $0["source"] as? String == "system" } }
         let seen = looks
-        try await until { looks >= seen + 4 }
+        try await waitUntil { looks >= seen + 4 }
         #expect(micSegments() == ["3000-3700"])
     }
 
@@ -619,7 +611,7 @@ private final class PausingDetector: VoiceDetector, @unchecked Sendable {
         })
         defer { job.cancel() }
         if shown == "window" { job.drain() } else { job.record([.mic, .system]) }
-        try await until { looks > 1 || decodes > 0 }
+        try await waitUntil { looks > 1 || decodes > 0 }
         dictating = false
         _ = try await lines.wait(for: shown == "window" ? "meeting.drained" : "meeting.partial")
         #expect(decodedWhileDictating == 0)

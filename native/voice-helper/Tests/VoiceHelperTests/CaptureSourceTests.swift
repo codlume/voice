@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import VoiceHelperCore
-import XCTest
+import os
 @testable import VoiceHelper
 
 @Suite(.serialized)
@@ -20,15 +20,14 @@ struct CaptureSourceTests {
         let output = lines.output()
         let devices = AudioInputDevices(output: output)
         defer { devices.shutdown() }
-        let probe = XCTestExpectation(description: "test capture must not query microphone permission")
-        probe.isInverted = true
+        let askedForMicrophone = OSAllocatedUnfairLock(initialState: false)
         let capture = Capture(
             output: output, transcriber: Transcriber(modelsDir: URL(fileURLWithPath: "/nonexistent"), output: output),
             devices: devices,
             outputLowering: OutputLowering(output: output, stateDir: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
             source: source
         ) {
-            probe.fulfill()
+            askedForMicrophone.withLock { $0 = true }
             return .denied
         }
         defer { capture.shutdown() }
@@ -51,7 +50,7 @@ struct CaptureSourceTests {
         capture.prepareIdleMic()
         #expect(!capture.start(id: "s2", language: .en, target: InsertTarget(pid: nil, bundleId: nil), receivedAt: .now(), outputVolumeScale: nil, microphone: nil))
         capture.startTest(id: "m2", microphone: nil)
-        #expect(await XCTWaiter.fulfillment(of: [probe], timeout: 0.1) == .completed)
+        try await expectNever("a microphone permission query", within: .milliseconds(100)) { askedForMicrophone.withLock { $0 } }
     }
 
     @Test @MainActor func sourceCannotChangeWhileCaptureOrMicrophoneTestIsActive() throws {
