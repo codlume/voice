@@ -61,10 +61,14 @@ final class EmittedLines: @unchecked Sendable {
         }
         return current
     }
+
+    func expectNothing(matching type: String, within window: Duration) async throws {
+        try await expectNever("a \(type) event", within: window) {
+            snapshot().contains { $0["type"] as? String == type }
+        }
+    }
 }
 
-/// The one way a helper test waits. Parallel suites load the runner, so the timeout only stops a
-/// hung test; a test that needs something to be fast measures it and asserts that.
 func waitUntil(
     _ what: @autoclosure () -> String = "the condition",
     timeout: Duration = .seconds(30),
@@ -78,6 +82,18 @@ func waitUntil(
         guard ContinuousClock.now < deadline else { throw ProtocolError("\(fileID):\(line) never saw \(what()) within \(timeout)") }
         try await Task.sleep(for: .milliseconds(20))
     }
+}
+
+func expectNever(
+    _ what: @autoclosure () -> String,
+    within window: Duration,
+    fileID: String = #fileID,
+    line: Int = #line,
+    isolation: isolated (any Actor)? = #isolation,
+    _ happened: () throws -> Bool
+) async throws {
+    try await Task.sleep(for: window)
+    if try happened() { throw ProtocolError("\(fileID):\(line) saw \(what()) within \(window)") }
 }
 
 func writeAudio(to url: URL, seconds: Double, silent: Bool) throws {

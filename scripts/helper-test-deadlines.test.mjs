@@ -5,17 +5,14 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-// Helper tests run in parallel on a loaded CI runner, so a short wait on a real signal flakes.
-// Every wait goes through HelperOutput.swift, whose timeout only stops a hung test.
 const root = fileURLToPath(new URL("../", import.meta.url));
 const testsDir = join(root, "native/voice-helper/Tests/VoiceHelperTests");
 const owner = "HelperOutput.swift";
 const hangGuardSeconds = 30;
-const fix = `use EmittedLines.wait(for:) or waitUntil(_:) from ${owner}`;
+const fix = `use EmittedLines.wait(for:) or waitUntil(_:) from ${owner} at its default, or EmittedLines.expectNothing(matching:within:) or expectNever(_:within:) to check that nothing arrives`;
 
 const deadline =
   /\b(?:ContinuousClock|SuspendingClock)(?:\(\))?\.now\s*\+|\bDispatchTime\.now\(\)\s*\+|\.now(?:\(\))?\.advanced\(by:/;
-const negative = /\/\/\s*negative:\s*\S/;
 const units = { minutes: 60, seconds: 1, milliseconds: 0.001 };
 
 function timeoutSeconds(line) {
@@ -32,16 +29,17 @@ export function violations(dir) {
   for (const name of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
     if (!name.endsWith(".swift")) continue;
     const file = join(dir, name);
+    if (file.endsWith(`/${owner}`)) continue;
     const lines = readFileSync(file, "utf8").split("\n");
     lines.forEach((line, index) => {
       const where = `${relative(root, file)}:${index + 1}`;
-      if (!file.endsWith(`/${owner}`) && deadline.test(line)) {
+      if (deadline.test(line)) {
         found.push(`${where}: hand-rolled deadline; ${fix}`);
       }
       const seconds = timeoutSeconds(line);
-      if (seconds !== undefined && seconds < hangGuardSeconds && !negative.test(line)) {
+      if (seconds !== undefined && seconds < hangGuardSeconds) {
         found.push(
-          `${where}: ${seconds} s timeout; waits are hang guards of at least ${hangGuardSeconds} s, so ${fix} at its default, or end a check that nothing arrives with "// negative: <reason>"`,
+          `${where}: ${seconds} s timeout; waits are hang guards of at least ${hangGuardSeconds} s, so ${fix}`,
         );
       }
     });
@@ -68,20 +66,25 @@ test("the check names each hand-rolled or short wait and leaves hang guards alon
     "_ = semaphore.wait(timeout: .now() + 5)",
     "#expect(await XCTWaiter.fulfillment(of: [audio], timeout: 3) == .completed)",
     "func wait(for type: String, timeout: Duration = .seconds(5)) async throws {",
+    "#expect(await XCTWaiter.fulfillment(of: [probe], timeout: 0.1) == .completed) // negative: the probe never runs",
   ];
   const good = [
     'try await lines.wait(for: "transcript")',
     'try await waitUntil("the leg loses the mic", timeout: .seconds(120)) { lost }',
     "_ = semaphore.wait(timeout: .now() + 60)",
     "#expect(await XCTWaiter.fulfillment(of: [audio], timeout: 30) == .completed)",
-    "#expect(await XCTWaiter.fulfillment(of: [probe], timeout: 0.1) == .completed) // negative: the probe never runs",
+    'try await lines.expectNothing(matching: "permissions", within: .milliseconds(200))',
+    'try await expectNever("a permission query", within: .milliseconds(100)) { asked }',
     "private func settle(timeout: Duration) async throws {",
     "@Test(.timeLimit(.minutes(1))) func stalls() async throws {}",
     "let receivedAt = DispatchTime.now()",
   ];
   writeFileSync(join(dir, "BadTests.swift"), bad.join("\n"));
   writeFileSync(join(dir, "GoodTests.swift"), good.join("\n"));
-  writeFileSync(join(dir, owner), "let deadline = ContinuousClock.now + timeout\n");
+  writeFileSync(
+    join(dir, owner),
+    "let deadline = ContinuousClock.now + timeout\nfunc settle(timeout: Duration = .milliseconds(100)) {}\n",
+  );
 
   const found = violations(dir);
   const badFile = relative(root, join(dir, "BadTests.swift"));
@@ -89,5 +92,7 @@ test("the check names each hand-rolled or short wait and leaves hang guards alon
     found.map((message) => message.split(": ")[0]),
     bad.map((_, index) => `${badFile}:${index + 1}`),
   );
-  for (const message of found) assert.ok(message.includes("EmittedLines.wait"), message);
+  for (const message of found) {
+    assert.ok(message.includes("EmittedLines.wait") && message.includes("expectNothing"), message);
+  }
 });

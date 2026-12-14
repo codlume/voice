@@ -50,7 +50,7 @@ struct PermissionsTests {
 
         permissions.check()
         permissions.check()
-        _ = try? await lines.wait(for: "permissions", timeout: .milliseconds(200)) // negative: the second check must not answer first
+        try await lines.expectNothing(matching: "permissions", within: .milliseconds(200))
         firstMayAnswer.signal()
 
         try await waitUntil("two permissions events") { lines.snapshot().count >= 2 }
