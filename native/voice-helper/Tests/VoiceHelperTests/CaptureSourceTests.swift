@@ -51,7 +51,7 @@ struct CaptureSourceTests {
         capture.prepareIdleMic()
         #expect(!capture.start(id: "s2", language: .en, target: InsertTarget(pid: nil, bundleId: nil), receivedAt: .now(), outputVolumeScale: nil, microphone: nil))
         capture.startTest(id: "m2", microphone: nil)
-        #expect(await XCTWaiter.fulfillment(of: [probe], timeout: 0.1) == .completed)
+        #expect(await XCTWaiter.fulfillment(of: [probe], timeout: 0.1) == .completed) // negative: the inverted probe must not run
     }
 
     @Test @MainActor func sourceCannotChangeWhileCaptureOrMicrophoneTestIsActive() throws {

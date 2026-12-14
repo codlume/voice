@@ -83,33 +83,20 @@ private final class Harness {
     }
 
     func waitForFixtures(count: Int) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while ContinuousClock.now < deadline {
-            let ended = lines.snapshot().filter { ($0["message"] as? String)?.hasPrefix("meeting fixture ended") == true }
-            if ended.count >= count { return }
-            try await Task.sleep(for: .milliseconds(20))
+        try await waitUntil("\(count) finished fixtures") {
+            lines.snapshot().filter { ($0["message"] as? String)?.hasPrefix("meeting fixture ended") == true }.count >= count
         }
-        throw ProtocolError("fixtures did not finish")
     }
 
     func waitForDrained(count: Int = 1) async throws {
-        let deadline = ContinuousClock.now + .seconds(10)
-        while ContinuousClock.now < deadline {
-            if events("meeting.drained").count >= count { return }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        throw ProtocolError("no meeting.drained")
+        try await waitUntil("\(count) meeting.drained events") { events("meeting.drained").count >= count }
     }
 
     /// The transcription loop asks about dictation once per pass, so two more checks mean at
     /// least one whole pass saw the state this call started in.
     func waitForTwoDictationChecks() async throws {
         let seen = dictationChecks
-        let deadline = ContinuousClock.now + .seconds(10)
-        while dictationChecks < seen + 2 {
-            guard ContinuousClock.now < deadline else { throw ProtocolError("the meeting loop stopped checking for dictation") }
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        try await waitUntil("the meeting loop check for dictation twice") { dictationChecks >= seen + 2 }
     }
 
     func frames(_ name: String) -> Int {
@@ -331,8 +318,7 @@ struct MeetingsTests {
         h.start(1)
         h.meetings.stop(id: "m1")
         h.start(2)
-        let deadline = ContinuousClock.now + .seconds(5)
-        while h.events("meeting.started").count < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        try await waitUntil("two meeting.started events") { h.events("meeting.started").count >= 2 }
         #expect(h.events("meeting.started").map { $0["start"] as? Int } == [1, 2])
     }
 

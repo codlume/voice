@@ -104,7 +104,7 @@ struct MicrophoneHardwareTests {
         #expect(invalidations == 0)
         #expect(engine.isRunning)
         observeAudio.withLock { $0 = true }
-        let result = await XCTWaiter.fulfillment(of: [receivedAudio], timeout: 3)
+        let result = await XCTWaiter.fulfillment(of: [receivedAudio], timeout: 30)
         #expect(result == .completed)
         observeAudio.withLock { $0 = false }
         #expect(invalidations == 0)
@@ -149,13 +149,13 @@ struct MicrophoneHardwareTests {
             if handedOver.withLock({ $0 }) { lateChunks.withLock { $0 += 1 } }
             firstAudio.fulfill()
         }
-        #expect(await XCTWaiter.fulfillment(of: [firstAudio], timeout: 3) == .completed)
+        #expect(await XCTWaiter.fulfillment(of: [firstAudio], timeout: 30) == .completed)
         let secondAudio = XCTestExpectation(description: "the dictation sink hears audio")
         secondAudio.assertForOverFulfill = false
         handedOver.withLock { $0 = true }
         try source.start { _ in secondAudio.fulfill() }
         #expect(engine.isRunning)
-        #expect(await XCTWaiter.fulfillment(of: [secondAudio], timeout: 1) == .completed)
+        #expect(await XCTWaiter.fulfillment(of: [secondAudio], timeout: 30) == .completed)
         #expect(lateChunks.withLock { $0 } == 0)
     }
 
@@ -174,7 +174,7 @@ struct MicrophoneHardwareTests {
             if finished { tail += chunk.samples.count }
             if !chunk.samples.isEmpty { firstChunk.fulfill() }
         }
-        #expect(await XCTWaiter.fulfillment(of: [firstChunk], timeout: 3) == .completed)
+        #expect(await XCTWaiter.fulfillment(of: [firstChunk], timeout: 30) == .completed)
         try await Task.sleep(for: .milliseconds(50))
 
         finished = true

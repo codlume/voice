@@ -62,8 +62,8 @@ struct ModelIntegrityTests {
         }
         let transcriber = Transcriber(modelsDir: dir, output: output)
         transcriber.prepare(download: false)
-        let events = try await lines.wait(for: "asr.status", timeout: .seconds(20)).filter { $0["type"] as? String == "asr.status" }
-        let final = try await waitForTerminal(lines, timeout: .seconds(20))
+        let events = try await lines.wait(for: "asr.status").filter { $0["type"] as? String == "asr.status" }
+        let final = try await terminalStatus(lines)
         #expect(events.first?["state"] as? String == "loading", "files that stat as present start as a load, never a download")
         #expect(final["state"] as? String == "failed")
         #expect(final["message"] as? String == "The speech model is damaged: 21 files are missing or altered. Retry downloads only those files.")
@@ -103,7 +103,7 @@ struct ModelIntegrityTests {
         #expect(transcriber.remove(), "the speech model is going, so what came with it goes too")
         #expect(!transcriber.prepare(download: true), "an Install during the cancel does not bring back what came with it")
 
-        let final = try await waitForTerminal(lines, timeout: .seconds(5))
+        let final = try await terminalStatus(lines)
         let states = lines.snapshot().filter { $0["type"] as? String == "asr.status" }.compactMap { $0["state"] as? String }
         #expect(final["state"] as? String == "missing")
         #expect(!states.contains("failed"), "a cancel never flashes a failure first")
@@ -182,13 +182,12 @@ struct ModelIntegrityTests {
         try Data("{}".utf8).write(to: dir.appendingPathComponent("plda-parameters.json"))
         let diarizer = SpeakerDiarizer(modelsDir: dir, output: output)
         diarizer.download()
-        let deadline = ContinuousClock.now + .seconds(20)
-        while diarizer.state == .downloading, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        try await waitUntil("the download end") { diarizer.state != .downloading }
         #expect(diarizer.state == .failed)
         var message = ""
-        while message.isEmpty, ContinuousClock.now < deadline {
+        try await waitUntil("a meeting.models.status message") {
             message = lines.snapshot().last { $0["type"] as? String == "meeting.models.status" }?["message"] as? String ?? ""
-            if message.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+            return !message.isEmpty
         }
         #expect(message.hasPrefix("The speaker detection model cannot be used while plda-parameters.json"), Comment(rawValue: message))
     }
@@ -203,14 +202,13 @@ struct ModelIntegrityTests {
         }
     }
 
-    private func waitForTerminal(_ lines: EmittedLines, timeout: Duration) async throws -> [String: Any] {
-        let deadline = ContinuousClock.now + timeout
-        while ContinuousClock.now < deadline {
-            let statuses = lines.snapshot().filter { $0["type"] as? String == "asr.status" }
-            if let last = statuses.last, ["ready", "failed", "missing"].contains(last["state"] as? String ?? "") { return last }
-            try await Task.sleep(for: .milliseconds(20))
+    private func terminalStatus(_ lines: EmittedLines) async throws -> [String: Any] {
+        var last: [String: Any] = [:]
+        try await waitUntil("a terminal asr.status") {
+            last = lines.snapshot().last { $0["type"] as? String == "asr.status" } ?? [:]
+            return ["ready", "failed", "missing"].contains(last["state"] as? String ?? "")
         }
-        throw ProtocolError("no terminal asr.status within \(timeout)")
+        return last
     }
 }
 
